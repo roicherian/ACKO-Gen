@@ -9456,6 +9456,11 @@ function inferFraming(scene) {
   const c = STYLE03.controls;
   const canonical = style03Opt(c.canonical_subject, style03State.canonical_subject);
   if (canonical.framing) return canonical.framing;
+  // Some subject classes are cropped by their nature — a chest-up person, a
+  // cross-section, a scan region. Keyword matching never catches "a doctor",
+  // and calling that a complete object produces the sealed bust HR19/20 forbid.
+  const cls = style03Opt(c.subject_class, inferSubjectClass(scene));
+  if (cls.default_framing) return cls.default_framing;
   const text = String(scene || '').toLowerCase();
   const words = c.partial_section.infer_keywords || [];
   return words.some(k => text.includes(k)) ? 'on' : 'off';
@@ -9505,6 +9510,8 @@ function buildIconPrompt(scene) {
   }
   if (currentFraming() === 'on') {
     parts.push(style03Opt(c.partial_section, 'on').fragment, S.derived.boundary_fade.text);
+    // A chest-up person needs to be told which edge is the open one.
+    if (inferSubjectClass(scene) === 'human_realistic') parts.push(S.derived.human_crop.text);
   } else {
     parts.push(style03Opt(c.partial_section, 'off').fragment);
   }

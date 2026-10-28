@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.0-draft",
+    "version": "1.1-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -69,7 +69,7 @@
     "boundary_fade": {
       "rule": "HR19, HR20",
       "from": "partial_section",
-      "text": "Cropped external boundaries fade naturally into transparency. No hard manufactured cut, circular vignette or enclosed bust shape. The conceptually important internal region stays sharp and the form implies continuation outside the visible area."
+      "text": "The cropped edge must dissolve gradually into full transparency over a soft gradient, so the form clearly continues beyond the visible area. It must NOT be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no circular vignette, no enclosed bust shape, no frame or container of any kind. Only the open boundary fades \u2014 the conceptually important internal region stays fully sharp and opaque."
     },
     "badge_tier": {
       "rule": "HR15",
@@ -95,6 +95,11 @@
       "rule": "HR03",
       "from": "subject_class",
       "text": "Conceptual framing for medical_section and medical_imaging; the standard front 3/4 otherwise."
+    },
+    "human_crop": {
+      "rule": "HR19, HR20",
+      "from": "subject_class = human_realistic",
+      "text": "Shown from roughly mid-torso up. The lower torso and the lower arms dissolve gradually into full transparency towards the bottom of the frame \u2014 the person visibly continues below it. Never a sealed bust, never a cut-off line across the chest, never a pedestal."
     }
   },
   "controls": {
@@ -168,7 +173,8 @@
             "customer",
             "agent",
             "face"
-          ]
+          ],
+          "default_framing": "on"
         },
         {
           "value": "human_abstract",
@@ -198,7 +204,8 @@
             "tissue",
             "procedure",
             "surgery"
-          ]
+          ],
+          "default_framing": "on"
         },
         {
           "value": "medical_imaging",
@@ -213,7 +220,8 @@
             "ct ",
             "radiograph",
             "ultrasound"
-          ]
+          ],
+          "default_framing": "on"
         },
         {
           "value": "glass_liquid",
@@ -365,7 +373,7 @@
         {
           "value": "auto",
           "label": "Auto \u2014 decide from the prompt",
-          "logic": "Partial when the canonical subject is inherently a section (pap smear, x-ray) or the prompt matches infer_keywords; complete otherwise."
+          "logic": "Partial when the canonical subject is inherently a section, when the subject class is inherently cropped (see subject_class.default_framing), or when the prompt matches infer_keywords; complete otherwise."
         },
         {
           "value": "off",
@@ -973,11 +981,13 @@
     },
     "Canonical_Woman": {
       "label": "Woman",
-      "subject_class": "human_realistic"
+      "subject_class": "human_realistic",
+      "framing": "on"
     },
     "Canonical_Man": {
       "label": "Man",
-      "subject_class": "human_realistic"
+      "subject_class": "human_realistic",
+      "framing": "on"
     },
     "Canonical_Abstract_Family": {
       "label": "Abstract family",
