@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.5-draft",
+    "version": "1.6-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -372,7 +372,8 @@
             }
           ],
           "fragment": "BADGE SIZE \u2014 this is a measured requirement, not an approximation. The semantic badge's overall height must be {pct}% of the main subject's full visible height (that is {value} of the subject). Compare the badge's height against the subject's height from its topmost to its lowest visible point and match {pct}% deliberately. A badge noticeably smaller or larger than {pct}% of the subject's height is wrong. It may never fall below one ninth (11%) of the subject's height, and must stay clearly legible."
-        }
+        },
+        "_note": "The supplied badge PNGs are structural templates, not pixel-exact assets. Preserve the symbol, its proportions and its semantic colour; repaint it in Style 03 with believable thickness and depth. HARD RULE 14's identity lock applies to canonical subjects and application references, not to badges."
       },
       "_note": "Badges are picked in the Style 03 Library. Rendering tier (HR15) follows the count and local reflection (HR18) follows physical plausibility \u2014 both derived, neither asked."
     },
