@@ -10855,8 +10855,10 @@ function buildIterationPrompt(item, change) {
   const parts = [
     'This is an iteration on an existing, approved ACKO Style 03 icon, supplied as the reference image.',
     `Change ONLY this: ${change}.`,
-    'Every other attribute is locked and must be reproduced exactly as in the reference: subject geometry and identity, camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
+    'Every other attribute is locked and must be reproduced exactly as in the reference: subject geometry and identity, appearance — the same face, hair, clothing and clothing colours — camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
     'Do not redesign the subject. Do not re-pose it. Do not change what is in the frame.',
+    'Add nothing that is not already in the reference: no new props, accessories, clothing, uniform, profession, text or background element.',
+    'If any part of the image is not covered by the requested change, it must come back pixel-for-pixel equivalent.',
   ];
   if (item.prompt) parts.push(`For context, the reference depicts: ${item.prompt}.`);
   parts.push('Keep the genuine transparent alpha background and the soft black overlay shadow.');
