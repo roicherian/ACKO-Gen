@@ -256,6 +256,31 @@ body.icon-mode #refCharacterBtn { display: none !important; }
 #refLibraryBtn { display: none; }
 body.icon-mode #refLibraryBtn { display: flex !important; }
 
+/* Post-generation nudge towards refining rather than regenerating */
+.just-made { display: none; }
+body.icon-mode .just-made:not([hidden]) {
+  display: flex; align-items: center; gap: 12px; position: relative;
+  margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid rgba(196,181,253,.45); background: rgba(124,58,237,.07);
+}
+.just-made img {
+  width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
+  border-radius: 8px; background: rgba(255,255,255,.04);
+}
+.just-made-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.just-made-text strong { font-size: 12.5px; }
+.just-made-text span { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+.just-made-cta {
+  flex-shrink: 0; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  font-size: 12px; font-weight: 600; border: 0;
+  background: var(--purple, #7c3aed); color: #fff;
+}
+.just-made-cta:hover { filter: brightness(1.08); }
+.just-made-x {
+  position: absolute; top: 4px; right: 6px; border: 0; background: none;
+  color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 4px;
+}
+
 /* Iterate dialog */
 .it-preview { display: flex; justify-content: center; margin-bottom: 14px; }
 .it-preview img {
@@ -2973,6 +2998,15 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
           <span class="btn-gen-icon" id="genBtnIcon"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg></span>
           <span id="genBtnLabel">Generate Image</span>
         </button>
+      </div>
+      <div class="just-made" id="justMade" hidden>
+        <img id="justMadeThumb" alt="">
+        <div class="just-made-text">
+          <strong>Made it</strong>
+          <span>Generate again makes a different icon. To keep this one and adjust it:</span>
+        </div>
+        <button type="button" class="just-made-cta" onclick="iterateJustMade()">Change one thing</button>
+        <button type="button" class="just-made-x" onclick="dismissJustMade()" title="Dismiss">×</button>
       </div>
       <div class="daily-usage-note" id="dailyUsageNote"></div>
     </div>
@@ -6218,6 +6252,7 @@ function applyGenMode(mode) {
   const vehicleGallery = document.getElementById('vehicleGallerySection');
   if (classicResults) classicResults.hidden = true;
   if (vehicleGallery) vehicleGallery.hidden = false;
+  dismissJustMade();
   // Library picks belong to Icongen only — drop them when leaving it.
   if (mode !== 'icon' && style03LibraryRefs.length) {
     style03LibraryRefs = [];
@@ -9946,6 +9981,7 @@ async function generate() {
 
     state.cancelRequested = false;
     isGenerating = true;
+    dismissJustMade();
     if (btn) { btn.classList.add('stopping'); btn.title = 'Stop generating'; btn.setAttribute('aria-label', 'Stop generating'); }
     document.getElementById('genBtnIcon').innerHTML = STOP_ICON;
     document.getElementById('genBtnLabel').textContent = 'Stop generating';
@@ -9981,6 +10017,13 @@ async function generate() {
     refreshDailyUsage();
     if (successes) {
       setStatus('done', `${successes} of ${num} completed`);
+      // Point at refining rather than regenerating: Generate always makes a new
+      // icon, so without this the obvious next move loses what just worked.
+      if (isIconMode()) {
+        refreshHistoryCache({ rerender: false })
+          .then(() => showJustMade(HISTORY_CACHE.filter(x => x.kind === 'icon')[0]))
+          .catch(() => {});
+      }
     } else {
       const detail = firstErr && firstErr.reason
         ? (firstErr.reason.message || String(firstErr.reason))
@@ -10821,6 +10864,28 @@ const ITERATE_CHIPS = [
 ];
 let iterateItem = null;
 
+// The icon from the most recent generation, so the nudge has something to act on.
+let justMadeItem = null;
+
+function showJustMade(item) {
+  justMadeItem = item || null;
+  const row = document.getElementById('justMade');
+  if (!row) return;
+  if (!justMadeItem || !isIconMode()) { row.hidden = true; return; }
+  const thumb = document.getElementById('justMadeThumb');
+  if (thumb) thumb.src = resolveItemImageSrc(justMadeItem) || justMadeItem.src || '';
+  row.hidden = false;
+}
+
+function dismissJustMade() {
+  const row = document.getElementById('justMade');
+  if (row) row.hidden = true;
+}
+
+function iterateJustMade() {
+  if (justMadeItem) openIterateDialog(justMadeItem);
+}
+
 function openIterateDialog(item) {
   if (!item) return;
   iterateItem = item;
@@ -10903,6 +10968,7 @@ async function runIteration() {
     closeIterateDialog();
     await refreshHistoryCache();
     setStatus('ok', 'Change applied');
+    showJustMade(HISTORY_CACHE.filter(x => x.kind === 'icon')[0]);
   } catch (e) {
     alert('Could not apply the change: ' + (e.message || e));
   } finally {
