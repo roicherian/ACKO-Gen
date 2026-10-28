@@ -256,31 +256,6 @@ body.icon-mode #refCharacterBtn { display: none !important; }
 #refLibraryBtn { display: none; }
 body.icon-mode #refLibraryBtn { display: flex !important; }
 
-/* Post-generation nudge towards refining rather than regenerating */
-.just-made { display: none; }
-body.icon-mode .just-made:not([hidden]) {
-  display: flex; align-items: center; gap: 12px; position: relative;
-  margin-top: 12px; padding: 10px 12px; border-radius: 12px;
-  border: 1px solid rgba(196,181,253,.45); background: rgba(124,58,237,.07);
-}
-.just-made img {
-  width: 44px; height: 44px; object-fit: contain; flex-shrink: 0;
-  border-radius: 8px; background: rgba(255,255,255,.04);
-}
-.just-made-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.just-made-text strong { font-size: 12.5px; }
-.just-made-text span { font-size: 11.5px; line-height: 1.35; color: var(--muted); }
-.just-made-cta {
-  flex-shrink: 0; padding: 7px 13px; border-radius: 999px; cursor: pointer;
-  font-size: 12px; font-weight: 600; border: 0;
-  background: var(--purple, #7c3aed); color: #fff;
-}
-.just-made-cta:hover { filter: brightness(1.08); }
-.just-made-x {
-  position: absolute; top: 4px; right: 6px; border: 0; background: none;
-  color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 4px;
-}
-
 /* Iterate dialog */
 .it-preview { display: flex; justify-content: center; margin-bottom: 14px; }
 .it-preview img {
@@ -2999,15 +2974,6 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
           <span id="genBtnLabel">Generate Image</span>
         </button>
       </div>
-      <div class="just-made" id="justMade" hidden>
-        <img id="justMadeThumb" alt="">
-        <div class="just-made-text">
-          <strong>Made it</strong>
-          <span>Generate again makes a different icon. To keep this one and adjust it:</span>
-        </div>
-        <button type="button" class="just-made-cta" onclick="iterateJustMade()">Change one thing</button>
-        <button type="button" class="just-made-x" onclick="dismissJustMade()" title="Dismiss">×</button>
-      </div>
       <div class="daily-usage-note" id="dailyUsageNote"></div>
     </div>
   </main>
@@ -3717,7 +3683,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 <div class="adv-overlay" id="iterateOverlay" onclick="if(event.target===this)closeIterateDialog()">
   <div class="adv-modal dl-modal">
     <div class="adv-modal-head">
-      <div class="adv-modal-title">Change one thing</div>
+      <div class="adv-modal-title">Rework this icon</div>
       <button class="btn-close" onclick="closeIterateDialog()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -3726,11 +3692,11 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       <div class="it-preview"><img id="iterateThumb" alt=""></div>
       <div class="adv-sec-title">What should change?</div>
       <div class="it-chips" id="iterateChips"></div>
-      <textarea id="iterateText" class="it-text" rows="2"
-        placeholder="e.g. make the purple rim softer"></textarea>
-      <div class="s3-hint">Everything else stays locked — geometry, camera, composition, colours, materials and detail.</div>
+      <textarea id="iterateText" class="it-text" rows="3"
+        placeholder="Describe the changes — e.g. turn him to face left and soften the purple rim"></textarea>
+      <div class="s3-hint">Ask for as much as you like. Anything you don't mention comes back exactly as it is.</div>
     </div>
-    <button class="adv-save" id="iterateGoBtn" onclick="runIteration()">Generate change</button>
+    <button class="adv-save" id="iterateGoBtn" onclick="runIteration()">Apply changes</button>
   </div>
 </div>
 
@@ -4643,7 +4609,7 @@ function buildImagenGridCard(item) {
   if (item.kind === 'icon') {
     const it = document.createElement('button');
     it.className = 'gen-icon-btn';
-    it.title = 'Change one thing (keeps everything else)';
+    it.title = 'Rework this icon — anything you don\'t mention stays the same';
     it.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
     it.onclick = () => openIterateDialog(item);
     overlay.appendChild(it);
@@ -6252,7 +6218,6 @@ function applyGenMode(mode) {
   const vehicleGallery = document.getElementById('vehicleGallerySection');
   if (classicResults) classicResults.hidden = true;
   if (vehicleGallery) vehicleGallery.hidden = false;
-  dismissJustMade();
   // Library picks belong to Icongen only — drop them when leaving it.
   if (mode !== 'icon' && style03LibraryRefs.length) {
     style03LibraryRefs = [];
@@ -9981,7 +9946,6 @@ async function generate() {
 
     state.cancelRequested = false;
     isGenerating = true;
-    dismissJustMade();
     if (btn) { btn.classList.add('stopping'); btn.title = 'Stop generating'; btn.setAttribute('aria-label', 'Stop generating'); }
     document.getElementById('genBtnIcon').innerHTML = STOP_ICON;
     document.getElementById('genBtnLabel').textContent = 'Stop generating';
@@ -10019,11 +9983,6 @@ async function generate() {
       setStatus('done', `${successes} of ${num} completed`);
       // Point at refining rather than regenerating: Generate always makes a new
       // icon, so without this the obvious next move loses what just worked.
-      if (isIconMode()) {
-        refreshHistoryCache({ rerender: false })
-          .then(() => showJustMade(HISTORY_CACHE.filter(x => x.kind === 'icon')[0]))
-          .catch(() => {});
-      }
     } else {
       const detail = firstErr && firstErr.reason
         ? (firstErr.reason.message || String(firstErr.reason))
@@ -10852,39 +10811,18 @@ function closeDownloadDialog() {
 // Generation is random: regenerating a prompt gives a different icon entirely.
 // Iteration instead sends the existing icon back as the reference and permits
 // exactly one named change, so everything you already liked survives.
+// Starting points, not the limit — they fill the box, which stays editable.
 const ITERATE_CHIPS = [
   'make the purple rim softer',
-  'make the purple rim stronger',
   'move the rim to the other side',
+  'face the other way',
   'soften the shadow',
   'reduce the detail',
-  'make the surface lighter',
   'make the badge larger',
   'remove the badge',
+  'add a spanner beside it',
 ];
 let iterateItem = null;
-
-// The icon from the most recent generation, so the nudge has something to act on.
-let justMadeItem = null;
-
-function showJustMade(item) {
-  justMadeItem = item || null;
-  const row = document.getElementById('justMade');
-  if (!row) return;
-  if (!justMadeItem || !isIconMode()) { row.hidden = true; return; }
-  const thumb = document.getElementById('justMadeThumb');
-  if (thumb) thumb.src = resolveItemImageSrc(justMadeItem) || justMadeItem.src || '';
-  row.hidden = false;
-}
-
-function dismissJustMade() {
-  const row = document.getElementById('justMade');
-  if (row) row.hidden = true;
-}
-
-function iterateJustMade() {
-  if (justMadeItem) openIterateDialog(justMadeItem);
-}
 
 function openIterateDialog(item) {
   if (!item) return;
@@ -10899,7 +10837,12 @@ function openIterateDialog(item) {
   if (!chips.dataset.bound) {
     chips.addEventListener('click', ev => {
       const b = ev.target.closest('.it-chip');
-      if (b) document.getElementById('iterateText').value = b.textContent;
+      if (!b) return;
+      // Append so chips can be combined, and so a typed instruction is not lost.
+      const box = document.getElementById('iterateText');
+      const cur = box.value.trim();
+      box.value = cur ? `${cur.replace(/[.,]\s*$/, '')}, ${b.textContent}` : b.textContent;
+      box.focus();
     });
     chips.dataset.bound = '1';
   }
@@ -10918,12 +10861,11 @@ function closeIterateDialog() {
  */
 function buildIterationPrompt(item, change) {
   const parts = [
-    'This is an iteration on an existing, approved ACKO Style 03 icon, supplied as the reference image.',
-    `Change ONLY this: ${change}.`,
-    'Every other attribute is locked and must be reproduced exactly as in the reference: subject geometry and identity, appearance — the same face, hair, clothing and clothing colours — camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
-    'Do not redesign the subject. Do not re-pose it. Do not change what is in the frame.',
-    'Add nothing that is not already in the reference: no new props, accessories, clothing, uniform, profession, text or background element.',
-    'If any part of the image is not covered by the requested change, it must come back pixel-for-pixel equivalent.',
+    'This is a rework of an existing, approved ACKO Style 03 icon, supplied as the reference image.',
+    `Apply exactly these changes, and nothing beyond them: ${change}.`,
+    'Everything the instruction does not mention is locked and must be reproduced exactly as in the reference: subject geometry and identity, appearance — the same face, hair, clothing and clothing colours — camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
+    'Do not redesign or re-pose anything the instruction leaves alone, and add nothing that is not already in the reference and not asked for: no new props, accessories, clothing, uniform, profession, text or background element.',
+    'Any part of the image untouched by the instruction must come back equivalent to the reference.',
   ];
   if (item.prompt) parts.push(`For context, the reference depicts: ${item.prompt}.`);
   parts.push('Keep the genuine transparent alpha background and the soft black overlay shadow.');
@@ -10967,8 +10909,7 @@ async function runIteration() {
 
     closeIterateDialog();
     await refreshHistoryCache();
-    setStatus('ok', 'Change applied');
-    showJustMade(HISTORY_CACHE.filter(x => x.kind === 'icon')[0]);
+    setStatus('ok', 'Changes applied');
   } catch (e) {
     alert('Could not apply the change: ' + (e.message || e));
   } finally {
