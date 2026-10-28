@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.1-draft",
+    "version": "1.3-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -100,6 +100,11 @@
       "rule": "HR19, HR20",
       "from": "subject_class = human_realistic",
       "text": "Shown from roughly mid-torso up. The lower torso and the lower arms dissolve gradually into full transparency towards the bottom of the frame \u2014 the person visibly continues below it. Never a sealed bust, never a cut-off line across the chest, never a pedestal."
+    },
+    "no_invention": {
+      "rule": "HR02, HR21, HR22",
+      "from": "an attached canonical subject",
+      "text": "Depict only what the subject description names, plus the supplied references. Do not invent a profession, uniform, costume, accessory, prop, background element or scene that is neither in the reference nor named in the description. If the description is short, keep the subject plain rather than adding context to fill it out."
     }
   },
   "controls": {
@@ -298,7 +303,7 @@
           "label": "New subject (no canonical)"
         }
       ],
-      "fragment_canonical": "Reuse the supplied approved Style 03 subject exactly. Preserve its silhouette, proportions, geometry, major component placement, material, colour treatment and detail level. Do not redesign it.",
+      "fragment_canonical": "Reuse the supplied approved Style 03 subject exactly. Preserve its silhouette, proportions, geometry, major component placement, material, colour treatment and detail level, and its appearance \u2014 the same face, hair, clothing and clothing colours as the reference. Do not redesign, restyle or recolour it.",
       "fragment_reference_dna": "Use the supplied reference for style, material and detail calibration only. Subject geometry may be generated as required.",
       "_note": "Options are rebuilt from style03_asset_manifest.json at runtime and merged with canonical_meta above, so an uploaded asset appears here automatically. Selecting one also attaches its image as a reference \u2014 that is what makes HR21 real rather than advisory."
     },
@@ -972,7 +977,8 @@
     },
     "Canonical_Scooter_green_badge": {
       "label": "Scooter + badge",
-      "subject_class": "small_vehicle"
+      "subject_class": "small_vehicle",
+      "lock": "scooter silhouette and proportions, badge design and placement"
     },
     "Canonical_Hospital": {
       "label": "Hospital",
@@ -982,12 +988,14 @@
     "Canonical_Woman": {
       "label": "Woman",
       "subject_class": "human_realistic",
-      "framing": "on"
+      "framing": "on",
+      "lock": "face, hair and its styling, skin tone, garment shape and its light-neutral colour"
     },
     "Canonical_Man": {
       "label": "Man",
       "subject_class": "human_realistic",
-      "framing": "on"
+      "framing": "on",
+      "lock": "face, hair, moustache, skin tone, garment shape and its light-neutral colour"
     },
     "Canonical_Abstract_Family": {
       "label": "Abstract family",
@@ -997,16 +1005,19 @@
     "Canonical_Pap_smear": {
       "label": "Pap smear",
       "subject_class": "medical_section",
-      "framing": "on"
+      "framing": "on",
+      "lock": "anatomical proportions, instrument shape and metal treatment"
     },
     "Canonical_X_ray": {
       "label": "X-ray",
       "subject_class": "medical_imaging",
-      "framing": "on"
+      "framing": "on",
+      "lock": "torso proportions, scan panel placement, bone rendering and contrast"
     },
     "Canonical_Blood_test": {
       "label": "Blood test",
-      "subject_class": "glass_liquid"
+      "subject_class": "glass_liquid",
+      "lock": "tube proportions, cap shape, liquid level and its semantic red"
     },
     "Canonical_Gift_box_opened": {
       "label": "Gift box (opened)",
@@ -1018,31 +1029,38 @@
         "unwrap",
         "unwrapped",
         "unwrapping"
-      ]
+      ],
+      "lock": "box and lid proportions, ribbon placement, colour split, lid angle"
     },
     "Canonical_Traffic_light": {
       "label": "Traffic light",
-      "subject_class": "hard_surface"
+      "subject_class": "hard_surface",
+      "lock": "housing proportions, lens order and their semantic colours, pole treatment"
     },
     "Canonical_Globe": {
       "label": "Globe",
-      "subject_class": "generic_object"
+      "subject_class": "generic_object",
+      "lock": "sphere proportions, landmass treatment, pin placement and colours"
     },
     "Canonical_Ambulance": {
       "label": "Ambulance",
-      "subject_class": "vehicle"
+      "subject_class": "vehicle",
+      "lock": "silhouette, body proportions, window and door treatment, wheel language, livery colours and markings"
     },
     "Canonical_Clock": {
       "label": "Clock",
-      "subject_class": "hard_surface"
+      "subject_class": "hard_surface",
+      "lock": "dial face, hand shapes, case silhouette and proportions"
     },
     "Canonical_Dash_camera": {
       "label": "Dash camera",
-      "subject_class": "hard_surface"
+      "subject_class": "hard_surface",
+      "lock": "body silhouette, lens and mount treatment, material and colour"
     },
     "Canonical_Emergency_siren": {
       "label": "Emergency siren",
-      "subject_class": "hard_surface"
+      "subject_class": "hard_surface",
+      "lock": "dome shape, base, lens colour and proportions"
     },
     "Canonical_Gift_box_closed": {
       "label": "Gift box (closed)",
@@ -1054,35 +1072,43 @@
         "unwrap",
         "unwrapped",
         "unwrapping"
-      ]
+      ],
+      "lock": "box proportions, ribbon placement and width, colour split"
     },
     "Canonical_Medical_guide": {
       "label": "Medical emergency guide",
-      "subject_class": "product_geometric"
+      "subject_class": "product_geometric",
+      "lock": "cover proportions, cross emblem, page edge treatment, colours"
     },
     "Canonical_Missed_call": {
       "label": "Missed call",
-      "subject_class": "hard_surface"
+      "subject_class": "hard_surface",
+      "lock": "handset silhouette, badge placement, colours"
     },
     "Canonical_Subscriptions": {
       "label": "Subscriptions",
-      "subject_class": "product_geometric"
+      "subject_class": "product_geometric",
+      "lock": "tray and document proportions, crown emblem, colours"
     },
     "Canonical_User": {
       "label": "User",
-      "subject_class": "human_abstract"
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere head, simplified torso, proportions, light-neutral material"
     },
     "Canonical_Spouse": {
       "label": "Spouse",
-      "subject_class": "human_abstract"
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count, grouping, proportions, light-neutral material"
     },
     "Canonical_Kids": {
       "label": "Kids",
-      "subject_class": "human_abstract"
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count and relative sizes, light-neutral material"
     },
     "Canonical_Parents": {
       "label": "Parents",
-      "subject_class": "human_abstract"
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count, grouping, light-neutral material"
     }
   }
 }

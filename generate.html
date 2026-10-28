@@ -9113,6 +9113,15 @@ function toggleStyle03Ref(url, label, group) {
     }
     style03LibraryRefs.push({ url, label, group });
   }
+  // Picking a canonical asset from the strip or the library must set the
+  // canonical subject too — otherwise only the weak per-reference note is
+  // emitted and the HARD RULE 21 identity lock is silently skipped.
+  if (group === 'core' && STYLE03) {
+    const match = (STYLE03.controls.canonical_subject.options || [])
+      .find(o => o.url && style03LibraryRefs.some(r => r.url === o.url));
+    style03State.canonical_subject = match ? match.value : 'auto';
+    try { renderStyle03Panel(); } catch (e) { /* panel may not be open */ }
+  }
   // Toggle just this tile rather than re-rendering the grid: a full re-render
   // replaces every button mid-click and makes rapid picks get dropped (and
   // reloads all 69 thumbnails).
@@ -9398,7 +9407,7 @@ function renderStyle03Library() {
 
 /** Per-group instruction that rides with each picked asset into the prompt. */
 function style03RefNote(group) {
-  if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reuse this approved Style 03 subject exactly — preserve its silhouette, proportions, geometry, major component placement, material and detail level. Do not redesign it.';
+  if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
   if (group === 'semantic') return 'APPROVED SEMANTIC BADGE: reproduce this badge design exactly — silhouette, internal symbol, proportions, spacing, colour and edge character. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective.';
   return 'STYLE REFERENCE: match this asset\'s Style 03 material, lighting and detail treatment.';
 }
@@ -9493,6 +9502,7 @@ function buildIconPrompt(scene) {
   if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {
     parts.push(c.canonical_subject.fragment_canonical);
     if (canonical.lock) parts.push(`Locked characteristics: ${canonical.lock}.`);
+    parts.push(S.derived.no_invention.text);
   } else if (canonical.status === 'REFERENCE_DNA') {
     parts.push(c.canonical_subject.fragment_reference_dna);
   }
