@@ -3103,6 +3103,16 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
           </select>
           <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
         </div>
+        <!-- Review queue — Icongen only, and only for the admin who curates the
+             library. Pending empties as icons are approved or rejected. -->
+        <div class="sel-wrap vg-filter icon-review-filter" id="vgFilterApprovalWrap" hidden>
+          <select id="vgFilterApproval" onchange="onVehicleGalleryFilterChange()">
+            <option value="">All icons</option>
+            <option value="pending">Pending review</option>
+            <option value="approved">Approved</option>
+          </select>
+          <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+        </div>
       </div>
       <div class="vehicle-gallery-grid" id="vehicleGalleryGrid"></div>
     </div>
@@ -3837,7 +3847,7 @@ function getVehicleAspect() {
 
 /** In-flight vehicle gens shown as gallery placeholders */
 let vehiclePendingGens = [];
-let vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '' };
+let vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '', approval: '' };
 /** 'pipeline' = chronological generations; 'collections' = folders by make */
 let vehicleGalleryMode = 'pipeline';
 /** When in collections mode, null = folder list; string = open make folder */
@@ -4161,6 +4171,17 @@ function syncImagenConfigMeta() {
 }
 
 function syncStudioGalleryChrome() {
+  // The review queue is the curator's tool: Icongen only, admin only.
+  const approvalWrap = document.getElementById('vgFilterApprovalWrap');
+  if (approvalWrap) {
+    const show = isIconMode() && currentPermission === 'Admin';
+    approvalWrap.hidden = !show;
+    if (!show && vehicleGalleryFilters.approval) {
+      vehicleGalleryFilters.approval = '';
+      const sel = document.getElementById('vgFilterApproval');
+      if (sel) sel.value = '';
+    }
+  }
   const title = document.getElementById('vgGalleryTitle');
   const search = document.getElementById('vgSearch');
   const imagen = isImagenGalleryMode();
@@ -4181,6 +4202,8 @@ function filteredVehicleGalleryItems() {
       if (vehicleGalleryFilters.imgModel && item.model !== vehicleGalleryFilters.imgModel) return false;
       if (vehicleGalleryFilters.imgRes && item.res !== vehicleGalleryFilters.imgRes) return false;
       if (vehicleGalleryFilters.imgTime && !withinImagenTimeRange(item.ts, vehicleGalleryFilters.imgTime)) return false;
+      if (vehicleGalleryFilters.approval === 'pending' && item.approved) return false;
+      if (vehicleGalleryFilters.approval === 'approved' && !item.approved) return false;
       if (!q) return true;
       const hay = [item.prompt, item.fullPrompt, item.model, item.ratio, item.badge, item.provider]
         .join(' ').toLowerCase();
@@ -4304,6 +4327,7 @@ function onVehicleGalleryFilterChange() {
     imgModel: imgModelSel ? imgModelSel.value : '',
     imgRes: imgResSel ? imgResSel.value : '',
     imgTime: imgTimeSel ? imgTimeSel.value : '',
+    approval: document.getElementById('vgFilterApproval')?.value || '',
   };
   renderVehicleGallery();
 }
@@ -4611,6 +4635,8 @@ function buildImagenGridCard(item) {
       try {
         await setHistoryApproved(item, next);
         setApLook();
+        // Reviewing a queue means the card should leave it once decided.
+        if (vehicleGalleryFilters.approval) renderVehicleGallery();
       } catch (err) {
         alert('Could not update approval: ' + (err.message || err));
       } finally {
@@ -6210,7 +6236,7 @@ function applyGenMode(mode) {
 }
 
 function clearVehicleGalleryFilters() {
-  vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '' };
+  vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '', approval: '' };
   vehicleCollectionOpenMake = null;
   const search = document.getElementById('vgSearch');
   const makeSel = document.getElementById('vgFilterMake');
@@ -6516,6 +6542,11 @@ function renderGallery(kind) {
       ${creator ? `<div class="gcard-creator" title="Created by ${esc(creator)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>${esc(creator)}</div>` : ''}
       ${tags.length ? `<div class="gcard-tags">${tags.map(t => `<span class="gcard-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="gcard-actions" onclick="event.stopPropagation()">
+        ${it.kind === 'icon' && currentPermission === 'Admin'
+          ? `<button class="gact${it.approved ? ' on' : ''}" title="${it.approved ? 'Approved — click to un-approve' : 'Approve for the Style 03 library'}" onclick="cardToggleApproved('${it.id}','${kind}',this)">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+             </button>`
+          : ''}
         <button class="gact${fav ? ' on' : ''}" title="Favourite" onclick="cardToggle('favourites','${it.id}','${kind}',this)">
           <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         </button>
@@ -6951,7 +6982,7 @@ function wipeAllLibraryStores() {
   Object.keys(STORE_KEYS).forEach(kind => storeSet(kind, []));
   vehiclePendingGens = [];
   vehicleCollectionOpenMake = null;
-  vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '' };
+  vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '', approval: '' };
   const search = document.getElementById('vgSearch');
   if (search) search.value = '';
   ['vgFilterMake', 'vgFilterYear', 'vgFilterAspect', 'vgFilterView'].forEach(id => {
@@ -10858,6 +10889,22 @@ async function runIteration() {
   } finally {
     btn.disabled = false;
     btn.textContent = original;
+  }
+}
+
+/** History-card approve toggle (admin, icons only). */
+async function cardToggleApproved(id, kind, btn) {
+  const item = findItem(id);
+  if (!item) return;
+  btn.disabled = true;
+  try {
+    const next = await setHistoryApproved(item, !item.approved);
+    btn.classList.toggle('on', next);
+    btn.title = next ? 'Approved — click to un-approve' : 'Approve for the Style 03 library';
+  } catch (e) {
+    alert('Could not update approval: ' + (e.message || e));
+  } finally {
+    btn.disabled = false;
   }
 }
 
