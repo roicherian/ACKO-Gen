@@ -37,9 +37,21 @@ def init_db():
             vehicle_json TEXT,
             image_url    TEXT NOT NULL,
             mime         TEXT NOT NULL DEFAULT 'image/png',
+            approved     BOOLEAN NOT NULL DEFAULT FALSE,
+            approved_by  TEXT,
+            approved_at  BIGINT,
             created_at   BIGINT NOT NULL
         )
     """)
+    # Existing deployments predate the approval columns — add them in place
+    # rather than requiring a manual migration.
+    for ddl in (
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved_by TEXT",
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved_at BIGINT",
+    ):
+        conn.execute(ddl)
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_created_at ON history(created_at DESC)")
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_email ON history(email)")
     conn.commit()
@@ -64,6 +76,8 @@ def _row_to_dict(row):
         "vehicle": json.loads(row["vehicle_json"]) if row["vehicle_json"] else None,
         "imageUrl": row["image_url"],
         "mime": row["mime"],
+        "approved": bool(row["approved"]) if "approved" in row else False,
+        "approvedBy": row["approved_by"] if "approved_by" in row else None,
         "ts": row["created_at"],
     }
 
@@ -152,3 +166,38 @@ def count_today(email, kind=None):
             (email, start_of_day_ms),
         ).fetchone()
     return row["c"]
+
+
+def set_approved(history_id, approved, admin_email=""):
+    """Mark a generated image as an approved, reusable asset (or un-mark it).
+
+    Approval is what promotes a generation into the Style 03 library, so it is
+    admin-only at the route level — see /admin/history/approve in main.py.
+    """
+    history_id = (history_id or "").strip()
+    if not history_id:
+        raise ValueError("history id is required")
+    conn = db.get_conn()
+    now = int(time.time() * 1000) if approved else None
+    cur = conn.execute(
+        "UPDATE history SET approved = %s, approved_by = %s, approved_at = %s WHERE id = %s",
+        (bool(approved), (admin_email or "") if approved else None, now, history_id),
+    )
+    conn.commit()
+    return cur.rowcount > 0
+
+
+def list_approved(limit=200, kind=None):
+    """Approved assets, newest first — the pool the Style 03 library draws on."""
+    conn = db.get_conn()
+    if kind:
+        cur = conn.execute(
+            "SELECT * FROM history WHERE approved AND kind = %s ORDER BY created_at DESC LIMIT %s",
+            (kind, int(limit)),
+        )
+    else:
+        cur = conn.execute(
+            "SELECT * FROM history WHERE approved ORDER BY created_at DESC LIMIT %s",
+            (int(limit),),
+        )
+    return [_row_to_dict(r) for r in cur.fetchall()]

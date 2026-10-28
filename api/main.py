@@ -33,6 +33,31 @@ import sys
 # path). Harmless no-op there since the entry is already present.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+
+def load_env_file(path):
+    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
+    without overriding anything already set in the real environment."""
+    try:
+        with open(path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                key, value = key.strip(), value.strip()
+                if key and key not in os.environ:
+                    os.environ[key] = value
+    except FileNotFoundError:
+        pass
+
+
+# MUST run before the sibling imports below: db.py and blob_store.py read
+# DATABASE_URL / SUPABASE_* at module scope, so anything loaded after them is
+# already too late. Deployments set these in the dashboard instead, where the
+# .env file simply doesn't exist and this is a no-op.
+load_env_file(os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
 import db
 import blob_store
 import user_store
@@ -94,24 +119,6 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     }
 
 
-def load_env_file(path):
-    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
-    without overriding anything already set in the real environment."""
-    try:
-        with open(path, "r") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, _, value = line.partition("=")
-                key, value = key.strip(), value.strip()
-                if key and key not in os.environ:
-                    os.environ[key] = value
-    except FileNotFoundError:
-        pass
-
-
-load_env_file(ENV_FILE)
 MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")
 # GPT Image 1, called directly against OpenAI (not via Magnific) — same
 # server-side-only key pattern as MAGNIFIC_KEY: the browser never sees it.
@@ -835,7 +842,8 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Vehicle catalog + exportable prompt lists.
-        if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt"):
+        if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt",
+                             "/style03_icon_settings.json", "/style03_asset_manifest.json"):
             fname = path_no_query.lstrip("/")
             try:
                 with open(os.path.join(HTML_DIR, fname), "rb") as f:
@@ -1520,6 +1528,32 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Admin-only: mark a feedback item reviewed/unreviewed, to keep the list manageable.
+        # Approving a generation is what promotes it into the reusable Style 03
+        # library, so it is deliberately admin-only — the tool owner curates it.
+        if self.path == "/admin/history/approve":
+            ok, admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            history_id = str(data.get("id", "")).strip()
+            approved = bool(data.get("approved", True))
+            try:
+                found = history_store.set_approved(history_id, approved, admin_email)
+            except ValueError as e:
+                self.send_json(400, {"error": str(e)})
+                return
+            if not found:
+                self.send_json(404, {"error": "No such history item."})
+                return
+            self.send_json(200, {"ok": True, "id": history_id, "approved": approved})
+            return
+
         if self.path == "/admin/feedback/resolve":
             ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:

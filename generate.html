@@ -250,6 +250,130 @@ body.imagen-mode:not(.vehicle-mode) .center-head .btn-adv { display: flex !impor
 body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel.visible { display: block !important; }
 body.vehicle-mode #imagenConfigPanel { display: none !important; }
 
+/* Icongen has no character references — Style 03 humans come from the canonical
+   human assets, not from a per-generation character pick. */
+body.icon-mode #refCharacterBtn { display: none !important; }
+#refLibraryBtn { display: none; }
+body.icon-mode #refLibraryBtn { display: flex !important; }
+
+/* Iterate dialog */
+.it-preview { display: flex; justify-content: center; margin-bottom: 14px; }
+.it-preview img {
+  width: 128px; height: 128px; object-fit: contain;
+  border: 1px solid var(--border-s, #2a2a35); border-radius: 10px; padding: 6px;
+}
+.it-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.it-chip {
+  padding: 5px 11px; border-radius: 999px; cursor: pointer; font-size: 12px;
+  border: 1px solid var(--border-s, #2a2a35); background: transparent; color: inherit;
+}
+.it-chip:hover { border-color: var(--purple, #7c3aed); }
+.it-text {
+  width: 100%; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px;
+  border: 1px solid var(--border-s, #2a2a35); background: transparent; color: inherit; resize: vertical;
+}
+.it-text:focus { outline: none; border-color: var(--purple, #7c3aed); }
+
+/* Download size picker */
+.dl-modal { max-width: 440px; }
+.dl-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dl-size {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 18px 10px; border-radius: 12px; cursor: pointer; color: inherit;
+  border: 1px solid var(--border-s, #2a2a35); background: transparent;
+}
+.dl-size:hover { border-color: var(--purple, #7c3aed); background: rgba(124,58,237,.08); }
+.dl-size strong { font-size: 15px; }
+.dl-size span { font-size: 11.5px; color: var(--muted); }
+.dl-size[disabled] { opacity: .5; cursor: progress; }
+
+/* Recreate-from-reference toggle */
+.recreate-row {
+  display: none; align-items: flex-start; gap: 8px; margin-top: 10px;
+  font-size: 11.5px; line-height: 1.4; color: var(--muted); cursor: pointer;
+}
+body.icon-mode .recreate-row:not([hidden]) { display: flex; }
+.recreate-row input { margin-top: 1px; accent-color: var(--purple, #7c3aed); }
+
+/* Live library matches above the prompt */
+.s3match { display: none; margin: 0 0 12px; }
+body.icon-mode .s3match:not([hidden]) { display: block; }
+.s3match-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; font-size: 11.5px; color: var(--muted);
+}
+.s3match-browse {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--purple, #7c3aed); font-size: 11.5px;
+}
+.s3match-browse:hover { text-decoration: underline; }
+.s3match-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.s3m {
+  position: relative; flex: 0 0 auto; width: 92px;
+  border: 1px solid var(--border-s, #2a2a35); border-radius: 10px;
+  background: transparent; color: inherit; padding: 6px; cursor: pointer; text-align: center;
+}
+.s3m:hover { border-color: var(--purple, #7c3aed); }
+.s3m.is-on { border-color: var(--purple, #7c3aed); box-shadow: 0 0 0 1px var(--purple, #7c3aed) inset; }
+.s3m img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.s3m .s3m-name { display: block; margin-top: 4px; font-size: 10px; line-height: 1.25; word-break: break-word; }
+.s3m-dl {
+  position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
+  border: 0; border-radius: 6px; cursor: pointer; padding: 0;
+  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+}
+.s3m:hover .s3m-dl { opacity: 1; }
+.s3m-dl svg { width: 12px; height: 12px; margin: 0 auto; display: block; }
+
+/* Prompt-implied badge suggestions — offered, never auto-attached (HR14). */
+.badge-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.badge-suggestions:empty { display: none; }
+.bsug-label { font-size: 11.5px; color: var(--muted); margin-right: 2px; }
+.bsug {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px 4px 5px; border-radius: 999px;
+  border: 1px dashed rgba(196,181,253,.5); background: transparent;
+  color: inherit; font-size: 11.5px; cursor: pointer;
+}
+.bsug:hover { border-style: solid; border-color: var(--purple, #7c3aed); background: rgba(124,58,237,.08); }
+.bsug img { width: 18px; height: 18px; object-fit: contain; }
+.bsug em { font-style: normal; opacity: .6; }
+
+/* Library search */
+.s3lib-search {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  padding: 0 12px; height: 40px; border-radius: 10px;
+  border: 1px solid var(--border-s, #2a2a35);
+}
+.s3lib-search:focus-within { border-color: var(--purple, #7c3aed); }
+.s3lib-search svg { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
+.s3lib-search input {
+  flex: 1; min-width: 0; border: 0; background: transparent; color: inherit;
+  font: inherit; font-size: 13px; outline: none;
+}
+.s3lib-empty { font-size: 12px; color: var(--muted); padding: 6px 2px; }
+
+/* Library picker grid */
+.s3lib-group { margin-bottom: 18px; }
+.s3lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.s3lib-item {
+  border: 1px solid var(--border-s, #2a2a35); border-radius: 10px; padding: 6px;
+  background: transparent; cursor: pointer; text-align: center; color: inherit;
+}
+.s3lib-item:hover { border-color: var(--purple, #7c3aed); }
+.s3lib-item.is-on { border-color: var(--purple, #7c3aed); box-shadow: 0 0 0 1px var(--purple, #7c3aed) inset; }
+.s3lib-item img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.s3lib-item span { display: block; margin-top: 4px; font-size: 10.5px; line-height: 1.25; word-break: break-word; }
+
+/* Style 03 panel: per-field note under a control (derived values, missing assets). */
+.s3-hint { margin-top: 6px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+
+/* Icongen reuses the Imagen studio shell (it carries .imagen-mode too), so
+   only the mode-specific rows need switching here. */
+#iconSettingsRow { display: none !important; }
+body.icon-mode #iconSettingsRow { display: grid !important; }
+body.icon-mode #resRatioRow { display: none !important; }
+
 /* Shared in-prompt config panel chrome (Imagen settings + Vehicle make/model) */
 body.studio-ui .prompt-wrap .vehicle-car-panel {
   display: none;
@@ -2472,6 +2596,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H4a1 1 0 0 1-1-1v-2.5a2 2 0 0 1 .4-1.2l1.7-2.3A3 3 0 0 1 7.5 9h9a3 3 0 0 1 2.4 1.2l1.7 2.3a2 2 0 0 1 .4 1.2V16a1 1 0 0 1-1 1h-1"/><path d="M9 17h6M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
         Vehiclegen
       </a>
+      <a class="nav-item" href="#" data-view="icon" onclick="navigateTo('icon');return false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="3.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14 21 21h-7z"/></svg>
+        Icongen
+      </a>
       <a class="nav-item" href="#" data-view="history" onclick="navigateTo('history');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
         History
@@ -2597,6 +2725,31 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
             </div>
           </div>
 
+          <div class="vehicle-select-row imagen-select-row" id="iconSettingsRow">
+            <div class="form-group">
+              <label class="form-label">Model</label>
+              <div class="sel-wrap has-icon">
+                <svg class="sel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <select id="iconModelSelect" onchange="syncIconConfigMeta()">
+                  <option value="gpt-image-2-5" selected>ChatGPT — GPT Image 2.5</option>
+                </select>
+                <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Number of Icons</label>
+              <div class="sel-wrap">
+                <select id="iconNumSelect" onchange="syncIconConfigMeta()">
+                  <option value="1" selected>1 icon</option>
+                  <option value="2">2 icons</option>
+                  <option value="3">3 icons</option>
+                  <option value="4">4 icons</option>
+                </select>
+                <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
+              </div>
+            </div>
+          </div>
+
           <div class="ref-row">
             <div class="ref-row-head">
               <span>References</span>
@@ -2606,6 +2759,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
               <button type="button" class="ref-pill" id="refCharacterBtn" onclick="openCharacterLibrary()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
                 <span>Character</span>
+              </button>
+              <button type="button" class="ref-pill" id="refLibraryBtn" onclick="openStyle03Library()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
+                <span>Style 03 Library</span>
               </button>
               <button type="button" class="ref-pill" id="refAddBtn" onclick="openReferencePicker('custom')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2618,9 +2775,16 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
               <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" hidden onchange="onRefFileSelected(event)">
             </div>
             <div class="ref-chips" id="refChips"></div>
+            <!-- Only meaningful for an outside image: turns "loose inspiration"
+                 into the rulebook's REFERENCE RECREATION PRINCIPLE. -->
+            <label class="recreate-row" id="recreateRow" hidden>
+              <input type="checkbox" id="recreateToggle" onchange="onRecreateToggle()">
+              <span>Recreate this reference in Style 03 — keep the concept and composition, rebuild the styling</span>
+            </label>
+
           </div>
 
-          <button class="btn-adv" id="imagenAdvBtn" onclick="openAdv()">
+          <button class="btn-adv" id="imagenAdvBtn" onclick="openGenAdv()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07"/></svg>
             <span style="flex:1;text-align:left">Advanced Settings</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"/></svg>
@@ -2745,6 +2909,15 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
              Generation Settings / References / Advanced Settings above always
              stay static. Keeps this contained within .prompt-wrap's rounded
              border instead of visually overflowing past it on short screens. -->
+        <!-- Live matches from the Style 03 library + approved icons, searched as
+             you type. Reuse should be the easiest path, not an extra step. -->
+        <div class="s3match" id="s3Match" hidden>
+          <div class="s3match-head">
+            <span id="s3MatchTitle">In the library</span>
+            <button type="button" class="s3match-browse" onclick="openStyle03Library()">Browse all</button>
+          </div>
+          <div class="s3match-row" id="s3MatchRow"></div>
+        </div>
         <div class="prompt-scroll-area">
         <!-- Prompt / Enhanced Prompt tab toggle -->
         <div class="prompt-tab-toggle" role="tablist" aria-label="Prompt view">
@@ -3443,6 +3616,80 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   </div>
 </div>
 
+<!-- STYLE 03 ADVANCED SETTINGS (Icongen) — body rendered from
+     style03_icon_settings.json so the JSON stays the single source of truth. -->
+<div class="adv-overlay" id="style03Overlay" onclick="if(event.target===this)closeStyle03Adv()">
+  <div class="adv-modal">
+    <div class="adv-modal-head">
+      <div class="adv-modal-title">Style 03 Settings</div>
+      <button class="btn-close" onclick="closeStyle03Adv()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="style03Body"></div>
+    <button class="adv-save" onclick="closeStyle03Adv()">Save Settings</button>
+  </div>
+</div>
+
+<!-- STYLE 03 LIBRARY PICKER — attaches approved assets as reference images
+     (HARD RULES 14 and 21) straight from Supabase, no file dialog involved. -->
+<div class="adv-overlay" id="style03LibOverlay" onclick="if(event.target===this)closeStyle03Library()">
+  <div class="adv-modal">
+    <div class="adv-modal-head">
+      <div class="adv-modal-title">Style 03 Library</div>
+      <button class="btn-close" onclick="closeStyle03Library()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="s3lib-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="s3libSearch" placeholder="Search the library…" autocomplete="off" spellcheck="false"
+             oninput="onStyle03LibSearch(this.value)">
+    </div>
+    <div id="style03LibBody"></div>
+    <button class="adv-save" onclick="closeStyle03Library()">Done</button>
+  </div>
+</div>
+
+<!-- DOWNLOAD SIZE PICKER — same visual, resized and optimised to the chosen box. -->
+<div class="adv-overlay" id="downloadOverlay" onclick="if(event.target===this)closeDownloadDialog()">
+  <div class="adv-modal dl-modal">
+    <div class="adv-modal-head">
+      <div class="adv-modal-title">Download</div>
+      <button class="btn-close" onclick="closeDownloadDialog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="adv-section">
+      <div class="adv-sec-title">Size</div>
+      <div class="dl-sizes" id="dlSizes"></div>
+      <div class="s3-hint" id="dlHint">Transparent PNG. Same visual — resized and optimised.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ITERATE — HARD RULE 22 / Minimal-Change Principle. The source icon goes in
+     as the reference, and only the named attribute is allowed to move. -->
+<div class="adv-overlay" id="iterateOverlay" onclick="if(event.target===this)closeIterateDialog()">
+  <div class="adv-modal dl-modal">
+    <div class="adv-modal-head">
+      <div class="adv-modal-title">Change one thing</div>
+      <button class="btn-close" onclick="closeIterateDialog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="adv-section">
+      <div class="it-preview"><img id="iterateThumb" alt=""></div>
+      <div class="adv-sec-title">What should change?</div>
+      <div class="it-chips" id="iterateChips"></div>
+      <textarea id="iterateText" class="it-text" rows="2"
+        placeholder="e.g. make the purple rim softer"></textarea>
+      <div class="s3-hint">Everything else stays locked — geometry, camera, composition, colours, materials and detail.</div>
+    </div>
+    <button class="adv-save" id="iterateGoBtn" onclick="runIteration()">Generate change</button>
+  </div>
+</div>
+
 <!-- FEEDBACK MODAL -->
 <div class="adv-overlay" id="feedbackOverlay" onclick="if(event.target===this)closeFeedbackModal()">
   <div class="adv-modal">
@@ -3487,7 +3734,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 
 <script>
 // ─── NAVIGATION ───────────────────────────────────────────────────────────────
-const VIEWS = ['generate', 'vehicle', 'history', 'collections', 'favourites', 'tokens', 'admin'];
+const VIEWS = ['generate', 'vehicle', 'icon', 'history', 'collections', 'favourites', 'tokens', 'admin'];
 const GEN_MODES = {
   generate: {
     title: 'Imagen',
@@ -3498,6 +3745,11 @@ const GEN_MODES = {
     title: 'Vehiclegen',
     sub: 'Pick a car, tune the frame, generate a studio cutout',
     placeholder: 'Select make, model, color, and year to build the prompt…',
+  },
+  icon: {
+    title: 'Icongen',
+    sub: 'Generate brand-consistent icons from a short description',
+    placeholder: 'Describe the icon you want — e.g. "car crash with a shield"…',
   },
 };
 
@@ -3547,9 +3799,17 @@ const VEHICLE_BACKGROUNDS = {
   },
 };
 const MAGNIFIC_PROMPT_MAX = 3000;
+// gpt-image-1 allows far more. A full Style 03 prompt runs ~4000 chars, so
+// clamping it to Magnific's 3000 would silently cut the shadow, background and
+// negative clauses off the end — all of them HARD RULES.
+const OPENAI_PROMPT_MAX = 32000;
+function promptMaxFor(model) {
+  return model && (model.openai || model.gptImage) ? OPENAI_PROMPT_MAX : MAGNIFIC_PROMPT_MAX;
+}
 let vehicleCatalog = null; // { makes: [{ name, models: [{ name, colors: [] }] }] }
 let vehicleCatalogLoading = null;
 let genMode = 'generate';
+function isIconMode() { return genMode === 'icon'; }
 const VEHICLE_ASPECTS = {
   '16:9': { label: '16:9', ratioKey: 'widescreen_16_9', aspectColon: '16:9' },
   '4:3':  { label: '4:3',  ratioKey: 'classic_4_3',     aspectColon: '4:3' },
@@ -3767,12 +4027,20 @@ function getVehicleGallerySourceItems() {
 }
 
 function isImagenGalleryMode() {
-  return genMode === 'generate';
+  // Icongen reuses Imagen's gallery chrome and filters (prompt/model/ratio),
+  // only the source items differ — see getImagenGallerySourceItems().
+  return genMode === 'generate' || genMode === 'icon';
+}
+
+function isIconHistoryItem(item) {
+  return !!item && item.kind === 'icon';
 }
 
 function getImagenGallerySourceItems() {
+  const wantIcons = isIconMode();
   return storeGet('history').filter(item =>
     !isVehicleHistoryItem(item)
+    && isIconHistoryItem(item) === wantIcons
     && hasLoadableVehicleImage(item)
     && !isGalleryVariantItem(item)
   );
@@ -3830,6 +4098,55 @@ function snapshotImagenPendingMeta() {
   };
 }
 
+function iconSettings() {
+  const modelOpt = document.getElementById('iconModelSelect')?.selectedOptions?.[0];
+  // Every Icongen generation renders at high quality — output size/format is a
+  // download-time choice, not a generation-time one.
+  const quality = 'high';
+  // HARD RULE 10 — production icons always ship on genuine transparent alpha.
+  const background = 'transparent';
+  const subjectClass = currentSubjectClass();
+  const subjectOpt = STYLE03
+    ? style03Opt(STYLE03.controls.subject_class, subjectClass)
+    : {};
+  return {
+    modelId: document.getElementById('iconModelSelect')?.value || 'gpt-image-2-5',
+    modelLabel: (modelOpt && modelOpt.textContent.trim()) || 'Model',
+    subjectClass,
+    subjectLabel: subjectOpt.label || 'Generic object',
+    num: parseInt(document.getElementById('iconNumSelect')?.value || '1', 10) || 1,
+    quality,
+    background,
+    // gpt-image-1 renders squares at 1024x1024 only — there is no other
+    // square size, so this is fixed rather than a user choice.
+    size: '1024',
+    res: '1K',
+    ratioKey: 'square_1_1',
+    ratioLabel: '1:1',
+  };
+}
+
+function syncIconConfigMeta() {
+  const meta = document.getElementById('imagenConfigMeta');
+  if (!meta) return;
+  const cfg = iconSettings();
+  const rim = STYLE03 ? `rim ${style03RimSide()}` : '';
+  meta.textContent = [`${cfg.num} icon${cfg.num === 1 ? '' : 's'}`, cfg.subjectLabel, rim, cfg.background]
+    .filter(Boolean).join(' · ');
+}
+
+function snapshotIconPendingMeta() {
+  const cfg = iconSettings();
+  const scene = (document.getElementById('sceneInput')?.value || '').trim();
+  const enh = (document.getElementById('enhancedBody')?.textContent || '').trim();
+  const promptBit = (enh || scene || 'Generating…');
+  return {
+    title: promptBit.length > 56 ? promptBit.slice(0, 53) + '…' : promptBit,
+    line: [cfg.modelLabel, cfg.subjectLabel, cfg.num ? `${cfg.num}×` : ''].filter(Boolean).join(' · '),
+    aspect: cfg.ratioLabel,
+  };
+}
+
 function syncImagenConfigMeta() {
   const meta = document.getElementById('imagenConfigMeta');
   if (!meta) return;
@@ -3847,10 +4164,10 @@ function syncStudioGalleryChrome() {
   const title = document.getElementById('vgGalleryTitle');
   const search = document.getElementById('vgSearch');
   const imagen = isImagenGalleryMode();
-  if (title) title.textContent = imagen ? 'Image Gallery' : 'Vehicle Gallery';
+  if (title) title.textContent = isIconMode() ? 'Icon Gallery' : imagen ? 'Image Gallery' : 'Vehicle Gallery';
   if (search) {
     search.placeholder = imagen
-      ? 'Search prompt, model, ratio…'
+      ? (isIconMode() ? 'Search prompt, model, style…' : 'Search prompt, model, ratio…')
       : 'Search make, model, year, color…';
   }
 }
@@ -4152,7 +4469,7 @@ function buildVehicleGalleryCard(item) {
   dl.onclick = async (e) => {
     e.stopPropagation();
     try {
-      await downloadHistoryItem(item);
+      await startDownload(item);
     } catch (err) {
       alert('Download failed: ' + (err.message || err));
     }
@@ -4262,8 +4579,46 @@ function buildImagenGridCard(item) {
   dl.className = 'gen-icon-btn';
   dl.title = 'Download';
   dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
-  dl.onclick = async () => { try { await downloadHistoryItem(item); } catch (err) { alert('Download failed: ' + (err.message || err)); } };
+  dl.onclick = async () => { try { await startDownload(item); } catch (err) { alert('Download failed: ' + (err.message || err)); } };
   overlay.appendChild(dl);
+
+  if (item.kind === 'icon') {
+    const it = document.createElement('button');
+    it.className = 'gen-icon-btn';
+    it.title = 'Change one thing (keeps everything else)';
+    it.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    it.onclick = () => openIterateDialog(item);
+    overlay.appendChild(it);
+  }
+
+  // Approving promotes an icon into the reusable Style 03 library. Admin-only
+  // here and on the server; icons only, since that is what the library holds.
+  if (item.kind === 'icon' && currentPermission === 'Admin') {
+    const ap = document.createElement('button');
+    const setApLook = () => {
+      ap.className = `gen-icon-btn${item.approved ? ' on' : ''}`;
+      ap.title = item.approved
+        ? `Approved${item.approvedBy ? ' by ' + item.approvedBy : ''} — click to un-approve`
+        : 'Approve for the Style 03 library';
+      ap.innerHTML = item.approved
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5 11 15l4.5-5"/></svg>';
+    };
+    setApLook();
+    ap.onclick = async () => {
+      const next = !item.approved;
+      ap.disabled = true;
+      try {
+        await setHistoryApproved(item, next);
+        setApLook();
+      } catch (err) {
+        alert('Could not update approval: ' + (err.message || err));
+      } finally {
+        ap.disabled = false;
+      }
+    };
+    overlay.appendChild(ap);
+  }
 
   const coll = document.createElement('button');
   const isInCollection = inStore('collections', item.id);
@@ -4379,7 +4734,8 @@ function renderVehicleGallery() {
   // Only show pending placeholders started in the mode currently being viewed —
   // an in-flight Imagen generation should never surface in the Vehiclegen gallery
   // (or vice versa) if the user switches tabs while it's still running.
-  const modePendingGens = vehiclePendingGens.filter(p => (p.kind === 'vehicle') === !imagen);
+  const activeKind = genMode === 'vehicle' ? 'vehicle' : isIconMode() ? 'icon' : 'generate';
+  const modePendingGens = vehiclePendingGens.filter(p => p.kind === activeKind);
   const items = filteredVehicleGalleryItems();
   grid.innerHTML = '';
   grid.classList.toggle('is-folders', !imagen && vehicleGalleryMode === 'collections' && !vehicleCollectionOpenMake);
@@ -4507,7 +4863,7 @@ function startVehicleGalleryPending(meta) {
   // Tag with the mode it was started in so Imagen's in-flight placeholders never
   // leak into the Vehiclegen gallery (and vice versa) if the user switches tabs
   // mid-generation.
-  vehiclePendingGens.unshift({ id, meta: { ...meta }, startedAt: Date.now(), kind: genMode === 'vehicle' ? 'vehicle' : 'generate' });
+  vehiclePendingGens.unshift({ id, meta: { ...meta }, startedAt: Date.now(), kind: genMode === 'vehicle' ? 'vehicle' : isIconMode() ? 'icon' : 'generate' });
   renderVehicleGallery();
   return id;
 }
@@ -4757,6 +5113,11 @@ function charPhotoUrl(character) {
 }
 
 let imagenReferences = { style: null, character: null, custom: null, generated: null };
+// Style 03 library picks — unlike the four fixed slots above this is a list,
+// since a brief routinely needs a canonical subject AND one or more badges.
+// GPT Image accepts up to 16 reference images in one request.
+let style03LibraryRefs = [];
+const STYLE03_REF_MAX = 16;
 let generatedRefTab = 'mine'; // 'mine' | 'all' — which History pool the picker browses
 let refPickingKind = null; // 'style' | 'custom' — which slot the hidden file input targets
 let characterTab = 'all';
@@ -4806,9 +5167,12 @@ function clearReference(kind) {
 }
 
 function renderRefUI() {
-  const count = ['style', 'character', 'custom', 'generated'].filter(k => imagenReferences[k]).length;
+  const count = ['style', 'character', 'custom', 'generated'].filter(k => imagenReferences[k]).length
+    + style03LibraryRefs.length;
   const countEl = document.getElementById('refCount');
-  if (countEl) countEl.textContent = `${count}/16`;
+  if (countEl) countEl.textContent = `${count}/${STYLE03_REF_MAX}`;
+  const libBtn = document.getElementById('refLibraryBtn');
+  if (libBtn) libBtn.classList.toggle('has-ref', style03LibraryRefs.length > 0);
 
   const styleBtn = document.getElementById('refStyleBtn');
   const charBtn = document.getElementById('refCharacterBtn');
@@ -4829,6 +5193,28 @@ function renderRefUI() {
   }
   if (imagenReferences.custom) chips.appendChild(buildRefChip('custom', imagenReferences.custom.label, imagenReferences.custom.dataUri));
   if (imagenReferences.generated) chips.appendChild(buildRefChip('generated', imagenReferences.generated.label, imagenReferences.generated.src));
+  style03LibraryRefs.forEach(r => chips.appendChild(buildStyle03RefChip(r)));
+  try { syncRecreateRow(); } catch (e) { /* ignore */ }
+}
+
+function buildStyle03RefChip(ref) {
+  const chip = document.createElement('div');
+  chip.className = 'ref-chip';
+  const img = document.createElement('img');
+  img.src = ref.url;
+  chip.appendChild(img);
+  const label = document.createElement('span');
+  label.textContent = ref.label.length > 22 ? ref.label.slice(0, 20) + '…' : ref.label;
+  chip.appendChild(label);
+  // Same class as buildRefChip's clear button so it picks up the existing styling.
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'ref-chip-clear';
+  clear.textContent = '×';
+  clear.title = 'Remove reference';
+  clear.onclick = () => toggleStyle03Ref(ref.url, ref.label, ref.group);
+  chip.appendChild(clear);
+  return chip;
 }
 
 function buildRefChip(kind, label, thumbSrc, character) {
@@ -5101,6 +5487,11 @@ async function getImagenReferenceImages() {
   if (imagenReferences.custom) {
     refs.push({ image: imagenReferences.custom.dataUri, mime_type: imagenReferences.custom.mime, text: 'ADDITIONAL REFERENCE: use this photo as guidance for the requested scene.' });
   }
+  // Style 03 library picks travel as public Supabase URLs — no base64 payload,
+  // so a canonical subject plus several badges stays well inside the size cap.
+  style03LibraryRefs.forEach(r => {
+    refs.push({ image: r.url, mime_type: 'image/png', text: style03RefNote(r.group) });
+  });
   if (imagenReferences.generated) {
     try {
       const genRef = await getGeneratedReferenceImage(imagenReferences.generated);
@@ -5145,10 +5536,10 @@ async function getVehicleModelReferenceImages() {
   }];
 }
 
-function clampPromptForApi(text) {
+function clampPromptForApi(text, max = MAGNIFIC_PROMPT_MAX) {
   const s = (text || '').trim();
-  if (s.length <= MAGNIFIC_PROMPT_MAX) return s;
-  return s.slice(0, MAGNIFIC_PROMPT_MAX).trim();
+  if (s.length <= max) return s;
+  return s.slice(0, max).trim();
 }
 
 function fillSelect(selectEl, placeholder, options, selected) {
@@ -5725,6 +6116,10 @@ function applyVehicleLocks(enabled) {
 }
 
 let imagenPromptBackup = null;
+// Icongen shares the prompt textarea with Imagen, so each prompt-driven mode
+// keeps its own backup — switching tabs must not leak one mode's text into
+// the other. (Vehiclegen rebuilds its prompt from the car selectors instead.)
+const PROMPT_BACKUPS = { generate: null, icon: null };
 function applyGenMode(mode) {
   const prevMode = genMode;
   const sceneElPrev = document.getElementById('sceneInput');
@@ -5732,12 +6127,14 @@ function applyGenMode(mode) {
   // Imagen and Vehiclegen share the same prompt textarea/enhanced box — save
   // Imagen's own prompt before leaving it, so switching tabs doesn't leak one
   // mode's text into the other.
-  if (prevMode === 'generate' && mode !== 'generate' && sceneElPrev) {
-    imagenPromptBackup = {
+  if ((prevMode === 'generate' || prevMode === 'icon') && mode !== prevMode && sceneElPrev) {
+    const backup = {
       scene: sceneElPrev.value,
       enhanced: enhancedElPrev ? enhancedElPrev.textContent : '',
       userEdited: enhancedUserEdited,
     };
+    PROMPT_BACKUPS[prevMode] = backup;
+    if (prevMode === 'generate') imagenPromptBackup = backup;
   }
   genMode = mode;
   const cfg = GEN_MODES[mode] || GEN_MODES.generate;
@@ -5748,8 +6145,12 @@ function applyGenMode(mode) {
   const imagenPanel = document.getElementById('imagenConfigPanel');
   // Shared Vehiclegen studio shell for Imagen + Vehiclegen
   document.body.classList.add('studio-ui');
-  document.body.classList.toggle('imagen-mode', mode === 'generate');
+  // Icongen deliberately carries .imagen-mode as well — it reuses the whole
+  // Imagen studio shell (prompt box, enhance row, references, advanced), and
+  // .icon-mode only swaps in the icon-specific settings row on top of it.
+  document.body.classList.toggle('imagen-mode', mode === 'generate' || mode === 'icon');
   document.body.classList.toggle('vehicle-mode', mode === 'vehicle');
+  document.body.classList.toggle('icon-mode', mode === 'icon');
   if (titleEl) titleEl.textContent = cfg.title;
   if (subEl) subEl.textContent = cfg.sub;
   if (sceneEl) {
@@ -5762,31 +6163,40 @@ function applyGenMode(mode) {
     sceneEl.classList.toggle('prompt-locked', mode === 'vehicle');
   }
   if (panel) panel.classList.toggle('visible', mode === 'vehicle');
-  if (imagenPanel) imagenPanel.classList.toggle('visible', mode === 'generate');
+  if (imagenPanel) imagenPanel.classList.toggle('visible', mode === 'generate' || mode === 'icon');
   renderVehicleModelRefUI();
   applyVehicleLocks(mode === 'vehicle');
-  if (mode === 'generate') {
-    syncImagenConfigMeta();
-    if (prevMode !== 'generate') {
-      // Restore Imagen's own prompt/enhanced text instead of leaving whatever
-      // Vehiclegen last wrote into the shared textarea.
+  if (mode === 'generate' || mode === 'icon') {
+    if (mode === 'icon') { loadStyle03(); loadStyle03Manifest(); syncIconConfigMeta(); } else syncImagenConfigMeta();
+    // The reference pills' enabled state depends on the active mode's model,
+    // so re-evaluate it whenever the mode changes, not just on model change.
+    try { onModelChange(); } catch (e) { console.warn(e); }
+    if (prevMode !== mode) {
+      // Restore this mode's own prompt/enhanced text instead of leaving
+      // whatever the previous mode last wrote into the shared textarea.
       const enhancedEl = document.getElementById('enhancedBody');
-      if (sceneEl) sceneEl.value = imagenPromptBackup ? imagenPromptBackup.scene : '';
-      if (enhancedEl) enhancedEl.textContent = imagenPromptBackup ? imagenPromptBackup.enhanced : '';
-      enhancedUserEdited = imagenPromptBackup ? imagenPromptBackup.userEdited : false;
+      const backup = PROMPT_BACKUPS[mode];
+      if (sceneEl) sceneEl.value = backup ? backup.scene : '';
+      if (enhancedEl) enhancedEl.textContent = backup ? backup.enhanced : '';
+      enhancedUserEdited = backup ? backup.userEdited : false;
       setPromptTab('prompt');
       onSceneInput();
     }
   }
   const genLabel = document.getElementById('genBtnLabel');
   if (genLabel && !isGenerating) {
-    genLabel.textContent = 'Generate Image';
+    genLabel.textContent = mode === 'icon' ? 'Generate Icon' : 'Generate Image';
   }
   // Both modes share the vehicle gallery panel (classic results stay unused)
   const classicResults = document.getElementById('resultsSectionClassic');
   const vehicleGallery = document.getElementById('vehicleGallerySection');
   if (classicResults) classicResults.hidden = true;
   if (vehicleGallery) vehicleGallery.hidden = false;
+  // Library picks belong to Icongen only — drop them when leaving it.
+  if (mode !== 'icon' && style03LibraryRefs.length) {
+    style03LibraryRefs = [];
+    renderRefUI();
+  }
   // Drop in-flight placeholders when switching modes so cards don't leak across
   if (!isGenerating) vehiclePendingGens = [];
   syncStudioGalleryChrome();
@@ -5817,14 +6227,14 @@ function clearVehicleGalleryFilters() {
 
 function navigateTo(view) {
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
-  const showGenerate = view === 'generate' || view === 'vehicle';
+  const showGenerate = view === 'generate' || view === 'vehicle' || view === 'icon';
   VIEWS.forEach(v => {
     const el = document.getElementById('view-' + v);
     if (!el) return;
     if (v === 'generate') {
       el.style.display = showGenerate ? 'contents' : 'none';
-    } else if (v === 'vehicle') {
-      // Vehicle reuses the generate view; no separate panel.
+    } else if (v === 'vehicle' || v === 'icon') {
+      // Vehicle and Icon reuse the generate view; no separate panel.
       el.style.display = 'none';
     } else {
       el.style.display = v === view ? 'flex' : 'none';
@@ -5836,7 +6246,7 @@ function navigateTo(view) {
   if (showGenerate) {
     applyGenMode(view);
   } else {
-    document.body.classList.remove('studio-ui', 'imagen-mode', 'vehicle-mode');
+    document.body.classList.remove('studio-ui', 'imagen-mode', 'vehicle-mode', 'icon-mode');
   }
   if (view === 'admin') loadAdminData();
   else if (view === 'tokens') loadApiTokens();
@@ -5891,9 +6301,11 @@ function mapServerHistoryItem(row) {
     modelId: row.modelId || '',
     ratio: row.ratio || '',
     res: row.res || '',
-    kind: row.vehicle ? 'vehicle' : 'generate',
+    kind: row.vehicle ? 'vehicle' : row.kind === 'icon' ? 'icon' : 'generate',
     vehicle: row.vehicle || null,
     product: row.product || 'general',
+    approved: !!row.approved,
+    approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
     ts: row.ts,
     email: row.email || '',
@@ -7315,7 +7727,7 @@ async function lbDownload() {
   if (btn) btn.disabled = true;
   if (label) label.textContent = 'Downloading…';
   try {
-    await downloadHistoryItem(lbItem, { format: getSelectedLbDownloadFormat() });
+    await startDownload(lbItem, { format: getSelectedLbDownloadFormat() });
   } catch (e) {
     alert('Download failed: ' + (e.message || e));
   } finally {
@@ -7565,7 +7977,7 @@ async function doRegenerate(item) {
 function refreshOpenView() {
   const active = document.querySelector('.nav-item.active');
   const v = active ? active.dataset.view : 'generate';
-  if (v === 'generate' || v === 'vehicle') renderVehicleGallery();
+  if (v === 'generate' || v === 'vehicle' || v === 'icon') renderVehicleGallery();
   else renderGallery(v);
 }
 
@@ -8312,11 +8724,22 @@ async function refreshDailyUsage() {
 // ─── MODEL CATALOGUE ─────────────────────────────────────────────────────────
 const MODELS = {
   // Google Nano Banana 2 via Magnific (async, colon aspect ratios; supports reference_images)
-  'nano-banana': { provider: 'magnific', path: '/v1/ai/text-to-image/nano-banana-pro-flash', async: true, supportsRes: true, supportsSubModel: false, colRatio: true },
+  'nano-banana': { provider: 'magnific', path: '/v1/ai/text-to-image/nano-banana-pro-flash', async: true, supportsRes: true, supportsSubModel: false, colRatio: true, supportsRefs: true },
   // Flux 2 Pro via Magnific (async; takes fixed width/height, not aspect_ratio —
   // the ratio/resolution controls are ignored server-side)
-  'flux-2-pro':  { provider: 'magnific', path: '/v1/ai/text-to-image/flux-2-pro', async: true, supportsRes: false, supportsSubModel: false, colRatio: false },
+  'flux-2-pro':  { provider: 'magnific', path: '/v1/ai/text-to-image/flux-2-pro', async: true, supportsRes: false, supportsSubModel: false, colRatio: false, supportsRefs: false },
+  // GPT Image 2.5 through Magnific — same model family as ChatGPT's image
+  // generation, but on the Magnific key the rest of the app already uses, so
+  // no second provider credential. Supports background:'transparent' (HARD
+  // RULE 10), 32k-char prompts, and underscore aspect keys directly.
+  'gpt-image-2-5': { provider: 'magnific', path: '/v1/ai/text-to-image/gpt-image-2-5', editPath: '/v1/ai/text-to-image/gpt-image-2-5-edit', supportsRefs: true, async: true, gptImage: true, supportsRes: true, supportsSubModel: false, colRatio: false },
+  // Same model direct from OpenAI. Kept as a fallback; needs OPENAI_API_KEY
+  // and cannot take reference images on this endpoint.
+  'gpt-image-1': { provider: 'openai', path: '/v1/images/generations', async: false, openai: true, supportsRes: false, supportsSubModel: false, colRatio: false, supportsRefs: false },
 };
+
+// gpt-image-1 accepts only these three sizes. Icons are always square.
+const OPENAI_SIZES = { square: '1024x1024', landscape: '1536x1024', portrait: '1024x1536' };
 
 // Nano Banana expects colon format; all other models use underscore format
 const RATIO_COLON = {
@@ -8459,6 +8882,651 @@ function syncMomentPill(moment) {
 }
 
 // ─── PROMPT BUILDER ───────────────────────────────────────────────────────────
+// ─── STYLE 03 ────────────────────────────────────────────────────────────────
+// The rulebook lives in style03_icon_settings.json, not in this file: invariants
+// (always emitted), derived values (computed, never set), and the controls that
+// genuinely vary. The panel below is rendered from that JSON, so adding a control
+// there adds it to the UI without touching this code.
+let STYLE03 = null;
+let style03State = {};
+let style03LoadPromise = null;
+
+function loadStyle03() {
+  if (style03LoadPromise) return style03LoadPromise;
+  style03LoadPromise = fetch('/style03_icon_settings.json')
+    .then(r => { if (!r.ok) throw new Error('style03_icon_settings.json ' + r.status); return r.json(); })
+    .then(data => {
+      STYLE03 = data;
+      initStyle03Defaults();
+      // The two files load independently, so whichever lands second does the
+      // merge — otherwise the canonical options silently stay empty.
+      syncCanonicalOptionsFromManifest();
+      renderStyle03Panel();
+      syncIconConfigMeta();
+      return data;
+    })
+    .catch(e => { console.warn('Style 03 settings failed to load', e); style03LoadPromise = null; });
+  return style03LoadPromise;
+}
+
+function initStyle03Defaults() {
+  const c = STYLE03.controls, b = c.semantic_badge.fields;
+  style03State = {
+    canonical_subject: c.canonical_subject.default,
+    visual_angle:      c.visual_angle.default,
+    rim_intensity:     c.rim_intensity.default,
+    badge_size:        b.size_ratio.default,
+    partial_section:   c.partial_section.default,
+    human_treatment:   c.human_treatment.default,
+  };
+}
+
+/**
+ * HARD RULE 03 — medical, anatomical and diagrammatic subjects are allowed to
+ * break the front 3/4 rule when conceptual clarity demands it. Derived from the
+ * subject class rather than asked, so nobody has to know the exception exists.
+ */
+function style03UsesConceptualCamera(scene) {
+  if (!STYLE03) return false;
+  const classes = STYLE03.controls.camera.conceptual_subject_classes || [];
+  return classes.includes(inferSubjectClass(scene));
+}
+
+/** HARD RULE 05 — rim side is always the opposite of the visual angle. */
+function style03RimSide() {
+  if (!STYLE03) return 'left';
+  return STYLE03.derived.rim_side.map[style03State.visual_angle] || 'left';
+}
+
+function style03Opt(control, value) {
+  return (control && control.options || []).find(o => o.value === value) || {};
+}
+
+function onStyle03Change(key, value) {
+  style03State[key] = value;
+  // A canonical subject is only a real identity lock if its image is actually
+  // sent (HR21). Attach it, and drop whichever one it replaces.
+  if (key === 'canonical_subject') syncCanonicalReference(value);
+  // Both rim side and subject class are derived, so the panel and meta line
+  // have to re-read after facing or canonical subject changes.
+  if (key === 'visual_angle' || key === 'canonical_subject') renderStyle03Panel();
+  syncIconConfigMeta();
+  updatePrompt();
+}
+
+function style03Select(key, control, label, opts = {}) {
+  const disabled = opts.disabled ? ' disabled' : '';
+  const options = (control.options || []).map(o =>
+    `<option value="${o.value}"${o.value === style03State[key] ? ' selected' : ''}>${o.label}</option>`
+  ).join('');
+  const hint = opts.hint ? `<div class="s3-hint">${opts.hint}</div>` : '';
+  return `<div class="adv-field">
+    <label class="adv-label">${label}</label>
+    <select class="adv-select"${disabled} onchange="onStyle03Change('${key}', this.value)">${options}</select>
+    ${hint}
+  </div>`;
+}
+
+function renderStyle03Panel() {
+  const host = document.getElementById('style03Body');
+  if (!host || !STYLE03) return;
+  const c = STYLE03.controls, b = c.semantic_badge.fields;
+  const canonical = style03Opt(c.canonical_subject, style03State.canonical_subject);
+
+  // Both asset-bound controls need an uploaded reference to actually be
+  // honoured (HARD RULES 14 and 21). Say so rather than implying compliance.
+  const assetWarn = (canonical.status && !canonical.asset)
+    ? 'No reference image uploaded yet — this is prompt text only, not a true identity lock.'
+    : '';
+
+  host.innerHTML = `
+    <div class="adv-section">
+      <div class="adv-sec-title">Subject</div>
+      <div class="adv-grid">
+        ${style03Select('canonical_subject', c.canonical_subject, 'Canonical subject', { hint: assetWarn })}
+        ${style03Select('human_treatment', c.human_treatment, 'Human treatment')}
+      </div>
+    </div>
+    <div class="adv-section">
+      <div class="adv-sec-title">Visual angle</div>
+      <div class="adv-grid">
+        ${style03Select('visual_angle', c.visual_angle, 'Visual angle', {
+          hint: `Purple rim light falls on the ${style03RimSide()} — set automatically from this.`
+            + (style03UsesConceptualCamera(document.getElementById('sceneInput')?.value || '')
+               ? ' Camera is conceptual for this subject, not front 3/4.' : ''),
+        })}
+        ${style03Select('rim_intensity', c.rim_intensity, 'Rim intensity')}
+      </div>
+    </div>
+    <div class="adv-section">
+      <div class="adv-sec-title">Semantic badge</div>
+      <div class="adv-grid">
+        ${style03Select('badge_size', c.semantic_badge.fields.size_ratio, 'Badge size', {
+          hint: style03BadgeRefs().length
+            ? `${style03BadgeRefs().length} badge(s) attached — first renders 3D, any others flat.`
+            : 'Attach badges in the Style 03 Library. 3D/flat and reflection follow the rules automatically.',
+        })}
+      </div>
+    </div>
+    <div class="adv-section">
+      <div class="adv-sec-title">Composition</div>
+      <div class="adv-grid">
+        ${style03Select('partial_section', c.partial_section, 'Framing', {
+          hint: style03State.partial_section === 'auto'
+            ? `Reading the prompt as: ${currentFraming() === 'on' ? 'cropped view' : 'complete object'}.`
+            : '',
+        })}
+      </div>
+    </div>`;
+}
+
+let STYLE03_MANIFEST = null;
+
+/**
+ * Rebuild the canonical-subject options from the uploaded manifest, merged with
+ * the per-asset metadata in style03_icon_settings.json. Upload an asset and it
+ * shows up here — no hardcoded list to fall out of step.
+ */
+function syncCanonicalOptionsFromManifest() {
+  if (!STYLE03 || !STYLE03_MANIFEST) return;
+  const meta = STYLE03.canonical_meta || {};
+  const control = STYLE03.controls.canonical_subject;
+  const fixed = control.options.filter(o => o.value === 'auto' || o.value === 'none');
+  const assets = Object.entries(STYLE03_MANIFEST.core || {}).map(([name, v]) => {
+    const m = meta[name] || {};
+    return {
+      value: name,
+      label: m.label || style03LibLabel(name),
+      status: 'CANONICAL',
+      asset: name,
+      url: v.ref || v.original || '',
+      lock: m.lock,
+      subject_class: m.subject_class,
+      framing: m.framing,
+      requires_keywords: m.requires_keywords,
+      suppressed_by: m.suppressed_by,
+    };
+  }).sort((a, b) => a.label.localeCompare(b.label));
+  control.options = fixed.concat(assets);
+}
+
+function loadStyle03Manifest() {
+  if (STYLE03_MANIFEST) return Promise.resolve(STYLE03_MANIFEST);
+  return fetch('/style03_asset_manifest.json')
+    .then(r => { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
+    .then(m => {
+      STYLE03_MANIFEST = m;
+      try { syncCanonicalOptionsFromManifest(); renderStyle03Panel(); renderStyle03Matches(); } catch (e) {}
+      return m;
+    })
+    .catch(e => { console.warn('Style 03 manifest failed to load', e); return null; });
+}
+
+function style03LibLabel(key) {
+  return key.replace(/^Canonical_|^Reference_/, '').replace(/_/g, ' ').trim();
+}
+
+function isStyle03RefPicked(url) {
+  return style03LibraryRefs.some(r => r.url === url);
+}
+
+function toggleStyle03Ref(url, label, group) {
+  const i = style03LibraryRefs.findIndex(r => r.url === url);
+  if (i >= 0) {
+    style03LibraryRefs.splice(i, 1);
+  } else {
+    const used = ['style', 'character', 'custom', 'generated'].filter(k => imagenReferences[k]).length;
+    if (used + style03LibraryRefs.length >= STYLE03_REF_MAX) {
+      alert(`You can attach at most ${STYLE03_REF_MAX} reference images.`);
+      return;
+    }
+    style03LibraryRefs.push({ url, label, group });
+  }
+  // Toggle just this tile rather than re-rendering the grid: a full re-render
+  // replaces every button mid-click and makes rapid picks get dropped (and
+  // reloads all 69 thumbnails).
+  const host = document.getElementById('style03LibBody');
+  if (host) {
+    const tile = [...host.querySelectorAll('.s3lib-item')].find(el => el.dataset.url === url);
+    if (tile) tile.classList.toggle('is-on', isStyle03RefPicked(url));
+  }
+  renderRefUI();
+  try { syncStyle03MatchSelection(); } catch (e) { /* ignore */ }
+}
+
+/** Keep exactly one canonical-subject reference attached, matching the choice. */
+function syncCanonicalReference(value) {
+  if (!STYLE03) return;
+  const opt = style03Opt(STYLE03.controls.canonical_subject, value);
+  const wanted = opt.url || '';
+  // Remove any core-group pick that is no longer the chosen subject.
+  for (let i = style03LibraryRefs.length - 1; i >= 0; i--) {
+    const r = style03LibraryRefs[i];
+    if (r.group === 'core' && r.url !== wanted) style03LibraryRefs.splice(i, 1);
+  }
+  if (wanted && !isStyle03RefPicked(wanted)) {
+    style03LibraryRefs.push({ url: wanted, label: opt.label, group: 'core' });
+  }
+  renderRefUI();
+}
+
+// ─── RECREATE FROM REFERENCE (HARD RULE 04) ───────────────────────────────────
+// Without this the model treats an attached image as loose inspiration. The
+// rulebook is explicit: REFERENCE IMAGE = WHAT, STYLE 03 = HOW.
+let recreateFromReference = false;
+
+/** True once an outside image is attached — library picks don't count. */
+function hasOutsideReference() {
+  return !!(imagenReferences.custom || imagenReferences.generated);
+}
+
+function onRecreateToggle() {
+  recreateFromReference = !!document.getElementById('recreateToggle')?.checked;
+  updatePrompt();
+}
+
+function syncRecreateRow() {
+  const row = document.getElementById('recreateRow');
+  if (!row) return;
+  const show = isIconMode() && hasOutsideReference();
+  row.hidden = !show;
+  if (!show && recreateFromReference) {
+    recreateFromReference = false;
+    const cb = document.getElementById('recreateToggle');
+    if (cb) cb.checked = false;
+  }
+}
+
+function style03RecreationFragment() {
+  return [
+    'RECREATION TASK: the attached reference defines WHAT to depict; Style 03 defines HOW to render it.',
+    'Preserve from the reference: the concept, the subject, the number of elements, any important pose, the spatial relationships between elements, the composition and the facing direction.',
+    'Rebuild in Style 03: geometry quality, realism level, materials, colours, lighting, detail, shadow, background and semantic hierarchy.',
+    'Do not redesign the concept and do not add or remove elements.',
+    'Camera: if the reference camera already follows Style 03 (front 3/4, approximately eye level, front and one side dominant), preserve its elevation, viewing direction, object rotation, visible planes and perspective exactly. If it does not, correct only the characteristics that conflict and preserve everything else.',
+  ].join(' ');
+}
+
+/** Semantic badges currently attached, in pick order (first = primary). */
+function style03BadgeRefs() {
+  return style03LibraryRefs.filter(r => r.group === 'semantic');
+}
+
+/**
+ * Badges the prompt implies. Offered, never auto-attached: HARD RULE 14 makes a
+ * confidently-wrong badge worse than none, so the user confirms.
+ */
+function style03BadgeSuggestions(scene) {
+  if (!STYLE03 || !STYLE03_MANIFEST) return [];
+  const text = String(scene || '').toLowerCase();
+  if (!text) return [];
+  // Whole-word matching: a plain substring test makes "renewal" match "new"
+  // and "premium" match "new premium", which produces confident nonsense.
+  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(text);
+  return (STYLE03.badge_suggestions || [])
+    .filter(sg => sg.keywords.some(hasWord))
+    .map(sg => {
+      const entry = STYLE03_MANIFEST.semantic[sg.asset];
+      const url = entry && (entry.ref || entry.original);
+      return url ? { url, label: style03LibLabel(sg.asset), group: 'semantic' } : null;
+    })
+    .filter(Boolean)
+    .filter(s => !isStyle03RefPicked(s.url))
+    .slice(0, 3);
+}
+
+/**
+ * Everything in the library that matches what is being typed: canonical
+ * subjects, approved icons, and semantic badges. Ranked so reusable whole
+ * subjects come before badges — if an approved icon already exists, the best
+ * outcome is downloading it rather than generating a near-copy.
+ */
+function style03Matches(scene) {
+  const text = String(scene || '').toLowerCase().trim();
+  if (!text || !STYLE03 || !STYLE03_MANIFEST) return [];
+  const words = text.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  if (!words.length) return [];
+  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(text);
+  const out = [];
+
+  // 1. Canonical subjects — label words matched against the prompt.
+  (STYLE03.controls.canonical_subject.options || []).forEach(o => {
+    if (!o.url) return;
+    // Variants of the same subject (e.g. the opened vs closed gift box) use
+    // these to decide which one the wording actually asks for.
+    if (o.requires_keywords && !o.requires_keywords.some(hasWord)) return;
+    if (o.suppressed_by && o.suppressed_by.some(hasWord)) return;
+    const terms = String(o.label).toLowerCase()
+      .replace(/\(|\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
+    if (terms.some(t => t.length > 2 && hasWord(t))) {
+      out.push({ kind: 'canonical', rank: 0, url: o.url, label: o.label, group: 'core' });
+    }
+  });
+
+  // 2. Approved icons — matched on the prompt they were made from.
+  storeGet('history')
+    .filter(it => it.approved && it.kind === 'icon' && hasLoadableVehicleImage(it))
+    .forEach(it => {
+      const hay = String(it.prompt || '').toLowerCase();
+      if (words.some(w => hay.includes(w))) {
+        out.push({ kind: 'approved', rank: 1, url: resolveItemImageSrc(it) || it.src,
+                   label: it.prompt || 'Approved icon', group: 'approved', item: it });
+      }
+    });
+
+  // 3. Semantic badges — the curated keyword map, plus their own names.
+  (STYLE03.badge_suggestions || []).forEach(sg => {
+    const entry = STYLE03_MANIFEST.semantic[sg.asset];
+    const url = entry && (entry.ref || entry.original);
+    if (!url) return;
+    const nameTerms = sg.asset.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 3);
+    if (sg.keywords.some(hasWord) || nameTerms.some(hasWord)) {
+      out.push({ kind: 'badge', rank: 2, url, label: style03LibLabel(sg.asset), group: 'semantic' });
+    }
+  });
+
+  const seen = new Set();
+  return out
+    .filter(m => !seen.has(m.url) && seen.add(m.url))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 12);
+}
+
+function renderStyle03Matches() {
+  const host = document.getElementById('s3Match');
+  const row = document.getElementById('s3MatchRow');
+  if (!host || !row) return;
+  if (!isIconMode()) { host.hidden = true; return; }
+  const matches = style03Matches(document.getElementById('sceneInput')?.value || '');
+  if (!matches.length) { host.hidden = true; row.innerHTML = ''; return; }
+
+  const title = document.getElementById('s3MatchTitle');
+  if (title) title.textContent = `In the library (${matches.length})`;
+  row.innerHTML = matches.map((m, i) => `
+    <div class="s3m${isStyle03RefPicked(m.url) ? ' is-on' : ''}" data-i="${i}" role="button" tabindex="0"
+         title="${escapeHtmlAttr(m.label)}">
+      <button type="button" class="s3m-dl" data-dl="${i}" title="Download this one">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+      </button>
+      <img src="${escapeHtmlAttr(m.url)}" alt="" loading="lazy">
+      <span class="s3m-name">${escapeHtmlAttr(m.label.length > 34 ? m.label.slice(0, 32) + '…' : m.label)}</span>
+    </div>`).join('');
+  row._matches = matches;
+  host.hidden = false;
+
+  if (!row.dataset.bound) {
+    row.addEventListener('click', ev => {
+      const list = row._matches || [];
+      const dl = ev.target.closest('.s3m-dl');
+      if (dl) {
+        ev.stopPropagation();
+        const m = list[parseInt(dl.dataset.dl, 10)];
+        if (m) style03DownloadMatch(m);
+        return;
+      }
+      const tile = ev.target.closest('.s3m');
+      if (!tile) return;
+      const m = list[parseInt(tile.dataset.i, 10)];
+      if (!m) return;
+      toggleStyle03Ref(m.url, m.label, m.group);
+      tile.classList.toggle('is-on', isStyle03RefPicked(m.url));
+    });
+    row.dataset.bound = '1';
+  }
+}
+
+/**
+ * Refresh only the selected-state of the strip. Re-rendering it on every pick
+ * replaces the tiles mid-click, so the next click lands on a detached node.
+ */
+function syncStyle03MatchSelection() {
+  const row = document.getElementById('s3MatchRow');
+  if (!row || !row._matches) return;
+  row.querySelectorAll('.s3m').forEach(tile => {
+    const m = row._matches[parseInt(tile.dataset.i, 10)];
+    if (m) tile.classList.toggle('is-on', isStyle03RefPicked(m.url));
+  });
+}
+
+/** Download straight from the strip — no generation needed when it already exists. */
+function style03DownloadMatch(m) {
+  // Approved icons are real history rows; library assets are wrapped in a
+  // minimal stand-in so they go through the same size picker.
+  const item = m.item || {
+    id: 'asset:' + m.url, kind: 'icon', prompt: m.label,
+    src: m.url, localUrl: m.url, sourceUrl: m.url,
+    imageData: { url: m.url, mime: 'image/png' }, mime: 'image/png',
+  };
+  startDownload(item);
+}
+
+function escapeHtmlAttr(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+let style03LibQuery = '';
+
+function onStyle03LibSearch(v) {
+  style03LibQuery = String(v || '').trim().toLowerCase();
+  renderStyle03Library();
+}
+
+function renderStyle03Library() {
+  const host = document.getElementById('style03LibBody');
+  if (!host) return;
+  if (!host.dataset.bound) {
+    host.addEventListener('click', ev => {
+      const item = ev.target.closest('.s3lib-item');
+      if (!item || !host.contains(item)) return;
+      toggleStyle03Ref(item.dataset.url, item.dataset.label, item.dataset.group);
+    });
+    host.dataset.bound = '1';
+  }
+  if (!STYLE03_MANIFEST) { host.innerHTML = '<div class="adv-section">Loading library…</div>'; return; }
+  const groups = [
+    ['core', 'Canonical subjects', 'Reuse this approved Style 03 subject exactly — preserve its silhouette, proportions, geometry, material and detail level. Do not redesign it.'],
+    ['semantic', 'Semantic badges', 'Use this approved badge design exactly — preserve silhouette, internal symbol, proportions, spacing, colour, dimensionality and edge character. Keep it straight and viewer-facing.'],
+    ['reference', 'Application references', 'Use this as a Style 03 style and composition reference.'],
+  ];
+  const q = style03LibQuery;
+  let shown = 0;
+  host.innerHTML = groups.map(([key, title]) => {
+    let entries = Object.entries((STYLE03_MANIFEST || {})[key] || {});
+    if (q) {
+      // Match the readable label as well as the raw key, so "tick" finds
+      // Completed__Approved_Done and "money" finds Rupee_Money_Cash.
+      entries = entries.filter(([name]) =>
+        name.toLowerCase().includes(q) || style03LibLabel(name).toLowerCase().includes(q));
+    }
+    shown += entries.length;
+    if (!entries.length) return '';
+    return `<div class="adv-section s3lib-group">
+      <div class="adv-sec-title">${title} (${entries.length})</div>
+      <div class="s3lib-grid">
+        ${entries.map(([name, v]) => {
+          const url = v.ref || v.original;
+          if (!url) return '';
+          const label = style03LibLabel(name);
+          // Data attributes + one delegated listener (see below). An inline
+          // onclick cannot carry a URL here: JSON.stringify emits double quotes,
+          // which close the attribute and silently truncate the handler.
+          return `<button type="button" class="s3lib-item${isStyle03RefPicked(url) ? ' is-on' : ''}"
+            data-url="${escapeHtmlAttr(url)}" data-label="${escapeHtmlAttr(label)}" data-group="${escapeHtmlAttr(key)}">
+            <img src="${escapeHtmlAttr(url)}" alt="" loading="lazy">
+            <span>${escapeHtmlAttr(label)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+  if (q && !shown) {
+    host.innerHTML = `<div class="s3lib-empty">Nothing in the library matches “${escapeHtmlAttr(q)}”.</div>`;
+  }
+}
+
+/** Per-group instruction that rides with each picked asset into the prompt. */
+function style03RefNote(group) {
+  if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reuse this approved Style 03 subject exactly — preserve its silhouette, proportions, geometry, major component placement, material and detail level. Do not redesign it.';
+  if (group === 'semantic') return 'APPROVED SEMANTIC BADGE: reproduce this badge design exactly — silhouette, internal symbol, proportions, spacing, colour and edge character. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective.';
+  return 'STYLE REFERENCE: match this asset\'s Style 03 material, lighting and detail treatment.';
+}
+
+async function openStyle03Library() {
+  style03LibQuery = '';
+  const box = document.getElementById('s3libSearch');
+  if (box) box.value = '';
+  document.getElementById('style03LibOverlay').classList.add('open');
+  renderStyle03Library();
+  await loadStyle03Manifest();
+  renderStyle03Library();
+}
+function closeStyle03Library() {
+  document.getElementById('style03LibOverlay').classList.remove('open');
+}
+
+function openStyle03Adv() {
+  loadStyle03();
+  // Re-render on open: derived hints (framing, rim side, badge count) read
+  // state that may have changed while the panel was closed.
+  try { renderStyle03Panel(); } catch (e) { /* not loaded yet */ }
+  document.getElementById('style03Overlay').classList.add('open');
+}
+function closeStyle03Adv() { document.getElementById('style03Overlay').classList.remove('open'); }
+/** Icongen gets the Style 03 panel; Imagen keeps its own. */
+function openGenAdv() { isIconMode() ? openStyle03Adv() : openAdv(); }
+
+/**
+ * Subject class is no longer asked for. It is inferred: the canonical subject
+ * decides it when one is chosen, otherwise the prompt text is matched against
+ * each class's keywords, otherwise the baseline object tier.
+ */
+function inferSubjectClass(scene) {
+  if (!STYLE03) return 'generic_object';
+  const c = STYLE03.controls;
+  const canonical = style03Opt(c.canonical_subject, style03State.canonical_subject);
+  if (canonical.subject_class) return canonical.subject_class;
+  const text = String(scene || '').toLowerCase();
+  if (text) {
+    for (const o of c.subject_class.options) {
+      if ((o.infer_keywords || []).some(k => text.includes(k))) return o.value;
+    }
+  }
+  return 'generic_object';
+}
+
+/**
+ * HR19/HR20 — is this a whole object or a cropped view into a larger one?
+ * Canonical sections (pap smear, x-ray) decide it outright; otherwise the
+ * prompt text does. Only consulted when Framing is left on Auto.
+ */
+function inferFraming(scene) {
+  if (!STYLE03) return 'off';
+  const c = STYLE03.controls;
+  const canonical = style03Opt(c.canonical_subject, style03State.canonical_subject);
+  if (canonical.framing) return canonical.framing;
+  const text = String(scene || '').toLowerCase();
+  const words = c.partial_section.infer_keywords || [];
+  return words.some(k => text.includes(k)) ? 'on' : 'off';
+}
+
+function currentFraming() {
+  const chosen = style03State.partial_section;
+  if (chosen && chosen !== 'auto') return chosen;
+  return inferFraming(document.getElementById('sceneInput')?.value || '');
+}
+
+function currentSubjectClass() {
+  return inferSubjectClass(document.getElementById('sceneInput')?.value || '');
+}
+
+/**
+ * Assembles the prompt in STYLE03.prompt_assembly_order. Everything the
+ * rulebook phrases negatively is folded into negative_clause as positive
+ * constraints — gpt-image-1 has no negative_prompt parameter at all.
+ */
+function buildIconPrompt(scene) {
+  if (!STYLE03) {
+    loadStyle03();
+    return scene ? `${scene}. ACKO Style 03 icon. (Style 03 rules still loading — regenerate in a moment.)` : '';
+  }
+  const S = STYLE03, inv = S.invariants, c = S.controls, st = style03State, b = c.semantic_badge.fields;
+  const parts = [inv.realism.text, style03Opt(c.subject_class, inferSubjectClass(scene)).fragment];
+
+  const canonical = style03Opt(c.canonical_subject, st.canonical_subject);
+  if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {
+    parts.push(c.canonical_subject.fragment_canonical);
+    if (canonical.lock) parts.push(`Locked characteristics: ${canonical.lock}.`);
+  } else if (canonical.status === 'REFERENCE_DNA') {
+    parts.push(c.canonical_subject.fragment_reference_dna);
+  }
+
+  parts.push(scene ? `Subject: ${scene}.` : 'Subject: a simple, recognisable object.');
+  if (recreateFromReference && hasOutsideReference()) parts.push(style03RecreationFragment());
+  parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment : c.camera.fragment);
+  parts.push(style03Opt(c.visual_angle, st.visual_angle).fragment);
+  parts.push(style03Opt(c.rim_intensity, st.rim_intensity).fragment);
+  parts.push(inv.rim_placement.text, inv.true_material_colour.text, inv.materials.text,
+             inv.light_surface.text, inv.detail.text);
+
+  if (st.human_treatment !== 'auto') {
+    parts.push(style03Opt(c.human_treatment, st.human_treatment).fragment);
+  }
+  if (currentFraming() === 'on') {
+    parts.push(style03Opt(c.partial_section, 'on').fragment, S.derived.boundary_fade.text);
+  } else {
+    parts.push(style03Opt(c.partial_section, 'off').fragment);
+  }
+  const badges = style03BadgeRefs();
+  if (badges.length) {
+    // HR15: rendering tier follows the count, it is never asked for.
+    parts.push(badges.length === 1
+      ? 'One primary semantic badge, rendered with dimensionality.'
+      : `${badges.length} semantic badges: the primary one rendered with dimensionality, the rest flat and 2D.`);
+    parts.push(c.semantic_badge.fields.size_ratio.fragment.replace('{value}', st.badge_size));
+    parts.push(S.derived.badge_reflection.text);
+    parts.push(S.derived.badge_orientation.text, S.derived.badge_lighting.text);
+  }
+
+  parts.push(inv.shadow.text);
+  parts.push(c.background.fragment);
+  parts.push(S.negative_clause.text);
+  return parts.filter(Boolean).join(' ');
+}
+
+/** Persisted alongside each icon history row, per STYLE03.persisted_meta_schema. */
+function snapshotStyle03Meta() {
+  if (!STYLE03) return null;
+  const st = style03State;
+  return {
+    style: 'style03',
+    style_version: STYLE03._meta.version,
+    subject_class: currentSubjectClass(),
+    canonical_subject: st.canonical_subject,
+    canonical_asset: style03Opt(STYLE03.controls.canonical_subject, st.canonical_subject).asset || null,
+    visual_angle: st.visual_angle,
+    rim_side: style03RimSide(),
+    rim_intensity: st.rim_intensity,
+    camera: style03UsesConceptualCamera(document.getElementById('sceneInput')?.value || '')
+      ? 'conceptual_override' : 'style03_default',
+    semantic_badge: {
+      assets: style03BadgeRefs().map(r => r.label),
+      tier: style03BadgeRefs().length ? 'primary 3D + flat secondaries' : 'none',
+      size_ratio: st.badge_size,
+    },
+    partial_section: currentFraming() === 'on',
+    human_treatment: st.human_treatment,
+    background: 'transparent',
+    recreated_from_reference: recreateFromReference && hasOutsideReference(),
+  };
+}
+
+// Imagen and Icongen share the prompt textarea and the enhance box; each gets
+// its own prompt construction.
+function buildScenePrompt(scene) {
+  return isIconMode() ? buildIconPrompt(scene) : buildPrompt(scene);
+}
+
 function buildPrompt(scene) {
   const inferred = inferProductAndMoment(scene);
   state.product = inferred.product;
@@ -8548,7 +9616,7 @@ function enhancePrompt() {
     return;
   }
   const body = document.getElementById('enhancedBody');
-  body.textContent = buildPrompt(scene);
+  body.textContent = buildScenePrompt(scene);
   enhancedUserEdited = false;
   setPromptTab('enhanced');
 }
@@ -8558,7 +9626,7 @@ function updatePrompt() {
   const scene = document.getElementById('sceneInput').value.trim();
   const body  = document.getElementById('enhancedBody');
   if (body.textContent.trim() && !enhancedUserEdited) {
-    body.textContent = buildPrompt(scene);
+    body.textContent = buildScenePrompt(scene);
   }
 }
 
@@ -8580,6 +9648,14 @@ function copyEnhanced() {
 
 // ─── INPUT EVENTS ─────────────────────────────────────────────────────────────
 function onSceneInput() {
+  try { renderStyle03Matches(); } catch (e) { /* STYLE03 may not be loaded yet */ }
+  // Framing on Auto reads the prompt, so its hint has to follow along.
+  try {
+    if (STYLE03 && style03State.partial_section === 'auto'
+        && document.getElementById('style03Overlay')?.classList.contains('open')) {
+      renderStyle03Panel();
+    }
+  } catch (e) { /* ignore */ }
   const el = document.getElementById('sceneInput');
   const max = MAGNIFIC_PROMPT_MAX;
   if (el.value.length > max) el.value = el.value.slice(0, max);
@@ -8590,7 +9666,16 @@ function onSceneInput() {
 // ─── MODEL CHANGE ─────────────────────────────────────────────────────────────
 function onModelChange() {
   const id = document.getElementById('modelSelect').value;
-  const m  = MODELS[id];
+  // Fall back rather than throw: an unknown/blank select value would otherwise
+  // take out the whole handler on `m.supportsSubModel`.
+  const m  = MODELS[id] || MODELS['nano-banana'];
+  // Icongen picks its model from its own select, so the pills must follow that
+  // one rather than Imagen's hidden dropdown.
+  const activeId = isIconMode()
+    ? (document.getElementById('iconModelSelect')?.value || id)
+    : id;
+  const activeModel = MODELS[activeId] || m;
+  // Icongen owns its own model; Imagen and Vehiclegen keep Nano Banana.
   document.getElementById('subModelSection').style.display = m.supportsSubModel ? '' : 'none';
   const resGroup = document.getElementById('resSelect')?.closest('.form-group');
   if (resGroup) resGroup.style.opacity = m.supportsRes ? '1' : '0.4';
@@ -8600,9 +9685,12 @@ function onModelChange() {
   // input_image fields instead, and the classic/sync endpoint has no
   // reference-image field at all. Grey the pills out rather than silently
   // dropping references on models that wouldn't apply them.
-  const refsSupported = id === 'nano-banana';
-  const refTooltip = refsSupported ? '' : 'References aren\'t supported on this model — switch to Nano Banana to use them.';
-  ['refCharacterBtn', 'refAddBtn', 'refGeneratedBtn'].forEach(id => {
+  // Capability, not a hardcoded model name: Nano Banana takes reference_images
+  // directly and GPT Image takes them on its -edit endpoint, while Flux 2 Pro
+  // and OpenAI's own /images/generations have nowhere to put them.
+  const refsSupported = !!(activeModel && activeModel.supportsRefs);
+  const refTooltip = refsSupported ? '' : 'This model can\'t take reference images — pick one that can.';
+  ['refCharacterBtn', 'refLibraryBtn', 'refAddBtn', 'refGeneratedBtn'].forEach(id => {
     const btn = document.getElementById(id);
     if (!btn) return;
     btn.disabled = !refsSupported;
@@ -8708,7 +9796,9 @@ async function generate() {
   if (!scene) {
     alert(genMode === 'vehicle'
       ? 'Please select make, model, and color first.'
-      : 'Please describe a scene first.');
+      : isIconMode()
+        ? 'Please describe the icon you want first.'
+        : 'Please describe a scene first.');
     return;
   }
   if (genMode === 'vehicle') {
@@ -8724,7 +9814,10 @@ async function generate() {
     }
   }
 
-  const modelId   = document.getElementById('modelSelect').value || 'nano-banana';
+  const iconCfg   = isIconMode() ? iconSettings() : null;
+  const modelId   = genMode === 'vehicle'
+    ? 'nano-banana'   // locked: the proxy attaches the vehicle base reference server-side, tuned to this model
+    : ((iconCfg ? iconCfg.modelId : document.getElementById('modelSelect').value) || 'nano-banana');
   const model     = MODELS[modelId] || MODELS['nano-banana'];
   if (!model) {
     alert('No AI model available. Refresh the page and try again.');
@@ -8739,9 +9832,9 @@ async function generate() {
     // Vehicle Image Gen: 1 image, 2K; aspect from vehicle panel (16:9 | 4:3)
     if (genMode === 'vehicle') readVehicleResultSettings();
     const vehicleAspect = getVehicleAspect();
-    const num       = genMode === 'vehicle' ? 1 : parseInt(document.getElementById('numSelect').value);
-    const ratio     = genMode === 'vehicle' ? vehicleAspect.ratioKey : document.getElementById('ratioSelect').value;
-    const res       = genMode === 'vehicle' ? VEHICLE_LOCKED.res : document.getElementById('resSelect').value;
+    const num       = genMode === 'vehicle' ? 1 : iconCfg ? iconCfg.num : parseInt(document.getElementById('numSelect').value);
+    const ratio     = genMode === 'vehicle' ? vehicleAspect.ratioKey : iconCfg ? iconCfg.ratioKey : document.getElementById('ratioSelect').value;
+    const res       = genMode === 'vehicle' ? VEHICLE_LOCKED.res : iconCfg ? iconCfg.res : document.getElementById('resSelect').value;
     const guidanceEl = document.getElementById('guidance');
     const seedEl = document.getElementById('seed');
     const guidance  = parseFloat(guidanceEl && guidanceEl.value) || 1.2;
@@ -8772,19 +9865,23 @@ async function generate() {
       onSceneInput();
     } else {
       const enhText = document.getElementById('enhancedBody').textContent.trim();
-      prompt = clampPromptForApi(enhText || buildPrompt(scene));
+      prompt = clampPromptForApi(enhText || buildScenePrompt(scene), promptMaxFor(model));
     }
 
     // Capture metadata for library items
     const modelOpt = document.getElementById('modelSelect').selectedOptions[0];
-    const modelLabel = (modelOpt && modelOpt.textContent.trim()) || modelId;
+    const modelLabel = iconCfg
+      ? iconCfg.modelLabel
+      : ((modelOpt && modelOpt.textContent.trim()) || modelId);
     const ratioOpt   = document.getElementById('ratioSelect').selectedOptions[0];
     const ratioLabel = genMode === 'vehicle'
       ? vehicleAspect.aspectColon
-      : (ratioOpt ? (ratioOpt.dataset.label || ratioOpt.textContent.trim()) : '');
+      : iconCfg
+        ? iconCfg.ratioLabel
+        : (ratioOpt ? (ratioOpt.dataset.label || ratioOpt.textContent.trim()) : '');
     const vehicleMeta = genMode === 'vehicle' ? snapshotVehicleConfig() : null;
     const resOpt = document.getElementById('resSelect').selectedOptions[0];
-    const resLabel = resOpt ? resOpt.textContent.trim() : '';
+    const resLabel = iconCfg ? `${iconCfg.size}px` : (resOpt ? resOpt.textContent.trim() : '');
     lastGenMeta = {
       prompt: displayPrompt || prompt,
       fullPrompt: prompt,
@@ -8793,7 +9890,8 @@ async function generate() {
       provider: model.provider,
       ratio: ratioLabel,
       res: resLabel,
-      kind: genMode === 'vehicle' ? 'vehicle' : 'generate',
+      kind: genMode === 'vehicle' ? 'vehicle' : isIconMode() ? 'icon' : 'generate',
+      style03: isIconMode() ? snapshotStyle03Meta() : undefined,
       vehicle: vehicleMeta,
       batchId: Date.now(),
     };
@@ -8806,7 +9904,9 @@ async function generate() {
     setStatus('working', 'Generating…');
 
     // Shared gallery pending cards (Imagen + Vehiclegen)
-    const pendingMeta = genMode === 'vehicle' ? vehicleMeta : snapshotImagenPendingMeta();
+    const pendingMeta = genMode === 'vehicle' ? vehicleMeta
+      : isIconMode() ? snapshotIconPendingMeta()
+      : snapshotImagenPendingMeta();
     for (let i = 0; i < num; i++) {
       pendingIds.push(startVehicleGalleryPending(pendingMeta));
     }
@@ -8860,16 +9960,41 @@ async function generate() {
 async function runGeneration(model, prompt, negPrompt, ratio, res, guidance, seed, idx, pendingId) {
   try {
     const options = {};
-    if (genMode === 'vehicle') {
+    if (isIconMode()) {
+      const cfg = iconSettings();
+      // HARD RULE 10 — production icons ship on genuine transparent alpha.
+      const background = cfg.background === 'transparent' ? 'transparent' : 'auto';
+      options.gptImage = { quality: cfg.quality, background };
+      options.openaiSize = OPENAI_SIZES.square;
+      options.openaiQuality = cfg.quality;
+      options.openaiBackground = background;
+      const imagenRefs = await getImagenReferenceImages();
+      if (imagenRefs.length) options.referenceImages = imagenRefs;
+    } else if (genMode === 'vehicle') {
       const modelRefs = await getVehicleModelReferenceImages();
       if (modelRefs.length) options.referenceImages = modelRefs;
     } else {
       const imagenRefs = await getImagenReferenceImages();
       if (imagenRefs.length) options.referenceImages = imagenRefs;
     }
-    const imageData = model.async
-      ? await doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx, options)
-      : await doSync(model, prompt, negPrompt, ratio, guidance, seed);
+    let imageData;
+    if (model.openai) {
+      // /v1/images/generations takes no reference images — that needs the
+      // multipart /v1/images/edits endpoint instead. Fail loudly rather than
+      // silently dropping references the user explicitly attached.
+      if (options.referenceImages && options.referenceImages.length) {
+        throw new Error('Reference images are not supported on GPT Image 1 yet — they need the /v1/images/edits endpoint. Remove the references, or switch model.');
+      }
+      imageData = await doOpenAiImage(model, prompt, {
+        size: options.openaiSize || OPENAI_SIZES.square,
+        quality: options.openaiQuality || 'high',
+        background: options.openaiBackground || 'auto',
+      });
+    } else if (model.async) {
+      imageData = await doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx, options);
+    } else {
+      imageData = await doSync(model, prompt, negPrompt, ratio, guidance, seed);
+    }
     if (!state.cancelRequested) await showImage(idx, imageData, pendingId);
   } catch(e) {
     if (!state.cancelRequested) {
@@ -8966,6 +10091,32 @@ async function doSync(model, prompt, negPrompt, ratio, guidance, seed) {
   return { b64: images[0].base64, mime: 'image/png' };
 }
 
+async function doOpenAiImage(model, prompt, options = {}) {
+  // No negative_prompt, no guidance, no seed — gpt-image-1 supports none of
+  // them. Everything must be expressed positively inside `prompt`.
+  const body = {
+    model: 'gpt-image-1',
+    prompt,
+    n: 1,
+    size: options.size || OPENAI_SIZES.square,
+    quality: options.quality || 'high',
+    background: options.background || 'auto',
+    output_format: 'png',
+  };
+  // gpt-image-1 routinely takes 30-90s at high quality, well past the 60s
+  // used for Magnific's create call (which only queues a task and returns).
+  const res = await fetchWithTimeout(apiUrl('openai', model.path), {
+    method: 'POST',
+    headers: apiAuthHeaders(),
+    body: JSON.stringify(body),
+  }, 180000);
+  if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
+  const data = await res.json();
+  const img = (data.data || [])[0];
+  if (!img || !img.b64_json) throw new Error('No image returned from OpenAI.');
+  return { b64: img.b64_json, mime: 'image/png' };
+}
+
 async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx, options = {}) {
   // Nano Banana (and other colRatio models) require '4:3' not 'classic_4_3'
   let aspectRatio = model.colRatio ? (RATIO_COLON[ratio] || ratio) : ratio;
@@ -8976,12 +10127,47 @@ async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx
   }
   const body = { prompt, aspect_ratio: aspectRatio };
   if (model.supportsRes) body.resolution = res;
-  if (negPrompt && !model.colRatio) body.negative_prompt = negPrompt;
+  if (model.gptImage) {
+    // GPT Image takes no negative_prompt at all — every constraint has to be
+    // phrased positively inside `prompt` (see STYLE03.negative_clause).
+    const gi = options.gptImage || {};
+    body.resolution = String(res || '1k').toLowerCase();
+    body.quality = gi.quality || 'high';
+    body.output_format = 'png';
+    // transparent requires png/webp, which is why output_format is pinned above.
+    body.background = gi.background || 'auto';
+    if (gi.variant) body.variant = gi.variant;
+  } else if (negPrompt && !model.colRatio) {
+    body.negative_prompt = negPrompt;
+  }
   if (model.path.indexOf('nano-banana') >= 0) body.use_google_search_tool = false;
   if (seed !== undefined) body.seed = seed;
   if (options.referenceImages && options.referenceImages.length) {
     body.reference_images = options.referenceImages;
   }
+  if (model.gptImage && body.reference_images) {
+    // Nano Banana takes {image, mime_type, text} objects; GPT Image takes a
+    // plain array of strings (https URL, data: URI or bare base64 all work) and
+    // rejects anything else with "Input should be a valid string". The per-image
+    // `text` hint has nowhere to live in a string array, so it moves into the
+    // prompt — otherwise attaching a reference would silently lose its purpose.
+    const notes = [];
+    body.reference_images = body.reference_images
+      .map(r => {
+        if (typeof r === 'string') return r;
+        if (r && r.text) notes.push(r.text);
+        return r && r.image;
+      })
+      .filter(Boolean);
+    if (notes.length) body.prompt = `${body.prompt} ${notes.join(' ')}`;
+    if (!body.reference_images.length) delete body.reference_images;
+  }
+
+  // GPT Image splits generation and editing across two endpoints: the plain one
+  // takes text only, the -edit sibling takes 1-16 reference images. Pick by
+  // whether references are actually attached.
+  const usingRefs = !!(body.reference_images && body.reference_images.length);
+  const taskPath = (model.gptImage && usingRefs && model.editPath) ? model.editPath : model.path;
 
   const headers = apiAuthHeaders();
   // Source-image edit/mirror: do not attach universal base ref (overwrites identity + blocks flip)
@@ -8990,7 +10176,7 @@ async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx
     delete headers['x-acko-vehicle-view'];
   }
 
-  const createRes = await fetchWithTimeout(apiUrl('magnific', model.path), {
+  const createRes = await fetchWithTimeout(apiUrl('magnific', taskPath), {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -9002,7 +10188,7 @@ async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx
   const taskId  = (created.data || {}).task_id || (created.data || {}).id;
   if (!taskId) throw new Error('No task_id in response.');
 
-  const pollUrl = apiUrl('magnific', model.path + '/' + taskId);
+  const pollUrl = apiUrl('magnific', taskPath + '/' + taskId);
   const hdrs = { ...headers };
   // Polling does not need the heavy create-only headers
   delete hdrs['Content-Type'];
@@ -9049,7 +10235,7 @@ async function blobToPersisted(blob, sourceUrl) {
 
 /** Save image bytes to server ./generated (local disk; S3 later). */
 async function saveGeneratedToLocalDisk({ b64, mime, url, kind, meta }) {
-  const body = { kind: kind || (genMode === 'vehicle' ? 'vehicle' : 'generate'), mime: mime || 'image/png' };
+  const body = { kind: kind || (genMode === 'vehicle' ? 'vehicle' : genMode === 'icon' ? 'icon' : 'generate'), mime: mime || 'image/png' };
   if (b64) body.image_b64 = String(b64).startsWith('data:') ? b64 : `data:${body.mime};base64,${b64}`;
   else if (url) body.image_url = url;
   else return null;
@@ -9068,7 +10254,9 @@ async function saveGeneratedToLocalDisk({ b64, mime, url, kind, meta }) {
 
 async function persistImageDataForHistory(imageData, opts = {}) {
   const kind = opts.kind
-    || (genMode === 'vehicle' || (lastGenMeta && lastGenMeta.kind === 'vehicle') ? 'vehicle' : 'generate');
+    || (genMode === 'vehicle' || (lastGenMeta && lastGenMeta.kind === 'vehicle') ? 'vehicle'
+       : genMode === 'icon' || (lastGenMeta && lastGenMeta.kind === 'icon') ? 'icon'
+       : 'generate');
   let persisted = null;
 
   if (imageData && imageData.b64) {
@@ -9259,7 +10447,7 @@ function buildResultCard(item, { showRemoveBg = true } = {}) {
   dlBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download`;
   dlBtn.onclick = async () => {
     try {
-      await downloadHistoryItem(item);
+      await startDownload(item);
     } catch (err) {
       alert('Download failed: ' + (err.message || err));
     }
@@ -9476,6 +10664,218 @@ function slugifyPrompt(text, maxWords = 8) {
   return words.join('-');
 }
 
+/**
+ * Downscale a data URI to fit `px` on its longest edge, preserving alpha.
+ * Steps down in halves first: a single large jump makes the browser's
+ * resampler drop thin strokes, which is exactly what icons are made of.
+ * Never upscales — the source is 1024, so 1000 and 500 are both downscales.
+ */
+async function resizeDataUri(dataUri, px) {
+  const img = await loadImageElement(dataUri);
+  let w = img.naturalWidth || img.width;
+  let h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error('Could not read image dimensions.');
+  if (Math.max(w, h) <= px) return dataUri;
+
+  let canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  let ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0);
+
+  const scale = px / Math.max(w, h);
+  let targetW = Math.round(w * scale);
+  let targetH = Math.round(h * scale);
+  while (w > targetW * 2) {
+    const nw = Math.max(targetW, Math.round(w / 2));
+    const nh = Math.max(targetH, Math.round(h / 2));
+    const step = document.createElement('canvas');
+    step.width = nw; step.height = nh;
+    const sctx = step.getContext('2d');
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = 'high';
+    sctx.drawImage(canvas, 0, 0, nw, nh);
+    canvas = step; w = nw; h = nh;
+  }
+  const out = document.createElement('canvas');
+  out.width = targetW; out.height = targetH;
+  const octx = out.getContext('2d');
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = 'high';
+  octx.clearRect(0, 0, targetW, targetH);
+  octx.drawImage(canvas, 0, 0, targetW, targetH);
+  return out.toDataURL('image/png');   // lossless, keeps the alpha channel
+}
+
+// Generation is fixed at 1024px, so these are always downscales.
+const DOWNLOAD_SIZES = [
+  { px: 500,  note: 'UI, web, app' },
+  { px: 1000, note: 'Large screens, slides' },
+];
+let downloadDialogItem = null;
+
+/**
+ * Icons are a fixed 1024px square, so the useful choice at download time is the
+ * output size. Imagen/Vehiclegen images keep their existing direct download.
+ */
+function startDownload(item, opts = {}) {
+  if (item && item.kind === 'icon') return openDownloadDialog(item);
+  return downloadHistoryItem(item, opts);
+}
+
+function openDownloadDialog(item) {
+  if (!item) return;
+  downloadDialogItem = item;
+  const host = document.getElementById('dlSizes');
+  host.innerHTML = DOWNLOAD_SIZES.map(s =>
+    `<button type="button" class="dl-size" data-px="${s.px}">
+       <strong>${s.px} × ${s.px}</strong><span>${s.note}</span>
+     </button>`).join('');
+  if (!host.dataset.bound) {
+    host.addEventListener('click', async ev => {
+      const b = ev.target.closest('.dl-size');
+      if (!b || !downloadDialogItem) return;
+      const px = parseInt(b.dataset.px, 10);
+      host.querySelectorAll('.dl-size').forEach(el => el.disabled = true);
+      try {
+        await downloadHistoryItem(downloadDialogItem, { size: px, format: 'png' });
+        closeDownloadDialog();
+      } catch (e) {
+        alert('Download failed: ' + (e.message || e));
+      } finally {
+        host.querySelectorAll('.dl-size').forEach(el => el.disabled = false);
+      }
+    });
+    host.dataset.bound = '1';
+  }
+  document.getElementById('downloadOverlay').classList.add('open');
+}
+
+function closeDownloadDialog() {
+  document.getElementById('downloadOverlay').classList.remove('open');
+  downloadDialogItem = null;
+}
+
+// ─── ITERATE (HARD RULE 22) ───────────────────────────────────────────────────
+// Generation is random: regenerating a prompt gives a different icon entirely.
+// Iteration instead sends the existing icon back as the reference and permits
+// exactly one named change, so everything you already liked survives.
+const ITERATE_CHIPS = [
+  'make the purple rim softer',
+  'make the purple rim stronger',
+  'move the rim to the other side',
+  'soften the shadow',
+  'reduce the detail',
+  'make the surface lighter',
+  'make the badge larger',
+  'remove the badge',
+];
+let iterateItem = null;
+
+function openIterateDialog(item) {
+  if (!item) return;
+  iterateItem = item;
+  const thumb = document.getElementById('iterateThumb');
+  if (thumb) thumb.src = resolveItemImageSrc(item) || item.src || '';
+  const text = document.getElementById('iterateText');
+  if (text) text.value = '';
+  const chips = document.getElementById('iterateChips');
+  chips.innerHTML = ITERATE_CHIPS.map(c =>
+    `<button type="button" class="it-chip">${escapeHtmlAttr(c)}</button>`).join('');
+  if (!chips.dataset.bound) {
+    chips.addEventListener('click', ev => {
+      const b = ev.target.closest('.it-chip');
+      if (b) document.getElementById('iterateText').value = b.textContent;
+    });
+    chips.dataset.bound = '1';
+  }
+  document.getElementById('iterateOverlay').classList.add('open');
+}
+
+function closeIterateDialog() {
+  document.getElementById('iterateOverlay').classList.remove('open');
+  iterateItem = null;
+}
+
+/**
+ * Deliberately short. The reference image carries the look, so re-emitting the
+ * whole Style 03 rulebook would invite the model to re-interpret things that
+ * are supposed to stay frozen.
+ */
+function buildIterationPrompt(item, change) {
+  const parts = [
+    'This is an iteration on an existing, approved ACKO Style 03 icon, supplied as the reference image.',
+    `Change ONLY this: ${change}.`,
+    'Every other attribute is locked and must be reproduced exactly as in the reference: subject geometry and identity, camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
+    'Do not redesign the subject. Do not re-pose it. Do not change what is in the frame.',
+  ];
+  if (item.prompt) parts.push(`For context, the reference depicts: ${item.prompt}.`);
+  parts.push('Keep the genuine transparent alpha background and the soft black overlay shadow.');
+  return parts.join(' ');
+}
+
+async function runIteration() {
+  const item = iterateItem;
+  const change = (document.getElementById('iterateText').value || '').trim();
+  if (!item) return;
+  if (!change) { alert('Describe what should change.'); return; }
+
+  const btn = document.getElementById('iterateGoBtn');
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  try {
+    // Prefer the stored https URL — far smaller than inlining the base64.
+    let ref = item.sourceUrl || item.localUrl || resolveItemImageSrc(item) || '';
+    if (!/^https?:/i.test(ref)) ref = await getItemAsDataUri(item);
+    if (!ref) throw new Error('Could not read the source icon.');
+
+    const model = MODELS['gpt-image-2-5'];
+    const prompt = buildIterationPrompt(item, change);
+    const imageData = await doAsync(model, prompt, '', 'square_1_1', '1k', 1.2, undefined, 0, {
+      referenceImages: [ref],
+      gptImage: { quality: 'high', background: 'transparent' },
+    });
+
+    const persisted = await persistImageDataForHistory(imageData, {
+      kind: 'icon',
+      meta: {
+        prompt: `${item.prompt || 'icon'} — ${change}`,
+        full_prompt: prompt,
+        model: 'ChatGPT — GPT Image 2.5', model_id: 'gpt-image-2-5',
+        ratio: '1:1', resolution: '1024px',
+        variant_of: item.id, product: item.product || 'general',
+      },
+    });
+    if (!persisted) throw new Error('Could not save the new version.');
+
+    closeIterateDialog();
+    await refreshHistoryCache();
+    setStatus('ok', 'Change applied');
+  } catch (e) {
+    alert('Could not apply the change: ' + (e.message || e));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+/** Admin-only: mark a generation as an approved, reusable Style 03 asset. */
+async function setHistoryApproved(item, approved) {
+  const res = await fetchWithTimeout('/admin/history/approve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+    body: JSON.stringify({ id: item.id, approved: !!approved }),
+  }, 20000);
+  if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
+  item.approved = !!approved;
+  // Keep the shared cache in step so the library and gallery agree.
+  const cached = HISTORY_CACHE.find(x => x.id === item.id);
+  if (cached) cached.approved = !!approved;
+  return item.approved;
+}
+
 async function downloadHistoryItem(item, opts = {}) {
   if (!item) throw new Error('No image selected.');
   const isCutout = !!(item.isCutout || item.badge === 'No BG');
@@ -9500,6 +10900,8 @@ async function downloadHistoryItem(item, opts = {}) {
   }
   if (!href) throw new Error('Image bytes unavailable for download.');
 
+  // Resize before format conversion so JPEG/WebP encode the final pixels once.
+  if (opts.size) href = await resizeDataUri(href, opts.size);
   href = await convertDataUriFormat(href, format);
   const ext = format === 'jpeg' ? 'jpg' : format;
   const mime = format === 'jpeg' ? 'image/jpeg' : (format === 'webp' ? 'image/webp' : 'image/png');
@@ -9507,7 +10909,8 @@ async function downloadHistoryItem(item, opts = {}) {
   const badgeSlug = (isCutout || (item.badge && item.badge !== 'Original'))
     ? String(item.badge || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
     : '';
-  const namePart = [promptSlug, badgeSlug].filter(Boolean).join('-') || 'image';
+  const sizePart = opts.size ? `${opts.size}px` : '';
+  const namePart = [promptSlug, badgeSlug, sizePart].filter(Boolean).join('-') || 'image';
   const a = document.createElement('a');
   a.download = `acko-${namePart}-${Date.now()}.${ext}`;
   a.href = href;

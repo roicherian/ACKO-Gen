@@ -1,0 +1,1078 @@
+{
+  "_meta": {
+    "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
+    "version": "1.0-draft",
+    "status": "SPEC ONLY \u2014 not wired into generate.html yet",
+    "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
+    "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
+  },
+  "invariants": {
+    "_note": "Always emitted verbatim in every icon prompt. Never exposed as UI. Each entry cites the HARD RULE it encodes.",
+    "realism": {
+      "rule": "HR01",
+      "text": "Clean, premium, minimal, semi-realistic 3D. Believable reality with simplified detail and controlled materials. Not toy-like, not cartoon 3D, not clay, not hyperreal, not photorealistic, not generic glossy CGI, not cinematic."
+    },
+    "detail": {
+      "rule": "HR02",
+      "text": "Retain only detail that improves identification, concept clarity, material recognition or hierarchy. If removing a detail does not reduce understanding, remove it."
+    },
+    "light_surface": {
+      "rule": "HR08",
+      "text": "Light-coloured surfaces use base #F2F0FA, never #FFFFFF across the body. #FFFFFF is reserved for the lightest highlights only. Build form with tonal modelling, material response, controlled highlights and ambient occlusion. No outlines for separation.",
+      "tokens": {
+        "base": "#F2F0FA",
+        "highlight": "#FFFFFF"
+      }
+    },
+    "true_material_colour": {
+      "rule": "HR07",
+      "text": "Purple is lighting, not recolouring. Intrinsic material colour stays dominant: natural skin stays natural, dark hair stays dark, black glass and black rubber stay dark, light fabric stays light-neutral, metal keeps metal character, semantic colour keeps its meaning."
+    },
+    "rim_placement": {
+      "rule": "HR06",
+      "text": "Purple is rim/edge lighting only: silhouette edge, nearby side surface, physically plausible reflections. Never a broad ambient wash, global tint, unexplained patch, front-face colouring, or dominant top/roof illumination."
+    },
+    "shadow": {
+      "rule": "HR09",
+      "text": "Soft black overlay shadow: true black with feathered alpha, darkest at contact points, softening quickly outward, restrained, behaving like a multiply overlay. Never grey haze, grey light, purple shadow, coloured ground glow or luminous shadow. Rim light and shadow are separate systems."
+    },
+    "background": {
+      "rule": "HR10",
+      "text": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. Never bake in white, checkerboard, environment, scenery, gradient or floor texture."
+    },
+    "materials": {
+      "rule": "HR11",
+      "text": "Materials stay identifiable and distinct: plastic smooth with restrained highlight; metal sharper controlled highlight; glass believable depth and controlled reflection; fabric subtle textile; skin smooth semi-realistic; hair grouped masses; rubber dark matte. Never one generic glossy material on everything."
+    }
+  },
+  "derived": {
+    "_note": "Computed, never independently set. Listed so the UI can show them as read-only consequences.",
+    "rim_side": {
+      "rule": "HR05",
+      "from": "visual_angle",
+      "map": {
+        "right": "left",
+        "left": "right"
+      },
+      "text": "Purple directional rim from ONE side only. Never bilateral or symmetrical."
+    },
+    "badge_lighting": {
+      "rule": "HR17",
+      "from": "semantic_badge",
+      "text": "Floating semantic badges need no purple rim and no ground/contact shadow. Keep them crisp and clean."
+    },
+    "badge_orientation": {
+      "rule": "HR15",
+      "from": "semantic_badge",
+      "text": "Badge stays straight, front-facing and viewer-facing. It never inherits the subject's perspective \u2014 no tilt, rotation into 3/4, skew, perspective distortion or isometric treatment."
+    },
+    "boundary_fade": {
+      "rule": "HR19, HR20",
+      "from": "partial_section",
+      "text": "Cropped external boundaries fade naturally into transparency. No hard manufactured cut, circular vignette or enclosed bust shape. The conceptually important internal region stays sharp and the form implies continuation outside the visible area."
+    },
+    "badge_tier": {
+      "rule": "HR15",
+      "from": "attached semantic badges",
+      "map": {
+        "0": "none",
+        "1": "primary 3D",
+        "2+": "first primary 3D, the rest flat 2D"
+      },
+      "text": "Render the first semantic badge with dimensionality; any further badges stay flat and 2D."
+    },
+    "badge_reflection": {
+      "rule": "HR18",
+      "from": "physical plausibility",
+      "text": "Semantic colour may reflect subtly onto a nearby physical surface only where physically plausible \u2014 the badge colour stays stronger than its reflection, the reflection weakens with distance, and the subject is never globally recoloured."
+    },
+    "framing": {
+      "rule": "HR19, HR20",
+      "from": "partial_section=auto",
+      "text": "Resolved before the boundary-fade instruction is emitted."
+    },
+    "camera_mode": {
+      "rule": "HR03",
+      "from": "subject_class",
+      "text": "Conceptual framing for medical_section and medical_imaging; the standard front 3/4 otherwise."
+    }
+  },
+  "controls": {
+    "_note": "The actual Icongen Advanced Settings. Order here is the proposed panel order.",
+    "subject_class": {
+      "label": "Subject class",
+      "type": "derived",
+      "default": "generic_object",
+      "rule": "HR01, Core Reference Manifest",
+      "purpose": "Selects which core reference calibrates realism, geometry hardness and material behaviour. This is the single highest-leverage control.",
+      "options": [
+        {
+          "value": "vehicle",
+          "label": "Vehicle",
+          "calibration_ref": "Canonical_Car_hatchback.png",
+          "fragment": "Calibrate realism to the Style 03 vehicle tier: believable automotive proportions, simplified construction, broad clean body surfaces, controlled curvature, restrained wheel and headlight detail, dark glass stays convincingly dark, light-neutral body.",
+          "infer_keywords": [
+            "car",
+            "ambulance",
+            "van",
+            "taxi",
+            "bus",
+            "truck",
+            "vehicle",
+            "suv",
+            "sedan"
+          ]
+        },
+        {
+          "value": "small_vehicle",
+          "label": "Small vehicle / mobility",
+          "calibration_ref": "Canonical_Scooter.png",
+          "fragment": "Calibrate to the Style 03 compact-vehicle tier: believable compact proportions, restrained mechanical detail, clean light surfaces, dark rubber and plastic clearly separated, controlled manufactured curvature.",
+          "infer_keywords": [
+            "scooter",
+            "bike",
+            "motorcycle",
+            "moped",
+            "two-wheeler",
+            "cycle"
+          ]
+        },
+        {
+          "value": "architecture",
+          "label": "Architecture / building",
+          "calibration_ref": "Canonical_Hospital.png",
+          "fragment": "Calibrate to the Style 03 architectural tier: sharper geometry than soft consumer objects, clean major masses, minimal architectural detail, dark glass stays dark, light-neutral building surfaces.",
+          "infer_keywords": [
+            "hospital",
+            "clinic",
+            "house",
+            "home",
+            "office",
+            "building",
+            "shop",
+            "garage"
+          ]
+        },
+        {
+          "value": "human_realistic",
+          "label": "Human \u2014 semi-realistic",
+          "calibration_ref": "Canonical_Woman.png, Canonical_Man.png",
+          "fragment": "Semi-realistic human: believable anatomy and facial proportions, natural skin, controlled facial detail, grouped simplified hair, restrained light-neutral fabric.",
+          "infer_keywords": [
+            "man",
+            "woman",
+            "person",
+            "doctor",
+            "nurse",
+            "driver",
+            "customer",
+            "agent",
+            "face"
+          ]
+        },
+        {
+          "value": "human_abstract",
+          "label": "Human \u2014 neutral abstract",
+          "calibration_ref": "Canonical_Family covered_abstract_gender neutral.png",
+          "fragment": "Faceless neutral human: sphere head, simplified geometric torso, no hair, no facial features, no gender or age markers, minimal light-neutral material, readable at small scale.",
+          "infer_keywords": [
+            "family",
+            "people",
+            "group",
+            "members",
+            "team",
+            "crowd",
+            "users"
+          ]
+        },
+        {
+          "value": "medical_section",
+          "label": "Medical partial section",
+          "calibration_ref": "Canonical_Pap smear.png",
+          "fragment": "Respectful medical abstraction: anatomy understandable and semi-realistic rather than textbook-photorealistic; incomplete anatomy implies continuation; the conceptually important region stays clear.",
+          "infer_keywords": [
+            "smear",
+            "anatomy",
+            "cervix",
+            "organ",
+            "tissue",
+            "procedure",
+            "surgery"
+          ]
+        },
+        {
+          "value": "medical_imaging",
+          "label": "Scan / X-ray",
+          "calibration_ref": "Canonical_X-ray.png",
+          "fragment": "Credible but simplified scan treatment: controlled bone detail and translucency, dark scan/screen material, restrained internal information, semi-realistic medical contrast.",
+          "infer_keywords": [
+            "x-ray",
+            "xray",
+            "scan",
+            "mri",
+            "ct ",
+            "radiograph",
+            "ultrasound"
+          ]
+        },
+        {
+          "value": "glass_liquid",
+          "label": "Glass / liquid / container",
+          "calibration_ref": "Canonical_Blood test.png",
+          "fragment": "Believable transparent glass with controlled reflections and real material thickness; simplified but realistic liquid; semantic liquid colour stays accurate; materials stay visually distinct.",
+          "infer_keywords": [
+            "test tube",
+            "vial",
+            "blood",
+            "sample",
+            "bottle",
+            "syringe",
+            "liquid",
+            "fuel"
+          ]
+        },
+        {
+          "value": "product_geometric",
+          "label": "Box / product form",
+          "calibration_ref": "Canonical_Gift box(opened).png",
+          "fragment": "Clean simplified product geometry, controlled bevels, believable material construction, two dominant exterior planes.",
+          "infer_keywords": [
+            "box",
+            "gift",
+            "package",
+            "parcel",
+            "carton",
+            "container"
+          ]
+        },
+        {
+          "value": "hard_surface",
+          "label": "Machine / equipment",
+          "calibration_ref": "Canonical_Traffic light.png",
+          "fragment": "Precise manufactured geometry with controlled sharper edges, realistic but simplified construction, dark structural materials staying dark, believable lenses with restrained reflections.",
+          "infer_keywords": [
+            "traffic light",
+            "signal",
+            "machine",
+            "pump",
+            "meter",
+            "device",
+            "equipment",
+            "lock",
+            "gear"
+          ]
+        },
+        {
+          "value": "generic_object",
+          "label": "Generic object",
+          "calibration_ref": null,
+          "fragment": "Apply the baseline Style 03 object tier: simplified believable geometry, controlled bevels, restrained surface detail.",
+          "infer_keywords": []
+        }
+      ],
+      "ui": "none",
+      "derivation": "1. canonical_subject's subject_class when one is chosen; 2. first option whose infer_keywords match the prompt; 3. generic_object."
+    },
+    "canonical_subject": {
+      "label": "Canonical subject",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR21, Canonical Asset Registry",
+      "purpose": "Identity lock. When an approved asset exists it must be reused, not redesigned.",
+      "requires_asset_attachment": true,
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto-detect from prompt"
+        },
+        {
+          "value": "none",
+          "label": "New subject (no canonical)"
+        }
+      ],
+      "fragment_canonical": "Reuse the supplied approved Style 03 subject exactly. Preserve its silhouette, proportions, geometry, major component placement, material, colour treatment and detail level. Do not redesign it.",
+      "fragment_reference_dna": "Use the supplied reference for style, material and detail calibration only. Subject geometry may be generated as required.",
+      "_note": "Options are rebuilt from style03_asset_manifest.json at runtime and merged with canonical_meta above, so an uploaded asset appears here automatically. Selecting one also attaches its image as a reference \u2014 that is what makes HR21 real rather than advisory."
+    },
+    "rim_intensity": {
+      "label": "Rim intensity",
+      "type": "select",
+      "default": "standard",
+      "rule": "HR06",
+      "options": [
+        {
+          "value": "subtle",
+          "label": "Subtle",
+          "fragment": "Keep the purple rim very restrained \u2014 a thin edge response only."
+        },
+        {
+          "value": "standard",
+          "label": "Standard",
+          "fragment": "Standard Style 03 rim strength on the silhouette edge and nearby side surface."
+        }
+      ],
+      "ceiling_note": "Neither option may push purple onto front faces, roofs or into a global tint \u2014 HR06 and HR07 cap this control."
+    },
+    "camera": {
+      "label": "Camera",
+      "type": "fixed",
+      "ui": "none",
+      "value": "style03_default",
+      "rule": "HR03",
+      "fragment": "Front 3/4 view at approximately eye level. Front and one side are the dominant major exterior planes. No high-angle isometric view, no third major plane, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective.",
+      "rationale": "HARD RULE 03 fixes the camera to front 3/4 at eye level, except where conceptual clarity must override it for medical/anatomical/diagrammatic subjects. Which one applies is derived from the subject class, not asked.",
+      "conceptual_subject_classes": [
+        "medical_section",
+        "medical_imaging"
+      ],
+      "conceptual_fragment": "Camera is driven by conceptual clarity rather than the standard front 3/4 rule, as HARD RULE 03 permits for medical, anatomical and diagrammatic subjects: choose the viewpoint that makes the anatomy or mechanism clearest, and keep it level and undistorted \u2014 no wide-angle distortion and no dramatic perspective."
+    },
+    "semantic_badge": {
+      "label": "Semantic badge",
+      "type": "group",
+      "rule": "HR14, HR15, HR16, HR17, HR18",
+      "fields": {
+        "size_ratio": {
+          "type": "select",
+          "default": "1/9",
+          "rule": "HR16",
+          "options": [
+            {
+              "value": "1/9",
+              "label": "1/9 of subject (minimum)"
+            },
+            {
+              "value": "1/6",
+              "label": "1/6 of subject"
+            },
+            {
+              "value": "1/4",
+              "label": "1/4 of subject"
+            }
+          ],
+          "fragment": "Badge is approximately {value} the size of the main subject. Never smaller than 1/9, and never illegibly small."
+        }
+      },
+      "_note": "Badges are picked in the Style 03 Library. Rendering tier (HR15) follows the count and local reflection (HR18) follows physical plausibility \u2014 both derived, neither asked."
+    },
+    "partial_section": {
+      "label": "Framing",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR19, HR20",
+      "purpose": "Whether the icon shows a whole object or a cropped view into a larger one.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto \u2014 decide from the prompt",
+          "logic": "Partial when the canonical subject is inherently a section (pap smear, x-ray) or the prompt matches infer_keywords; complete otherwise."
+        },
+        {
+          "value": "off",
+          "label": "Complete object",
+          "fragment": "Show the whole object, complete within the frame."
+        },
+        {
+          "value": "on",
+          "label": "Cropped view",
+          "fragment": "Show only part of a larger body or object. It must not read as a detached enclosed object \u2014 the form implies continuation beyond the visible area, and incomplete external boundaries fade naturally into transparency. No hard cut, no circular vignette, no enclosed bust shape. The conceptually important internal region stays sharp."
+        }
+      ],
+      "infer_keywords": [
+        "close-up",
+        "closeup",
+        "cross-section",
+        "cross section",
+        "section",
+        "cutaway",
+        "inside",
+        "internal",
+        "interior",
+        "part of",
+        "portion of",
+        "detail of",
+        "torso",
+        "chest",
+        "abdomen",
+        "anatomy",
+        "organ",
+        "tissue",
+        "cervix",
+        "x-ray",
+        "xray",
+        "scan",
+        "under the skin",
+        "zoomed in"
+      ]
+    },
+    "human_treatment": {
+      "label": "Human treatment",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR12, HR13",
+      "enabled_when": "subject_class in ['human_realistic','human_abstract'] or subject contains a person",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto (abstract when identity is irrelevant)",
+          "logic": "Choose neutral_abstract when identity, emotion, gender and age are all irrelevant or the final scale is small; otherwise semi_realistic."
+        },
+        {
+          "value": "semi_realistic",
+          "label": "Semi-realistic",
+          "fragment": "Semi-realistic human: believable anatomy, natural skin, controlled facial detail, grouped simplified hair, restrained fabric. No pore-level skin, no hyperreal eyes, no individual hair strands, no wax-doll look, no cartoon proportions."
+        },
+        {
+          "value": "neutral_abstract",
+          "label": "Neutral abstract",
+          "fragment": "Neutral faceless Style 03 human: sphere head, simplified geometric torso, no facial features, no hair, no gender or age markers."
+        }
+      ]
+    },
+    "background": {
+      "label": "Background",
+      "type": "fixed",
+      "ui": "none",
+      "value": "transparent",
+      "rule": "HR10",
+      "fragment": "Genuine transparent alpha background, with the soft black overlay shadow preserved on transparency.",
+      "rationale": "HARD RULE 10 makes genuine transparent alpha the production output. The white/#FAFAFA options were preview-only and never valid to ship, so this is not a choice."
+    },
+    "iteration_lock": {
+      "label": "Minimal-change lock",
+      "type": "group",
+      "rule": "HR22, Minimal-Change Principle",
+      "scope": "edit / iterate on an existing Style 03 generation only \u2014 not a fresh-generation control",
+      "fields": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "changing": {
+          "type": "multiselect",
+          "default": [],
+          "options": [
+            "colour",
+            "rim_light",
+            "background",
+            "camera",
+            "pose",
+            "badge",
+            "material",
+            "detail",
+            "composition"
+          ]
+        }
+      },
+      "fragment": "This is an iteration on an approved Style 03 visual. Change ONLY: {changing}. Every other attribute is locked \u2014 subject geometry, camera, composition, lighting, colours, materials and detail must be preserved exactly."
+    },
+    "quality": {
+      "label": "Quality",
+      "type": "fixed",
+      "ui": "none",
+      "value": "high",
+      "rationale": "Every Icongen generation renders at high quality. Output size/format is chosen at download time instead, per use case."
+    },
+    "visual_angle": {
+      "label": "Visual angle",
+      "type": "select",
+      "default": "right",
+      "rule": "HR05",
+      "derives": [
+        "rim_side"
+      ],
+      "options": [
+        {
+          "value": "right",
+          "label": "Facing right",
+          "rim_side": "left",
+          "fragment": "Subject faces right. Purple rim light from the LEFT side only."
+        },
+        {
+          "value": "left",
+          "label": "Facing left",
+          "rim_side": "right",
+          "fragment": "Subject faces left. Purple rim light from the RIGHT side only."
+        }
+      ]
+    }
+  },
+  "prompt_assembly_order": [
+    "invariants.realism",
+    "controls.subject_class.fragment",
+    "controls.canonical_subject.fragment",
+    "subject_description (user prompt text)",
+    "controls.camera.fragment",
+    "controls.visual_angle.fragment + derived.rim_side",
+    "controls.rim_intensity.fragment",
+    "invariants.rim_placement",
+    "invariants.true_material_colour",
+    "invariants.materials",
+    "invariants.light_surface",
+    "invariants.detail",
+    "controls.human_treatment.fragment",
+    "controls.partial_section.fragment + derived.boundary_fade",
+    "controls.semantic_badge.* + derived.badge_orientation + derived.badge_lighting",
+    "invariants.shadow",
+    "controls.background.fragment",
+    "negative_clause",
+    "controls.iteration_lock.fragment (edit mode only)"
+  ],
+  "negative_clause": {
+    "_note": "Nano Banana drops negative_prompt (colRatio model), so these must be phrased as positive constraints inside the prompt body rather than sent as a negative prompt.",
+    "text": "No text, letters, numbers or watermark. No outlines. No white or checkerboard background. No grey haze or luminous shadow. No purple shadow or coloured ground glow. No bilateral purple rim. No global purple tint. No high-angle isometric view. No cartoon, clay, toy or photoreal treatment. No multiple icons, grids, variations, frames, mockups or devices."
+  },
+  "persisted_meta_schema": {
+    "_note": "Saved alongside each icon history row (mirroring how vehicle rows persist `vehicle`), so iteration can honour the minimal-change lock and so the registry can be rebuilt.",
+    "style": "style03",
+    "style_version": "string",
+    "subject_class": "string",
+    "canonical_subject": "string|null",
+    "canonical_asset": "string|null",
+    "facing": "right|left|front",
+    "rim_side": "left|right",
+    "rim_intensity": "subtle|standard",
+    "camera": "string",
+    "semantic_badge": {
+      "mode": "string",
+      "asset": "string|null",
+      "size_ratio": "string",
+      "local_reflection": "string"
+    },
+    "partial_section": "boolean",
+    "human_treatment": "string|null",
+    "background": "string",
+    "validation": {
+      "checks": "object",
+      "passed": "boolean"
+    }
+  },
+  "validation_checklist": [
+    {
+      "id": "realism_tier",
+      "rule": "HR01",
+      "depends_on": "subject_class",
+      "check": "Output sits in the semi-realistic tier \u2014 not toy, cartoon, clay, hyperreal or glossy CGI."
+    },
+    {
+      "id": "canonical_reuse",
+      "rule": "HR21",
+      "depends_on": "canonical_subject",
+      "check": "If a canonical asset exists for this subject, it was attached and reused rather than redesigned."
+    },
+    {
+      "id": "facing_direction",
+      "rule": "HR05",
+      "depends_on": "visual_angle",
+      "check": "Facing direction matches the request."
+    },
+    {
+      "id": "rim_side",
+      "rule": "HR05",
+      "depends_on": "visual_angle",
+      "check": "Purple rim is on one side only, opposite the facing direction."
+    },
+    {
+      "id": "rim_placement",
+      "rule": "HR06",
+      "depends_on": "rim_intensity",
+      "check": "Purple reads as edge light, not ambient wash, front-face colouring or dominant top illumination."
+    },
+    {
+      "id": "true_material",
+      "rule": "HR07",
+      "depends_on": null,
+      "check": "Intrinsic material colour is stronger than the purple light."
+    },
+    {
+      "id": "light_surface",
+      "rule": "HR08",
+      "depends_on": null,
+      "check": "Light bodies read as #F2F0FA, with #FFFFFF only in highlights. No outlines."
+    },
+    {
+      "id": "shadow",
+      "rule": "HR09",
+      "depends_on": null,
+      "check": "Soft black overlay shadow, darkest at contact, no grey or coloured glow."
+    },
+    {
+      "id": "background",
+      "rule": "HR10",
+      "depends_on": "background",
+      "check": "Transparent alpha for production output, shadow preserved."
+    },
+    {
+      "id": "badge_design",
+      "rule": "HR14",
+      "depends_on": "semantic_badge.asset",
+      "check": "Approved badge design used exactly, not invented."
+    },
+    {
+      "id": "badge_orientation",
+      "rule": "HR15",
+      "depends_on": "semantic_badge.mode",
+      "check": "Badge is straight, front-facing and viewer-facing, not inheriting subject perspective."
+    },
+    {
+      "id": "badge_size",
+      "rule": "HR16",
+      "depends_on": "semantic_badge.size_ratio",
+      "check": "Badge is at least ~1/9 of the subject and legible."
+    },
+    {
+      "id": "partial_fade",
+      "rule": "HR20",
+      "depends_on": "partial_section",
+      "check": "Cropped boundaries fade naturally; no hard cut or vignette."
+    },
+    {
+      "id": "minimal_change",
+      "rule": "HR22",
+      "depends_on": "iteration_lock",
+      "check": "On iteration, only the named attributes changed."
+    },
+    {
+      "id": "camera_compliance",
+      "rule": "HR03",
+      "depends_on": null,
+      "check": "Front 3/4 at eye level with two dominant planes."
+    }
+  ],
+  "_unresolved": [
+    "No Style 03 reference images exist in this repo. All 12 core references and every canonical/semantic asset slot above resolve to null. HR14 and HR21 cannot be enforced until these PNGs are added and attachable as reference_images.",
+    "The approved semantic badge set has not been supplied \u2014 the four badge options listed are a placeholder shape, not approved designs.",
+    "Transparent alpha output (HR10) depends on what the provider actually returns. Nano Banana's text-to-image path is not known to return alpha; the repo has a separate /api/vehicle/remove-bg route (remove.bg) that may be the real mechanism. Needs a decision before HR10 can be met.",
+    "Canvas 512 and 1024 both map to resolution '1K' today, so only 2048 changes the request. Icon output size needs its own decision.",
+    "Style 03 purple has no hex value in the supplied rules \u2014 only #F2F0FA for light surfaces is specified."
+  ],
+  "badge_suggestions": [
+    {
+      "asset": "Spanner_Service",
+      "keywords": [
+        "service",
+        "servicing",
+        "repair",
+        "garage",
+        "mechanic",
+        "workshop"
+      ]
+    },
+    {
+      "asset": "Completed__Approved_Done_1",
+      "keywords": [
+        "completed",
+        "complete",
+        "approved",
+        "done",
+        "success",
+        "accepted",
+        "verified"
+      ]
+    },
+    {
+      "asset": "No_Close_Disapproved",
+      "keywords": [
+        "rejected",
+        "declined",
+        "disapproved",
+        "not covered",
+        "denied"
+      ]
+    },
+    {
+      "asset": "caution_exclamation_alert_1",
+      "keywords": [
+        "alert",
+        "warning",
+        "caution",
+        "risk",
+        "attention"
+      ]
+    },
+    {
+      "asset": "caution_exclamation_error_2",
+      "keywords": [
+        "error",
+        "failed",
+        "failure",
+        "problem",
+        "issue"
+      ]
+    },
+    {
+      "asset": "Clock_Time_Waiting",
+      "keywords": [
+        "waiting",
+        "pending",
+        "time",
+        "duration",
+        "soon"
+      ]
+    },
+    {
+      "asset": "Delay_On_hold",
+      "keywords": [
+        "delay",
+        "delayed",
+        "on hold",
+        "paused",
+        "postponed"
+      ]
+    },
+    {
+      "asset": "Processing_Gear_settings_colour",
+      "keywords": [
+        "processing",
+        "in progress",
+        "settings",
+        "configure"
+      ]
+    },
+    {
+      "asset": "Cover_Shield",
+      "keywords": [
+        "cover",
+        "covered",
+        "protection",
+        "protected",
+        "secure",
+        "insured",
+        "shield"
+      ]
+    },
+    {
+      "asset": "Theft",
+      "keywords": [
+        "theft",
+        "stolen",
+        "burglary",
+        "robbery"
+      ]
+    },
+    {
+      "asset": "Rupee_Money_Cash",
+      "keywords": [
+        "premium",
+        "payment",
+        "refund",
+        "cost",
+        "price",
+        "money",
+        "cash",
+        "rupee",
+        "claim amount"
+      ]
+    },
+    {
+      "asset": "Discount_Offer_1",
+      "keywords": [
+        "discount",
+        "offer",
+        "deal",
+        "save",
+        "cashback"
+      ]
+    },
+    {
+      "asset": "Health_Hospital_1",
+      "keywords": [
+        "health",
+        "hospital",
+        "medical",
+        "treatment",
+        "clinic"
+      ]
+    },
+    {
+      "asset": "Heart_Life_Like",
+      "keywords": [
+        "life",
+        "heart",
+        "wellness",
+        "care"
+      ]
+    },
+    {
+      "asset": "Flight",
+      "keywords": [
+        "flight",
+        "travel",
+        "trip",
+        "airline",
+        "baggage"
+      ]
+    },
+    {
+      "asset": "Lock",
+      "keywords": [
+        "lock",
+        "locked",
+        "private",
+        "secured"
+      ]
+    },
+    {
+      "asset": "Unlock",
+      "keywords": [
+        "unlock",
+        "unlocked",
+        "access granted"
+      ]
+    },
+    {
+      "asset": "Switch_Renew_1",
+      "keywords": [
+        "renew",
+        "renewal",
+        "switch",
+        "port",
+        "transfer"
+      ]
+    },
+    {
+      "asset": "Withdrawn_return_1",
+      "keywords": [
+        "withdrawn",
+        "return",
+        "returned",
+        "cancelled",
+        "reversal"
+      ]
+    },
+    {
+      "asset": "Search_Find_1",
+      "keywords": [
+        "search",
+        "find",
+        "compare",
+        "explore",
+        "look up"
+      ]
+    },
+    {
+      "asset": "Details_Data",
+      "keywords": [
+        "details",
+        "data",
+        "report",
+        "document",
+        "policy document"
+      ]
+    },
+    {
+      "asset": "User_Profile_member",
+      "keywords": [
+        "profile",
+        "member",
+        "account",
+        "customer",
+        "user"
+      ]
+    },
+    {
+      "asset": "Recomended_Star_1",
+      "keywords": [
+        "recommended",
+        "rating",
+        "top",
+        "best",
+        "star",
+        "popular"
+      ]
+    },
+    {
+      "asset": "New_Premium_Fresh",
+      "keywords": [
+        "new",
+        "fresh",
+        "launch",
+        "premium plan"
+      ]
+    },
+    {
+      "asset": "Gift_box",
+      "keywords": [
+        "gift",
+        "reward",
+        "bonus",
+        "surprise"
+      ]
+    },
+    {
+      "asset": "Idea_bulb",
+      "keywords": [
+        "idea",
+        "tip",
+        "suggestion",
+        "insight",
+        "learn"
+      ]
+    },
+    {
+      "asset": "Ask_Question_QnA_1",
+      "keywords": [
+        "question",
+        "faq",
+        "help",
+        "query",
+        "doubt",
+        "support"
+      ]
+    },
+    {
+      "asset": "Fuel_Blood_liquid",
+      "keywords": [
+        "fuel",
+        "blood",
+        "liquid",
+        "sample",
+        "petrol",
+        "diesel"
+      ]
+    },
+    {
+      "asset": "Location_in_circle",
+      "keywords": [
+        "location",
+        "address",
+        "nearby",
+        "map",
+        "pin"
+      ]
+    },
+    {
+      "asset": "Sorry",
+      "keywords": [
+        "sorry",
+        "apology",
+        "regret",
+        "unfortunately"
+      ]
+    }
+  ],
+  "canonical_meta": {
+    "Canonical_Car_hatchback": {
+      "label": "Car",
+      "subject_class": "vehicle",
+      "lock": "silhouette, body proportions, front/rear treatment, windows, wheel language, material treatment, simplification level"
+    },
+    "Canonical_Scooter": {
+      "label": "Scooter",
+      "subject_class": "small_vehicle",
+      "lock": "silhouette, proportions, wheel and seat treatment, simplification level"
+    },
+    "Canonical_Scooter_green_badge": {
+      "label": "Scooter + badge",
+      "subject_class": "small_vehicle"
+    },
+    "Canonical_Hospital": {
+      "label": "Hospital",
+      "subject_class": "architecture",
+      "lock": "standalone hospital geometry, dark-window treatment"
+    },
+    "Canonical_Woman": {
+      "label": "Woman",
+      "subject_class": "human_realistic"
+    },
+    "Canonical_Man": {
+      "label": "Man",
+      "subject_class": "human_realistic"
+    },
+    "Canonical_Abstract_Family": {
+      "label": "Abstract family",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere head, simplified torso, no hair/face/gender markers"
+    },
+    "Canonical_Pap_smear": {
+      "label": "Pap smear",
+      "subject_class": "medical_section",
+      "framing": "on"
+    },
+    "Canonical_X_ray": {
+      "label": "X-ray",
+      "subject_class": "medical_imaging",
+      "framing": "on"
+    },
+    "Canonical_Blood_test": {
+      "label": "Blood test",
+      "subject_class": "glass_liquid"
+    },
+    "Canonical_Gift_box_opened": {
+      "label": "Gift box (opened)",
+      "subject_class": "product_geometric",
+      "requires_keywords": [
+        "open",
+        "opened",
+        "opening",
+        "unwrap",
+        "unwrapped",
+        "unwrapping"
+      ]
+    },
+    "Canonical_Traffic_light": {
+      "label": "Traffic light",
+      "subject_class": "hard_surface"
+    },
+    "Canonical_Globe": {
+      "label": "Globe",
+      "subject_class": "generic_object"
+    },
+    "Canonical_Ambulance": {
+      "label": "Ambulance",
+      "subject_class": "vehicle"
+    },
+    "Canonical_Clock": {
+      "label": "Clock",
+      "subject_class": "hard_surface"
+    },
+    "Canonical_Dash_camera": {
+      "label": "Dash camera",
+      "subject_class": "hard_surface"
+    },
+    "Canonical_Emergency_siren": {
+      "label": "Emergency siren",
+      "subject_class": "hard_surface"
+    },
+    "Canonical_Gift_box_closed": {
+      "label": "Gift box (closed)",
+      "subject_class": "product_geometric",
+      "suppressed_by": [
+        "open",
+        "opened",
+        "opening",
+        "unwrap",
+        "unwrapped",
+        "unwrapping"
+      ]
+    },
+    "Canonical_Medical_guide": {
+      "label": "Medical emergency guide",
+      "subject_class": "product_geometric"
+    },
+    "Canonical_Missed_call": {
+      "label": "Missed call",
+      "subject_class": "hard_surface"
+    },
+    "Canonical_Subscriptions": {
+      "label": "Subscriptions",
+      "subject_class": "product_geometric"
+    },
+    "Canonical_User": {
+      "label": "User",
+      "subject_class": "human_abstract"
+    },
+    "Canonical_Spouse": {
+      "label": "Spouse",
+      "subject_class": "human_abstract"
+    },
+    "Canonical_Kids": {
+      "label": "Kids",
+      "subject_class": "human_abstract"
+    },
+    "Canonical_Parents": {
+      "label": "Parents",
+      "subject_class": "human_abstract"
+    }
+  }
+}
