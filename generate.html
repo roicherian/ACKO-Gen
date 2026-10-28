@@ -8946,7 +8946,7 @@ function initStyle03Defaults() {
     canonical_subject: c.canonical_subject.default,
     visual_angle:      c.visual_angle.default,
     rim_intensity:     c.rim_intensity.default,
-    badge_size:        b.size_ratio.default,
+    badge_emphasis:    b.emphasis.default,
     partial_section:   c.partial_section.default,
     human_treatment:   c.human_treatment.default,
   };
@@ -9032,7 +9032,7 @@ function renderStyle03Panel() {
     <div class="adv-section">
       <div class="adv-sec-title">Semantic badge</div>
       <div class="adv-grid">
-        ${style03Select('badge_size', c.semantic_badge.fields.size_ratio, 'Badge size', {
+        ${style03Select('badge_emphasis', c.semantic_badge.fields.emphasis, 'Badge emphasis', {
           hint: style03BadgeRefs().length
             ? `${style03BadgeRefs().length} badge(s) attached — first renders 3D, any others flat.`
             : 'Attach badges in the Style 03 Library. 3D/flat and reflection follow the rules automatically.',
@@ -9536,10 +9536,7 @@ function buildIconPrompt(scene) {
     parts.push(badges.length === 1
       ? 'One primary semantic badge, rendered with dimensionality.'
       : `${badges.length} semantic badges: the primary one rendered with dimensionality, the rest flat and 2D.`);
-    const sizeOpt = style03Opt(c.semantic_badge.fields.size_ratio, st.badge_size);
-    parts.push(c.semantic_badge.fields.size_ratio.fragment
-      .replace(/\{value\}/g, st.badge_size)
-      .replace(/\{pct\}/g, String(sizeOpt.pct || 25)));
+    parts.push(style03Opt(c.semantic_badge.fields.emphasis, st.badge_emphasis).fragment);
     parts.push(S.derived.badge_reflection.text);
     parts.push(S.derived.badge_orientation.text, S.derived.badge_lighting.text);
   }
@@ -9568,7 +9565,7 @@ function snapshotStyle03Meta() {
     semantic_badge: {
       assets: style03BadgeRefs().map(r => r.label),
       tier: style03BadgeRefs().length ? 'primary 3D + flat secondaries' : 'none',
-      size_ratio: st.badge_size,
+      emphasis: st.badge_emphasis,
     },
     partial_section: currentFraming() === 'on',
     human_treatment: st.human_treatment,

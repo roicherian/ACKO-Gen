@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.6-draft",
+    "version": "1.7-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -345,35 +345,31 @@
       "type": "group",
       "rule": "HR14, HR15, HR16, HR17, HR18",
       "fields": {
-        "size_ratio": {
+        "_note": "The supplied badge PNGs are structural templates, not pixel-exact assets. Preserve the symbol, its proportions and its semantic colour; repaint it in Style 03 with believable thickness and depth. HARD RULE 14's identity lock applies to canonical subjects and application references, not to badges.",
+        "emphasis": {
+          "label": "Badge emphasis",
           "type": "select",
-          "default": "1/4",
+          "default": "standard",
           "rule": "HR16",
+          "note": "Directional, not exact. Measured: asked 1/9 -> 0.171, 1/4 -> 0.210, 1/3 -> 0.192 of subject height. HARD RULE 16's one-ninth floor is stated in every variant and is comfortably met.",
           "options": [
             {
-              "value": "1/9",
-              "label": "Small \u2014 1/9 of subject height",
-              "pct": 11
+              "value": "subtle",
+              "label": "Subtle",
+              "fragment": "Keep the semantic badge small and understated \u2014 clearly secondary to the subject, but still legible. It must never fall below one ninth of the subject's height."
             },
             {
-              "value": "1/6",
-              "label": "Medium \u2014 1/6 of subject height",
-              "pct": 17
+              "value": "standard",
+              "label": "Standard",
+              "fragment": "Give the semantic badge a balanced presence: clearly readable and obviously a badge, without competing with the subject. It must never fall below one ninth of the subject's height."
             },
             {
-              "value": "1/4",
-              "label": "Large \u2014 1/4 of subject height",
-              "pct": 25
-            },
-            {
-              "value": "1/3",
-              "label": "Extra large \u2014 1/3 of subject height",
-              "pct": 33
+              "value": "prominent",
+              "label": "Prominent",
+              "fragment": "Make the semantic badge large and prominent \u2014 it should read immediately and carry real weight in the composition, while the subject stays the main element. It must never fall below one ninth of the subject's height."
             }
-          ],
-          "fragment": "BADGE SIZE \u2014 this is a measured requirement, not an approximation. The semantic badge's overall height must be {pct}% of the main subject's full visible height (that is {value} of the subject). Compare the badge's height against the subject's height from its topmost to its lowest visible point and match {pct}% deliberately. A badge noticeably smaller or larger than {pct}% of the subject's height is wrong. It may never fall below one ninth (11%) of the subject's height, and must stay clearly legible."
-        },
-        "_note": "The supplied badge PNGs are structural templates, not pixel-exact assets. Preserve the symbol, its proportions and its semantic colour; repaint it in Style 03 with believable thickness and depth. HARD RULE 14's identity lock applies to canonical subjects and application references, not to badges."
+          ]
+        }
       },
       "_note": "Badges are picked in the Style 03 Library. Rendering tier (HR15) follows the count and local reflection (HR18) follows physical plausibility \u2014 both derived, neither asked."
     },
