@@ -9526,6 +9526,11 @@ function buildIconPrompt(scene) {
     parts.push(style03Opt(c.partial_section, 'off').fragment);
   }
   const badges = style03BadgeRefs();
+  // A cropped subject plus a badge is exactly where the fade bleeds across, so
+  // say it twice: once in the fade rule, once beside the badge rules.
+  if (badges.length && currentFraming() === 'on') {
+    parts.push('The fading described above applies to the main subject only. The semantic badge is a separate element: render it fully opaque, crisp and complete, with no fading, cropping or transparency of any kind.');
+  }
   if (badges.length) {
     // HR15: rendering tier follows the count, it is never asked for.
     parts.push(badges.length === 1

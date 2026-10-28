@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.3-draft",
+    "version": "1.4-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -59,7 +59,7 @@
     "badge_lighting": {
       "rule": "HR17",
       "from": "semantic_badge",
-      "text": "Floating semantic badges need no purple rim and no ground/contact shadow. Keep them crisp and clean."
+      "text": "Floating semantic badges need no purple rim and no ground or contact shadow. They are never faded, never cropped and never partially transparent: each badge is rendered fully opaque, crisp and complete, whatever fading applies to the main subject."
     },
     "badge_orientation": {
       "rule": "HR15",
@@ -69,7 +69,7 @@
     "boundary_fade": {
       "rule": "HR19, HR20",
       "from": "partial_section",
-      "text": "The cropped edge must dissolve gradually into full transparency over a soft gradient, so the form clearly continues beyond the visible area. It must NOT be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no circular vignette, no enclosed bust shape, no frame or container of any kind. Only the open boundary fades \u2014 the conceptually important internal region stays fully sharp and opaque."
+      "text": "Only the MAIN SUBJECT's open, cropped boundary fades. Fading means the subject's own form stops being drawn: its opacity falls progressively to zero across the last stretch before the edge, so the form clearly continues beyond the frame. Nothing new is drawn to achieve this \u2014 do NOT add a glow, halo, haze, mist, smoke, cloud, blur, vignette, gradient wash or any lighting effect around the subject; the background stays completely empty and fully transparent right up to the subject. The boundary must also not be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no enclosed bust shape, no frame. Every other part of the subject stays fully opaque and sharp."
     },
     "badge_tier": {
       "rule": "HR15",
@@ -99,7 +99,7 @@
     "human_crop": {
       "rule": "HR19, HR20",
       "from": "subject_class = human_realistic",
-      "text": "Shown from roughly mid-torso up. The lower torso and the lower arms dissolve gradually into full transparency towards the bottom of the frame \u2014 the person visibly continues below it. Never a sealed bust, never a cut-off line across the chest, never a pedestal."
+      "text": "Shown from roughly mid-torso up. Towards the bottom of the frame the torso and arms themselves become progressively transparent until they are gone, so the person visibly continues below the frame. The chest and shoulders above that stay fully opaque. No sealed bust, no cut-off line across the chest, no pedestal, and no glow or haze standing in for the fade."
     },
     "no_invention": {
       "rule": "HR02, HR21, HR22",
