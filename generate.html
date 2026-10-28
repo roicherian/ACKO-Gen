@@ -9536,7 +9536,10 @@ function buildIconPrompt(scene) {
     parts.push(badges.length === 1
       ? 'One primary semantic badge, rendered with dimensionality.'
       : `${badges.length} semantic badges: the primary one rendered with dimensionality, the rest flat and 2D.`);
-    parts.push(c.semantic_badge.fields.size_ratio.fragment.replace('{value}', st.badge_size));
+    const sizeOpt = style03Opt(c.semantic_badge.fields.size_ratio, st.badge_size);
+    parts.push(c.semantic_badge.fields.size_ratio.fragment
+      .replace(/\{value\}/g, st.badge_size)
+      .replace(/\{pct\}/g, String(sizeOpt.pct || 25)));
     parts.push(S.derived.badge_reflection.text);
     parts.push(S.derived.badge_orientation.text, S.derived.badge_lighting.text);
   }
