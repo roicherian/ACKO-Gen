@@ -9254,22 +9254,36 @@ function style03Matches(scene) {
       }
     });
 
-  // 3. Semantic badges — the curated keyword map, plus their own names.
+  // 3. Semantic badges. Two routes in, so nothing in the set is unreachable:
+  //    the curated keyword map, expanded to the whole variant family, and each
+  //    badge's own name. Families are derived from the manifest, so a new _2
+  //    variant is picked up without touching the keyword map.
+  const famBase = k => k.replace(/(_\d+|_minimal|_colour|_grey)$/, '');
+  const allBadges = Object.keys(STYLE03_MANIFEST.semantic || {});
+  const picked = new Set();
+
   (STYLE03.badge_suggestions || []).forEach(sg => {
-    const entry = STYLE03_MANIFEST.semantic[sg.asset];
+    if (!sg.keywords.some(hasWord)) return;
+    const want = famBase(sg.asset);
+    allBadges.forEach(name => { if (famBase(name) === want) picked.add(name); });
+  });
+
+  allBadges.forEach(name => {
+    const terms = name.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 3);
+    if (terms.some(hasWord)) picked.add(name);
+  });
+
+  picked.forEach(name => {
+    const entry = STYLE03_MANIFEST.semantic[name];
     const url = entry && (entry.ref || entry.original);
-    if (!url) return;
-    const nameTerms = sg.asset.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 3);
-    if (sg.keywords.some(hasWord) || nameTerms.some(hasWord)) {
-      out.push({ kind: 'badge', rank: 2, url, label: style03LibLabel(sg.asset), group: 'semantic' });
-    }
+    if (url) out.push({ kind: 'badge', rank: 2, url, label: style03LibLabel(name), group: 'semantic' });
   });
 
   const seen = new Set();
   return out
     .filter(m => !seen.has(m.url) && seen.add(m.url))
     .sort((a, b) => a.rank - b.rank)
-    .slice(0, 12);
+    .slice(0, 14);
 }
 
 function renderStyle03Matches() {
