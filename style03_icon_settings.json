@@ -1,10 +1,11 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "2.0-draft",
+    "version": "2.1-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
-    "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
+    "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field.",
+    "calibration_note": "Fade, badge placement and badge depth are described from measurements of the approved assets rather than from the rulebook's prose \u2014 see each derived rule's measured_from field."
   },
   "invariants": {
     "_note": "Always emitted verbatim in every icon prompt. Never exposed as UI. Each entry cites the HARD RULE it encodes.",
@@ -64,12 +65,14 @@
     "badge_orientation": {
       "rule": "HR15",
       "from": "semantic_badge",
-      "text": "The badge faces the viewer square-on, in flat front elevation, like a coin held facing you. Its 3D thickness shows ONLY as a shallow extruded edge around its outline \u2014 no side face is turned towards the viewer and no part of it recedes into the distance. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment. Even when the subject beside it is angled, the badge stays upright and parallel to the picture plane."
+      "text": "The badge faces the viewer square-on, parallel to the picture plane \u2014 a circular badge stays a perfect circle and never becomes an ellipse. Its volume reads as a softly DOMED, cushion-like form: the face curves gently towards the viewer with smooth gradient shading across it, and the internal symbol sits raised above that face with its own soft contact shadow. It is not a flat sticker and not a slab with a visible extruded side wall \u2014 no side face, edge band or thickness is turned towards the viewer, and nothing about it recedes into the distance. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment. Even when the subject beside it is angled, the badge stays upright and square-on.",
+      "measured_from": "The badge inside Canonical_Scooter_green_badge is a domed disc with a raised symbol, shaded top-light to bottom-dark and symmetric left-to-right (no side-face shading), and perfectly circular \u2014 so it carries volume without perspective. The supplied badge PNGs are flat gradient shapes by comparison."
     },
     "boundary_fade": {
       "rule": "HR19, HR20",
       "from": "partial_section",
-      "text": "Only the MAIN SUBJECT's open, cropped boundary fades. Fading means the subject's own form stops being drawn: its opacity falls progressively to zero across the last stretch before the edge, so the form clearly continues beyond the frame. Nothing new is drawn to achieve this \u2014 do NOT add a glow, halo, haze, mist, smoke, cloud, blur, vignette, gradient wash or any lighting effect around the subject; the background stays completely empty and fully transparent right up to the subject. The boundary must also not be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no enclosed bust shape, no frame. Every other part of the subject stays fully opaque and sharp."
+      "text": "Only the MAIN SUBJECT's open, cropped edges fade; every other edge stays fully sharp and opaque. Fading means the subject's own form stops being drawn: across roughly the last 10-15% of its length on that axis its opacity falls from fully opaque to nothing, passing about half opacity a twentieth of the way in. Nothing new is drawn to achieve this \u2014 do NOT add a glow, halo, haze, mist, smoke, cloud, blur, vignette, gradient wash or any lighting effect around the subject; the background stays completely empty and fully transparent right up to the subject. The boundary must also not be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no enclosed bust shape, no frame. Where a region carries the meaning of the image, that region stays sharp even if an edge near it fades.",
+      "measured_from": "Canonical_Man and Canonical_Woman fade on the bottom edge only, over ~10% and ~15% of height. Canonical_X_ray fades on all four edges over 15-21%. Canonical_Pap_smear fades on three edges and keeps the instrument edge sharp. Canonical_Car_hatchback and Canonical_Hospital stay sharp on every edge \u2014 their only alpha falloff is the ground shadow, which is wider than the object."
     },
     "badge_tier": {
       "rule": "HR15",
@@ -99,7 +102,7 @@
     "human_crop": {
       "rule": "HR19, HR20",
       "from": "subject_class = human_realistic",
-      "text": "Shown from roughly mid-torso up. Towards the bottom of the frame the torso and arms themselves become progressively transparent until they are gone, so the person visibly continues below the frame. The chest and shoulders above that stay fully opaque. No sealed bust, no cut-off line across the chest, no pedestal, and no glow or haze standing in for the fade."
+      "text": "Shown from roughly mid-torso up. Across the last ~10-15% of the frame's height the torso and arms themselves become progressively transparent until they are gone, so the person visibly continues below the frame. Everything above that stays fully opaque, and the left, right and top edges of the figure stay sharp. No sealed bust, no cut-off line across the chest, no pedestal, and no glow or haze standing in for the fade."
     },
     "no_invention": {
       "rule": "HR02, HR21, HR22",
@@ -109,7 +112,8 @@
     "badge_placement": {
       "rule": "HR15, HR17",
       "from": "an attached semantic badge",
-      "text": "Each semantic badge is a SEPARATE floating element sitting in open space in front of or beside the main subject, as an overlay on the canvas. It is never printed, embossed, engraved, stitched, moulded or applied onto the subject's surface; never becomes part of the subject's own design, livery, branding or decoration; never appears inside a screen, display, panel, label or window belonging to the subject; and never follows the curvature of any surface. It keeps its own flat, upright, viewer-facing orientation regardless of how the subject is angled, and stays visually distinct from the subject rather than blending into it."
+      "text": "Each semantic badge is a SEPARATE element floating in FRONT of the scene, like a sticker on the glass rather than on the subject. It may overlap the subject's silhouette and may extend beyond the subject's outline \u2014 in the approved reference the badge sits high on one side, crossing the subject's bounding box and rising above its top edge. What it must never do is become part of the subject: never printed, embossed, engraved, stitched, moulded or applied onto its surface; never part of its design, livery, branding or decoration; never inside a screen, display, panel, label or window belonging to it; never following the curvature of any surface; and never receiving the subject's shading or reflections.",
+      "measured_from": "Canonical_Scooter_green_badge: badge height 0.38 of subject height, centred about a quarter across and near the top, overlapping the subject's bounding box and extending ~99px above the subject's top edge."
     }
   },
   "controls": {
