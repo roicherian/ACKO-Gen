@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.8-draft",
+    "version": "1.9-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -105,6 +105,11 @@
       "rule": "HR02, HR21, HR22",
       "from": "an attached canonical subject",
       "text": "Depict only what the subject description names, plus the supplied references. Do not invent a profession, uniform, costume, accessory, prop, background element or scene that is neither in the reference nor named in the description. If the description is short, keep the subject plain rather than adding context to fill it out."
+    },
+    "badge_placement": {
+      "rule": "HR15, HR17",
+      "from": "an attached semantic badge",
+      "text": "Each semantic badge is a SEPARATE floating element sitting in open space in front of or beside the main subject, as an overlay on the canvas. It is never printed, embossed, engraved, stitched, moulded or applied onto the subject's surface; never becomes part of the subject's own design, livery, branding or decoration; never appears inside a screen, display, panel, label or window belonging to the subject; and never follows the curvature of any surface. It keeps its own flat, upright, viewer-facing orientation regardless of how the subject is angled, and stays visually distinct from the subject rather than blending into it."
     }
   },
   "controls": {

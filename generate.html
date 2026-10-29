@@ -6210,9 +6210,7 @@ function applyGenMode(mode) {
     }
   }
   const genLabel = document.getElementById('genBtnLabel');
-  if (genLabel && !isGenerating) {
-    genLabel.textContent = mode === 'icon' ? 'Generate Icon' : 'Generate Image';
-  }
+  if (genLabel && !isGenerating) genLabel.textContent = genButtonLabel();
   // Both modes share the vehicle gallery panel (classic results stay unused)
   const classicResults = document.getElementById('resultsSectionClassic');
   const vehicleGallery = document.getElementById('vehicleGallerySection');
@@ -9422,7 +9420,7 @@ function renderStyle03Library() {
 /** Per-group instruction that rides with each picked asset into the prompt. */
 function style03RefNote(group) {
   if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
-  if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Repaint it in ACKO Style 03 rather than copying it flat: give it believable thickness and depth, clean bevelled edges and the same controlled material response as the rest of the icon, so it sits in the same world as the subject. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective.';
+  if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Repaint it in ACKO Style 03 rather than copying it flat: give it believable thickness and depth, clean bevelled edges and the same controlled material response as the rest of the icon, so it sits in the same world as the subject. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective. Place it as a separate floating badge in open space beside or in front of the subject — never printed, embossed or applied onto the subject\'s surface, and never as part of the subject\'s own design or branding.';
   return 'STYLE REFERENCE: match this asset\'s Style 03 material, lighting and detail treatment.';
 }
 
@@ -9552,7 +9550,7 @@ function buildIconPrompt(scene) {
       : `${badges.length} semantic badges: the primary one rendered with dimensionality, the rest flat and 2D.`);
     parts.push(style03Opt(c.semantic_badge.fields.emphasis, st.badge_emphasis).fragment);
     parts.push(S.derived.badge_reflection.text);
-    parts.push(S.derived.badge_orientation.text, S.derived.badge_lighting.text);
+    parts.push(S.derived.badge_placement.text, S.derived.badge_orientation.text, S.derived.badge_lighting.text);
   }
 
   parts.push(inv.shadow.text);
@@ -9810,6 +9808,11 @@ function setProgress(pct) {
   document.getElementById('ringPct').textContent = Math.round(pct) + '%';
 }
 
+/** What the generate button says at rest — Icongen makes icons, not images. */
+function genButtonLabel() {
+  return isIconMode() ? 'Generate Icon' : 'Generate Image';
+}
+
 // ─── CANCEL ──────────────────────────────────────────────────────────────────
 function cancelGeneration() {
   state.cancelRequested = true;
@@ -10018,11 +10021,12 @@ async function generate() {
   } finally {
     if (timerInterval) clearInterval(timerInterval);
     isGenerating = false;
-    if (btn) { btn.classList.remove('stopping'); btn.title = 'Generate Image'; btn.setAttribute('aria-label', 'Generate Image'); }
+    const restLabel = genButtonLabel();
+    if (btn) { btn.classList.remove('stopping'); btn.title = restLabel; btn.setAttribute('aria-label', restLabel); }
     const icon = document.getElementById('genBtnIcon');
     if (icon) icon.innerHTML = GEN_ICON;
     const label = document.getElementById('genBtnLabel');
-    if (label) label.textContent = 'Generate Image';
+    if (label) label.textContent = restLabel;
   }
 }
 
