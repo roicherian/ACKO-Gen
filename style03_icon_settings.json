@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.9-draft",
+    "version": "2.0-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -64,7 +64,7 @@
     "badge_orientation": {
       "rule": "HR15",
       "from": "semantic_badge",
-      "text": "Badge stays straight, front-facing and viewer-facing. It never inherits the subject's perspective \u2014 no tilt, rotation into 3/4, skew, perspective distortion or isometric treatment."
+      "text": "The badge faces the viewer square-on, in flat front elevation, like a coin held facing you. Its 3D thickness shows ONLY as a shallow extruded edge around its outline \u2014 no side face is turned towards the viewer and no part of it recedes into the distance. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment. Even when the subject beside it is angled, the badge stays upright and parallel to the picture plane."
     },
     "boundary_fade": {
       "rule": "HR19, HR20",
