@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "1.7-draft",
+    "version": "1.8-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field."
@@ -674,6 +674,22 @@
         "garage",
         "mechanic",
         "workshop"
+      ]
+    },
+    {
+      "asset": "Complete_Success_Tick",
+      "keywords": [
+        "tick",
+        "check",
+        "completed",
+        "complete",
+        "approved",
+        "success",
+        "successful",
+        "done",
+        "verified",
+        "confirmed",
+        "accepted"
       ]
     },
     {

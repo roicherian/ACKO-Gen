@@ -246,6 +246,12 @@
     },
     "caution_exclamation_error_3": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/caution_exclamation_error_3@1k.png"
+    },
+    "Complete_Success_Tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Complete_Success_Tick@1k.png"
+    },
+    "Complete_Success_Tick_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Complete_Success_Tick_2@1k.png"
     }
   },
   "_missing": [],
