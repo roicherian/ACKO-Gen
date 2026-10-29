@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "2.1-draft",
+    "version": "2.3-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field.",
@@ -39,7 +39,7 @@
     },
     "background": {
       "rule": "HR10",
-      "text": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. Never bake in white, checkerboard, environment, scenery, gradient or floor texture."
+      "text": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. The background is completely empty and fully transparent right up to the subject's silhouette. Never bake in white, checkerboard, environment, scenery, gradient or floor texture, and never add any glow, halo, aura, bloom, haze, mist, smoke, cloud, light burst, vignette or gradient wash around the subject or behind it \u2014 the only thing permitted outside the subject's own form is its soft black contact shadow."
     },
     "materials": {
       "rule": "HR11",
@@ -65,7 +65,7 @@
     "badge_orientation": {
       "rule": "HR15",
       "from": "semantic_badge",
-      "text": "The badge faces the viewer square-on, parallel to the picture plane \u2014 a circular badge stays a perfect circle and never becomes an ellipse. Its volume reads as a softly DOMED, cushion-like form: the face curves gently towards the viewer with smooth gradient shading across it, and the internal symbol sits raised above that face with its own soft contact shadow. It is not a flat sticker and not a slab with a visible extruded side wall \u2014 no side face, edge band or thickness is turned towards the viewer, and nothing about it recedes into the distance. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment. Even when the subject beside it is angled, the badge stays upright and square-on.",
+      "text": "The badge's outline is the one in the supplied asset and nothing else: a shield asset stays a shield, a starburst stays a starburst, a circle stays a circle. Never place it inside, behind or on top of an added container \u2014 no surrounding disc, circle, rounded square, pill, plate, frame, ring or backing plate that is not part of the asset itself. The badge faces the viewer square-on, parallel to the picture plane, and keeps the asset's proportions exactly \u2014 a circular asset stays a perfect circle rather than an ellipse, which is the quickest way to see whether it has been wrongly rotated. Its volume reads as a softly domed, cushion-like form: the face curves gently towards the viewer with smooth gradient shading, and any internal symbol sits raised above that face with its own soft contact shadow. It is not a flat sticker and not a slab with a visible extruded side wall \u2014 no side face, edge band or thickness is turned towards the viewer, and nothing recedes. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment.",
       "measured_from": "The badge inside Canonical_Scooter_green_badge is a domed disc with a raised symbol, shaded top-light to bottom-dark and symmetric left-to-right (no side-face shading), and perfectly circular \u2014 so it carries volume without perspective. The supplied badge PNGs are flat gradient shapes by comparison."
     },
     "boundary_fade": {
@@ -462,7 +462,7 @@
       "ui": "none",
       "value": "transparent",
       "rule": "HR10",
-      "fragment": "Genuine transparent alpha background, with the soft black overlay shadow preserved on transparency.",
+      "fragment": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. The background is completely empty and fully transparent right up to the subject's silhouette. Never bake in white, checkerboard, environment, scenery, gradient or floor texture, and never add any glow, halo, aura, bloom, haze, mist, smoke, cloud, light burst, vignette or gradient wash around the subject or behind it \u2014 the only thing permitted outside the subject's own form is its soft black contact shadow.",
       "rationale": "HARD RULE 10 makes genuine transparent alpha the production output. The white/#FAFAFA options were preview-only and never valid to ship, so this is not a choice."
     },
     "iteration_lock": {
