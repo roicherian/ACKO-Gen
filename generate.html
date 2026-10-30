@@ -2731,7 +2731,8 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
               <div class="sel-wrap has-icon">
                 <svg class="sel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <select id="iconModelSelect" onchange="syncIconConfigMeta()">
-                  <option value="gpt-image-2-5" selected>ChatGPT — GPT Image 2.5</option>
+                  <option value="openai-gpt-image-2-5" selected>ChatGPT — GPT Image 2.5 (OpenAI)</option>
+                  <option value="gpt-image-2-5">ChatGPT — GPT Image 2.5 (via Magnific)</option>
                 </select>
                 <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
               </div>
@@ -4120,7 +4121,7 @@ function iconSettings() {
     ? style03Opt(STYLE03.controls.subject_class, subjectClass)
     : {};
   return {
-    modelId: document.getElementById('iconModelSelect')?.value || 'gpt-image-2-5',
+    modelId: document.getElementById('iconModelSelect')?.value || 'openai-gpt-image-2-5',
     modelLabel: (modelOpt && modelOpt.textContent.trim()) || 'Model',
     subjectClass,
     subjectLabel: subjectOpt.label || 'Generic object',
@@ -8764,7 +8765,14 @@ const MODELS = {
   'gpt-image-2-5': { provider: 'magnific', path: '/v1/ai/text-to-image/gpt-image-2-5', editPath: '/v1/ai/text-to-image/gpt-image-2-5-edit', supportsRefs: true, async: true, gptImage: true, supportsRes: true, supportsSubModel: false, colRatio: false },
   // Same model direct from OpenAI. Kept as a fallback; needs OPENAI_API_KEY
   // and cannot take reference images on this endpoint.
-  'gpt-image-1': { provider: 'openai', path: '/v1/images/generations', async: false, openai: true, supportsRes: false, supportsSubModel: false, colRatio: false, supportsRefs: false },
+  // OpenAI direct. Generation and editing are separate endpoints with
+  // different encodings — JSON for one, multipart for the other — so both are
+  // declared here and picked by whether references are attached.
+  'openai-gpt-image-2-5': {
+    provider: 'openai', path: '/v1/images/generations', editPath: '/v1/images/edits',
+    modelId: 'gpt-image-2.5-sunburst', async: false, openai: true,
+    supportsRefs: true, supportsRes: false, supportsSubModel: false, colRatio: false,
+  },
 };
 
 // gpt-image-1 accepts only these three sizes. Icons are always square.
@@ -10052,17 +10060,21 @@ async function runGeneration(model, prompt, negPrompt, ratio, res, guidance, see
     }
     let imageData;
     if (model.openai) {
-      // /v1/images/generations takes no reference images — that needs the
-      // multipart /v1/images/edits endpoint instead. Fail loudly rather than
-      // silently dropping references the user explicitly attached.
-      if (options.referenceImages && options.referenceImages.length) {
-        throw new Error('Reference images are not supported on GPT Image 1 yet — they need the /v1/images/edits endpoint. Remove the references, or switch model.');
-      }
-      imageData = await doOpenAiImage(model, prompt, {
+      // Generation and editing are different OpenAI endpoints with different
+      // encodings; references decide which one applies.
+      const openaiOpts = {
         size: options.openaiSize || OPENAI_SIZES.square,
         quality: options.openaiQuality || 'high',
         background: options.openaiBackground || 'auto',
-      });
+      };
+      const refs = options.referenceImages || [];
+      if (refs.length && model.editPath) {
+        imageData = await doOpenAiEdit(model, prompt, { ...openaiOpts, referenceImages: refs });
+      } else if (refs.length) {
+        throw new Error('This model cannot take reference images. Remove them, or switch model.');
+      } else {
+        imageData = await doOpenAiImage(model, prompt, openaiOpts);
+      }
     } else if (model.async) {
       imageData = await doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx, options);
     } else {
@@ -10168,7 +10180,7 @@ async function doOpenAiImage(model, prompt, options = {}) {
   // No negative_prompt, no guidance, no seed — gpt-image-1 supports none of
   // them. Everything must be expressed positively inside `prompt`.
   const body = {
-    model: 'gpt-image-1',
+    model: model.modelId || 'gpt-image-2.5-sunburst',
     prompt,
     n: 1,
     size: options.size || OPENAI_SIZES.square,
@@ -10183,6 +10195,66 @@ async function doOpenAiImage(model, prompt, options = {}) {
     headers: apiAuthHeaders(),
     body: JSON.stringify(body),
   }, 180000);
+  if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
+  const data = await res.json();
+  const img = (data.data || [])[0];
+  if (!img || !img.b64_json) throw new Error('No image returned from OpenAI.');
+  return { b64: img.b64_json, mime: 'image/png' };
+}
+
+/**
+ * Reference images for OpenAI arrive either as https URLs (library assets) or
+ * data URIs (uploads). The edits endpoint wants actual file parts, so both are
+ * turned into blobs here.
+ */
+async function openAiRefsToBlobs(refs) {
+  const blobs = [];
+  const notes = [];
+  for (const r of refs) {
+    const src = typeof r === 'string' ? r : (r && r.image);
+    if (!src) continue;
+    if (r && r.text) notes.push(r.text);
+    if (/^data:/i.test(src)) {
+      const [header, b64] = src.split(',');
+      const mime = (header.match(/data:([^;]+)/) || [])[1] || 'image/png';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      blobs.push(new Blob([bytes], { type: mime }));
+    } else {
+      const res = await fetchWithTimeout(src, {}, 30000);
+      if (!res.ok) throw new Error(`Could not read reference image (${res.status}).`);
+      blobs.push(await res.blob());
+    }
+  }
+  return { blobs, notes };
+}
+
+/** OpenAI's edits endpoint: multipart, one file part per reference image. */
+async function doOpenAiEdit(model, prompt, options = {}) {
+  const { blobs, notes } = await openAiRefsToBlobs(options.referenceImages || []);
+  if (!blobs.length) throw new Error('No readable reference images.');
+  // A string array has nowhere to carry per-image guidance, so the notes move
+  // into the prompt — same handling as the Magnific path.
+  const fullPrompt = notes.length ? `${prompt} ${notes.join(' ')}` : prompt;
+
+  const fd = new FormData();
+  fd.append('model', model.modelId || 'gpt-image-2.5-sunburst');
+  fd.append('prompt', fullPrompt);
+  fd.append('n', '1');
+  fd.append('size', options.size || OPENAI_SIZES.square);
+  fd.append('quality', options.quality || 'high');
+  fd.append('background', options.background || 'auto');
+  fd.append('output_format', 'png');
+  blobs.forEach((b, i) => fd.append('image[]', b, `reference-${i + 1}.png`));
+
+  // No Content-Type header — the browser must set it so the multipart boundary
+  // is included, and the proxy forwards the body and that header untouched.
+  const res = await fetchWithTimeout(apiUrl('openai', model.editPath), {
+    method: 'POST',
+    headers: { 'x-session-token': getSessionToken() },
+    body: fd,
+  }, 300000);
   if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
   const data = await res.json();
   const img = (data.data || [])[0];

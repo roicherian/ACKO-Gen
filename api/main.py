@@ -1904,8 +1904,13 @@ class handler(BaseHTTPRequestHandler):
 
         req = urllib.request.Request(target, data=body_in, headers=upstream_headers(provider, self.headers), method="POST")
 
+        # Image generation/edit calls are synchronous upstream and routinely run
+        # past 90s at high quality — a short timeout here surfaces as a failed
+        # generation even though the upstream request was still working.
+        upstream_timeout = 300 if "/images/" in self.path else 90
+
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=upstream_timeout) as r:
                 body_out = r.read()
             self.send_response(r.status)
             self.send_header("Content-Type", "application/json")
