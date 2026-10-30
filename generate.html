@@ -9122,7 +9122,13 @@ function isStyle03RefPicked(url) {
   return style03LibraryRefs.some(r => r.url === url);
 }
 
-function toggleStyle03Ref(url, label, group) {
+/**
+ * `source` decides how long a pick lives. A strip pick was made for the prompt
+ * on screen at the time, so it is dropped once the prompt stops matching it. A
+ * pick made deliberately — from the library, the canonical dropdown or an
+ * upload — persists until it is removed by hand.
+ */
+function toggleStyle03Ref(url, label, group, source = 'library') {
   const i = style03LibraryRefs.findIndex(r => r.url === url);
   if (i >= 0) {
     style03LibraryRefs.splice(i, 1);
@@ -9132,17 +9138,12 @@ function toggleStyle03Ref(url, label, group) {
       alert(`You can attach at most ${STYLE03_REF_MAX} reference images.`);
       return;
     }
-    style03LibraryRefs.push({ url, label, group });
+    style03LibraryRefs.push({ url, label, group, source });
   }
   // Picking a canonical asset from the strip or the library must set the
   // canonical subject too — otherwise only the weak per-reference note is
   // emitted and the HARD RULE 21 identity lock is silently skipped.
-  if (group === 'core' && STYLE03) {
-    const match = (STYLE03.controls.canonical_subject.options || [])
-      .find(o => o.url && style03LibraryRefs.some(r => r.url === o.url));
-    style03State.canonical_subject = match ? match.value : 'auto';
-    try { renderStyle03Panel(); } catch (e) { /* panel may not be open */ }
-  }
+  if (group === 'core') syncCanonicalFromRefs();
   // Toggle just this tile rather than re-rendering the grid: a full re-render
   // replaces every button mid-click and makes rapid picks get dropped (and
   // reloads all 69 thumbnails).
@@ -9167,6 +9168,35 @@ function clearStyle03Refs() {
   try { syncStyle03MatchSelection(); renderStyle03Panel(); } catch (e) { /* panel may be closed */ }
 }
 
+/** Point the canonical subject at whichever core reference is still attached. */
+function syncCanonicalFromRefs() {
+  if (!STYLE03) return;
+  const match = (STYLE03.controls.canonical_subject.options || [])
+    .find(o => o.url && style03LibraryRefs.some(r => r.url === o.url));
+  style03State.canonical_subject = match ? match.value : 'auto';
+  try { renderStyle03Panel(); } catch (e) { /* panel may be closed */ }
+}
+
+/**
+ * Drop strip picks the current prompt no longer matches. Deliberate picks —
+ * library, canonical dropdown, uploads — are left alone.
+ */
+function pruneStripRefs() {
+  if (!STYLE03 || !STYLE03_MANIFEST || !isIconMode()) return;
+  const scene = (document.getElementById('sceneInput')?.value || '').trim();
+  // An empty box usually means mid-retype; dropping everything then would be
+  // hostile, so wait until there is something to match against.
+  if (!scene) return;
+  const matched = new Set(style03Matches(scene).map(m => m.url));
+  const before = style03LibraryRefs.length;
+  style03LibraryRefs = style03LibraryRefs.filter(
+    r => r.source !== 'strip' || matched.has(r.url));
+  if (style03LibraryRefs.length !== before) {
+    syncCanonicalFromRefs();
+    renderRefUI();
+  }
+}
+
 /** Keep exactly one canonical-subject reference attached, matching the choice. */
 function syncCanonicalReference(value) {
   if (!STYLE03) return;
@@ -9178,7 +9208,8 @@ function syncCanonicalReference(value) {
     if (r.group === 'core' && r.url !== wanted) style03LibraryRefs.splice(i, 1);
   }
   if (wanted && !isStyle03RefPicked(wanted)) {
-    style03LibraryRefs.push({ url: wanted, label: opt.label, group: 'core' });
+    // Chosen from the dropdown, so it is deliberate and persists.
+    style03LibraryRefs.push({ url: wanted, label: opt.label, group: 'core', source: 'library' });
   }
   renderRefUI();
 }
@@ -9379,7 +9410,7 @@ function renderStyle03Matches() {
       if (!tile) return;
       const m = list[parseInt(tile.dataset.i, 10)];
       if (!m) return;
-      toggleStyle03Ref(m.url, m.label, m.group);
+      toggleStyle03Ref(m.url, m.label, m.group, 'strip');
       tile.classList.toggle('is-on', isStyle03RefPicked(m.url));
     });
     row.dataset.bound = '1';
@@ -9773,6 +9804,7 @@ function copyEnhanced() {
 // ─── INPUT EVENTS ─────────────────────────────────────────────────────────────
 function onSceneInput() {
   try { renderStyle03Matches(); } catch (e) { /* STYLE03 may not be loaded yet */ }
+  try { pruneStripRefs(); } catch (e) { /* ignore */ }
   // Framing on Auto reads the prompt, so its hint has to follow along.
   try {
     if (STYLE03 && style03State.partial_section === 'auto'
