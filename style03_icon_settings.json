@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "2.3-draft",
+    "version": "2.4-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field.",
@@ -1139,6 +1139,21 @@
       "label": "Parents",
       "subject_class": "human_abstract",
       "lock": "faceless sphere heads, figure count, grouping, light-neutral material"
+    },
+    "Canonical_Phone": {
+      "label": "Phone",
+      "subject_class": "hard_surface",
+      "lock": "body silhouette and proportions, bezel and screen treatment, edge colour"
+    },
+    "Canonical_Calendar": {
+      "label": "Calendar",
+      "subject_class": "product_geometric",
+      "lock": "block proportions, ring binding, page stack, tile layout and colours"
+    },
+    "Canonical_Umbrella": {
+      "label": "Umbrella",
+      "subject_class": "product_geometric",
+      "lock": "canopy curvature, panel count and seams, tip and ferrule treatment, colour"
     }
   }
 }

@@ -74,6 +74,15 @@
     },
     "Canonical_User": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_User@1k.png"
+    },
+    "Canonical_Phone": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Phone@1k.png"
+    },
+    "Canonical_Calendar": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar@1k.png"
+    },
+    "Canonical_Umbrella": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Umbrella@1k.png"
     }
   },
   "reference": {
