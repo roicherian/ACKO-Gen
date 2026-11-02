@@ -9342,7 +9342,19 @@ function style03Matches(scene) {
       }
     });
 
-  // 3. Semantic badges. Two routes in, so nothing in the set is unreachable:
+  // 3. Application references — approved compositions like Money coins or
+  //    Baggage. These were only reachable by browsing the library, so a prompt
+  //    about coins never offered the coins asset.
+  Object.entries(STYLE03_MANIFEST.reference || {}).forEach(([name, v]) => {
+    const url = v.ref || v.original;
+    if (!url) return;
+    const terms = style03LibLabel(name).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    if (terms.some(hasWord)) {
+      out.push({ kind: 'reference', rank: 2, url, label: style03LibLabel(name), group: 'reference' });
+    }
+  });
+
+  // 4. Semantic badges. Two routes in, so nothing in the set is unreachable:
   //    the curated keyword map, expanded to the whole variant family, and each
   //    badge's own name. Families are derived from the manifest, so a new _2
   //    variant is picked up without touching the keyword map.
@@ -9364,7 +9376,7 @@ function style03Matches(scene) {
   picked.forEach(name => {
     const entry = STYLE03_MANIFEST.semantic[name];
     const url = entry && (entry.ref || entry.original);
-    if (url) out.push({ kind: 'badge', rank: 2, url, label: style03LibLabel(name), group: 'semantic' });
+    if (url) out.push({ kind: 'badge', rank: 3, url, label: style03LibLabel(name), group: 'semantic' });
   });
 
   const seen = new Set();
