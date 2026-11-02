@@ -9133,7 +9133,14 @@ function loadStyle03Manifest() {
 }
 
 function style03LibLabel(key) {
-  return key.replace(/^Canonical_|^Reference_/, '').replace(/_/g, ' ').trim();
+  // Prefer a label stored in the manifest (logos carry one); fall back to the key.
+  if (STYLE03_MANIFEST) {
+    for (const g of ['logo', 'core', 'reference', 'semantic']) {
+      const entry = (STYLE03_MANIFEST[g] || {})[key];
+      if (entry && entry.label) return entry.label;
+    }
+  }
+  return key.replace(/^Canonical_|^Reference_|^Logo_/, '').replace(/_/g, ' ').trim();
 }
 
 function isStyle03RefPicked(url) {
@@ -9372,7 +9379,19 @@ function style03Matches(scene) {
     }
   });
 
-  // 4. Semantic badges. Two routes in, so nothing in the set is unreachable:
+  // 4. ACKO logos — matched on their label words ("logo", "stacked",
+  //    "horizontal", "white"), so "acko logo" surfaces the lockups.
+  Object.entries(STYLE03_MANIFEST.logo || {}).forEach(([name, v]) => {
+    const url = v.ref || v.original;
+    if (!url) return;
+    const terms = style03LibLabel(name).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    const score = terms.filter(hasWord).length;
+    // Every lockup is called "logo", so a bare "logo" ties them all. Score by how
+    // many label words match, so "horizontal white logo" ranks that one first.
+    if (score) out.push({ kind: 'logo', rank: 1, score, url, label: style03LibLabel(name), group: 'logo' });
+  });
+
+  // 5. Semantic badges. Two routes in, so nothing in the set is unreachable:
   //    the curated keyword map, expanded to the whole variant family, and each
   //    badge's own name. Families are derived from the manifest, so a new _2
   //    variant is picked up without touching the keyword map.
@@ -9400,7 +9419,7 @@ function style03Matches(scene) {
   const seen = new Set();
   return out
     .filter(m => !seen.has(m.url) && seen.add(m.url))
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => (a.rank - b.rank) || ((b.score || 0) - (a.score || 0)))
     .slice(0, 14);
 }
 
@@ -9500,6 +9519,7 @@ function renderStyle03Library() {
     ['core', 'Canonical subjects', 'Reuse this approved Style 03 subject exactly — preserve its silhouette, proportions, geometry, material and detail level. Do not redesign it.'],
     ['semantic', 'Semantic badges', 'Use this approved badge design exactly — preserve silhouette, internal symbol, proportions, spacing, colour, dimensionality and edge character. Keep it straight and viewer-facing.'],
     ['reference', 'Application references', 'Use this as a Style 03 style and composition reference.'],
+    ['logo', 'ACKO logos', 'The brand lockups. Reproduced exactly, never redrawn.'],
   ];
   const q = style03LibQuery;
   let shown = 0;
@@ -9541,6 +9561,7 @@ function renderStyle03Library() {
 function style03RefNote(group) {
   if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
   if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Keep this badge\'s own outline — if the asset is a shield it stays a shield; never add a circle, disc, rounded square, pill, frame or any other container around it. Repaint it in ACKO Style 03 rather than copying it flat: render it as a softly domed, cushion-like form whose face curves gently towards the viewer, with smooth gradient shading and the internal symbol raised above that face casting its own soft contact shadow — matching the badge in the approved scooter reference. Keep it square-on to the viewer: no side wall, edge band or thickness turned towards the camera, and no tilt or rotation. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective. Place it as a separate floating badge in open space beside or in front of the subject — never printed, embossed or applied onto the subject\'s surface, and never as part of the subject\'s own design or branding.';
+  if (group === 'logo') return 'ACKO LOGO — this is a trademark and must be reproduced EXACTLY as supplied: the same mark geometry, the same wordmark letterforms and spacing, the same proportions and the same colours. Do not redraw, restyle, re-letter, recolour, rotate, skew, add depth or shading to it, place it on a plaque or container, or treat it as a Style 03 object. Keep it flat, upright, square-on and unmodified, with clear space around it. If it cannot be reproduced exactly, leave it out rather than approximating it.';
   return 'STYLE REFERENCE: match this asset\'s Style 03 material, lighting and detail treatment.';
 }
 
