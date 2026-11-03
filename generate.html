@@ -3529,6 +3529,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       <div class="char-tabs">
         <button type="button" class="char-tab active" id="genRefTabMine" onclick="setGeneratedRefTab('mine')">My Generations</button>
         <button type="button" class="char-tab" id="genRefTabAll" onclick="setGeneratedRefTab('all')">All History</button>
+        <button type="button" class="char-tab" id="genRefTabSaved" onclick="setGeneratedRefTab('saved')" hidden>Saved</button>
       </div>
       <div class="char-search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -5178,7 +5179,7 @@ let imagenReferences = { style: null, character: null, custom: null, generated: 
 // GPT Image accepts up to 16 reference images in one request.
 let style03LibraryRefs = [];
 const STYLE03_REF_MAX = 16;
-let generatedRefTab = 'mine'; // 'mine' | 'all' — which History pool the picker browses
+let generatedRefTab = 'mine'; // 'mine' | 'all' | 'saved' (Icongen only) — which pool the picker browses
 let refPickingKind = null; // 'style' | 'custom' — which slot the hidden file input targets
 let characterTab = 'all';
 let characterFavourites = new Set(JSON.parse(localStorage.getItem('acko_char_favs') || '[]'));
@@ -5316,16 +5317,30 @@ function closeCharacterLibrary() {
 
 async function openGeneratedReferencePicker() {
   document.getElementById('genRefOverlay').classList.add('open');
+  // "Saved" browses the server-side Icongen collection, so it only makes
+  // sense in Icongen — Imagen/Vehiclegen keep the original two tabs.
+  const icons = isIconMode();
+  const savedTab = document.getElementById('genRefTabSaved');
+  if (savedTab) savedTab.hidden = !icons;
+  if (!icons && generatedRefTab === 'saved') generatedRefTab = 'mine';
+  syncGeneratedRefTabs();
   if (!HISTORY_CACHE.length) await refreshHistoryCache({ rerender: false });
+  if (icons) await refreshCollectionsCache({ rerender: false });
   renderGeneratedRefGrid();
 }
 function closeGeneratedReferencePicker() {
   document.getElementById('genRefOverlay').classList.remove('open');
 }
+const GEN_REF_TABS = { mine: 'genRefTabMine', all: 'genRefTabAll', saved: 'genRefTabSaved' };
+function syncGeneratedRefTabs() {
+  Object.entries(GEN_REF_TABS).forEach(([tab, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('active', generatedRefTab === tab);
+  });
+}
 function setGeneratedRefTab(tab) {
   generatedRefTab = tab;
-  document.getElementById('genRefTabMine').classList.toggle('active', tab === 'mine');
-  document.getElementById('genRefTabAll').classList.toggle('active', tab === 'all');
+  syncGeneratedRefTabs();
   renderGeneratedRefGrid();
 }
 function selectGeneratedReference(id) {
@@ -5340,12 +5355,29 @@ function renderGeneratedRefGrid() {
   if (!grid) return;
   const q = (document.getElementById('genRefSearch').value || '').trim().toLowerCase();
   const email = getSessionEmail();
-  let list = HISTORY_CACHE.filter(it => it.src);
-  if (generatedRefTab === 'mine') list = list.filter(it => it.email === email);
+  let list;
+  if (generatedRefTab === 'saved') {
+    // Saved order, not generation order — the point of the tab is that the
+    // icons you keep reaching for sit at the top. A ref whose history row has
+    // since been deleted is skipped rather than shown as a broken card.
+    list = COLLECTIONS_CACHE
+      .map(ref => HISTORY_CACHE.find(it => it.id === ref.id))
+      .filter(it => it && it.src);
+  } else {
+    list = HISTORY_CACHE.filter(it => it.src);
+    if (generatedRefTab === 'mine') list = list.filter(it => it.email === email);
+  }
   if (q) list = list.filter(it => (it.prompt || '').toLowerCase().includes(q));
   list = list.slice(0, 60); // keep the grid responsive — HISTORY_CACHE is already newest-first
   if (!list.length) {
-    grid.innerHTML = `<div class="char-grid-empty">${generatedRefTab === 'mine' ? "You haven't generated any images yet." : 'No generations match your search.'}</div>`;
+    const empty = q
+      ? 'No generations match your search.'
+      : generatedRefTab === 'saved'
+        ? 'Nothing saved yet — use the bookmark button on any icon to keep it here.'
+        : generatedRefTab === 'mine'
+          ? "You haven't generated any images yet."
+          : 'No generations match your search.';
+    grid.innerHTML = `<div class="char-grid-empty">${empty}</div>`;
     return;
   }
   grid.innerHTML = list.map(it => {
