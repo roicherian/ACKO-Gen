@@ -1,7 +1,7 @@
 {
   "_meta": {
     "name": "ACKO Style 03 \u2014 Icongen advanced-settings metadata",
-    "version": "2.4-draft",
+    "version": "2.5-draft",
     "status": "SPEC ONLY \u2014 not wired into generate.html yet",
     "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
     "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field.",
@@ -1154,6 +1154,26 @@
       "label": "Umbrella",
       "subject_class": "product_geometric",
       "lock": "canopy curvature, panel count and seams, tip and ferrule treatment, colour"
+    },
+    "Canonical_Shield_Outlined": {
+      "label": "Shield \u2014 outlined",
+      "subject_class": "product_geometric",
+      "lock": "single shield with an inset outlined border, purple edge depth"
+    },
+    "Canonical_Shield_Layered_2": {
+      "label": "Shield \u2014 two layers",
+      "subject_class": "product_geometric",
+      "lock": "two stacked shield layers, soft white faces, purple edge depth"
+    },
+    "Canonical_Shield_Layered_3_Grey": {
+      "label": "Shield \u2014 three layers, grey core",
+      "subject_class": "product_geometric",
+      "lock": "three stacked shield layers with a grey innermost face, purple edge depth"
+    },
+    "Canonical_Shield_Layered_3_White": {
+      "label": "Shield \u2014 three layers, white core",
+      "subject_class": "product_geometric",
+      "lock": "three stacked shield layers with a white innermost face, purple edge depth"
     }
   }
 }

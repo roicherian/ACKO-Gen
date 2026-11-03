@@ -83,6 +83,22 @@
     },
     "Canonical_Umbrella": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Umbrella@1k.png"
+    },
+    "Canonical_Shield_Outlined": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Outlined@1k.png",
+      "label": "Shield \u2014 outlined"
+    },
+    "Canonical_Shield_Layered_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_2@1k.png",
+      "label": "Shield \u2014 two layers"
+    },
+    "Canonical_Shield_Layered_3_Grey": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_Grey@1k.png",
+      "label": "Shield \u2014 three layers, grey core"
+    },
+    "Canonical_Shield_Layered_3_White": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_White@1k.png",
+      "label": "Shield \u2014 three layers, white core"
     }
   },
   "reference": {

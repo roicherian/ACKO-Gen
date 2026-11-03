@@ -9350,10 +9350,9 @@ function style03Matches(scene) {
     if (o.requires_keywords && !o.requires_keywords.some(hasWord)) return;
     if (o.suppressed_by && o.suppressed_by.some(hasWord)) return;
     const terms = String(o.label).toLowerCase()
-      .replace(/\(|\)/g, ' ').split(/[^a-z0-9]+/).filter(Boolean);
-    if (terms.some(t => t.length > 2 && hasWord(t))) {
-      out.push({ kind: 'canonical', rank: 0, url: o.url, label: o.label, group: 'core' });
-    }
+      .replace(/\(|\)/g, ' ').split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    const score = terms.filter(hasWord).length;
+    if (score) out.push({ kind: 'canonical', rank: 0, score, url: o.url, label: o.label, group: 'core' });
   });
 
   // 2. Approved icons — matched on the prompt they were made from.
@@ -9374,9 +9373,8 @@ function style03Matches(scene) {
     const url = v.ref || v.original;
     if (!url) return;
     const terms = style03LibLabel(name).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
-    if (terms.some(hasWord)) {
-      out.push({ kind: 'reference', rank: 2, url, label: style03LibLabel(name), group: 'reference' });
-    }
+    const score = terms.filter(hasWord).length;
+    if (score) out.push({ kind: 'reference', rank: 2, score, url, label: style03LibLabel(name), group: 'reference' });
   });
 
   // 4. ACKO logos — matched on their label words ("logo", "stacked",
