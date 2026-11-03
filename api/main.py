@@ -67,6 +67,7 @@ import catalogue_prompt_builder
 import acko_mcp_server
 import character_store
 import history_store
+import collection_store
 import feedback_store
 
 PORT = int(os.environ.get("PORT", 3458))
@@ -442,6 +443,7 @@ def _ensure_initialized():
     catalogue_db.init_db()
     character_store.init_db()
     history_store.init_db()
+    collection_store.init_db()
     feedback_store.init_db()
     init_mcp_rate_table()
     if not SESSION_SECRET:
@@ -1033,6 +1035,21 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"items": items, "you": email})
             return
 
+        # Icongen's saved collection, per person. Imagen/Vehiclegen keep
+        # theirs in the browser's localStorage — untouched by this route.
+        # Returns only the caller's own saves; a collection is private.
+        if path_no_query == "/api/collections":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            self.send_json(200, {"items": collection_store.list_for(email)})
+            return
+
         # Today's generation-count vs the per-person daily cap — lets the UI
         # show "X / 100 today" without exposing anyone else's usage.
         if path_no_query == "/api/usage/today":
@@ -1474,6 +1491,48 @@ class handler(BaseHTTPRequestHandler):
         # character delete: nothing else references a history row by id, so
         # letting people clean up their own noise while Admins moderate the
         # rest fits a shared gallery better than an Admin-only landmine.
+        # Save / unsave one icon to the caller's own collection. `saved`
+        # is the desired end state, so a double-click can't flip it twice.
+        if self.path == "/api/collections/toggle":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            item_id = str(data.get("id", "")).strip()
+            if not item_id:
+                self.send_json(400, {"error": "Missing image id."})
+                return
+            if data.get("saved"):
+                collection_store.add(
+                    email, item_id,
+                    cached_title=str(data.get("cachedTitle", ""))[:300],
+                    cached_ts=data.get("cachedTs") if isinstance(data.get("cachedTs"), int) else None,
+                )
+            else:
+                collection_store.remove(email, item_id)
+            self.send_json(200, {"ok": True, "saved": bool(data.get("saved"))})
+            return
+
+        # Empty the caller's own collection. Never touches anyone else's.
+        if self.path == "/api/collections/clear":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            collection_store.clear(email)
+            self.send_json(200, {"ok": True})
+            return
+
         if self.path == "/api/history/delete":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             if not ok:
@@ -1498,6 +1557,11 @@ class handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
+            # Best-effort: a stale bookmark is harmless, a failed delete is not.
+            try:
+                collection_store.remove_item_everywhere(hist_id)
+            except Exception as e:
+                print(f"[collections] cleanup after delete failed: {e}")
             self.send_json(200, {"ok": True})
             return
 

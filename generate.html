@@ -6312,6 +6312,9 @@ function navigateTo(view) {
   // Shared history — always pull the latest from the server when a view that
   // shows it becomes active, so teammates' newest generations show up.
   if (view === 'history' || showGenerate) refreshHistoryCache();
+  // Saved icons are server-side now, so pull them when a view that shows
+  // them opens — otherwise a second machine renders an empty collection.
+  if (view === 'collections' || view === 'history' || showGenerate) refreshCollectionsCache({ rerender: view === 'collections' });
 }
 
 // ─── LIBRARY STORE (history / favourites / collections) ───────────────────────
@@ -6395,8 +6398,118 @@ async function refreshHistoryCache({ rerender = true } = {}) {
   return HISTORY_CACHE;
 }
 
+// ─── ICONGEN COLLECTIONS (server-side, keyed by email) ───────────────────────
+// Icongen's saved icons live in Postgres against the signed-in email, so a
+// designer's collection follows their login instead of one browser. Imagen and
+// Vehiclegen are deliberately unchanged — their entries stay in localStorage,
+// and storeGet/storeSet merge the two transparently so every existing caller
+// (renderGallery, inStore, cardToggle, the lightbox) keeps working untouched.
+let COLLECTIONS_CACHE = [];
+let collectionsMigrated = false;
+
+function collectionsLocalGet() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEYS.collections)) || []; } catch { return []; }
+}
+function collectionsLocalSet(arr) {
+  try { localStorage.setItem(STORE_KEYS.collections, JSON.stringify(arr)); return true; }
+  catch (e) { console.warn('Storage full', e); return false; }
+}
+/** Only Icongen icons go server-side; everything else keeps its old home. */
+function isIconCollectionItem(item) { return !!item && item.kind === 'icon'; }
+
+async function collectionsServerToggle(ref, saved) {
+  try {
+    await fetch('/api/collections/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+      body: JSON.stringify({
+        id: ref.id, saved,
+        cachedTitle: ref.cachedTitle || '',
+        cachedTs: ref.cachedTs || null,
+      }),
+    });
+  } catch (e) { console.warn('Could not sync your saved icons', e); }
+}
+async function collectionsServerClear() {
+  try {
+    await fetch('/api/collections/clear', {
+      method: 'POST', headers: { 'x-session-token': getSessionToken() },
+    });
+  } catch (e) { console.warn('Could not clear your saved icons', e); }
+}
+
+async function refreshCollectionsCache({ rerender = true } = {}) {
+  if (!getSessionToken()) return COLLECTIONS_CACHE;
+  try {
+    const res = await fetch('/api/collections', {
+      headers: { 'x-session-token': getSessionToken() },
+    });
+    if (res.ok) COLLECTIONS_CACHE = (await res.json()).items || [];
+  } catch (e) { console.warn('Could not load your saved icons', e); }
+  await migrateLocalIconCollections();
+  if (rerender) refreshOpenView();
+  return COLLECTIONS_CACHE;
+}
+
+/** One-time lift: icons saved in this browser before the move go up to the
+ *  server, then leave localStorage so there is a single source of truth.
+ *  Needs HISTORY_CACHE, since a thin ref doesn't carry its own kind. */
+async function migrateLocalIconCollections() {
+  if (collectionsMigrated) return;
+  const local = collectionsLocalGet();
+  if (!local.length) { collectionsMigrated = true; return; }
+  if (!HISTORY_CACHE.length) await refreshHistoryCache({ rerender: false });
+  const moving = local.filter(ref =>
+    isIconCollectionItem(HISTORY_CACHE.find(h => h.id === ref.id)));
+  if (!moving.length) { collectionsMigrated = true; return; }
+  const known = new Set(COLLECTIONS_CACHE.map(r => r.id));
+  for (const ref of moving) {
+    if (known.has(ref.id)) continue;
+    await collectionsServerToggle(ref, true);
+    COLLECTIONS_CACHE.unshift(ref);
+  }
+  const movedIds = new Set(moving.map(m => m.id));
+  collectionsLocalSet(local.filter(ref => !movedIds.has(ref.id)));
+  collectionsMigrated = true;
+}
+
+function toggleCollection(item) {
+  const ref = { id: item.id, cachedTitle: galleryCardTitle(item), cachedTs: item.ts || null };
+  if (isIconCollectionItem(item)) {
+    const has = COLLECTIONS_CACHE.some(x => x.id === item.id);
+    // Update the cache first so the button flips instantly; the POST is a
+    // write-behind. A failed sync is logged, not silently treated as success.
+    COLLECTIONS_CACHE = has
+      ? COLLECTIONS_CACHE.filter(x => x.id !== item.id)
+      : [ref, ...COLLECTIONS_CACHE];
+    collectionsServerToggle(ref, !has);
+    return !has;
+  }
+  let arr = collectionsLocalGet();
+  const has = arr.some(x => x.id === item.id);
+  arr = has ? arr.filter(x => x.id !== item.id) : [ref, ...arr];
+  collectionsLocalSet(arr);
+  return !has;
+}
+
+/** storeSet('collections', …) is only ever used to DROP entries (delete a
+ *  history row, dismiss a stale ref, clear the gallery) — never to add — so
+ *  the server side only needs to mirror removals. */
+function collectionsStoreSet(arr) {
+  const keep = new Set(arr.map(x => x.id));
+  const dropped = COLLECTIONS_CACHE.filter(r => !keep.has(r.id));
+  if (dropped.length) {
+    COLLECTIONS_CACHE = COLLECTIONS_CACHE.filter(r => keep.has(r.id));
+    if (!keep.size) collectionsServerClear();
+    else dropped.forEach(r => collectionsServerToggle(r, false));
+  }
+  const serverIds = new Set(COLLECTIONS_CACHE.map(r => r.id));
+  return collectionsLocalSet(arr.filter(x => !serverIds.has(x.id)));
+}
+
 function storeGet(kind) {
   if (kind === 'history') return HISTORY_CACHE;
+  if (kind === 'collections') return COLLECTIONS_CACHE.concat(collectionsLocalGet());
   try { return JSON.parse(localStorage.getItem(STORE_KEYS[kind])) || []; } catch { return []; }
 }
 function slimHistoryItemForStorage(item) {
@@ -6424,6 +6537,7 @@ function slimHistoryItemForStorage(item) {
 }
 function storeSet(kind, arr) {
   if (kind === 'history') { HISTORY_CACHE = arr; return true; }
+  if (kind === 'collections') return collectionsStoreSet(arr);
   try {
     localStorage.setItem(STORE_KEYS[kind], JSON.stringify(arr));
     return true;
@@ -6441,6 +6555,7 @@ function storeSet(kind, arr) {
 }
 function inStore(kind, id) { return storeGet(kind).some(x => x.id === id); }
 function toggleStore(kind, item) {
+  if (kind === 'collections') return toggleCollection(item);
   let arr = storeGet(kind);
   if (arr.some(x => x.id === item.id)) arr = arr.filter(x => x.id !== item.id);
   else {
@@ -7010,8 +7125,14 @@ function clearGallery(kind) {
 }
 
 /** Wipe history + favourites + collections and refresh galleries. */
-function wipeAllLibraryStores() {
-  Object.keys(STORE_KEYS).forEach(kind => storeSet(kind, []));
+function wipeAllLibraryStores({ serverCollections = true } = {}) {
+  Object.keys(STORE_KEYS).forEach(kind => {
+    // The DOMContentLoaded "fresh start" below runs once per browser, so on a
+    // second machine it would otherwise wipe the very collection that moving
+    // server-side was meant to preserve. Local clear only in that case.
+    if (kind === 'collections' && !serverCollections) { collectionsLocalSet([]); return; }
+    storeSet(kind, []);
+  });
   vehiclePendingGens = [];
   vehicleCollectionOpenMake = null;
   vehicleGalleryFilters = { q: '', make: '', year: '', aspect: '', view: '', imgRatio: '', imgModel: '', imgRes: '', imgTime: '', approval: '' };
@@ -8645,6 +8766,10 @@ function setSession(token, email) {
 function clearSession() {
   localStorage.removeItem('acko_session_token');
   localStorage.removeItem('acko_session_email');
+  // Saved icons belong to the account, not the browser — drop the cache so the
+  // next person to sign in here doesn't see the previous one's collection.
+  COLLECTIONS_CACHE = [];
+  collectionsMigrated = false;
 }
 
 function showLoginGate() {
@@ -8715,6 +8840,7 @@ async function submitLogin() {
     applyPermission(data.permission);
     hideLoginGate(data.email);
     refreshHistoryCache();
+    refreshCollectionsCache({ rerender: false });
   } catch (e) {
     errEl.textContent = e.message.includes('fetch')
       ? 'Could not reach the local proxy. Is proxy.py running?'
@@ -8750,6 +8876,7 @@ async function checkSession() {
       hideLoginGate(data.email);
       loadCharacterLibrary();
       refreshHistoryCache();
+      refreshCollectionsCache({ rerender: false });
       refreshDailyUsage();
       if (location.hash === '#admin') navigateTo('admin'); // no-op if not an Admin
     } else {
@@ -11286,7 +11413,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // One-time fresh start (Hector/Skoda morning gens used expired temp URLs and are gone).
   const FRESH_START_KEY = 'acko_fresh_start_20260722';
   if (localStorage.getItem(FRESH_START_KEY) !== '1') {
-    wipeAllLibraryStores();
+    wipeAllLibraryStores({ serverCollections: false });
     localStorage.setItem(FRESH_START_KEY, '1');
   }
   onModelChange();
