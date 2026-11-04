@@ -1594,6 +1594,30 @@ class handler(BaseHTTPRequestHandler):
         # Admin-only: mark a feedback item reviewed/unreviewed, to keep the list manageable.
         # Approving a generation is what promotes it into the reusable Style 03
         # library, so it is deliberately admin-only — the tool owner curates it.
+        # Rename an icon in the Style 03 library. The prompt is never changed —
+        # it stays the record of what was asked for.
+        if self.path == "/admin/history/title":
+            ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            history_id = str(data.get("id", "")).strip()
+            if not history_id:
+                self.send_json(400, {"error": "Missing image id."})
+                return
+            title = str(data.get("title", "")).strip()
+            if not history_store.set_title(history_id, title):
+                self.send_json(404, {"error": "No such history item."})
+                return
+            self.send_json(200, {"ok": True, "id": history_id, "title": title[:120]})
+            return
+
         if self.path == "/admin/history/approve":
             ok, admin_email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
@@ -1607,6 +1631,13 @@ class handler(BaseHTTPRequestHandler):
                 return
             history_id = str(data.get("id", "")).strip()
             approved = bool(data.get("approved", True))
+            # Approving is where an icon gets its library name, so the rename
+            # rides along rather than needing a second round-trip.
+            if "title" in data:
+                try:
+                    history_store.set_title(history_id, str(data.get("title", "")))
+                except Exception as e:
+                    print(f"[history] could not set title on {history_id}: {e}")
             try:
                 found = history_store.set_approved(history_id, approved, admin_email)
             except ValueError as e:

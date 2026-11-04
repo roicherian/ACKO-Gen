@@ -49,6 +49,11 @@ def init_db():
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved BOOLEAN NOT NULL DEFAULT FALSE",
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved_by TEXT",
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS approved_at BIGINT",
+        # A short keyword name, set when an icon is approved into the Style 03
+        # library. The prompt stays untouched as the record of what was asked
+        # for; `title` is what the library shows and matches on, because a
+        # whole sentence makes a poor label and a noisy match.
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS title TEXT",
     ):
         conn.execute(ddl)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
@@ -76,10 +81,22 @@ def _row_to_dict(row):
         "vehicle": json.loads(row["vehicle_json"]) if row["vehicle_json"] else None,
         "imageUrl": row["image_url"],
         "mime": row["mime"],
+        "title": (row["title"] if "title" in row else None) or "",
         "approved": bool(row["approved"]) if "approved" in row else False,
         "approvedBy": row["approved_by"] if "approved_by" in row else None,
         "ts": row["created_at"],
     }
+
+
+def set_title(row_id, title):
+    """Rename one row. Returns False if there is no such row."""
+    conn = db.get_conn()
+    cur = conn.execute(
+        "UPDATE history SET title = %s WHERE id = %s",
+        ((title or "").strip()[:120], row_id),
+    )
+    conn.commit()
+    return cur.rowcount > 0
 
 
 def add_history_row(email, image_url, mime, kind="generate", prompt="", full_prompt="",

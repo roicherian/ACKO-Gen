@@ -3340,6 +3340,15 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       <div class="lb-versions" id="lbVersions" aria-label="Original and mirrored versions"></div>
     </div>
     <div class="lb-meta">
+      <!-- Approved icons only: the short name the library shows and matches
+           on. Hidden everywhere else, so Imagen and Vehiclegen are unchanged. -->
+      <div id="lbNameRow" hidden>
+        <div class="lb-label">Library name</div>
+        <div class="lb-prompt-block" style="display:flex;align-items:center;gap:10px">
+          <div class="lb-prompt" id="lbName" style="flex:1"></div>
+          <button type="button" class="lb-prompt-toggle" onclick="lbRenameIcon()">Rename</button>
+        </div>
+      </div>
       <div class="lb-label">Prompt</div>
       <div class="lb-prompt-block">
         <div class="lb-prompt" id="lbPrompt"></div>
@@ -4112,7 +4121,10 @@ function galleryCardTitle(item) {
     const v = getItemVehicleMeta(item) || {};
     return [v.make, v.model].filter(Boolean).join(' ') || 'Vehicle';
   }
-  const prompt = String(item.prompt || '').trim();
+  // An approved icon has a short library name; everything else still shows
+  // the prompt, so Imagen and Vehiclegen cards are unchanged.
+  const named = item.kind === 'icon' ? String(item.title || '').trim() : '';
+  const prompt = named || String(item.prompt || '').trim();
   if (!prompt) return 'Generated image';
   return prompt.length > 72 ? prompt.slice(0, 69) + '…' : prompt;
 }
@@ -6397,6 +6409,7 @@ function mapServerHistoryItem(row) {
     kind: row.vehicle ? 'vehicle' : row.kind === 'icon' ? 'icon' : 'generate',
     vehicle: row.vehicle || null,
     product: row.product || 'general',
+    title: row.title || '',
     approved: !!row.approved,
     approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
@@ -6643,7 +6656,7 @@ function deriveTags(item) {
 function itemMatchesQuery(item, q) {
   if (!q) return true;
   const tags = deriveTags(item);
-  const haystack = (tags.join(' ') + ' ' + (item.prompt || '')).toLowerCase();
+  const haystack = (tags.join(' ') + ' ' + (item.title || '') + ' ' + (item.prompt || '')).toLowerCase();
   return haystack.includes(q);
 }
 
@@ -7517,6 +7530,7 @@ function wireLbPanZoom() {
 }
 function syncLbButtons() {
   if (!lbItem) return;
+  syncLbNameRow();
   const tools = document.querySelector('.lb-stage-tools');
   const rmBtn = document.getElementById('lbRemoveBg');
   const mirrorBtn = document.getElementById('lbMirror');
@@ -7933,6 +7947,35 @@ async function lbMirrorImage() {
     btn.disabled = false;
   }
 }
+function syncLbNameRow() {
+  const row = document.getElementById('lbNameRow');
+  if (!row) return;
+  const show = !!(lbItem && lbItem.kind === 'icon' && lbItem.approved);
+  row.hidden = !show;
+  if (show) document.getElementById('lbName').textContent = iconDisplayName(lbItem) || '(unnamed)';
+}
+
+async function lbRenameIcon() {
+  if (!lbItem) return;
+  const current = iconDisplayName(lbItem);
+  const answer = window.prompt(
+    'Rename this icon in the Style 03 library.\n\n'
+    + 'Keywords work best — this is the label people see, and what "Matches for '
+    + 'your prompt" searches.',
+    String(lbItem.title || '').trim() || style03KeywordName(current) || current
+  );
+  if (answer === null) return;
+  const cleaned = answer.trim().slice(0, 120);
+  if (!cleaned || cleaned === lbItem.title) return;
+  try {
+    await setIconLibraryName(lbItem, cleaned);
+    syncLbNameRow();
+    refreshOpenView();
+  } catch (e) {
+    alert('Could not rename: ' + (e.message || e));
+  }
+}
+
 function lbToggleFav() { if (!lbItem) return; toggleStore('favourites', lbItem); syncLbButtons(); refreshOpenView(); }
 function lbToggleColl() { if (!lbItem) return; toggleStore('collections', lbItem); syncLbButtons(); refreshOpenView(); }
 async function lbDownload() {
@@ -9555,10 +9598,19 @@ function style03Matches(scene) {
   storeGet('history')
     .filter(it => it.approved && it.kind === 'icon' && hasLoadableVehicleImage(it))
     .forEach(it => {
-      const hay = String(it.prompt || '').toLowerCase();
-      if (words.some(w => hay.includes(w))) {
-        out.push({ kind: 'approved', rank: 1, url: resolveItemImageSrc(it) || it.src,
-                   label: it.prompt || 'Approved icon', group: 'approved', item: it });
+      // Scored on the library name's content words, whole-word, exactly as
+      // canonical subjects are. Matching a raw prompt by substring meant
+      // "create" and "with" dragged icons into unrelated results, and a
+      // sentence-named icon matched almost everything.
+      const name = iconDisplayName(it);
+      const terms = String(name).toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .split(' ')
+        .filter(t => t.length > 2 && !ICON_NAME_STOPWORDS.has(t));
+      const score = terms.filter(hasWord).length;
+      if (score) {
+        out.push({ kind: 'approved', rank: 1, score, url: resolveItemImageSrc(it) || it.src,
+                   label: name || 'Approved icon', group: 'approved', item: it });
       }
     });
 
@@ -9876,6 +9928,70 @@ function style03ClarifyChange(change) {
   const aboutLight = /\b(rim|lighting|lights?|lit|highlights?|glow|shine|purple|violet)\b/i.test(t);
   const aboutAmount = /\b(intens\w*|strong\w*|bright\w*|vivid|dramatic|punch\w*|pop|boost\w*|increase\w*|more|less|weak\w*|soft\w*|subtle|dim\w*|reduce\w*|tone down)\b/i.test(t);
   return (aboutLight && aboutAmount) ? `${t}. ${clarifier}` : t;
+}
+
+/**
+ * Words that say how an icon was requested rather than what it depicts.
+ * "create Car with open bonnet with a wrench beside it" is a fine prompt and a
+ * terrible library name: it reads badly in the strip, and matching on it means
+ * "create" and "with" pull the icon into results it has nothing to do with.
+ */
+const ICON_NAME_STOPWORDS = new Set([
+  // how it was asked for
+  'create', 'creating', 'generate', 'generated', 'make', 'making', 'design', 'draw',
+  'render', 'build', 'recreate', 'recreating', 'show', 'showing', 'add', 'adding',
+  'give', 'need', 'want', 'please', 'use', 'using', 'based', 'given', 'reference',
+  'references', 'similar', 'like', 'same', 'version', 'new',
+  // house style boilerplate
+  'style', 'style3', 'style03', 'acko', 'icon', 'icons', 'visual', 'visuals',
+  'image', 'images', 'illustration', 'asset',
+  // grammar
+  'the', 'and', 'with', 'without', 'for', 'from', 'into', 'onto', 'its', "it's",
+  'that', 'this', 'these', 'those', 'their', 'there', 'here', 'beside', 'next',
+  'near', 'over', 'under', 'above', 'below', 'behind', 'front', 'inside',
+  'outside', 'around', 'between', 'along', 'across', 'but', 'not', 'any', 'all',
+  'some', 'one', 'two', 'three', 'four', 'more', 'less', 'very', 'slightly',
+  'little', 'bit', 'also', 'then', 'than', 'when', 'where', 'what', 'which',
+  'proper', 'properly', 'correct', 'correctly', 'better', 'nice', 'good',
+  'should', 'would', 'could', 'must', 'will', 'can', 'are', 'was', 'were', 'has',
+  'have', 'had', 'been', 'being', 'put', 'keep', 'kept', 'let', 'its',
+]);
+
+/** A short keyword name derived from a prompt: the words that say what it is. */
+function style03KeywordName(prompt, maxWords = 4) {
+  // A rework is stored as "<original prompt> — <what changed>". The change
+  // describes an edit, not what the icon depicts, so naming from the whole
+  // string produced "Car calendar move right". Only the base identifies it.
+  const base = String(prompt || '').split(/\s+[—–-]{1,2}\s+/)[0];
+  const words = String(base)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 2 && !ICON_NAME_STOPWORDS.has(w) && !/^\d+$/.test(w));
+  const seen = new Set();
+  const kept = [];
+  for (const w of words) {
+    if (seen.has(w)) continue;
+    seen.add(w);
+    kept.push(w);
+    if (kept.length >= maxWords) break;
+  }
+  if (!kept.length) return '';
+  return kept.join(' ').replace(/^./, c => c.toUpperCase());
+}
+
+/** What the library calls an icon: its given name, else its prompt. */
+function iconDisplayName(item) {
+  if (!item) return '';
+  return String(item.title || '').trim() || String(item.prompt || '').trim();
+}
+
+/** A name is "a sentence" when it still reads like a request, not a label. */
+function isSentenceName(name) {
+  const t = String(name || '').trim();
+  if (!t) return false;
+  const words = t.split(/\s+/);
+  return words.length > 4 || words.some(w => ICON_NAME_STOPWORDS.has(w.toLowerCase()));
 }
 
 function style03LightingClauses() {
@@ -11475,9 +11591,16 @@ async function runIteration() {
 async function cardToggleApproved(id, kind, btn) {
   const item = findItem(id);
   if (!item) return;
+  // Approving is what puts an icon into the library, so it is also where the
+  // icon gets its name. Un-approving just removes it — nothing to name.
+  let title;
+  if (!item.approved && item.kind === 'icon') {
+    title = await askIconLibraryName(item);
+    if (title === null) return;   // cancelled: leave it un-approved
+  }
   btn.disabled = true;
   try {
-    const next = await setHistoryApproved(item, !item.approved);
+    const next = await setHistoryApproved(item, !item.approved, title);
     btn.classList.toggle('on', next);
     btn.title = next ? 'Approved — click to un-approve' : 'Approve for the Style 03 library';
   } catch (e) {
@@ -11488,18 +11611,53 @@ async function cardToggleApproved(id, kind, btn) {
 }
 
 /** Admin-only: mark a generation as an approved, reusable Style 03 asset. */
-async function setHistoryApproved(item, approved) {
+async function setHistoryApproved(item, approved, title) {
+  const body = { id: item.id, approved: !!approved };
+  if (typeof title === 'string') body.title = title;
   const res = await fetchWithTimeout('/admin/history/approve', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
-    body: JSON.stringify({ id: item.id, approved: !!approved }),
+    body: JSON.stringify(body),
   }, 20000);
   if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
   item.approved = !!approved;
+  if (typeof title === 'string') item.title = title;
   // Keep the shared cache in step so the library and gallery agree.
   const cached = HISTORY_CACHE.find(x => x.id === item.id);
-  if (cached) cached.approved = !!approved;
+  if (cached) {
+    cached.approved = !!approved;
+    if (typeof title === 'string') cached.title = title;
+  }
   return item.approved;
+}
+
+/** Rename an icon already in the library. */
+async function setIconLibraryName(item, title) {
+  const res = await fetchWithTimeout('/admin/history/title', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+    body: JSON.stringify({ id: item.id, title }),
+  }, 20000);
+  if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
+  item.title = title;
+  const cached = HISTORY_CACHE.find(x => x.id === item.id);
+  if (cached) cached.title = title;
+  return title;
+}
+
+/** Suggests keywords from the prompt and lets them be edited. null = cancelled. */
+function askIconLibraryName(item) {
+  const suggested = style03KeywordName(item.prompt) || 'Icon';
+  const answer = window.prompt(
+    'Name this icon for the Style 03 library.\n\n'
+    + 'Keywords work best — this is the label people see, and what "Matches for '
+    + 'your prompt" searches. A whole sentence matches far too much.\n\n'
+    + `Prompt: ${String(item.prompt || '').slice(0, 120)}`,
+    suggested
+  );
+  if (answer === null) return Promise.resolve(null);
+  const cleaned = answer.trim().slice(0, 120);
+  return Promise.resolve(cleaned || suggested);
 }
 
 async function downloadHistoryItem(item, opts = {}) {
