@@ -2042,7 +2042,20 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(body_out)
         except Exception as ex:
             _log_gen_debug(f"upstream exception path={self.path}: {ex}")
-            msg = json.dumps({"error": str(ex)}).encode()
+            # A stalled upstream surfaces here as socket's bare "The read
+            # operation timed out", which reached the user verbatim and says
+            # nothing about what happened or what to do about it.
+            if isinstance(ex, (TimeoutError, OSError)) and "timed out" in str(ex).lower():
+                detail = (
+                    "The image service stopped responding, so the request was dropped "
+                    f"after {upstream_timeout // 60} minutes. Nothing came back and "
+                    "nothing was saved. This is almost always a temporary stall "
+                    "upstream rather than a problem with your prompt — generate again. "
+                    "If it keeps happening, try with fewer reference images."
+                )
+            else:
+                detail = str(ex)
+            msg = json.dumps({"error": detail}).encode()
             self.send_response(502)
             self.send_header("Content-Type", "application/json")
             self.send_cors()

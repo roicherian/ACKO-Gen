@@ -10766,7 +10766,9 @@ async function doOpenAiImage(model, prompt, options = {}) {
     method: 'POST',
     headers: apiAuthHeaders(),
     body: JSON.stringify(body),
-  }, 180000);
+    // Same reasoning as the edits call above: outlast the proxy's 300s so its
+    // explanation wins. 180s used to abort perfectly healthy slow generations.
+  }, 330000);
   if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
   const data = await res.json();
   const img = (data.data || [])[0];
@@ -10826,7 +10828,10 @@ async function doOpenAiEdit(model, prompt, options = {}) {
     method: 'POST',
     headers: { 'x-session-token': getSessionToken() },
     body: fd,
-  }, 300000);
+    // 330s, deliberately longer than the proxy's own 300s upstream timeout, so
+    // a stall is reported by the server (which knows what happened) instead of
+    // being cut short here by a generic client-side abort.
+  }, 330000);
   if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
   const data = await res.json();
   const img = (data.data || [])[0];
