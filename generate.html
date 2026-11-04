@@ -10351,6 +10351,9 @@ async function runGeneration(model, prompt, negPrompt, ratio, res, guidance, see
     }
     let imageData;
     if (model.openai) {
+      // Spend any stale keep-alive connection on a free round-trip first —
+      // cheaper than discovering it on the generation call.
+      await warmUpLocalServer();
       // Generation and editing are different OpenAI endpoints with different
       // encodings; references decide which one applies.
       const openaiOpts = {
@@ -10444,6 +10447,60 @@ function fetchWithTimeout(url, opts = {}, ms = 45000) {
   });
 }
 
+/**
+ * Icongen's OpenAI requests go through here rather than straight to
+ * fetchWithTimeout. Imagen and Vehiclegen are unaffected — only `model.openai`
+ * reaches this, and that is Icongen's model alone.
+ *
+ * "Failed to fetch" is the browser's generic TypeError for a request that never
+ * got a response at all, so it carries no detail and leaves no server-side
+ * trace. The usual cause here is a pooled keep-alive connection to the local
+ * server that died while the machine slept: the next click reuses the dead
+ * socket and fails in about a second.
+ *
+ * Retrying is only safe when the request cannot have reached OpenAI — a
+ * mid-flight drop would bill a second image. A connection-level failure shows
+ * up almost immediately, so only a fast failure is retried, and only after a
+ * cheap round-trip has replaced the dead socket.
+ */
+const OPENAI_RETRY_WINDOW_MS = 8000;
+
+function isNetworkFailure(e) {
+  return e instanceof TypeError || /failed to fetch|network ?error|load failed/i.test((e && e.message) || '');
+}
+
+/** Cheap round-trip whose only job is to spend a dead pooled connection here,
+ *  instead of on the generation request. Its answer is irrelevant. */
+async function warmUpLocalServer() {
+  try {
+    await fetch('/api/usage/today', {
+      headers: { 'x-session-token': getSessionToken() },
+      cache: 'no-store',
+    });
+  } catch { /* expected when the socket was already dead — that was the point */ }
+}
+
+async function openAiFetch(url, opts, ms) {
+  const started = Date.now();
+  try {
+    return await fetchWithTimeout(url, opts, ms);
+  } catch (e) {
+    if (!isNetworkFailure(e) || Date.now() - started >= OPENAI_RETRY_WINDOW_MS) throw e;
+    console.warn('Lost the connection to the local server — reconnecting and retrying once.', e);
+    setStatus('', 'Reconnecting…');
+    await warmUpLocalServer();
+    try {
+      return await fetchWithTimeout(url, opts, ms);
+    } catch (e2) {
+      if (!isNetworkFailure(e2)) throw e2;
+      throw new Error(
+        'Could not reach the local server. It may have stopped — restart it with '
+        + './run-local.sh in the project folder, then reload this page.'
+      );
+    }
+  }
+}
+
 async function doSync(model, prompt, negPrompt, ratio, guidance, seed) {
   const body = {
     prompt,
@@ -10481,7 +10538,7 @@ async function doOpenAiImage(model, prompt, options = {}) {
   };
   // gpt-image-1 routinely takes 30-90s at high quality, well past the 60s
   // used for Magnific's create call (which only queues a task and returns).
-  const res = await fetchWithTimeout(apiUrl('openai', model.path), {
+  const res = await openAiFetch(apiUrl('openai', model.path), {
     method: 'POST',
     headers: apiAuthHeaders(),
     body: JSON.stringify(body),
@@ -10541,7 +10598,7 @@ async function doOpenAiEdit(model, prompt, options = {}) {
 
   // No Content-Type header — the browser must set it so the multipart boundary
   // is included, and the proxy forwards the body and that header untouched.
-  const res = await fetchWithTimeout(apiUrl('openai', model.editPath), {
+  const res = await openAiFetch(apiUrl('openai', model.editPath), {
     method: 'POST',
     headers: { 'x-session-token': getSessionToken() },
     body: fd,
