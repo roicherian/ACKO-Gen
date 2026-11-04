@@ -159,10 +159,12 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Delay_On_hold@1k.png"
     },
     "Details_Data": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data@1k.png",
+      "label": "Details Data Info"
     },
     "Details_Data_minimal": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data_minimal@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data_minimal@1k.png",
+      "label": "Details Data Info minimal"
     },
     "Discount_Offer_1": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Discount_Offer_1@1k.png"
