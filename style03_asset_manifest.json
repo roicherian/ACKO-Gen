@@ -86,19 +86,22 @@
     },
     "Canonical_Shield_Outlined": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Outlined@1k.png",
-      "label": "Shield \u2014 outlined"
+      "label": "Shield — outlined"
     },
     "Canonical_Shield_Layered_2": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_2@1k.png",
-      "label": "Shield \u2014 two layers"
+      "label": "Shield — two layers"
     },
     "Canonical_Shield_Layered_3_Grey": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_Grey@1k.png",
-      "label": "Shield \u2014 three layers, grey core"
+      "label": "Shield — three layers, grey core"
     },
     "Canonical_Shield_Layered_3_White": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_White@1k.png",
-      "label": "Shield \u2014 three layers, white core"
+      "label": "Shield — three layers, white core"
+    },
+    "Canonical_Document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Document@1k.png"
     }
   },
   "reference": {
@@ -284,35 +287,35 @@
   "logo": {
     "Logo_Stacked_Colour": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Colour@1k.png",
-      "label": "Logo \u2014 stacked, colour"
+      "label": "Logo — stacked, colour"
     },
     "Logo_Stacked_Black": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Black@1k.png",
-      "label": "Logo \u2014 stacked, black"
+      "label": "Logo — stacked, black"
     },
     "Logo_Stacked_White": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_White@1k.png",
-      "label": "Logo \u2014 stacked, white"
+      "label": "Logo — stacked, white"
     },
     "Logo_Stacked_Colour_White_Type": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Colour_White_Type@1k.png",
-      "label": "Logo \u2014 stacked, colour mark, white type"
+      "label": "Logo — stacked, colour mark, white type"
     },
     "Logo_Horizontal_Colour": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Colour@1k.png",
-      "label": "Logo \u2014 horizontal, colour"
+      "label": "Logo — horizontal, colour"
     },
     "Logo_Horizontal_Black": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Black@1k.png",
-      "label": "Logo \u2014 horizontal, black"
+      "label": "Logo — horizontal, black"
     },
     "Logo_Horizontal_White": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_White@1k.png",
-      "label": "Logo \u2014 horizontal, white"
+      "label": "Logo — horizontal, white"
     },
     "Logo_Horizontal_Colour_White_Type": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Colour_White_Type@1k.png",
-      "label": "Logo \u2014 horizontal, colour mark, white type"
+      "label": "Logo — horizontal, colour mark, white type"
     }
   }
 }

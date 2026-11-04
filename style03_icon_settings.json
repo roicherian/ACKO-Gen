@@ -1180,6 +1180,11 @@
       "label": "Shield — three layers, white core",
       "subject_class": "product_geometric",
       "lock": "three stacked shield layers with a white innermost face, purple edge depth"
+    },
+    "Canonical_Document": {
+      "label": "Document",
+      "subject_class": "product_geometric",
+      "lock": "rounded-rectangle sheet proportions, corner radius, the three grey text bars and their differing lengths and spacing, the single coloured spine along the left edge, the slight left-leaning tilt, flat front face, material treatment and simplification level"
     }
   }
 }
