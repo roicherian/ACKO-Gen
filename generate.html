@@ -9132,10 +9132,46 @@ function loadStyle03() {
       syncCanonicalOptionsFromManifest();
       renderStyle03Panel();
       syncIconConfigMeta();
+      auditIconPromptBuilders();
       return data;
     })
     .catch(e => { console.warn('Style 03 settings failed to load', e); style03LoadPromise = null; });
   return style03LoadPromise;
+}
+
+/**
+ * Every builder that produces an icon prompt must end with the rulebook's
+ * closing clauses. "Change one thing" once paraphrased them in a single line
+ * and lost the whole anti-glow ban, which put halos back into reworked icons
+ * while fresh ones stayed clean — and nothing failed, so it went unnoticed
+ * until the output was inspected.
+ *
+ * This runs once when the rulebook loads and shouts in the console if any
+ * builder stops emitting them. It cannot catch a path that never calls a
+ * builder, but it does catch the drift that actually happened.
+ */
+function auditIconPromptBuilders() {
+  try {
+    const required = style03ClosingClauses();
+    if (!required.length) return;
+    const sample = { prompt: 'a car', id: 'audit', ts: Date.now() };
+    const builders = {
+      buildIconPrompt: buildIconPrompt('a car'),
+      buildIterationPrompt: buildIterationPrompt(sample, 'make it smaller'),
+    };
+    Object.entries(builders).forEach(([name, out]) => {
+      const missing = required.filter(clause => !String(out).includes(clause));
+      if (missing.length) {
+        console.error(
+          `[Style 03] ${name} is missing ${missing.length} required closing clause(s) — `
+          + 'icons from this path will drift (halos, baked backgrounds, outlines). '
+          + 'It should end with style03ClosingClauses().', missing
+        );
+      }
+    });
+  } catch (e) {
+    console.warn('[Style 03] prompt audit could not run', e);
+  }
 }
 
 function initStyle03Defaults() {
@@ -9800,6 +9836,24 @@ function currentSubjectClass() {
  * rulebook phrases negatively is folded into negative_clause as positive
  * constraints — gpt-image-1 has no negative_prompt parameter at all.
  */
+/**
+ * The clauses every Style 03 icon must end with, straight from the rulebook.
+ *
+ * These exist as a shared helper rather than inline text because they were
+ * previously inline in buildIconPrompt and PARAPHRASED in one line in
+ * buildIterationPrompt — so "Change one thing" silently lost the entire
+ * anti-glow ban and reintroduced halos the fresh-generation path had fixed.
+ * Every icon prompt ends by calling this; nothing here is retyped.
+ */
+function style03ClosingClauses() {
+  if (!STYLE03) return [];
+  return [
+    STYLE03.invariants.shadow.text,
+    STYLE03.controls.background.fragment,
+    STYLE03.negative_clause.text,
+  ].filter(Boolean);
+}
+
 function buildIconPrompt(scene) {
   if (!STYLE03) {
     loadStyle03();
@@ -9851,9 +9905,7 @@ function buildIconPrompt(scene) {
     parts.push(S.derived.badge_placement.text, S.derived.badge_orientation.text, S.derived.badge_lighting.text);
   }
 
-  parts.push(inv.shadow.text);
-  parts.push(c.background.fragment);
-  parts.push(S.negative_clause.text);
+  parts.push(...style03ClosingClauses());
   return parts.filter(Boolean).join(' ');
 }
 
@@ -11311,8 +11363,12 @@ function buildIterationPrompt(item, change) {
     'Any part of the image untouched by the instruction must come back equivalent to the reference.',
   ];
   if (item.prompt) parts.push(`For context, the reference depicts: ${item.prompt}.`);
-  parts.push('Keep the genuine transparent alpha background and the soft black overlay shadow.');
-  return parts.join(' ');
+  // Same closing clauses as a fresh generation. A rework is still a Style 03
+  // icon, so the shadow, background and negative rules apply unchanged — and
+  // the reference being an approved icon is no defence: the model will happily
+  // add a halo that was never in it.
+  parts.push(...style03ClosingClauses());
+  return parts.filter(Boolean).join(' ');
 }
 
 async function runIteration() {
