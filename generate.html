@@ -9762,6 +9762,7 @@ function renderStyle03Library() {
   }
   if (!STYLE03_MANIFEST) { host.innerHTML = '<div class="adv-section">Loading library…</div>'; return; }
   const groups = [
+    ['approved', 'Approved icons', 'Reuse this approved icon exactly — preserve its subject, silhouette, proportions, geometry, materials and detail level.'],
     ['core', 'Canonical subjects', 'Reuse this approved Style 03 subject exactly — preserve its silhouette, proportions, geometry, material and detail level. Do not redesign it.'],
     ['semantic', 'Semantic badges', 'Use this approved badge design exactly — preserve silhouette, internal symbol, proportions, spacing, colour, dimensionality and edge character. Keep it straight and viewer-facing.'],
     ['reference', 'Application references', 'Use this as a Style 03 style and composition reference.'],
@@ -9770,7 +9771,16 @@ function renderStyle03Library() {
   const q = style03LibQuery;
   let shown = 0;
   host.innerHTML = groups.map(([key, title]) => {
-    let entries = Object.entries((STYLE03_MANIFEST || {})[key] || {});
+    // Approved icons live in the shared history, not the manifest — they are
+    // approved at runtime, so there is no file to list them in. Shaped into
+    // the same [name, {ref}] pairs so the rendering below is unchanged.
+    let entries = key === 'approved'
+      ? storeGet('history')
+          .filter(it => it.approved && it.kind === 'icon')
+          .map(it => [iconDisplayName(it) || 'Approved icon',
+                      { ref: resolveItemImageSrc(it) || it.src }])
+          .filter(([, v]) => !!v.ref)
+      : Object.entries((STYLE03_MANIFEST || {})[key] || {});
     if (q) {
       // Match the readable label as well as the raw key, so "tick" finds
       // Completed__Approved_Done and "money" finds Rupee_Money_Cash.
@@ -9807,6 +9817,7 @@ function renderStyle03Library() {
 function style03RefNote(group) {
   if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
   if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Keep this badge\'s own outline — if the asset is a shield it stays a shield; never add a circle, disc, rounded square, pill, frame or any other container around it. Repaint it in ACKO Style 03 rather than copying it flat: render it as a softly domed, cushion-like form whose face curves gently towards the viewer, with smooth gradient shading and the internal symbol raised above that face casting its own soft contact shadow — matching the badge in the approved scooter reference. Keep it square-on to the viewer: no side wall, edge band or thickness turned towards the camera, and no tilt or rotation. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective. Place it as a separate floating badge in open space beside or in front of the subject — never printed, embossed or applied onto the subject\'s surface, and never as part of the subject\'s own design or branding.';
+  if (group === 'approved') return 'APPROVED STYLE 03 ICON: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials and detail level. It is already in Style 03, so reuse it rather than restyling, recolouring or redesigning any part of it.';
   if (group === 'logo') return 'ACKO LOGO — this is a trademark and must be reproduced EXACTLY as supplied: the same mark geometry, the same wordmark letterforms and spacing, the same proportions and the same colours. Do not redraw, restyle, re-letter, recolour, rotate, skew, add depth or shading to it, place it on a plaque or container, or treat it as a Style 03 object. Keep it flat, upright, square-on and unmodified, with clear space around it. If it cannot be reproduced exactly, leave it out rather than approximating it.';
   return 'STYLE REFERENCE: match this asset\'s Style 03 material, lighting and detail treatment.';
 }
