@@ -282,6 +282,10 @@
     },
     "Complete_Success_Tick_2": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Complete_Success_Tick_2@1k.png"
+    },
+    "Upload_Up_arrow": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Upload_Up_arrow@1k.png",
+      "label": "Upload Up arrow"
     }
   },
   "_missing": [],
