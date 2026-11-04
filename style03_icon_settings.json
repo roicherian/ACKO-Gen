@@ -87,7 +87,8 @@
     "badge_reflection": {
       "rule": "HR18",
       "from": "physical plausibility",
-      "text": "Semantic colour may reflect subtly onto a nearby physical surface only where physically plausible — the badge colour stays stronger than its reflection, the reflection weakens with distance, and the subject is never globally recoloured."
+      "text": "The badge bounces its semantic colour onto the subject. On the subject surface nearest the badge — the facing plane it would physically light — lay a clearly visible wash of the badge's own colour, reaching about a quarter of the badge's colour strength where it is strongest, as a green badge tints the scooter seat directly beneath it. Keep it tight: it is strongest at the surface closest to the badge and fades to nothing within roughly half a badge-width, so it reads as bounced light on one surface and not as a wash over the whole subject. The badge itself always stays far more saturated than its bounce, intrinsic material colour stays dominant everywhere else, and no surface away from the badge is tinted.",
+      "measured_from": "Canonical_Scooter_green_badge: on the body surface within 80px of the badge the green excess peaks at 38 against a badge strength of 147 — about 26% — and drops to 0-1 beyond that, so the bounce is strong but confined to the seat. A generated document with the purple upload badge reached only 8 against a badge strength of 120 (under 7%), roughly four times weaker and not localised on the facing surface. The old wording was four clauses of which three were limits ('may reflect subtly', 'stays stronger', 'weakens with distance', 'never globally recoloured'), so adding no reflection at all satisfied every one of them."
     },
     "framing": {
       "rule": "HR19, HR20",
