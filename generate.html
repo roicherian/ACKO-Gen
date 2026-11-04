@@ -9152,7 +9152,7 @@ function loadStyle03() {
  */
 function auditIconPromptBuilders() {
   try {
-    const required = style03ClosingClauses();
+    const required = [...style03LightingClauses(), ...style03ClosingClauses()];
     if (!required.length) return;
     const sample = { prompt: 'a car', id: 'audit', ts: Date.now() };
     const builders = {
@@ -9164,8 +9164,9 @@ function auditIconPromptBuilders() {
       if (missing.length) {
         console.error(
           `[Style 03] ${name} is missing ${missing.length} required closing clause(s) — `
-          + 'icons from this path will drift (halos, baked backgrounds, outlines). '
-          + 'It should end with style03ClosingClauses().', missing
+          + 'icons from this path will drift (lost rim light, halos, baked '
+          + 'backgrounds, outlines). It must emit style03LightingClauses() and '
+          + 'style03ClosingClauses().', missing
         );
       }
     });
@@ -9845,6 +9846,25 @@ function currentSubjectClass() {
  * anti-glow ban and reintroduced halos the fresh-generation path had fixed.
  * Every icon prompt ends by calling this; nothing here is retyped.
  */
+/**
+ * The lighting and material rules every Style 03 icon obeys. rim_placement is
+ * the one that puts the purple rim on the silhouette edge — without it the
+ * negative clause's "No bilateral purple rim. No global purple tint." is a
+ * prohibition with no matching instruction, and the model drops purple
+ * altogether. They travel together for that reason.
+ */
+function style03LightingClauses() {
+  if (!STYLE03) return [];
+  const inv = STYLE03.invariants;
+  return [
+    inv.rim_placement.text,
+    inv.true_material_colour.text,
+    inv.materials.text,
+    inv.light_surface.text,
+    inv.detail.text,
+  ].filter(Boolean);
+}
+
 function style03ClosingClauses() {
   if (!STYLE03) return [];
   return [
@@ -9876,8 +9896,7 @@ function buildIconPrompt(scene) {
   parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment : c.camera.fragment);
   parts.push(style03Opt(c.visual_angle, st.visual_angle).fragment);
   parts.push(style03Opt(c.rim_intensity, st.rim_intensity).fragment);
-  parts.push(inv.rim_placement.text, inv.true_material_colour.text, inv.materials.text,
-             inv.light_surface.text, inv.detail.text);
+  parts.push(...style03LightingClauses());
 
   if (st.human_treatment !== 'auto') {
     parts.push(style03Opt(c.human_treatment, st.human_treatment).fragment);
@@ -11363,6 +11382,15 @@ function buildIterationPrompt(item, change) {
     'Any part of the image untouched by the instruction must come back equivalent to the reference.',
   ];
   if (item.prompt) parts.push(`For context, the reference depicts: ${item.prompt}.`);
+  // The reference being an approved icon does not carry the style rules into
+  // the request — they have to be stated, exactly as a fresh generation states
+  // them, or the rework quietly loses rim light, material behaviour and the
+  // #F2F0FA body tone.
+  if (STYLE03) {
+    parts.push(STYLE03.invariants.realism.text);
+    parts.push(style03Opt(STYLE03.controls.rim_intensity, style03State.rim_intensity).fragment);
+    parts.push(...style03LightingClauses());
+  }
   // Same closing clauses as a fresh generation. A rework is still a Style 03
   // icon, so the shadow, background and negative rules apply unchanged — and
   // the reference being an approved icon is no defence: the model will happily
