@@ -10044,8 +10044,12 @@ function buildIconPrompt(scene) {
     parts.push(c.canonical_subject.fragment_reference_dna);
   }
 
-  parts.push(scene ? `Subject: ${scene}.` : 'Subject: a simple, recognisable object.');
-  if (recreateFromReference && hasOutsideReference()) parts.push(style03RecreationFragment());
+  const recreating = recreateFromReference && hasOutsideReference();
+  // With no prompt and a recreation reference, the reference defines the
+  // subject — a generic "a simple, recognisable object" would contradict it.
+  if (scene) parts.push(`Subject: ${scene}.`);
+  else if (!recreating) parts.push('Subject: a simple, recognisable object.');
+  if (recreating) parts.push(style03RecreationFragment());
   parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment : c.camera.fragment);
   parts.push(style03Opt(c.visual_angle, st.visual_angle).fragment);
   parts.push(style03Opt(c.rim_intensity, st.rim_intensity).fragment);
@@ -10386,11 +10390,16 @@ async function generate() {
   if (isGenerating) return;
 
   const scene = document.getElementById('sceneInput').value.trim();
-  if (!scene) {
+  // "Recreate this reference in Style 03" makes the attached image the brief —
+  // it says what to depict, Style 03 says how to render it. Demanding a prompt
+  // on top of that asks for the same thing twice, so Generate is allowed to run
+  // on the reference alone.
+  const recreateOnly = isIconMode() && recreateFromReference && hasOutsideReference();
+  if (!scene && !recreateOnly) {
     alert(genMode === 'vehicle'
       ? 'Please select make, model, and color first.'
       : isIconMode()
-        ? 'Please describe the icon you want first.'
+        ? 'Please describe the icon you want, or attach a reference and tick "Recreate this reference in Style 03".'
         : 'Please describe a scene first.');
     return;
   }
@@ -10439,6 +10448,7 @@ async function generate() {
     // Vehicle prompts are locked to buildVehiclePrompt() — never send a hand-edited scene.
     let prompt;
     let displayPrompt = scene;
+    if (!displayPrompt && recreateOnly) displayPrompt = 'Recreated from reference';
     if (genMode === 'vehicle') {
       readVehicleResultSettings();
       syncVehiclePrompt();
