@@ -9852,7 +9852,32 @@ function currentSubjectClass() {
  * negative clause's "No bilateral purple rim. No global purple tint." is a
  * prohibition with no matching instruction, and the model drops purple
  * altogether. They travel together for that reason.
+ *
+ * lighting_change rides along because rim_placement only forbids a broad
+ * PURPLE wash: asked for a stronger rim, the model answered with a neutral
+ * white bloom, which nothing in the lighting rules covered.
  */
+/**
+ * "Make the purple rim more intense" has an obvious wrong reading — emit more
+ * light — and the model takes it even with the glow ban in the same prompt:
+ * the instruction sits at the top and the ban at the bottom. Stating the rule
+ * among the lighting clauses only moved bright haze 12.85% -> 9.42%.
+ *
+ * So a lighting-intensity request is restated in the rulebook's own terms
+ * immediately after the words that caused it, where it cannot be outranked.
+ * Only phrasing about light is touched; every other instruction passes through
+ * untouched, because rewriting what the user asked for is not the job here.
+ */
+function style03ClarifyChange(change) {
+  const t = String(change || '');
+  const clarifier = STYLE03 && STYLE03.derived.lighting_change
+    && STYLE03.derived.lighting_change.inline_clarifier;
+  if (!clarifier) return t;
+  const aboutLight = /\b(rim|lighting|lights?|lit|highlights?|glow|shine|purple|violet)\b/i.test(t);
+  const aboutAmount = /\b(intens\w*|strong\w*|bright\w*|vivid|dramatic|punch\w*|pop|boost\w*|increase\w*|more|less|weak\w*|soft\w*|subtle|dim\w*|reduce\w*|tone down)\b/i.test(t);
+  return (aboutLight && aboutAmount) ? `${t}. ${clarifier}` : t;
+}
+
 function style03LightingClauses() {
   if (!STYLE03) return [];
   const inv = STYLE03.invariants;
@@ -9862,6 +9887,7 @@ function style03LightingClauses() {
     inv.materials.text,
     inv.light_surface.text,
     inv.detail.text,
+    (STYLE03.derived.lighting_change || {}).text,
   ].filter(Boolean);
 }
 
@@ -11376,7 +11402,7 @@ function closeIterateDialog() {
 function buildIterationPrompt(item, change) {
   const parts = [
     'This is a rework of an existing, approved ACKO Style 03 icon, supplied as the reference image.',
-    `Apply exactly these changes, and nothing beyond them: ${change}.`,
+    `Apply exactly these changes, and nothing beyond them: ${style03ClarifyChange(change)}.`,
     'Everything the instruction does not mention is locked and must be reproduced exactly as in the reference: subject geometry and identity, appearance — the same face, hair, clothing and clothing colours — camera angle and elevation, composition and framing, proportions, materials, colours, detail level, shadow and background.',
     'Do not redesign or re-pose anything the instruction leaves alone, and add nothing that is not already in the reference and not asked for: no new props, accessories, clothing, uniform, profession, text or background element.',
     'Any part of the image untouched by the instruction must come back equivalent to the reference.',
