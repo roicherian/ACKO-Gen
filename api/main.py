@@ -376,6 +376,17 @@ def sanitize_reference_images(refs):
 
 
 ALLOWED_EMAIL_DOMAIN = "acko.tech"
+
+
+def is_allowed_email(email):
+    """A bare "@acko.tech" satisfies endswith("@acko.tech") — the local part is
+    allowed to be empty — so the domain check alone let empty-name accounts be
+    created and then sit in the user list as real people. Require a local part."""
+    email = str(email or "").strip().lower()
+    if email.count("@") != 1:
+        return False
+    local, _, domain = email.partition("@")
+    return domain == ALLOWED_EMAIL_DOMAIN and len(local) >= 2
 SESSION_TTL_SECONDS = 12 * 60 * 60  # 12 hours
 
 # /mcp cost guardrail — a sliding-window limit, not an audit record
@@ -487,7 +498,7 @@ def verify_session(token):
     if payload.get("exp", 0) < time.time():
         return False, None
     email = payload.get("email", "").lower()
-    if not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+    if not is_allowed_email(email):
         return False, None
     return True, email
 
@@ -1270,7 +1281,7 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(400, {"error": "Invalid request body."})
                 return
             email = str(data.get("email", "")).strip().lower()
-            if "@" not in email or not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+            if not is_allowed_email(email):
                 self.send_json(403, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
                 return
             user = user_store.get_or_create_user(email)
@@ -1295,7 +1306,7 @@ class handler(BaseHTTPRequestHandler):
                 return
             target_email = str(data.get("email", "")).strip().lower()
             new_permission = str(data.get("permission", "")).strip()
-            if "@" not in target_email or not target_email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+            if not is_allowed_email(target_email):
                 self.send_json(400, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
                 return
             user_store.get_or_create_user(target_email)

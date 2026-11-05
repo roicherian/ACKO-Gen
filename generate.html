@@ -4902,7 +4902,10 @@ function renderVehicleGallery() {
   if (!pendingForView.length && !list.length) {
     const empty = document.createElement('div');
     empty.className = 'vg-empty';
-    if (imagen) {
+    if (HISTORY_LOAD_ERROR) {
+      // An empty cache after a failed load is not an empty library.
+      empty.textContent = HISTORY_LOAD_ERROR;
+    } else if (imagen) {
       empty.textContent = vehicleGalleryFilters.q
         ? 'No images match your search.'
         : 'No images yet — generate one to start the gallery.';
@@ -6427,6 +6430,12 @@ function mapServerHistoryItem(row) {
   };
 }
 
+// Why the last history load failed, or '' when it succeeded. Without this a
+// 401/403 left HISTORY_CACHE empty and the gallery announced "No images yet —
+// generate one to start the gallery", which reads as "your work is gone" when
+// the real cause was a sign-in with no access. The rows were never touched.
+let HISTORY_LOAD_ERROR = '';
+
 async function refreshHistoryCache({ rerender = true } = {}) {
   try {
     const res = await fetch('/api/history?limit=200', {
@@ -6435,9 +6444,20 @@ async function refreshHistoryCache({ rerender = true } = {}) {
     if (res.ok) {
       const data = await res.json();
       HISTORY_CACHE = (data.items || []).map(mapServerHistoryItem);
+      HISTORY_LOAD_ERROR = '';
+    } else if (res.status === 401) {
+      HISTORY_LOAD_ERROR = 'You are signed out. Sign in again to see the library — nothing has been deleted.';
+    } else if (res.status === 403) {
+      const who = getSessionEmail() || 'this account';
+      HISTORY_LOAD_ERROR = `${who} does not have access to the image library, so none of it can be shown. `
+        + 'Nothing has been deleted — sign in with an account that has access, or ask an Admin to grant it.';
+    } else {
+      HISTORY_LOAD_ERROR = `The library could not be loaded (server returned ${res.status}). Nothing has been deleted — try again shortly.`;
     }
+    if (HISTORY_LOAD_ERROR) console.warn('History load failed:', res.status, HISTORY_LOAD_ERROR);
   } catch (e) {
     console.warn('Failed to load shared history', e);
+    HISTORY_LOAD_ERROR = 'Could not reach the server, so the library could not be loaded. Nothing has been deleted.';
   }
   if (rerender) refreshOpenView();
   return HISTORY_CACHE;
@@ -6693,10 +6713,13 @@ function renderGallery(kind) {
 
   if (!allItems.length) {
     const e = EMPTY_STATES[kind];
+    // Same reasoning as the icon gallery: a load that failed is not an
+    // empty library, and must not be reported as one.
+    const failed = !!HISTORY_LOAD_ERROR;
     grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
       <div class="empty-icon">${e.icon}</div>
-      <div class="empty-title">${e.title}</div>
-      <div class="empty-desc">${e.desc}</div>
+      <div class="empty-title">${failed ? 'Library could not be loaded' : e.title}</div>
+      <div class="empty-desc">${failed ? esc(HISTORY_LOAD_ERROR) : e.desc}</div>
       <button class="empty-cta" onclick="navigateTo('generate')">Open Imagen</button>
     </div></div>`;
     return;
