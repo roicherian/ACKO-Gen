@@ -102,6 +102,14 @@
     },
     "Canonical_Document": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Document@1k.png"
+    },
+    "Canonical_Clipboard_Pen_Lined": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Lined@1k.png",
+      "label": "Clipboard with pen — lined"
+    },
+    "Canonical_Clipboard_Pen_Blank": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Blank@1k.png",
+      "label": "Clipboard with pen — blank"
     }
   },
   "reference": {

@@ -1200,6 +1200,28 @@
       "label": "Document",
       "subject_class": "product_geometric",
       "lock": "rounded-rectangle sheet proportions, corner radius, the three grey text bars and their differing lengths and spacing, the single coloured spine along the left edge, the slight left-leaning tilt, flat front face, material treatment and simplification level"
+    },
+    "Canonical_Clipboard_Pen_Lined": {
+      "label": "Clipboard with pen — lined",
+      "subject_class": "product_geometric",
+      "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, plus the three grey text bars on the sheet with their differing lengths and spacing",
+      "suppressed_by": [
+        "blank",
+        "empty",
+        "unfilled",
+        "unwritten"
+      ]
+    },
+    "Canonical_Clipboard_Pen_Blank": {
+      "label": "Clipboard with pen — blank",
+      "subject_class": "product_geometric",
+      "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, with the sheet left completely blank — no text bars, no ruled lines, no marks of any kind",
+      "requires_keywords": [
+        "blank",
+        "empty",
+        "unfilled",
+        "unwritten"
+      ]
     }
   }
 }
