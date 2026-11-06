@@ -133,6 +133,10 @@
     },
     "Reference_Premium_increase": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Premium_increase@1k.png"
+    },
+    "Reference_Car_Rupee_coin": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_Rupee_coin@1k.png",
+      "label": "Car + Rupee coin"
     }
   },
   "semantic": {
