@@ -10094,6 +10094,17 @@ function buildIconPrompt(scene) {
   if (badges.length && currentFraming() === 'on') {
     parts.push('The fading described above applies to the main subject only. The semantic badge is a separate element: render it fully opaque, crisp and complete, with no fading, cropping or transparency of any kind.');
   }
+  // An approved icon reused as a reference can already contain a badge, but it
+  // is an 'approved' ref rather than a 'semantic' one, so style03BadgeRefs()
+  // returned nothing and the whole badge block below was skipped — which is how
+  // "make it left facing" came back with the badge rotated onto its side. State
+  // the badge rules conditionally so a badge already in the reference is still
+  // governed by them.
+  if (!badges.length && style03LibraryRefs.some(r => r.group === 'approved')) {
+    parts.push('If the reference icon already includes a semantic badge, that badge is a '
+      + 'separate floating element and is not affected by any change asked of the subject. '
+      + S.derived.badge_orientation.text + ' ' + S.derived.badge_placement.text);
+  }
   if (badges.length) {
     // HR15: rendering tier follows the count, it is never asked for.
     parts.push(badges.length === 1
