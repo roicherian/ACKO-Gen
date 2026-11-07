@@ -5574,6 +5574,31 @@ async function getGeneratedReferenceImage(item) {
   return ref;
 }
 
+/**
+ * What to say about an outside reference image, as a note travelling WITH it.
+ *
+ * On the OpenAI path every per-image note is appended to the end of the prompt,
+ * so this is the last thing the model reads about that image. With "Recreate
+ * this reference in Style 03" ticked, the old wording — "use this photo as
+ * guidance for the requested scene" — landed after the RECREATION TASK
+ * paragraph and called the very image it was attached to loose inspiration.
+ * The weaker, later, image-local instruction won, and the output kept almost
+ * nothing of the reference's composition.
+ */
+function outsideReferenceNote(fromHistory = false) {
+  if (isIconMode() && recreateFromReference) {
+    return 'RECREATION SOURCE: this image defines WHAT to depict. Reproduce its concept, '
+      + 'its subject, the number of separate elements, their individual proportions and '
+      + 'relative sizes, how they are arranged and overlap, and the direction everything '
+      + 'faces — exactly as they are in this image. Only the rendering changes: rebuild it '
+      + 'in ACKO Style 03. Do not reinterpret it, simplify it, re-compose it, drop or add '
+      + 'elements, or substitute a different version of the same idea.';
+  }
+  return fromHistory
+    ? 'ADDITIONAL REFERENCE: use this previously generated image as guidance for the requested scene.'
+    : 'ADDITIONAL REFERENCE: use this photo as guidance for the requested scene.';
+}
+
 async function getImagenReferenceImages() {
   const refs = [];
   if (imagenReferences.style) {
@@ -5593,7 +5618,11 @@ async function getImagenReferenceImages() {
     }
   }
   if (imagenReferences.custom) {
-    refs.push({ image: imagenReferences.custom.dataUri, mime_type: imagenReferences.custom.mime, text: 'ADDITIONAL REFERENCE: use this photo as guidance for the requested scene.' });
+    refs.push({
+      image: imagenReferences.custom.dataUri,
+      mime_type: imagenReferences.custom.mime,
+      text: outsideReferenceNote(),
+    });
   }
   // Style 03 library picks travel as public Supabase URLs — no base64 payload,
   // so a canonical subject plus several badges stays well inside the size cap.
@@ -5603,7 +5632,7 @@ async function getImagenReferenceImages() {
   if (imagenReferences.generated) {
     try {
       const genRef = await getGeneratedReferenceImage(imagenReferences.generated);
-      refs.push({ image: genRef.dataUri, mime_type: genRef.mime, text: 'ADDITIONAL REFERENCE: use this previously generated image as guidance for the requested scene.' });
+      refs.push({ image: genRef.dataUri, mime_type: genRef.mime, text: outsideReferenceNote(true) });
     } catch (e) {
       console.warn('Generated reference image failed to load:', e);
     }
