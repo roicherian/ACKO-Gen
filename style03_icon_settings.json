@@ -1226,7 +1226,7 @@
     "Canonical_House_Home": {
       "label": "House Home",
       "subject_class": "product_geometric",
-      "lock": "gabled roof with its deep overhang on both sides, single-storey body, the dark recessed doorway under the right gable, the single two-pane window to the left, flat front-on elevation, material treatment and simplification level",
+      "lock": "gabled roof with its deep overhang on both sides and the standing-seam metal covering with vertical seams running up the slope, the darker fascia along the right gable edge, single-storey body, the dark door with its slim vertical handle set under the right gable, the single two-pane window to the left, flat front-on elevation, material treatment and simplification level",
       "suppressed_by": [
         "bank",
         "hospital",
