@@ -1222,6 +1222,72 @@
         "unfilled",
         "unwritten"
       ]
+    },
+    "Canonical_House_Home": {
+      "label": "House Home",
+      "subject_class": "product_geometric",
+      "lock": "gabled roof with its deep overhang on both sides, single-storey body, the dark recessed doorway under the right gable, the single two-pane window to the left, flat front-on elevation, material treatment and simplification level",
+      "suppressed_by": [
+        "bank",
+        "hospital",
+        "clinic",
+        "office",
+        "apartment",
+        "tower"
+      ]
+    },
+    "Canonical_Bank_Institution": {
+      "label": "Bank Institution",
+      "subject_class": "product_geometric",
+      "lock": "triangular pediment with the round medallion at its centre, the row of six round columns on plinths, the dark glazing behind them, the stepped base, flat front-on elevation, material treatment and simplification level",
+      "requires_keywords": [
+        "bank",
+        "institution",
+        "branch",
+        "financial"
+      ]
+    },
+    "Canonical_Minimal_Hospital_Building_1": {
+      "label": "Minimal Hospital Building 1",
+      "subject_class": "product_geometric",
+      "lock": "two blocks of differing height with the taller one on the left, the circular badge carrying the red cross on the taller block, the flat cornice caps and base bands, two square windows per block, and the four-window arrangement overall",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Minimal_Hospital_Building_2": {
+      "label": "Minimal Hospital Building 2",
+      "subject_class": "product_geometric",
+      "lock": "single narrow tall block, the circular badge carrying the red cross high on the front face, one square window below it and a tall dark doorway beneath that, the flat cornice cap, and the deep side wall turned to the right",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Office_building": {
+      "label": "Office building",
+      "subject_class": "product_geometric",
+      "lock": "three stacked blocks of differing height with the tallest on the left and its sloped roof, the stepped silhouette down to the right, five floor bands with one wide letterbox window per floor per block, and the horizontal floor lines",
+      "suppressed_by": [
+        "house",
+        "home",
+        "bank",
+        "institution",
+        "branch",
+        "financial",
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
     }
   }
 }

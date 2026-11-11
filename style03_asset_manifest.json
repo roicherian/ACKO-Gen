@@ -110,6 +110,26 @@
     "Canonical_Clipboard_Pen_Blank": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Blank@1k.png",
       "label": "Clipboard with pen — blank"
+    },
+    "Canonical_House_Home": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_House_Home@1k.png",
+      "label": "House Home"
+    },
+    "Canonical_Bank_Institution": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Bank_Institution@1k.png",
+      "label": "Bank Institution"
+    },
+    "Canonical_Minimal_Hospital_Building_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_1@1k.png",
+      "label": "Minimal Hospital Building 1"
+    },
+    "Canonical_Minimal_Hospital_Building_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_2@1k.png",
+      "label": "Minimal Hospital Building 2"
+    },
+    "Canonical_Office_building": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Office_building@1k.png",
+      "label": "Office building"
     }
   },
   "reference": {
