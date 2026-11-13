@@ -79,7 +79,8 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Phone@1k.png"
     },
     "Canonical_Calendar": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar@1k.png",
+      "label": "Calendar — date tiles"
     },
     "Canonical_Umbrella": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Umbrella@1k.png"
@@ -130,6 +131,10 @@
     "Canonical_Office_building": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Office_building@1k.png",
       "label": "Office building"
+    },
+    "Canonical_Calendar_blank": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar_blank@1k.png",
+      "label": "Calendar — blank page"
     }
   },
   "reference": {

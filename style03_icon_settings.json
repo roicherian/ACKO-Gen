@@ -1167,9 +1167,15 @@
       "lock": "body silhouette and proportions, bezel and screen treatment, edge colour"
     },
     "Canonical_Calendar": {
-      "label": "Calendar",
+      "label": "Calendar — date tiles",
       "subject_class": "product_geometric",
-      "lock": "block proportions, ring binding, page stack, tile layout and colours"
+      "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side, and the five raised rounded date tiles on the front page — three across the upper row and two on the lower row",
+      "suppressed_by": [
+        "blank",
+        "empty",
+        "plain",
+        "unmarked"
+      ]
     },
     "Canonical_Umbrella": {
       "label": "Umbrella",
@@ -1287,6 +1293,17 @@
         "medical",
         "emergency",
         "health"
+      ]
+    },
+    "Canonical_Calendar_blank": {
+      "label": "Calendar — blank page",
+      "subject_class": "product_geometric",
+      "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it",
+      "requires_keywords": [
+        "blank",
+        "empty",
+        "plain",
+        "unmarked"
       ]
     }
   }
