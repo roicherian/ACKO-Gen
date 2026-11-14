@@ -285,10 +285,12 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Spanner_Service_minimal@1k.png"
     },
     "Switch_Renew_1": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_1@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_1@1k.png",
+      "label": "Switch Renew Change 1"
     },
     "Switch_Renew_2": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_2@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_2@1k.png",
+      "label": "Switch Renew Change 2"
     },
     "Theft": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Theft@1k.png"
@@ -326,7 +328,7 @@
     },
     "Switch_Renew_3": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_3@1k.png",
-      "label": "Switch Renew 3"
+      "label": "Switch Renew Change 3"
     }
   },
   "_missing": [],

@@ -9704,7 +9704,12 @@ function style03Matches(scene) {
   });
 
   allBadges.forEach(name => {
-    const terms = name.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 3);
+    // Match the readable label as well as the raw key. A manifest label is how
+    // a badge gets renamed, and matching the key alone meant a rename changed
+    // what people saw and what library search found, but not what a prompt
+    // could reach — "Switch Renew Change 3" stayed invisible to "change".
+    const terms = (name + ' ' + style03LibLabel(name)).toLowerCase()
+      .split(/[^a-z0-9]+/).filter(t => t.length > 3);
     if (terms.some(hasWord)) picked.add(name);
   });
 
