@@ -323,6 +323,10 @@
     "Upload_Up_arrow": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Upload_Up_arrow@1k.png",
       "label": "Upload Up arrow"
+    },
+    "Switch_Renew_3": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_3@1k.png",
+      "label": "Switch Renew 3"
     }
   },
   "_missing": [],
