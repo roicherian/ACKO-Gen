@@ -3744,6 +3744,28 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   </div>
 </div>
 
+<!-- NAME / RENAME AN APPROVED ICON -->
+<div class="adv-overlay" id="iconNameOverlay" onclick="if(event.target===this)closeIconNameDialog(null)">
+  <div class="adv-modal dl-modal">
+    <div class="adv-modal-head">
+      <div class="adv-modal-title" id="iconNameTitle">Name this icon</div>
+      <button class="btn-close" onclick="closeIconNameDialog(null)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="adv-section">
+      <div class="it-preview"><img id="iconNameThumb" alt=""></div>
+      <div class="adv-sec-title">Library name</div>
+      <input id="iconNameInput" class="it-text" type="text" maxlength="120"
+        placeholder="e.g. Calendar renewal" style="width:100%">
+      <div class="s3-hint">Keywords work best — this is the label people see, and what
+        &ldquo;Matches for your prompt&rdquo; searches. A whole sentence matches far too much.</div>
+      <div class="s3-hint" id="iconNamePrompt" style="opacity:.75"></div>
+    </div>
+    <button class="adv-save" onclick="submitIconName()">Save name</button>
+  </div>
+</div>
+
 <!-- FEEDBACK MODAL -->
 <div class="adv-overlay" id="feedbackOverlay" onclick="if(event.target===this)closeFeedbackModal()">
   <div class="adv-modal">
@@ -4678,9 +4700,17 @@ function buildImagenGridCard(item) {
     setApLook();
     ap.onclick = async () => {
       const next = !item.approved;
+      // This is the second approve surface. It went straight to the server with
+      // no name, which is why every icon approved from the feed sat in the
+      // library labelled with its whole prompt.
+      let title;
+      if (next && item.kind === 'icon') {
+        title = await askIconLibraryName(item);
+        if (title === null) return;   // cancelled: leave it un-approved
+      }
       ap.disabled = true;
       try {
-        await setHistoryApproved(item, next);
+        await setHistoryApproved(item, next, title);
         setApLook();
         // Reviewing a queue means the card should leave it once decided.
         if (vehicleGalleryFilters.approval) renderVehicleGallery();
@@ -8009,18 +8039,15 @@ function syncLbNameRow() {
 
 async function lbRenameIcon() {
   if (!lbItem) return;
-  const current = iconDisplayName(lbItem);
-  const answer = window.prompt(
-    'Rename this icon in the Style 03 library.\n\n'
-    + 'Keywords work best — this is the label people see, and what "Matches for '
-    + 'your prompt" searches.',
-    String(lbItem.title || '').trim() || style03KeywordName(current) || current
-  );
-  if (answer === null) return;
-  const cleaned = answer.trim().slice(0, 120);
-  if (!cleaned || cleaned === lbItem.title) return;
+  const current = String(lbItem.title || '').trim();
+  const answer = await openIconNameDialog({
+    item: lbItem,
+    title: 'Rename this icon in the Style 03 library',
+    suggested: current || style03KeywordName(lbItem.prompt) || '',
+  });
+  if (answer === null || answer === current) return;
   try {
-    await setIconLibraryName(lbItem, cleaned);
+    await setIconLibraryName(lbItem, answer);
     syncLbNameRow();
     refreshOpenView();
   } catch (e) {
@@ -11758,18 +11785,55 @@ async function setIconLibraryName(item, title) {
 }
 
 /** Suggests keywords from the prompt and lets them be edited. null = cancelled. */
+let iconNameResolve = null;
+
+/**
+ * Naming used window.prompt, which Chrome silently disables once someone ticks
+ * "Prevent this page from creating additional dialogs" — and this tool raises
+ * plenty of alerts, so that box gets ticked. A suppressed prompt returns null,
+ * which reads as "cancelled", so Rename appeared to do nothing at all. An
+ * in-page dialog cannot be suppressed.
+ */
+function openIconNameDialog({ item, title, suggested }) {
+  return new Promise(resolve => {
+    iconNameResolve = resolve;
+    document.getElementById('iconNameTitle').textContent = title;
+    const thumb = document.getElementById('iconNameThumb');
+    const src = resolveItemImageSrc(item) || item.src || '';
+    if (src) { thumb.src = src; thumb.parentElement.hidden = false; }
+    else thumb.parentElement.hidden = true;
+    document.getElementById('iconNamePrompt').textContent =
+      item.prompt ? `Prompt: ${String(item.prompt).slice(0, 140)}` : '';
+    const input = document.getElementById('iconNameInput');
+    input.value = suggested || '';
+    document.getElementById('iconNameOverlay').classList.add('open');
+    setTimeout(() => { input.focus(); input.select(); }, 50);
+    input.onkeydown = ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); submitIconName(); }
+      if (ev.key === 'Escape') { ev.preventDefault(); closeIconNameDialog(null); }
+    };
+  });
+}
+
+function closeIconNameDialog(value) {
+  document.getElementById('iconNameOverlay').classList.remove('open');
+  const done = iconNameResolve; iconNameResolve = null;
+  if (done) done(value);
+}
+
+function submitIconName() {
+  const v = (document.getElementById('iconNameInput').value || '').trim().slice(0, 120);
+  if (!v) { document.getElementById('iconNameInput').focus(); return; }
+  closeIconNameDialog(v);
+}
+
+/** Suggests keywords from the prompt and lets them be edited. null = cancelled. */
 function askIconLibraryName(item) {
-  const suggested = style03KeywordName(item.prompt) || 'Icon';
-  const answer = window.prompt(
-    'Name this icon for the Style 03 library.\n\n'
-    + 'Keywords work best — this is the label people see, and what "Matches for '
-    + 'your prompt" searches. A whole sentence matches far too much.\n\n'
-    + `Prompt: ${String(item.prompt || '').slice(0, 120)}`,
-    suggested
-  );
-  if (answer === null) return Promise.resolve(null);
-  const cleaned = answer.trim().slice(0, 120);
-  return Promise.resolve(cleaned || suggested);
+  return openIconNameDialog({
+    item,
+    title: 'Name this icon for the Style 03 library',
+    suggested: style03KeywordName(item.prompt) || '',
+  });
 }
 
 async function downloadHistoryItem(item, opts = {}) {
