@@ -1301,9 +1301,14 @@
       "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it"
     },
     "Canonical_Flight": {
-      "label": "Flight (aeroplane, plane)",
+      "label": "Flight — shallow climb (aeroplane, plane)",
       "subject_class": "vehicle",
-      "lock": "narrow-body twin-engine airliner in a nose-up climbing attitude seen from the front three-quarter left, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin and purple upturned winglets, the two engine nacelles slung under the wings, landing gear retracted, material treatment and simplification level"
+      "lock": "narrow-body twin-engine airliner in a shallow nose-up climb of roughly twenty degrees, seen from the front three-quarter left at about wing level so the fuselage side and the outboard sides of both engines face the viewer, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin and purple upturned winglets, the two engine nacelles slung under the wings, landing gear retracted"
+    },
+    "Canonical_Flight_2": {
+      "label": "Flight — steep climb from below (aeroplane, plane)",
+      "subject_class": "vehicle",
+      "lock": "narrow-body twin-engine airliner in a steep nose-up climb of roughly thirty degrees, seen from below and to the left so the underside of the near wing and the belly face the viewer and both engine intakes are seen from underneath, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin shown broadside, purple upturned winglets, landing gear retracted"
     }
   }
 }

@@ -138,7 +138,11 @@
     },
     "Canonical_Flight": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k.png",
-      "label": "Flight (aeroplane, plane)"
+      "label": "Flight — shallow climb (aeroplane, plane)"
+    },
+    "Canonical_Flight_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight_2@1k.png",
+      "label": "Flight — steep climb from below (aeroplane, plane)"
     }
   },
   "reference": {
