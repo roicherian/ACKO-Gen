@@ -1299,6 +1299,11 @@
       "label": "Calendar — blank page",
       "subject_class": "product_geometric",
       "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it"
+    },
+    "Canonical_Flight": {
+      "label": "Flight (aeroplane, plane)",
+      "subject_class": "vehicle",
+      "lock": "narrow-body twin-engine airliner in a nose-up climbing attitude seen from the front three-quarter left, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin and purple upturned winglets, the two engine nacelles slung under the wings, landing gear retracted, material treatment and simplification level"
     }
   }
 }

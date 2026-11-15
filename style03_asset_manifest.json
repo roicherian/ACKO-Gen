@@ -135,6 +135,10 @@
     "Canonical_Calendar_blank": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar_blank@1k.png",
       "label": "Calendar — blank page"
+    },
+    "Canonical_Flight": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k.png",
+      "label": "Flight (aeroplane, plane)"
     }
   },
   "reference": {
@@ -329,6 +333,10 @@
     "Switch_Renew_3": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_3@1k.png",
       "label": "Switch Renew Change 3"
+    },
+    "Clock_Time_Waiting_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Clock_Time_Waiting_2@1k.png",
+      "label": "Clock Time Waiting 2"
     }
   },
   "_missing": [],
