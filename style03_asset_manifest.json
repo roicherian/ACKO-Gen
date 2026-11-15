@@ -106,11 +106,11 @@
     },
     "Canonical_Clipboard_Pen_Lined": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Lined@1k.png",
-      "label": "Clipboard with pen — lined"
+      "label": "Clipboard Pen Fill Form Write"
     },
     "Canonical_Clipboard_Pen_Blank": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Blank@1k.png",
-      "label": "Clipboard with pen — blank"
+      "label": "Clipboard Pen Blank Form Fill Write"
     },
     "Canonical_House_Home": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_House_Home@1k-v2.png",
@@ -138,11 +138,15 @@
     },
     "Canonical_Flight": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k.png",
-      "label": "Flight — shallow climb (aeroplane, plane)"
+      "label": "Flight  1"
     },
     "Canonical_Flight_2": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight_2@1k.png",
-      "label": "Flight — steep climb from below (aeroplane, plane)"
+      "label": "Flight 2"
+    },
+    "Canonical_Hospital_Glass": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_Glass@1k.png",
+      "label": "Hospital — glass façade"
     }
   },
   "reference": {
@@ -174,7 +178,8 @@
   },
   "semantic": {
     "Add_plus": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Add_plus@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Add_plus@1k.png",
+      "label": "Add plus"
     },
     "Ask_Question_QnA_1": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Ask_Question_QnA_1@1k.png"
@@ -186,7 +191,8 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Clock_Time_Waiting@1k.png"
     },
     "Close_cross": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Close_cross@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Close_cross@1k.png",
+      "label": "Close Cross Cancel"
     },
     "Completed__Approved_Done_1": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Completed__Approved_Done_1@1k.png"
@@ -230,10 +236,12 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Gift_box@1k.png"
     },
     "Health_Hospital_1": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_1@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_1@1k.png",
+      "label": "Health Hospital Plus 1"
     },
     "Health_Hospital_2": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_2@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_2@1k.png",
+      "label": "Health Hospital Plus 2"
     },
     "Heart_Life_Like": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Heart_Life_Like@1k.png"

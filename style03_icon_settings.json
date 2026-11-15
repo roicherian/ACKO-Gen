@@ -1213,7 +1213,7 @@
       "lock": "rounded-rectangle sheet proportions, corner radius, the three grey text bars and their differing lengths and spacing, the single coloured spine along the left edge, the slight left-leaning tilt, flat front face, material treatment and simplification level"
     },
     "Canonical_Clipboard_Pen_Lined": {
-      "label": "Clipboard with pen — lined",
+      "label": "Clipboard Pen Fill Form Write",
       "subject_class": "product_geometric",
       "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, plus the three grey text bars on the sheet with their differing lengths and spacing",
       "suppressed_by": [
@@ -1224,7 +1224,7 @@
       ]
     },
     "Canonical_Clipboard_Pen_Blank": {
-      "label": "Clipboard with pen — blank",
+      "label": "Clipboard Pen Blank Form Fill Write",
       "subject_class": "product_geometric",
       "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, with the sheet left completely blank — no text bars, no ruled lines, no marks of any kind",
       "requires_keywords": [
@@ -1306,14 +1306,26 @@
       "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it"
     },
     "Canonical_Flight": {
-      "label": "Flight — shallow climb (aeroplane, plane)",
+      "label": "Flight  1",
       "subject_class": "vehicle",
       "lock": "narrow-body twin-engine airliner in a shallow nose-up climb of roughly twenty degrees, seen from the front three-quarter left at about wing level so the fuselage side and the outboard sides of both engines face the viewer, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin and purple upturned winglets, the two engine nacelles slung under the wings, landing gear retracted"
     },
     "Canonical_Flight_2": {
-      "label": "Flight — steep climb from below (aeroplane, plane)",
+      "label": "Flight 2",
       "subject_class": "vehicle",
       "lock": "narrow-body twin-engine airliner in a steep nose-up climb of roughly thirty degrees, seen from below and to the left so the underside of the near wing and the belly face the viewer and both engine intakes are seen from underneath, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin shown broadside, purple upturned winglets, landing gear retracted"
+    },
+    "Canonical_Hospital_Glass": {
+      "label": "Hospital — glass façade",
+      "subject_class": "product_geometric",
+      "lock": "single tall block seen from the front three-quarter left, its whole front face a dark glazed curtain wall divided into a three-by-four grid of panes, the bare red cross mounted directly on that glass at mid height with no disc or badge behind it, two tall narrow windows on the left side wall, the flat cornice cap and matching base band, and the dark double doors under their own flat canopy",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
     }
   }
 }
