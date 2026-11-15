@@ -10146,6 +10146,14 @@ function buildIconPrompt(scene) {
       + 'reshape any of them to fit the others.');
   }
 
+  // "Reproduce this exactly" and "subject faces right" are both instructions
+  // about the same asset, and the one attached to the image wins — so asking
+  // for a facing the reference does not already have was silently ignored.
+  // Say which governs, and that mirroring is how the two are reconciled.
+  if (style03LibraryRefs.some(r => r.group === 'core') && S.derived.facing_override) {
+    parts.push(S.derived.facing_override.text);
+  }
+
   const recreating = recreateFromReference && hasOutsideReference();
   // With no prompt and a recreation reference, the reference defines the
   // subject — a generic "a simple, recognisable object" would contradict it.
