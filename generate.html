@@ -338,6 +338,15 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 }
 .s3m:hover .s3m-dl { opacity: 1; }
 .s3m-dl svg { width: 12px; height: 12px; margin: 0 auto; display: block; }
+/* Same affordance on library tiles — assets were pickable but not downloadable. */
+.s3lib-item { position: relative; }
+.s3lib-dl {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+  border-radius: 6px; cursor: pointer; display: grid; place-items: center;
+  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+}
+.s3lib-item:hover .s3lib-dl, .s3lib-dl:focus-visible { opacity: 1; }
+.s3lib-dl svg { width: 13px; height: 13px; display: block; }
 
 /* Prompt-implied badge suggestions — offered, never auto-attached (HR14). */
 .badge-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -9838,6 +9847,13 @@ function renderStyle03Library() {
   if (!host) return;
   if (!host.dataset.bound) {
     host.addEventListener('click', ev => {
+      const dl = ev.target.closest('.s3lib-dl');
+      if (dl && host.contains(dl)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        style03DownloadMatch({ url: dl.dataset.dlUrl, label: dl.dataset.dlLabel });
+        return;
+      }
       const item = ev.target.closest('.s3lib-item');
       if (!item || !host.contains(item)) return;
       toggleStyle03Ref(item.dataset.url, item.dataset.label, item.dataset.group);
@@ -9887,6 +9903,10 @@ function renderStyle03Library() {
             data-url="${escapeHtmlAttr(url)}" data-label="${escapeHtmlAttr(label)}" data-group="${escapeHtmlAttr(key)}">
             <img src="${escapeHtmlAttr(url)}" alt="" loading="lazy">
             <span>${escapeHtmlAttr(label)}</span>
+            <span class="s3lib-dl" role="button" tabindex="0" title="Download this asset"
+              data-dl-url="${escapeHtmlAttr(url)}" data-dl-label="${escapeHtmlAttr(label)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </span>
           </button>`;
         }).join('')}
       </div>
