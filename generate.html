@@ -9833,13 +9833,31 @@ function syncStyle03MatchSelection() {
  * database, so this goes through an admin route that rewrites it — and, for a
  * canonical subject, canonical_meta too, which otherwise overrides it.
  */
-async function renameStyle03Asset(group, key, current) {
+async function renameStyle03Asset(group, key, current, historyId) {
+  // The "Approved icons" group is not in the manifest at all — those tiles are
+  // history rows, and their name is the row's title. Sending them to the
+  // manifest route is what returned "Unknown library group".
+  const item = group === 'approved'
+    ? (findItem(historyId) || { id: historyId, prompt: '', src: '' })
+    : { prompt: '', src: (STYLE03_MANIFEST[group] || {})[key]?.ref || '' };
   const answer = await openIconNameDialog({
-    item: { prompt: '', src: (STYLE03_MANIFEST[group] || {})[key]?.ref || '' },
-    title: 'Rename this library asset',
+    item,
+    title: group === 'approved' ? 'Rename this icon in the Style 03 library'
+                                : 'Rename this library asset',
     suggested: current || '',
   });
   if (answer === null || answer === current) return;
+  if (group === 'approved') {
+    try {
+      await setIconLibraryName(item, answer);
+      renderStyle03Library();
+      renderStyle03Matches();
+      refreshOpenView();
+    } catch (e) {
+      alert('Could not rename: ' + (e.message || e));
+    }
+    return;
+  }
   try {
     const res = await fetchWithTimeout('/admin/style03/label', {
       method: 'POST',
@@ -9894,7 +9912,7 @@ function renderStyle03Library() {
       if (rn && host.contains(rn)) {
         ev.preventDefault();
         ev.stopPropagation();
-        renameStyle03Asset(rn.dataset.rnGroup, rn.dataset.rnKey, rn.dataset.rnLabel);
+        renameStyle03Asset(rn.dataset.rnGroup, rn.dataset.rnKey, rn.dataset.rnLabel, rn.dataset.rnId);
         return;
       }
       const dl = ev.target.closest('.s3lib-dl');
@@ -9928,7 +9946,7 @@ function renderStyle03Library() {
       ? storeGet('history')
           .filter(it => it.approved && it.kind === 'icon')
           .map(it => [iconDisplayName(it) || 'Approved icon',
-                      { ref: resolveItemImageSrc(it) || it.src }])
+                      { ref: resolveItemImageSrc(it) || it.src, historyId: it.id }])
           .filter(([, v]) => !!v.ref)
       : Object.entries((STYLE03_MANIFEST || {})[key] || {});
     if (q) {
@@ -9954,7 +9972,8 @@ function renderStyle03Library() {
             <img src="${escapeHtmlAttr(url)}" alt="" loading="lazy">
             <span>${escapeHtmlAttr(label)}</span>
             ${currentPermission === 'Admin' ? `<span class="s3lib-rn" role="button" tabindex="0" title="Rename this asset"
-              data-rn-key="${escapeHtmlAttr(name)}" data-rn-group="${escapeHtmlAttr(key)}" data-rn-label="${escapeHtmlAttr(label)}">
+              data-rn-key="${escapeHtmlAttr(name)}" data-rn-group="${escapeHtmlAttr(key)}" data-rn-label="${escapeHtmlAttr(label)}"
+              data-rn-id="${escapeHtmlAttr(v.historyId || '')}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </span>` : ''}
             <span class="s3lib-dl" role="button" tabindex="0" title="Download this asset"
