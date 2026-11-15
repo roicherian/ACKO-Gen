@@ -347,6 +347,15 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 }
 .s3lib-item:hover .s3lib-dl, .s3lib-dl:focus-visible { opacity: 1; }
 .s3lib-dl svg { width: 13px; height: 13px; display: block; }
+/* Rename sits beside Download and is Admin-only — the server enforces that
+   regardless, this just avoids showing a control that would be refused. */
+.s3lib-rn {
+  position: absolute; top: 4px; right: 30px; width: 22px; height: 22px;
+  border-radius: 6px; cursor: pointer; display: grid; place-items: center;
+  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+}
+.s3lib-item:hover .s3lib-rn, .s3lib-rn:focus-visible { opacity: 1; }
+.s3lib-rn svg { width: 13px; height: 13px; display: block; }
 
 /* Prompt-implied badge suggestions — offered, never auto-attached (HR14). */
 .badge-suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
@@ -9819,6 +9828,40 @@ function syncStyle03MatchSelection() {
 }
 
 /** Download straight from the strip — no generation needed when it already exists. */
+/**
+ * Rename a library asset. The label lives in the manifest file rather than the
+ * database, so this goes through an admin route that rewrites it — and, for a
+ * canonical subject, canonical_meta too, which otherwise overrides it.
+ */
+async function renameStyle03Asset(group, key, current) {
+  const answer = await openIconNameDialog({
+    item: { prompt: '', src: (STYLE03_MANIFEST[group] || {})[key]?.ref || '' },
+    title: 'Rename this library asset',
+    suggested: current || '',
+  });
+  if (answer === null || answer === current) return;
+  try {
+    const res = await fetchWithTimeout('/admin/style03/label', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+      body: JSON.stringify({ group, key, label: answer }),
+    }, 20000);
+    if (!res.ok) throw new Error(parseApiError(res.status, await res.text()));
+    // Update both in-memory copies so the change shows without a reload.
+    if (STYLE03_MANIFEST[group] && STYLE03_MANIFEST[group][key]) {
+      STYLE03_MANIFEST[group][key].label = answer;
+    }
+    if (group === 'core' && STYLE03 && STYLE03.canonical_meta[key]) {
+      STYLE03.canonical_meta[key].label = answer;
+      syncCanonicalOptionsFromManifest();
+    }
+    renderStyle03Library();
+    renderStyle03Matches();
+  } catch (e) {
+    alert('Could not rename: ' + (e.message || e));
+  }
+}
+
 function style03DownloadMatch(m) {
   // Approved icons are real history rows; library assets are wrapped in a
   // minimal stand-in so they go through the same size picker.
@@ -9847,6 +9890,13 @@ function renderStyle03Library() {
   if (!host) return;
   if (!host.dataset.bound) {
     host.addEventListener('click', ev => {
+      const rn = ev.target.closest('.s3lib-rn');
+      if (rn && host.contains(rn)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        renameStyle03Asset(rn.dataset.rnGroup, rn.dataset.rnKey, rn.dataset.rnLabel);
+        return;
+      }
       const dl = ev.target.closest('.s3lib-dl');
       if (dl && host.contains(dl)) {
         ev.preventDefault();
@@ -9903,6 +9953,10 @@ function renderStyle03Library() {
             data-url="${escapeHtmlAttr(url)}" data-label="${escapeHtmlAttr(label)}" data-group="${escapeHtmlAttr(key)}">
             <img src="${escapeHtmlAttr(url)}" alt="" loading="lazy">
             <span>${escapeHtmlAttr(label)}</span>
+            ${currentPermission === 'Admin' ? `<span class="s3lib-rn" role="button" tabindex="0" title="Rename this asset"
+              data-rn-key="${escapeHtmlAttr(name)}" data-rn-group="${escapeHtmlAttr(key)}" data-rn-label="${escapeHtmlAttr(label)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>` : ''}
             <span class="s3lib-dl" role="button" tabindex="0" title="Download this asset"
               data-dl-url="${escapeHtmlAttr(url)}" data-dl-label="${escapeHtmlAttr(label)}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>

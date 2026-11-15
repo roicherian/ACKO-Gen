@@ -1607,6 +1607,59 @@ class handler(BaseHTTPRequestHandler):
         # library, so it is deliberately admin-only — the tool owner curates it.
         # Rename an icon in the Style 03 library. The prompt is never changed —
         # it stays the record of what was asked for.
+        # Admin-only: rename a Style 03 library asset. The label lives in the
+        # manifest, and for canonical subjects ALSO in canonical_meta, which
+        # takes precedence when the dropdown and matcher are built — so both
+        # have to move together or a rename half-applies.
+        if self.path == "/admin/style03/label":
+            ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            group = str(data.get("group", "")).strip()
+            key = str(data.get("key", "")).strip()
+            label = str(data.get("label", "")).strip()[:160]
+            if group not in ("core", "reference", "semantic", "logo"):
+                self.send_json(400, {"error": "Unknown library group."})
+                return
+            if not key or not label:
+                self.send_json(400, {"error": "Both an asset and a name are required."})
+                return
+            man_path = os.path.join(HTML_DIR, "style03_asset_manifest.json")
+            set_path = os.path.join(HTML_DIR, "style03_icon_settings.json")
+            try:
+                with open(man_path, "r", encoding="utf-8") as f:
+                    man = json.load(f)
+                if key not in man.get(group, {}):
+                    self.send_json(404, {"error": "No such asset in that group."})
+                    return
+                man[group][key]["label"] = label
+                tmp = man_path + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(man, f, indent=2, ensure_ascii=False)
+                os.replace(tmp, man_path)
+
+                if group == "core":
+                    with open(set_path, "r", encoding="utf-8") as f:
+                        cfg = json.load(f)
+                    if key in cfg.get("canonical_meta", {}):
+                        cfg["canonical_meta"][key]["label"] = label
+                        tmp = set_path + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(cfg, f, indent=2, ensure_ascii=False)
+                        os.replace(tmp, set_path)
+            except Exception as e:
+                self.send_json(500, {"error": f"Could not save the name: {e}"})
+                return
+            self.send_json(200, {"ok": True, "group": group, "key": key, "label": label})
+            return
+
         if self.path == "/admin/history/title":
             ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
