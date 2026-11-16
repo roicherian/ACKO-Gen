@@ -151,6 +151,10 @@
     "Canonical_Tyre": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Tyre@1k.png",
       "label": "Tyre (tire, wheel)"
+    },
+    "Canonical_Minimal_Hospital_Building_3": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k.png",
+      "label": "Minimal Hospital Building 3"
     }
   },
   "reference": {

@@ -1318,7 +1318,7 @@
     "Canonical_Hospital_Glass": {
       "label": "Hospital — glass façade",
       "subject_class": "product_geometric",
-      "lock": "single tall block seen from the front three-quarter left, its whole front face a dark glazed curtain wall divided into a three-by-four grid of panes, the bare red cross mounted directly on that glass at mid height with no disc or badge behind it, two tall narrow windows on the left side wall, the flat cornice cap and matching base band, and the dark double doors under their own flat canopy",
+      "lock": "single tall block seen from the front three-quarter left, its whole front face a dark glazed curtain wall explicitly DIVIDED into a three-by-four grid of panes by pale mullions, the bare red cross mounted directly on that glass at mid height with no disc or badge behind it, two tall narrow windows on the left side wall, the flat cornice cap and matching base band, and the dark double doors under their own flat canopy",
       "requires_keywords": [
         "hospital",
         "clinic",
@@ -1331,6 +1331,18 @@
       "label": "Tyre (tire, wheel)",
       "subject_class": "hard_surface",
       "lock": "a pair of tyres: one standing upright on the right carrying a silver five-spoke alloy wheel with a round centre cap, and a second bare tyre lying on its side in front and to the left with no wheel in it, both with the same deep zig-zag tread running around the shoulder, black rubber with the purple rim light down the left edge of each"
+    },
+    "Canonical_Minimal_Hospital_Building_3": {
+      "label": "Minimal Hospital Building 3",
+      "subject_class": "product_geometric",
+      "lock": "single tall block seen from the front three-quarter left, its front face one large UNBROKEN dark glass panel with no mullions or pane grid dividing it, the bare red cross raised on that glass at mid height with no disc behind it, two tall narrow windows on the left side wall, the flat cornice cap, and the dark double doors with slim vertical handles under their own flat canopy",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
     }
   }
 }
