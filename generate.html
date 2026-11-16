@@ -10110,12 +10110,21 @@ function currentSubjectClass() {
  */
 function style03ClarifyChange(change) {
   const t = String(change || '');
-  const clarifier = STYLE03 && STYLE03.derived.lighting_change
-    && STYLE03.derived.lighting_change.inline_clarifier;
-  if (!clarifier) return t;
-  const aboutLight = /\b(rim|lighting|lights?|lit|highlights?|glow|shine|purple|violet)\b/i.test(t);
-  const aboutAmount = /\b(intens\w*|strong\w*|bright\w*|vivid|dramatic|punch\w*|pop|boost\w*|increase\w*|more|less|weak\w*|soft\w*|subtle|dim\w*|reduce\w*|tone down)\b/i.test(t);
-  return (aboutLight && aboutAmount) ? `${t}. ${clarifier}` : t;
+  if (!STYLE03) return t;
+  const out = [];
+  const lightWord  = /\b(rim|lighting|lights?|lit|highlights?|glow|shine)\b/i.test(t);
+  const amountWord = /\b(intens\w*|strong\w*|bright\w*|vivid|dramatic|punch\w*|pop|boost\w*|increase\w*|more|less|weak\w*|soft\w*|subtle|dim\w*|reduce\w*|tone down)\b/i.test(t);
+  // A colour word alone is enough. "Make the purple exclamation yellow" asks for
+  // nothing about light, yet the model answered it with a yellow glow — so the
+  // colour clarifier must not wait for an intensity word the way the lighting
+  // one does.
+  const colourWord = /\b(colour|color|recolour|recolor|tint|shade|hue|purple|violet|lavender|yellow|amber|gold|golden|green|red|crimson|blue|teal|cyan|orange|pink|magenta|white|black|grey|gray|silver|charcoal|brown|beige)\b/i.test(t);
+
+  const lc = STYLE03.derived.lighting_change;
+  const cc = STYLE03.derived.colour_change;
+  if (lightWord && amountWord && lc && lc.inline_clarifier) out.push(lc.inline_clarifier);
+  if (colourWord && cc && cc.inline_clarifier) out.push(cc.inline_clarifier);
+  return out.length ? `${t}. ${out.join(' ')}` : t;
 }
 
 /**
@@ -10192,6 +10201,7 @@ function style03LightingClauses() {
     inv.light_surface.text,
     inv.detail.text,
     (STYLE03.derived.lighting_change || {}).text,
+    (STYLE03.derived.colour_change || {}).text,
   ].filter(Boolean);
 }
 
