@@ -1363,6 +1363,19 @@
       "label": "Knee implant (knee replacement, prosthesis)",
       "subject_class": "medical_section",
       "lock": "side view of a human knee with a metal joint replacement fitted: the polished steel femoral component capping the thigh bone with its curved condyle, a white plastic spacer beneath it, and the steel tibial tray with its downward stem set into the shin bone, surrounded by pink-red muscle and the pale kneecap to the right"
+    },
+    "Canonical_Hospital_bed": {
+      "label": "Hospital bed (ward, admission, inpatient)",
+      "subject_class": "product_geometric",
+      "lock": "hospital bed seen square-on from the side with the head end on the left, its backrest raised at a slant, a white pillow against it, a flat purple mattress pad, a tall plain pale side rail along the foot half, and a brushed steel chassis rail beneath carrying three castor wheels with pale hubs and dark tyres",
+      "requires_keywords": [
+        "bed",
+        "ward",
+        "admission",
+        "admitted",
+        "inpatient",
+        "stay"
+      ]
     }
   }
 }
