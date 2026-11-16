@@ -1376,6 +1376,22 @@
         "inpatient",
         "stay"
       ]
+    },
+    "Canonical_Traveller": {
+      "label": "Traveller (backpacker, tourist, trip)",
+      "subject_class": "human_abstract",
+      "lock": "faceless pale-lavender figure shown head and shoulders as a smooth rounded bust, wearing a dark charcoal wide-brim bucket hat with two small eyelets on the right side of its crown, and a dark charcoal backpack whose body sits behind the shoulders with its zip pull visible on the left and whose two padded straps run down the chest through square buckles — no facial features of any kind",
+      "requires_keywords": [
+        "travel",
+        "traveller",
+        "traveler",
+        "trip",
+        "tourist",
+        "backpack",
+        "holiday",
+        "vacation",
+        "journey"
+      ]
     }
   }
 }

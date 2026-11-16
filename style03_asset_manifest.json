@@ -175,6 +175,10 @@
     "Canonical_Hospital_bed": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_bed@1k.png",
       "label": "Hospital bed (ward, admission, inpatient)"
+    },
+    "Canonical_Traveller": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traveller@1k.png",
+      "label": "Traveller (backpacker, tourist, trip)"
     }
   },
   "reference": {
