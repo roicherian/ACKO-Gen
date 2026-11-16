@@ -155,6 +155,22 @@
     "Canonical_Minimal_Hospital_Building_3": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k.png",
       "label": "Minimal Hospital Building 3"
+    },
+    "Canonical_Cancer_cell": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Cancer_cell@1k.png",
+      "label": "Cancer cell (tumour, oncology)"
+    },
+    "Canonical_Heart": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Heart@1k.png",
+      "label": "Heart (cardiac, cardiology)"
+    },
+    "Canonical_Heart_surgery": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Heart_surgery@1k.png",
+      "label": "Heart surgery — sutured (cardiac, cardiology)"
+    },
+    "Canonical_Knee_implant": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Knee_implant@1k.png",
+      "label": "Knee implant (knee replacement, prosthesis)"
     }
   },
   "reference": {

@@ -1343,6 +1343,26 @@
         "emergency",
         "health"
       ]
+    },
+    "Canonical_Cancer_cell": {
+      "label": "Cancer cell (tumour, oncology)",
+      "subject_class": "medical_section",
+      "lock": "single rounded tumour cell with a lumpy, blistered red-pink surface and long tapering tentacle-like pseudopodia radiating from it in every direction, accompanied by four smaller smooth pale-purple immune cells placed around it — upper left, right, lower right and one small one at the right edge"
+    },
+    "Canonical_Heart": {
+      "label": "Heart (cardiac, cardiology)",
+      "subject_class": "medical_section",
+      "lock": "anatomical human heart seen from the front, red muscle with the yellow fatty tissue patch high on the left ventricle, the purple-blue vena cava running behind it and the purple pulmonary artery crossing in front, the aortic arch with its three branching vessels at the top, and red and purple coronary vessels tracing down the front — the muscle surface unbroken and unmarked"
+    },
+    "Canonical_Heart_surgery": {
+      "label": "Heart surgery — sutured (cardiac, cardiology)",
+      "subject_class": "medical_section",
+      "lock": "the same anatomical human heart seen from the front, red muscle with the yellow fatty patch, purple vena cava behind and purple pulmonary artery crossing in front, aortic arch with three branches, coronary vessels down the face — and a closed surgical incision running diagonally down the lower right of the ventricle, held by four evenly spaced metal staples across the cut line"
+    },
+    "Canonical_Knee_implant": {
+      "label": "Knee implant (knee replacement, prosthesis)",
+      "subject_class": "medical_section",
+      "lock": "side view of a human knee with a metal joint replacement fitted: the polished steel femoral component capping the thigh bone with its curved condyle, a white plastic spacer beneath it, and the steel tibial tray with its downward stem set into the shin bone, surrounded by pink-red muscle and the pale kneecap to the right"
     }
   }
 }
