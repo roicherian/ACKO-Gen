@@ -202,6 +202,10 @@
     "Reference_Car_Rupee_coin": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_Rupee_coin@1k.png",
       "label": "Car + Rupee coin"
+    },
+    "Reference_Hospitalised_bed_calendar": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospitalised_bed_calendar@1k.png",
+      "label": "Hospitalised — bed + calendar (admission, length of stay)"
     }
   },
   "semantic": {
