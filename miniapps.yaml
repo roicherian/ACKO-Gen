@@ -1,0 +1,57 @@
+schema_version: miniapps/v0
+app:
+  slug: pixagen
+  name: ACKO Gen
+  description: >-
+    ACKO brand-compliant image generator (Nano Banana 2), with a shared
+    gallery, character library, and vehicle catalog.
+  owner_email: roy.cherian@acko.tech
+  workspace_slug: default
+source:
+  app_path: .
+  build_context: .
+runtime:
+  service_pattern: api
+  packaging_strategy: inferred_runtime
+  build_strategy: dockerfile
+  port: 8080
+  healthcheck_path: /
+components:
+  - name: pixagen
+    kind: api_service
+    source_path: .
+    build_context: .
+    dockerfile_path: Dockerfile
+    build_strategy: dockerfile
+    service_pattern: api
+    container_port: 8080
+    healthcheck_path: /
+    public_routes:
+      - /
+resources: []
+access:
+  owners:
+    - kind: user
+      id: roy.cherian@acko.tech
+  catalog_visibility: discoverable_requestable
+  default_role: app_viewer
+deploy:
+  target: miniapps-managed
+  adapter: auto
+  default_environment: production
+  environments:
+    - name: preview
+      branch: pr-*
+      auto_deploy: true
+      approval_required: false
+      ttl_days: 3
+    - name: production
+      branch: main
+      auto_deploy: true
+      approval_required: false
+  route_proof:
+    root_path: /
+    health_paths:
+      - /
+    probe_paths:
+      - /
