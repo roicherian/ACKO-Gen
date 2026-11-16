@@ -2,6 +2,7 @@ schema_version: miniapps/v0
 app:
   slug: pixagen
   name: ACKO Gen
+  template_id: custom
   description: >-
     ACKO brand-compliant image generator (Nano Banana 2), with a shared
     gallery, character library, and vehicle catalog.
