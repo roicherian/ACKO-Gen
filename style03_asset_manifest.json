@@ -179,6 +179,10 @@
     "Canonical_Traveller": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traveller@1k.png",
       "label": "Traveller (backpacker, tourist, trip)"
+    },
+    "Canonical_Rupee_coin": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Rupee_coin@1k.png",
+      "label": "Rupee coin (money, cash, payment, premium)"
     }
   },
   "reference": {
