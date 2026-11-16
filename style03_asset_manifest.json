@@ -147,6 +147,10 @@
     "Canonical_Hospital_Glass": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_Glass@1k.png",
       "label": "Hospital — glass façade"
+    },
+    "Canonical_Tyre": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Tyre@1k.png",
+      "label": "Tyre (tire, wheel)"
     }
   },
   "reference": {

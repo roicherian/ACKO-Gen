@@ -1326,6 +1326,11 @@
         "emergency",
         "health"
       ]
+    },
+    "Canonical_Tyre": {
+      "label": "Tyre (tire, wheel)",
+      "subject_class": "hard_surface",
+      "lock": "a pair of tyres: one standing upright on the right carrying a silver five-spoke alloy wheel with a round centre cap, and a second bare tyre lying on its side in front and to the left with no wheel in it, both with the same deep zig-zag tread running around the shoulder, black rubber with the purple rim light down the left edge of each"
     }
   }
 }
