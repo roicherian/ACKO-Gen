@@ -153,7 +153,7 @@
       "label": "Tyre (tire, wheel)"
     },
     "Canonical_Minimal_Hospital_Building_3": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k-v2.png",
       "label": "Minimal Hospital Building 3"
     },
     "Canonical_Cancer_cell": {
@@ -182,7 +182,7 @@
     },
     "Canonical_Rupee_coin": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Rupee_coin@1k.png",
-      "label": "Rupee coin (money, cash, payment, premium)"
+      "label": "Rupee coin money cash payment"
     }
   },
   "reference": {

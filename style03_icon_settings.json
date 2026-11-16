@@ -1341,7 +1341,7 @@
     "Canonical_Minimal_Hospital_Building_3": {
       "label": "Minimal Hospital Building 3",
       "subject_class": "product_geometric",
-      "lock": "single tall block seen from the front three-quarter left, its front face one large UNBROKEN dark glass panel with no mullions or pane grid dividing it, the bare red cross raised on that glass at mid height with no disc behind it, two tall narrow windows on the left side wall, the flat cornice cap, and the dark double doors with slim vertical handles under their own flat canopy",
+      "lock": "single tall block seen from the front three-quarter left, its front face one large UNBROKEN dark glass panel with no mullions or pane grid dividing it, the bare red cross raised on that glass at mid height with no disc behind it, ONE tall narrow window running down the left side wall, the flat cornice cap, and the dark double doors with slim vertical handles under their own flat canopy",
       "requires_keywords": [
         "hospital",
         "clinic",
@@ -1400,7 +1400,7 @@
       ]
     },
     "Canonical_Rupee_coin": {
-      "label": "Rupee coin (money, cash, payment, premium)",
+      "label": "Rupee coin money cash payment",
       "subject_class": "product_geometric",
       "lock": "a single thick silver coin standing upright and turned slightly left so its milled edge band shows down the left side, a raised flat rim around the face with a recessed inner disc inside it, and the Indian rupee symbol raised in relief at the centre of that disc — one coin only, no stack and no second coin"
     }
