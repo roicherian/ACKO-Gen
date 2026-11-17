@@ -5654,6 +5654,19 @@ function outsideReferenceNote(fromHistory = false) {
       + 'in ACKO Style 03. Do not reinterpret it, simplify it, re-compose it, drop or add '
       + 'elements, or substitute a different version of the same idea.';
   }
+  // In Icongen an attached image is almost always a thing to put IN the icon.
+  // Calling it "guidance" made it the weakest instruction in a prompt that also
+  // told a canonical subject to be reproduced exactly — so the canonical came
+  // back and the attachment was dropped. Imagen and Vehiclegen keep the old
+  // wording, where a reference really is mood and lighting.
+  if (isIconMode()) {
+    return 'ATTACHED ELEMENT: this image is an element to INCLUDE in the icon, not '
+      + 'background inspiration and not a style sample. Draw it into the scene, keeping '
+      + 'its own outline, internal design, proportions and colours as supplied, and put '
+      + 'it where the instruction says. Rebuild it in ACKO Style 03 so its materials, '
+      + 'lighting and detail match the rest of the icon. Do not substitute a different '
+      + 'symbol for it, redesign it, merge it into another object, or leave it out.';
+  }
   return fromHistory
     ? 'ADDITIONAL REFERENCE: use this previously generated image as guidance for the requested scene.'
     : 'ADDITIONAL REFERENCE: use this photo as guidance for the requested scene.';
