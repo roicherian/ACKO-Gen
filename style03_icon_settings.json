@@ -1403,6 +1403,23 @@
       "label": "Rupee coin money cash payment",
       "subject_class": "product_geometric",
       "lock": "a single thick silver coin standing upright and turned slightly left so its milled edge band shows down the left side, a raised flat rim around the face with a recessed inner disc inside it, and the Indian rupee symbol raised in relief at the centre of that disc — one coin only, no stack and no second coin"
+    },
+    "Canonical_Folder_empty": {
+      "label": "Folder — empty (file, document, record)",
+      "subject_class": "product_geometric",
+      "lock": "open folder seen square-on from the front, its back panel standing upright behind and its front panel leaning forward with the raised tab step along the top right, the purple rim running down the left edge and around the fold — EMPTY, with no papers, sheets or documents inside it",
+      "suppressed_by": [
+        "papers",
+        "sheets",
+        "documents",
+        "files",
+        "full"
+      ]
+    },
+    "Canonical_Folder_files": {
+      "label": "Folder with files (documents, records, papers)",
+      "subject_class": "product_geometric",
+      "lock": "the same open folder, its back panel upright and front panel leaning forward with the raised tab step along the top right and the purple rim down the left edge, holding THREE white sheets of paper that rise above the front panel at slightly different heights and angles, the tallest tilted to the right"
     }
   }
 }

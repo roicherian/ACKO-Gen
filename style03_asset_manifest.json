@@ -183,6 +183,14 @@
     "Canonical_Rupee_coin": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Rupee_coin@1k.png",
       "label": "Rupee coin money cash payment"
+    },
+    "Canonical_Folder_empty": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_empty@1k.png",
+      "label": "Folder — empty (file, document, record)"
+    },
+    "Canonical_Folder_files": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_files@1k.png",
+      "label": "Folder with files (documents, records, papers)"
     }
   },
   "reference": {
@@ -213,11 +221,11 @@
     },
     "Reference_Hospitalised_bed_calendar": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospitalised_bed_calendar@1k.png",
-      "label": "Hospitalised — bed + calendar (admission, length of stay)"
+      "label": "Hospitalised bed calendar"
     },
     "Reference_User_hospital_visit": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_User_hospital_visit@1k.png",
-      "label": "User at hospital (visit, consultation, OPD, admission)"
+      "label": "User hospital visit consultation OPD"
     }
   },
   "semantic": {
