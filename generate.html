@@ -321,6 +321,17 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
   color: var(--purple, #7c3aed); font-size: 11.5px;
 }
 .s3match-browse:hover { text-decoration: underline; }
+/* Multi-select was supported but invisible: the only cue was a border that
+   appears after the first click, so the strip read as pick-one. */
+.s3match-hint { font-size: 11px; color: var(--muted); margin: -4px 0 8px; opacity: .85; }
+.s3match-hint b { color: var(--purple, #7c3aed); font-weight: 600; }
+.s3m-tick {
+  position: absolute; top: 4px; left: 4px; width: 18px; height: 18px;
+  border-radius: 50%; display: none; place-items: center;
+  background: var(--purple, #7c3aed); color: #fff;
+}
+.s3m.is-on .s3m-tick { display: grid; }
+.s3m-tick svg { width: 11px; height: 11px; display: block; }
 .s3match-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
 .s3m {
   position: relative; flex: 0 0 auto; width: 92px;
@@ -2967,6 +2978,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
             <span id="s3MatchTitle">Matches for your prompt</span>
             <button type="button" class="s3match-browse" onclick="openStyle03Library()">Browse all</button>
           </div>
+          <div class="s3match-hint" id="s3MatchHint"></div>
           <div class="s3match-row" id="s3MatchRow"></div>
         </div>
         <div class="prompt-scroll-area">
@@ -9780,13 +9792,27 @@ function renderStyle03Matches() {
   if (!matches.length) { host.hidden = true; row.innerHTML = ''; return; }
 
   const title = document.getElementById('s3MatchTitle');
-  if (title) title.textContent = `Matches for your prompt (${matches.length})`;
+  const picked = matches.filter(m => isStyle03RefPicked(m.url)).length;
+  if (title) {
+    title.textContent = `Matches for your prompt (${matches.length})`
+      + (picked ? ` · ${picked} selected` : '');
+  }
+  const hint = document.getElementById('s3MatchHint');
+  if (hint) {
+    const used = ['style','character','custom','generated'].filter(k => imagenReferences[k]).length
+      + style03LibraryRefs.length;
+    const left = Math.max(0, STYLE03_REF_MAX - used);
+    hint.innerHTML = picked
+      ? `Selected assets are combined in one icon. <b>${left}</b> more can be added.`
+      : `Tap to attach — <b>select more than one</b> to combine them in a single icon.`;
+  }
   row.innerHTML = matches.map((m, i) => `
     <div class="s3m${isStyle03RefPicked(m.url) ? ' is-on' : ''}" data-i="${i}" role="button" tabindex="0"
          title="${escapeHtmlAttr(m.label)}">
       <button type="button" class="s3m-dl" data-dl="${i}" title="Download this one">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
       </button>
+      <span class="s3m-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>
       <img src="${escapeHtmlAttr(m.url)}" alt="" loading="lazy">
       <span class="s3m-name">${escapeHtmlAttr(m.label.length > 34 ? m.label.slice(0, 32) + '…' : m.label)}</span>
     </div>`).join('');
@@ -9825,6 +9851,23 @@ function syncStyle03MatchSelection() {
     const m = row._matches[parseInt(tile.dataset.i, 10)];
     if (m) tile.classList.toggle('is-on', isStyle03RefPicked(m.url));
   });
+  // The heading count and the hint have to follow the tiles — this path exists
+  // precisely to avoid the full re-render that would otherwise refresh them.
+  const picked = row._matches.filter(m => isStyle03RefPicked(m.url)).length;
+  const title = document.getElementById('s3MatchTitle');
+  if (title) {
+    title.textContent = `Matches for your prompt (${row._matches.length})`
+      + (picked ? ` · ${picked} selected` : '');
+  }
+  const hint = document.getElementById('s3MatchHint');
+  if (hint) {
+    const used = ['style','character','custom','generated'].filter(k => imagenReferences[k]).length
+      + style03LibraryRefs.length;
+    const left = Math.max(0, STYLE03_REF_MAX - used);
+    hint.innerHTML = picked
+      ? `Selected assets are combined in one icon. <b>${left}</b> more can be added.`
+      : `Tap to attach — <b>select more than one</b> to combine them in a single icon.`;
+  }
 }
 
 /** Download straight from the strip — no generation needed when it already exists. */
