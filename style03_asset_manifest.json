@@ -214,6 +214,10 @@
     "Reference_Hospitalised_bed_calendar": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospitalised_bed_calendar@1k.png",
       "label": "Hospitalised — bed + calendar (admission, length of stay)"
+    },
+    "Reference_User_hospital_visit": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_User_hospital_visit@1k.png",
+      "label": "User at hospital (visit, consultation, OPD, admission)"
     }
   },
   "semantic": {
