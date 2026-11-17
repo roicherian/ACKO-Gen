@@ -2,9 +2,9 @@
 Shared Postgres connection helper for ACKO Image Generator.
 
 Replaces the old "each *_store.py opens its own sqlite3.connect(DATA_DIR/acko_gen.db)"
-pattern — Render's own filesystem is not durable across restarts/redeploys/
-sleep on the free tier, so all persistent state now lives in Postgres
-(DATABASE_URL, e.g. a free Neon database).
+pattern — no deploy target here (Vercel, Miniapps) has a durable local
+filesystem, so all persistent state now lives in Postgres (DATABASE_URL,
+e.g. a free Neon database).
 
 _ConnWrapper exists purely so the *_store.py modules stay close to their original
 sqlite3 form (they were written against sqlite3.Connection's convenience

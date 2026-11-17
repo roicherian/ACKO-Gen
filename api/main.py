@@ -3,12 +3,13 @@
 CORS proxy + app backend for ACKO Image Generator.
 Relays browser requests → api.magnific.com, adding CORS headers.
 Also gates access behind a simple @acko.tech email login.
-Run: python3 main.py, then open generate.html in any browser.
-Deployed on Render as a normal long-running process (no serverless entry
-point needed). Persistent state lives in Postgres (db.py, e.g. Neon) and
-Supabase Storage (blob_store.py) — Render's own filesystem is NOT durable
-across restarts/redeploys/sleep on the free tier, so nothing here writes to
-local disk for anything that needs to survive.
+Run: python3 api/main.py, then open generate.html in any browser — same
+entry point locally, on Vercel (serverless function), and on Miniapps
+(this file's own __main__ block, as a long-running container process; see
+Dockerfile/miniapps.yaml). Persistent state lives in Postgres (db.py, e.g.
+Neon) and Supabase Storage (blob_store.py) — no deploy target here has a
+durable local filesystem, so nothing writes to local disk for anything
+that needs to survive restarts/redeploys.
 """
 import json
 import time
@@ -29,7 +30,7 @@ import sys
 # own directory being added to sys.path first, so the plain sibling imports
 # below (import db, import blob_store, ...) would otherwise raise
 # ModuleNotFoundError at runtime even though they resolve fine locally and
-# on Render (both invoke this file in a way that already puts api/ on the
+# on Miniapps (both invoke this file in a way that already puts api/ on the
 # path). Harmless no-op there since the entry is already present.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -54,8 +55,9 @@ REMOVE_BG_API = "https://api.remove.bg/v1.0/removebg"
 # project root one level up.
 HTML_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_FILE = os.path.join(HTML_DIR, ".env")
-# Only used for local dev now — Render/Vercel deployments get every var from
-# the dashboard's Environment Variables, not a checked-in-adjacent .env file.
+# Only used for local dev now — Vercel/Miniapps deployments get every var
+# from their own dashboard's Environment Variables, not a checked-in-adjacent
+# .env file.
 DATA_DIR = os.environ.get("DATA_DIR", HTML_DIR)
 
 
@@ -75,8 +77,8 @@ def _ext_for_mime(mime):
 
 def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email=""):
     """
-    Persist image bytes to Supabase Storage (no durable local disk on
-    Render's free tier). The bucket is Public, so this is a permanent URL —
+    Persist image bytes to Supabase Storage (no deploy target here has a
+    durable local disk). The bucket is Public, so this is a permanent URL —
     callers can both persist it (e.g. history_store.add_history_row) and use
     it immediately in this response.
     """
@@ -215,7 +217,8 @@ _vehicle_ref_cache = None  # (data_uri, mime, mtime)
 
 
 def _log_gen_debug(message):
-    # Render captures process stdout as logs — no local disk to append to.
+    # Every deploy target here captures process stdout as logs — no local
+    # disk to append to.
     print(f"  [gen_debug] {message}")
 
 
@@ -423,7 +426,7 @@ def _ensure_initialized():
     # imported during the build itself (to check what it exports), before any
     # runtime env vars like DATABASE_URL are necessarily available — an
     # eager DB connection here would crash that import and get misreported as
-    # "doesn't export a handler". Render/local dev call this explicitly at
+    # "doesn't export a handler". Miniapps/local dev call this explicitly at
     # startup instead (see __main__ below), so behavior there is unchanged.
     global _initialized
     if _initialized:
@@ -439,7 +442,7 @@ def _ensure_initialized():
     init_mcp_rate_table()
     if not SESSION_SECRET:
         # Same import-time-safety reasoning as above: this must not raise until
-        # a real request (or local/Render startup) actually needs it.
+        # a real request (or local/Miniapps startup) actually needs it.
         raise RuntimeError(
             "SESSION_SECRET is not configured. Set a fixed random value as an "
             "environment variable (e.g. python3 -c \"import secrets; "
@@ -2046,7 +2049,7 @@ class handler(BaseHTTPRequestHandler):
 # because Vercel's Python runtime statically scans api/*.py for a top-level
 # `class handler(BaseHTTPRequestHandler)` definition — a `handler = SomeClass`
 # alias assignment is NOT recognized, only the literal class statement.
-# Harmless for local dev/Render, which use the ThreadingHTTPServer below.
+# Harmless for local dev/Miniapps, which use the ThreadingHTTPServer below.
 
 if __name__ == "__main__":
     # Fail fast here, same as before — unlike the serverless request path,

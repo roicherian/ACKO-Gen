@@ -3,10 +3,7 @@
 .mcp.json
 .session_secret
 acko_gen.db
-vehicle_catalogue.db
 node_modules/
 .DS_Store
 gen_debug.log
 pending_requests.json
-generated/*
-!generated/.gitkeep
