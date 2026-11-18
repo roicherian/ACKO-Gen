@@ -2793,7 +2793,6 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
                 <svg class="sel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <select id="iconModelSelect" onchange="syncIconConfigMeta()">
                   <option value="openai-gpt-image-2-5" selected>ChatGPT — GPT Image 2.5 (OpenAI)</option>
-                  <option value="gpt-image-2-5">ChatGPT — GPT Image 2.5 (via Magnific)</option>
                 </select>
                 <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
               </div>
@@ -11847,6 +11846,11 @@ function buildIterationPrompt(item, change) {
   return parts.filter(Boolean).join(' ');
 }
 
+/** Every Icongen request goes to this model through this provider — fresh,
+ *  iteration, whatever. Two routes to "the same model" is how the glow kept
+ *  coming back after each prompt fix. */
+const ICON_MODEL_ID = 'openai-gpt-image-2-5';
+
 async function runIteration() {
   const item = iterateItem;
   const change = (document.getElementById('iterateText').value || '').trim();
@@ -11863,11 +11867,21 @@ async function runIteration() {
     if (!/^https?:/i.test(ref)) ref = await getItemAsDataUri(item);
     if (!ref) throw new Error('Could not read the source icon.');
 
-    const model = MODELS['gpt-image-2-5'];
+    // Iterations used to go through Magnific's GPT Image endpoint while fresh
+    // icons went to OpenAI directly. Same model name, different pipeline — and
+    // Magnific's returns a feathered semi-transparent fringe around the subject
+    // that reads as a glow on any dark background. Measured on 70 icons: 0 of 56
+    // fresh glowed, 6 of 14 iterations did; the same iteration re-run through
+    // OpenAI came back at 0.48% haze against 12.9% via Magnific. Every prompt fix
+    // for "the glow" was correct and none could have fixed this, because the
+    // prompt was never the difference.
+    const model = MODELS[ICON_MODEL_ID];
     const prompt = buildIterationPrompt(item, change);
-    const imageData = await doAsync(model, prompt, '', 'square_1_1', '1k', 1.2, undefined, 0, {
+    const imageData = await doOpenAiEdit(model, prompt, {
       referenceImages: [ref],
-      gptImage: { quality: 'high', background: 'transparent' },
+      size: OPENAI_SIZES.square,
+      quality: 'high',
+      background: 'transparent',
     });
 
     const persisted = await persistImageDataForHistory(imageData, {
@@ -11875,7 +11889,7 @@ async function runIteration() {
       meta: {
         prompt: `${item.prompt || 'icon'} — ${change}`,
         full_prompt: prompt,
-        model: 'ChatGPT — GPT Image 2.5', model_id: 'gpt-image-2-5',
+        model: 'ChatGPT — GPT Image 2.5 (OpenAI)', model_id: ICON_MODEL_ID,
         ratio: '1:1', resolution: '1024px',
         variant_of: item.id, product: item.product || 'general',
       },
