@@ -140,10 +140,6 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k-v2.png",
       "label": "Flight 1"
     },
-    "Canonical_Flight_2": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight_2@1k.png",
-      "label": "Flight 2"
-    },
     "Canonical_Hospital_Glass": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_Glass@1k.png",
       "label": "Hospital — glass façade"
