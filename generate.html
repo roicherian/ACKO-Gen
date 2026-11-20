@@ -9694,10 +9694,26 @@ function style03BadgeSuggestions(scene) {
  * subjects come before badges — if an approved icon already exists, the best
  * outcome is downloading it rather than generating a near-copy.
  */
+/**
+ * The words a library label can be matched on. Two things the old inline split
+ * got wrong: repeated words were counted twice, so "EV Electric car (… EV car)"
+ * outscored the plain Car on "a car"; and every word under three letters was
+ * dropped, so "an EV" matched nothing. Terms are now unique, and two-letter
+ * words survive only when written in capitals in the label — an acronym like
+ * EV or AC — so "of" and "to" still cannot match everything.
+ */
+function style03LabelTerms(label) {
+  const raw = String(label || '').replace(/[()]/g, ' ').split(/[^A-Za-z0-9]+/);
+  const keep = raw.filter(t => t.length > 2 || /^[A-Z0-9]{2}$/.test(t)).map(t => t.toLowerCase());
+  return [...new Set(keep)];
+}
+
 function style03Matches(scene) {
   const text = String(scene || '').toLowerCase().trim();
   if (!text || !STYLE03 || !STYLE03_MANIFEST) return [];
-  const words = text.split(/[^a-z0-9]+/).filter(w => w.length > 2);
+  // Only an early exit for an empty prompt; two-letter words are kept so a
+  // prompt like "an EV" is not discarded before matching starts.
+  const words = text.split(/[^a-z0-9]+/).filter(w => w.length > 1);
   if (!words.length) return [];
   const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(text);
   const out = [];
@@ -9709,8 +9725,7 @@ function style03Matches(scene) {
     // these to decide which one the wording actually asks for.
     if (o.requires_keywords && !o.requires_keywords.some(hasWord)) return;
     if (o.suppressed_by && o.suppressed_by.some(hasWord)) return;
-    const terms = String(o.label).toLowerCase()
-      .replace(/\(|\)/g, ' ').split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    const terms = style03LabelTerms(o.label);
     const score = terms.filter(hasWord).length;
     if (score) out.push({ kind: 'canonical', rank: 0, score, url: o.url, label: o.label, group: 'core' });
   });
@@ -9741,7 +9756,7 @@ function style03Matches(scene) {
   Object.entries(STYLE03_MANIFEST.reference || {}).forEach(([name, v]) => {
     const url = v.ref || v.original;
     if (!url) return;
-    const terms = style03LibLabel(name).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    const terms = style03LabelTerms(style03LibLabel(name));
     const score = terms.filter(hasWord).length;
     if (score) out.push({ kind: 'reference', rank: 2, score, url, label: style03LibLabel(name), group: 'reference' });
   });
@@ -9751,7 +9766,7 @@ function style03Matches(scene) {
   Object.entries(STYLE03_MANIFEST.logo || {}).forEach(([name, v]) => {
     const url = v.ref || v.original;
     if (!url) return;
-    const terms = style03LibLabel(name).toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length > 2);
+    const terms = style03LabelTerms(style03LibLabel(name));
     const score = terms.filter(hasWord).length;
     // Every lockup is called "logo", so a bare "logo" ties them all. Score by how
     // many label words match, so "horizontal white logo" ranks that one first.

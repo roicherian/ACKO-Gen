@@ -1420,6 +1420,11 @@
       "label": "Folder Files Paper",
       "subject_class": "product_geometric",
       "lock": "the same soft lavender open folder, its back panel upright and front panel leaning forward with the raised tab step along the top right and the purple rim down the left edge, holding THREE white sheets of paper that rise above the front panel at slightly different heights and angles, the tallest tilted to the right"
+    },
+    "Canonical_EV_car": {
+      "label": "EV Electric car (electric vehicle, EV car)",
+      "subject_class": "vehicle",
+      "lock": "white compact SUV seen from the front three-quarter right, blacked-out glasshouse with purple-tinted rear side windows, slim blue LED headlight strips joined across the nose, a closed front with no grille, the GREEN number plate that marks it as electric — blank, no characters — five-spoke alloys, dark lower body cladding, material treatment and simplification level"
     }
   }
 }
