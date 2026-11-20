@@ -1312,9 +1312,9 @@
       "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it"
     },
     "Canonical_Flight": {
-      "label": "Flight  1",
+      "label": "Flight 1",
       "subject_class": "vehicle",
-      "lock": "narrow-body twin-engine airliner in a shallow nose-up climb of roughly twenty degrees, seen from the front three-quarter left at about wing level so the fuselage side and the outboard sides of both engines face the viewer, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin and purple upturned winglets, the two engine nacelles slung under the wings, landing gear retracted"
+      "lock": "narrow-body twin-engine airliner in a steep nose-up climb of roughly thirty degrees, seen from below and to the left so the underside of the near wing and the belly face the viewer and both engine intakes are seen from underneath, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin shown broadside, purple upturned winglets, landing gear retracted"
     },
     "Canonical_Flight_2": {
       "label": "Flight 2",
@@ -1361,17 +1361,17 @@
       "lock": "anatomical human heart seen from the front, red muscle with the yellow fatty tissue patch high on the left ventricle, the purple-blue vena cava running behind it and the purple pulmonary artery crossing in front, the aortic arch with its three branching vessels at the top, and red and purple coronary vessels tracing down the front — the muscle surface unbroken and unmarked"
     },
     "Canonical_Heart_surgery": {
-      "label": "Heart surgery — sutured (cardiac, cardiology)",
+      "label": "Heart surgery cardiac cardiology",
       "subject_class": "medical_section",
       "lock": "the same anatomical human heart seen from the front, red muscle with the yellow fatty patch, purple vena cava behind and purple pulmonary artery crossing in front, aortic arch with three branches, coronary vessels down the face — and a closed surgical incision running diagonally down the lower right of the ventricle, held by four evenly spaced metal staples across the cut line"
     },
     "Canonical_Knee_implant": {
-      "label": "Knee implant (knee replacement, prosthesis)",
+      "label": "Knee implant replacement prosthesis",
       "subject_class": "medical_section",
       "lock": "side view of a human knee with a metal joint replacement fitted: the polished steel femoral component capping the thigh bone with its curved condyle, a white plastic spacer beneath it, and the steel tibial tray with its downward stem set into the shin bone, surrounded by pink-red muscle and the pale kneecap to the right"
     },
     "Canonical_Hospital_bed": {
-      "label": "Hospital bed (ward, admission, inpatient)",
+      "label": "Hospital bed inpatient",
       "subject_class": "product_geometric",
       "lock": "hospital bed seen square-on from the side with the head end on the left, its backrest raised at a slant, a white pillow against it, a flat purple mattress pad, a tall plain pale side rail along the foot half, and a brushed steel chassis rail beneath carrying three castor wheels with pale hubs and dark tyres",
       "requires_keywords": [
@@ -1384,7 +1384,7 @@
       ]
     },
     "Canonical_Traveller": {
-      "label": "Traveller (backpacker, tourist, trip)",
+      "label": "Traveller backpacker tourist trip",
       "subject_class": "human_abstract",
       "lock": "faceless pale-lavender figure shown head and shoulders as a smooth rounded bust, wearing a dark charcoal wide-brim bucket hat with two small eyelets on the right side of its crown, and a dark charcoal backpack whose body sits behind the shoulders with its zip pull visible on the left and whose two padded straps run down the chest through square buckles — no facial features of any kind",
       "requires_keywords": [
@@ -1427,7 +1427,7 @@
       "lock": "white compact SUV seen from the front three-quarter right, blacked-out glasshouse with purple-tinted rear side windows, slim blue LED headlight strips joined across the nose, a closed front with no grille, the GREEN number plate that marks it as electric — blank, no characters — five-spoke alloys, dark lower body cladding, material treatment and simplification level"
     },
     "Canonical_Award_badge": {
-      "label": "Award badge (rosette, medal, reward, achievement)",
+      "label": "Award badge medal reward achievement",
       "subject_class": "product_geometric",
       "lock": "polished silver rosette seen square-on, its outer edge a ring of soft rounded wavy scallops, a raised silver bezel around a plain white centre disc that is EMPTY — no star, number, text or symbol on it — and two purple satin ribbon tails hanging below, splayed apart, each ending in a notched V cut"
     }

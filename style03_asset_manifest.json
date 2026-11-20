@@ -137,8 +137,8 @@
       "label": "Calendar — blank page"
     },
     "Canonical_Flight": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k.png",
-      "label": "Flight  1"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k-v2.png",
+      "label": "Flight 1"
     },
     "Canonical_Flight_2": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight_2@1k.png",
@@ -166,19 +166,19 @@
     },
     "Canonical_Heart_surgery": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Heart_surgery@1k.png",
-      "label": "Heart surgery — sutured (cardiac, cardiology)"
+      "label": "Heart surgery cardiac cardiology"
     },
     "Canonical_Knee_implant": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Knee_implant@1k.png",
-      "label": "Knee implant (knee replacement, prosthesis)"
+      "label": "Knee implant replacement prosthesis"
     },
     "Canonical_Hospital_bed": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_bed@1k.png",
-      "label": "Hospital bed (ward, admission, inpatient)"
+      "label": "Hospital bed inpatient"
     },
     "Canonical_Traveller": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traveller@1k.png",
-      "label": "Traveller (backpacker, tourist, trip)"
+      "label": "Traveller backpacker tourist trip"
     },
     "Canonical_Rupee_coin": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Rupee_coin@1k.png",
@@ -198,7 +198,7 @@
     },
     "Canonical_Award_badge": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Award_badge@1k.png",
-      "label": "Award badge (rosette, medal, reward, achievement)"
+      "label": "Award badge medal reward achievement"
     }
   },
   "reference": {
