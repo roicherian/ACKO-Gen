@@ -1024,6 +1024,21 @@
         "up arrow",
         "send document"
       ]
+    },
+    {
+      "asset": "Pre_Post",
+      "keywords": [
+        "pre",
+        "post",
+        "pre post",
+        "pre-hospitalisation",
+        "post-hospitalisation",
+        "hospitalisation",
+        "exchange",
+        "two-way",
+        "both ways",
+        "before and after"
+      ]
     }
   ],
   "canonical_meta": {
