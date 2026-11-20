@@ -9675,7 +9675,9 @@ function style03BadgeSuggestions(scene) {
   if (!text) return [];
   // Whole-word matching: a plain substring test makes "renewal" match "new"
   // and "premium" match "new premium", which produces confident nonsense.
-  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(text);
+  // A trailing "s"/"es" on the prompt word still counts: "rewards", "cars",
+  // "documents" must reach labels that say reward, car, document.
+  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?([^a-z0-9]|$)`).test(text);
   return (STYLE03.badge_suggestions || [])
     .filter(sg => sg.keywords.some(hasWord))
     .map(sg => {
@@ -9715,7 +9717,9 @@ function style03Matches(scene) {
   // prompt like "an EV" is not discarded before matching starts.
   const words = text.split(/[^a-z0-9]+/).filter(w => w.length > 1);
   if (!words.length) return [];
-  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`).test(text);
+  // A trailing "s"/"es" on the prompt word still counts: "rewards", "cars",
+  // "documents" must reach labels that say reward, car, document.
+  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?([^a-z0-9]|$)`).test(text);
   const out = [];
 
   // 1. Canonical subjects — label words matched against the prompt.

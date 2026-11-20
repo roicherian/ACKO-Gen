@@ -185,16 +185,20 @@
       "label": "Rupee coin money cash payment"
     },
     "Canonical_Folder_empty": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_empty@1k-v2.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_empty@1k-v3.png",
       "label": "Folder empty file"
     },
     "Canonical_Folder_files": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_files@1k-v2.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_files@1k-v3.png",
       "label": "Folder Files Paper"
     },
     "Canonical_EV_car": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_EV_car@1k.png",
       "label": "EV Electric car (electric vehicle, EV car)"
+    },
+    "Canonical_Award_badge": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Award_badge@1k.png",
+      "label": "Award badge (rosette, medal, reward, achievement)"
     }
   },
   "reference": {
