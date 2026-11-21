@@ -5699,7 +5699,7 @@ async function getImagenReferenceImages() {
   // Style 03 library picks travel as public Supabase URLs — no base64 payload,
   // so a canonical subject plus several badges stays well inside the size cap.
   style03LibraryRefs.forEach(r => {
-    refs.push({ image: r.url, mime_type: 'image/png', text: style03RefNote(r.group) });
+    refs.push({ image: r.url, mime_type: 'image/png', text: style03RefNote(r.group, r.label) });
   });
   if (imagenReferences.generated) {
     try {
@@ -10065,7 +10065,15 @@ function renderStyle03Library() {
 }
 
 /** Per-group instruction that rides with each picked asset into the prompt. */
-function style03RefNote(group) {
+function style03RefNote(group, label) {
+  const name = String(label || '').replace(/\s*\(.*\)\s*/g, ' ').trim();
+  if (group === 'semantic') {
+    return `THE SEMANTIC BADGE${name ? ` — "${name}"` : ''}: this image, and only this image, is the badge to add. `
+      + 'It is not any badge, cross or emblem already belonging to the subject: the subject keeps its own emblem unchanged, '
+      + 'and this badge is added as an extra, separate element with exactly this symbol and colour. '
+      + style03RefNote('semantic_rules');
+  }
+  if (group === 'semantic_rules') group = 'semantic';
   if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
   if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Keep this badge\'s own outline — if the asset is a shield it stays a shield; never add a circle, disc, rounded square, pill, frame or any other container around it. Repaint it in ACKO Style 03 rather than copying it flat, doming the shape the asset actually has. If the asset is a symbol sitting inside a container — a disc, shield or rounded square — dome that container so its face curves gently towards the viewer, with smooth gradient shading and the symbol raised above that face casting its own soft contact shadow, matching the badge in the approved scooter reference. If the asset is a bare symbol with no container at all — a plain cross, a rupee mark, a pair of arrows — then that symbol IS the badge: give its own arms and strokes the soft doming and gradient shading, and do not seat it on a disc, cushion, pill, plate or any other backing that is not in the asset. Keep it square-on to the viewer: no side wall, edge band or thickness turned towards the camera, and no tilt or rotation. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective. Place it as a separate floating badge in open space beside or in front of the subject — never printed, embossed or applied onto the subject\'s surface, and never as part of the subject\'s own design or branding.';
   if (group === 'approved') return 'APPROVED STYLE 03 ICON: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials and detail level. It is already in Style 03, so reuse it rather than restyling, recolouring or redesigning any part of it.';
@@ -10376,6 +10384,9 @@ function buildIconPrompt(scene) {
       : `${badges.length} semantic badges: the primary one rendered with dimensionality, the rest flat and 2D.`);
     parts.push(style03Opt(c.semantic_badge.fields.emphasis, st.badge_emphasis).fragment);
     parts.push(S.derived.badge_reflection.text);
+    parts.push('The semantic badge is the attached badge image named below. Any badge, cross or emblem '
+      + 'that is already part of the subject stays exactly where it is as part of the subject; it is never '
+      + 'the semantic badge, and is never enlarged, duplicated, moved or restyled to stand in for it.');
     parts.push(S.derived.badge_placement.text, S.derived.badge_orientation.text, S.derived.badge_lighting.text);
   }
 
@@ -11095,7 +11106,11 @@ async function openAiRefsToBlobs(refs) {
   for (const r of refs) {
     const src = typeof r === 'string' ? r : (r && r.image);
     if (!src) continue;
-    if (r && r.text) notes.push(r.text);
+    // Each note names the image it belongs to. Unnumbered, the model had to
+    // guess which picture "the semantic badge" was — and with a hospital that
+    // already carries a red-cross disc, it picked that and dropped the
+    // attached Pre Post arrows.
+    if (r && r.text) notes.push(`IMAGE ${blobs.length + 1} (reference-${blobs.length + 1}.png): ${r.text}`);
     if (/^data:/i.test(src)) {
       const [header, b64] = src.split(',');
       const mime = (header.match(/data:([^;]+)/) || [])[1] || 'image/png';
