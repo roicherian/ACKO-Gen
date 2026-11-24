@@ -1442,9 +1442,14 @@
       "lock": "polished silver rosette seen square-on, its outer edge a ring of soft rounded wavy scallops, a raised silver bezel around a plain white centre disc that is EMPTY — no star, number, text or symbol on it — and two purple satin ribbon tails hanging below, splayed apart, each ending in a notched V cut"
     },
     "Canonical_Lavender_Rupee_Bundle_with_Silver_Coins": {
-      "label": "Lavender Rupee Bundle with Silver Coins",
+      "label": "Cash Money Coins",
       "subject_class": "product_geometric",
       "lock": "a thick bundle of lavender rupee banknotes seen front-on and turned slightly so the stacked note edges show down the left side, a coral-red paper band wrapped vertically around the middle, a purple rupee symbol in a pale circle on the left half of the top note, a plain pale circle on the right half, purple quarter-circle corners and a faint lace pattern at the bottom right; on top, two flat silver coins stacked on the left and one silver coin leaning upright against them on the right, its rupee symbol raised in relief"
+    },
+    "Canonical_Search_Magnifier_Lens": {
+      "label": "Search Magnifier Lens",
+      "subject_class": "product_geometric",
+      "lock": "a single magnifying glass tilted diagonally with the round lens at the upper left and the handle running down to the lower right; a thick brushed-silver ring frame with visible depth around a clear, slightly blue-grey glass lens carrying a soft curved highlight, a short polished silver neck, and a rounded dark charcoal matte grip"
     }
   }
 }
