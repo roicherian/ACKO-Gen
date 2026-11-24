@@ -203,6 +203,10 @@
     "Canonical_Search_Magnifier_Lens": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Search_Magnifier_Lens@1k.png",
       "label": "Search Magnifier Lens"
+    },
+    "Canonical_Process_Gear_Settings": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Process_Gear_Settings@1k.png",
+      "label": "Process Gear Settings"
     }
   },
   "reference": {

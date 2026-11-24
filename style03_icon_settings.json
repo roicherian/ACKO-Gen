@@ -1450,6 +1450,11 @@
       "label": "Search Magnifier Lens",
       "subject_class": "product_geometric",
       "lock": "a single magnifying glass tilted diagonally with the round lens at the upper left and the handle running down to the lower right; a thick brushed-silver ring frame with visible depth around a clear, slightly blue-grey glass lens carrying a soft curved highlight, a short polished silver neck, and a rounded dark charcoal matte grip"
+    },
+    "Canonical_Process_Gear_Settings": {
+      "label": "Process Gear Settings",
+      "subject_class": "product_geometric",
+      "lock": "a single thick brushed-silver gear standing upright and nearly face-on, with six broad rounded teeth, a large round hole through the centre showing a smooth inner wall, softly bevelled edges, and its deep side wall turned to the left; one gear only, no second gear and no bolts or spokes"
     }
   }
 }
