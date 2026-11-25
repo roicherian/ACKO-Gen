@@ -1061,6 +1061,21 @@
         "excluded",
         "exclusion"
       ]
+    },
+    {
+      "asset": "Tick_Sunburst",
+      "keywords": [
+        "tick",
+        "verified",
+        "approved",
+        "certified",
+        "guaranteed",
+        "assured",
+        "sunburst",
+        "seal",
+        "completed",
+        "success"
+      ]
     }
   ],
   "canonical_meta": {

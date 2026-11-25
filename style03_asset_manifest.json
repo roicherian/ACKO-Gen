@@ -433,6 +433,10 @@
     "No_Close_Disapproved_Red": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/No_Close_Disapproved_Red@1k.png",
       "label": "No Close Disapproved Red"
+    },
+    "Tick_Sunburst": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Tick_Sunburst@1k.png",
+      "label": "Tick Sunburst"
     }
   },
   "_missing": [],
