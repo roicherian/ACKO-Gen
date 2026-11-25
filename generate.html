@@ -10345,7 +10345,11 @@ function buildIconPrompt(scene) {
   if (scene) parts.push(`Subject: ${scene}.`);
   else if (!recreating) parts.push('Subject: a simple, recognisable object.');
   if (recreating) parts.push(style03RecreationFragment());
-  parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment : c.camera.fragment);
+  // Straight swaps the front 3/4 camera for a front-on one; leaving the 3/4
+  // fragment in would contradict the facing it asks for.
+  parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment
+    : (st.visual_angle === 'straight' && c.camera.straight_fragment) ? c.camera.straight_fragment
+    : c.camera.fragment);
   parts.push(style03Opt(c.visual_angle, st.visual_angle).fragment);
   parts.push(style03Opt(c.rim_intensity, st.rim_intensity).fragment);
   parts.push(...style03LightingClauses());

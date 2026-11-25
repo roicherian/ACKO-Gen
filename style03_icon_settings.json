@@ -53,7 +53,8 @@
       "from": "visual_angle",
       "map": {
         "right": "left",
-        "left": "right"
+        "left": "right",
+        "straight": "left"
       },
       "text": "Purple directional rim from ONE side only. Never bilateral or symmetrical."
     },
@@ -365,7 +366,8 @@
         "medical_section",
         "medical_imaging"
       ],
-      "conceptual_fragment": "Camera is driven by conceptual clarity rather than the standard front 3/4 rule, as HARD RULE 03 permits for medical, anatomical and diagrammatic subjects: choose the viewpoint that makes the anatomy or mechanism clearest, and keep it level and undistorted — no wide-angle distortion and no dramatic perspective."
+      "conceptual_fragment": "Camera is driven by conceptual clarity rather than the standard front 3/4 rule, as HARD RULE 03 permits for medical, anatomical and diagrammatic subjects: choose the viewpoint that makes the anatomy or mechanism clearest, and keep it level and undistorted — no wide-angle distortion and no dramatic perspective.",
+      "straight_fragment": "Straight-on front view at approximately eye level: the camera looks directly at the subject's front, with no 3/4 turn. No high-angle isometric view, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective."
     },
     "semantic_badge": {
       "label": "Semantic badge",
@@ -538,6 +540,12 @@
           "label": "Facing left",
           "rim_side": "right",
           "fragment": "Subject faces left. Purple rim light from the RIGHT side only."
+        },
+        {
+          "value": "straight",
+          "label": "Straight (front-on)",
+          "rim_side": "left",
+          "fragment": "Subject faces straight towards the viewer: front-on and centred, its front face square to the picture plane and the one dominant surface, with at most a thin sliver of one side edge showing on the left for depth. This overrides any front 3/4 or two-plane instruction. If a supplied reference is turned to one side, rotate it to face the viewer directly rather than mirroring it, keeping every identifying feature, the silhouette, proportions, components, materials and detail level. Purple rim light from the LEFT side only, on that left edge."
         }
       ]
     }
