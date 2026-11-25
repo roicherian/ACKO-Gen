@@ -207,6 +207,10 @@
     "Canonical_Process_Gear_Settings": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Process_Gear_Settings@1k.png",
       "label": "Process Gear Settings"
+    },
+    "Canonical_Shield_Plain": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Plain@1k.png",
+      "label": "Plain shield"
     }
   },
   "reference": {
@@ -425,6 +429,10 @@
     "Pre_Post": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Pre_Post@1k.png",
       "label": "Pre Post"
+    },
+    "No_Close_Disapproved_Red": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/No_Close_Disapproved_Red@1k.png",
+      "label": "No Close Disapproved Red"
     }
   },
   "_missing": [],
