@@ -197,7 +197,7 @@
       "label": "Award badge medal reward achievement"
     },
     "Canonical_Lavender_Rupee_Bundle_with_Silver_Coins": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Lavender_Rupee_Bundle_with_Silver_Coins@1k.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Lavender_Rupee_Bundle_with_Silver_Coins@1k-v2.png",
       "label": "Cash Money Coins"
     },
     "Canonical_Search_Magnifier_Lens": {
@@ -255,6 +255,10 @@
     "Reference_Hospital_pre_post_hospitalisation": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospital_pre_post_hospitalisation@1k.png",
       "label": "Hospital Pre post hospitalisation (pre-hospitalisation, post-hospitalisation, before and after)"
+    },
+    "Reference_Cash_Money_Coins_Tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_Money_Coins_Tick@1k.png",
+      "label": "Cash Money Coins Tick"
     }
   },
   "semantic": {
