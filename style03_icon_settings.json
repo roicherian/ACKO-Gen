@@ -1497,6 +1497,11 @@
       "label": "Plain shield",
       "subject_class": "product_geometric",
       "lock": "a single plain pale lavender-white shield standing upright and face-on, a smooth slightly domed face with no symbol on it, a thin raised rounded rim running all the way round just inside the edge, a soft purple rim light down the left edge, and a short soft black shadow beneath its point"
+    },
+    "Canonical_Money_coins": {
+      "label": "Money coins",
+      "subject_class": "product_geometric",
+      "lock": "two short stacks of thick plain brushed-silver coins, three coins each — a rear stack on the left and a front stack lower on the right — with one larger silver coin leaning at an angle on top of the front stack, its face turned towards the viewer showing a raised rim, a recessed inner disc and the Indian rupee symbol raised in relief; the stacked coins show only their plain edges, and the purple rim light falls on the left edges"
     }
   }
 }
