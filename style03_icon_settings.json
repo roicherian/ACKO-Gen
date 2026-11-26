@@ -1502,6 +1502,11 @@
       "label": "Money coins",
       "subject_class": "product_geometric",
       "lock": "two short stacks of thick plain brushed-silver coins, three coins each — a rear stack on the left and a front stack lower on the right — with one larger silver coin leaning at an angle on top of the front stack, its face turned towards the viewer showing a raised rim, a recessed inner disc and the Indian rupee symbol raised in relief; the stacked coins show only their plain edges, and the purple rim light falls on the left edges"
+    },
+    "Canonical_Sand_Clock": {
+      "label": "Sand clock (hourglass, sand timer, waiting)",
+      "subject_class": "product_geometric",
+      "lock": "a single upright hourglass seen straight on: two flat round deep-purple caps, one on top and one at the base, holding a clear glass body with a narrow waist; dark charcoal sand fills most of the upper bulb, falls in a thin stream through the waist, and forms a cone-shaped pile in the lower bulb; no frame posts, no stand"
     }
   }
 }

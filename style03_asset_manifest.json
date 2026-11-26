@@ -215,6 +215,10 @@
     "Canonical_Money_coins": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Money_coins@1k.png",
       "label": "Money coins"
+    },
+    "Canonical_Sand_Clock": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Sand_Clock@1k.png",
+      "label": "Sand clock (hourglass, sand timer, waiting)"
     }
   },
   "reference": {
