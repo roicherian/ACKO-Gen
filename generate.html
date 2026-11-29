@@ -6849,7 +6849,8 @@ function renderGallery(kind) {
     const creator = displayNameFromEmail(it.email);
     const mediaTag = isVideoItem(it)
       ? `<video src="${it.src}" muted loop playsinline preload="metadata"></video>`
-      : `<img src="${it.src}" alt="Generated image" loading="lazy">`;
+      : (it.kind === 'icon' ? iconThumbImg(it.src, 'Generated image')
+        : `<img src="${it.src}" alt="Generated image" loading="lazy">`);
     return `<div class="gcard" onclick="openLightbox('${it.id}','${kind}')">
       ${mediaTag}
       <div class="img-zoom-hint">
@@ -9844,7 +9845,7 @@ function renderStyle03Matches() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
       </button>
       <span class="s3m-tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></span>
-      <img src="${escapeHtmlAttr(m.url)}" alt="" loading="lazy">
+      ${iconThumbImg(m.url)}
       <span class="s3m-name">${escapeHtmlAttr(m.label.length > 34 ? m.label.slice(0, 32) + '…' : m.label)}</span>
     </div>`).join('');
   row._matches = matches;
@@ -9954,6 +9955,32 @@ async function renameStyle03Asset(group, key, current, historyId) {
   }
 }
 
+/**
+ * Icongen tiles show a 400px WebP thumbnail (thumbs/<key>.webp, made by the
+ * server on upload) instead of the ~1 MB original — the original only loads
+ * for the large preview, downloads and generation. A thumbnail that does not
+ * exist yet falls back to the original once, so nothing ever shows blank
+ * because of this. Only Icongen's own bucket is rewritten.
+ */
+const ICONGEN_PUBLIC_MARK = '/storage/v1/object/public/Icongen/';
+function iconThumbUrl(url) {
+  const u = String(url || '');
+  const i = u.indexOf(ICONGEN_PUBLIC_MARK);
+  if (i < 0) return u;
+  const key = u.slice(i + ICONGEN_PUBLIC_MARK.length);
+  if (!key || key.startsWith('thumbs/')) return u;
+  return u.slice(0, i + ICONGEN_PUBLIC_MARK.length) + 'thumbs/' + key + '.webp';
+}
+function iconThumbImg(url, alt = '') {
+  const full = escapeHtmlAttr(url || '');
+  return `<img src="${escapeHtmlAttr(iconThumbUrl(url))}" data-full="${full}" alt="${escapeHtmlAttr(alt)}" loading="lazy" onerror="iconThumbFallback(this)">`;
+}
+function iconThumbFallback(img) {
+  img.onerror = null;
+  const full = img.dataset.full;
+  if (full && img.getAttribute('src') !== full) img.src = full;
+}
+
 function style03DownloadMatch(m) {
   // Approved icons are real history rows; library assets are wrapped in a
   // minimal stand-in so they go through the same size picker.
@@ -10043,7 +10070,7 @@ function renderStyle03Library() {
           // which close the attribute and silently truncate the handler.
           return `<button type="button" class="s3lib-item${isStyle03RefPicked(url) ? ' is-on' : ''}"
             data-url="${escapeHtmlAttr(url)}" data-label="${escapeHtmlAttr(label)}" data-group="${escapeHtmlAttr(key)}">
-            <img src="${escapeHtmlAttr(url)}" alt="" loading="lazy">
+            ${iconThumbImg(url)}
             <span>${escapeHtmlAttr(label)}</span>
             ${currentPermission === 'Admin' ? `<span class="s3lib-rn" role="button" tabindex="0" title="Rename this asset"
               data-rn-key="${escapeHtmlAttr(name)}" data-rn-group="${escapeHtmlAttr(key)}" data-rn-label="${escapeHtmlAttr(label)}"
@@ -11759,8 +11786,8 @@ async function resizeDataUri(dataUri, px) {
 
 // Generation is fixed at 1024px, so these are always downscales.
 const DOWNLOAD_SIZES = [
-  { px: 500,  note: 'UI, web, app' },
-  { px: 1000, note: 'Large screens, slides' },
+  { px: 500,  tag: '1x', note: 'UI, web, app' },
+  { px: 1000, tag: '2x', note: 'Large screens, slides' },
 ];
 let downloadDialogItem = null;
 
@@ -11779,7 +11806,7 @@ function openDownloadDialog(item) {
   const host = document.getElementById('dlSizes');
   host.innerHTML = DOWNLOAD_SIZES.map(s =>
     `<button type="button" class="dl-size" data-px="${s.px}">
-       <strong>${s.px} × ${s.px}</strong><span>${s.note}</span>
+       <strong>${s.tag} · ${s.px} × ${s.px}</strong><span>${s.note}</span>
      </button>`).join('');
   if (!host.dataset.bound) {
     host.addEventListener('click', async ev => {

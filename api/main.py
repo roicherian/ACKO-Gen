@@ -111,7 +111,12 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     safe_kind = "".join(c if c.isalnum() or c in "-_" else "-" for c in (kind or "generate"))[:40] or "generate"
     short = uuid.uuid4().hex[:10]
     path_hint = f"generated/{safe_kind}-{short}{_ext_for_mime(mime)}"
-    url = blob_store.upload_bytes(raw_bytes, mime or "image/png", path_hint)
+    # Icongen generations get a thumbnail and long-lived browser caching;
+    # every other mode keeps the plain upload it had.
+    if safe_kind == "icon":
+        url = blob_store.upload_icongen(raw_bytes, mime or "image/png", path_hint)
+    else:
+        url = blob_store.upload_bytes(raw_bytes, mime or "image/png", path_hint)
     return {
         "id": short,
         "url": url,
