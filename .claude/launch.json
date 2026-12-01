@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "acko-image-generator",
-      "url": "http://localhost:5700",
-      "port": 5700
+      "name": "icongen-v2",
+      "url": "http://localhost:5800",
+      "port": 5800
     }
   ]
 }

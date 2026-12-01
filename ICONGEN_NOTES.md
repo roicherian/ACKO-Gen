@@ -6,6 +6,9 @@ approved assets.
 
 - **v1** is tagged `icongen-v1.0` (branch `icongen`).
 - **v2** (UI revamp) is built on branch `icongen-v2`.
+- Two folders, one repo (git worktree): `Documents/Icon gen test` is v1 on port
+  **5700**; `Documents/Icongen v2` is v2 on port **5800**. Each has its own
+  git-ignored `.env`; both share the same database, storage and library.
 
 ## Ownership — read first
 
