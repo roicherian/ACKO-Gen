@@ -1047,7 +1047,13 @@ class handler(BaseHTTPRequestHandler):
                 before_ts = int(before_ts) if before_ts else None
             except ValueError:
                 before_ts = None
-            items = history_store.list_history(limit=limit, before_ts=before_ts)
+            # ?approved=icon returns every approved Icongen icon however old,
+            # so the Style 03 library and prompt matching are not limited to
+            # the newest page of history. Without it, the route is unchanged.
+            if (qs.get("approved") or [""])[0] == "icon":
+                items = history_store.list_approved(limit=1000, kind="icon")
+            else:
+                items = history_store.list_history(limit=limit, before_ts=before_ts)
             self.send_json(200, {"items": items, "you": email})
             return
 

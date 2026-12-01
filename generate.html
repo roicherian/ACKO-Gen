@@ -6537,7 +6537,36 @@ function mapServerHistoryItem(row) {
 // the real cause was a sign-in with no access. The rows were never touched.
 let HISTORY_LOAD_ERROR = '';
 
+// Every approved Icongen icon, however old. HISTORY_CACHE only holds the newest
+// 200 generations, so an icon approved before that window silently dropped out
+// of the library browser, the match strip and automatic library picks.
+let APPROVED_ICONS_CACHE = [];
+async function refreshApprovedIcons() {
+  try {
+    const res = await fetch('/api/history?approved=icon', {
+      headers: { 'x-session-token': getSessionToken() },
+    });
+    if (res.ok) {
+      APPROVED_ICONS_CACHE = ((await res.json()).items || []).map(mapServerHistoryItem);
+      try { renderStyle03Matches(); renderAttachedNote(); } catch (e) { /* not on Icongen */ }
+    }
+  } catch (e) { console.warn('Approved icons could not be loaded', e); }
+  return APPROVED_ICONS_CACHE;
+}
+
+/** Approved icons from both sources, newest copy of each, newest first. */
+function style03ApprovedIcons() {
+  // The live history copy wins, so an icon un-approved a moment ago is not
+  // brought back by the older approved-only list.
+  const byId = new Map();
+  [...storeGet('history'), ...APPROVED_ICONS_CACHE].forEach(it => {
+    if (it && !byId.has(it.id)) byId.set(it.id, it);
+  });
+  return [...byId.values()].filter(it => it.approved && it.kind === 'icon');
+}
+
 async function refreshHistoryCache({ rerender = true } = {}) {
+  refreshApprovedIcons();
   try {
     const res = await fetch('/api/history?limit=200', {
       headers: { 'x-session-token': getSessionToken() },
@@ -9637,6 +9666,160 @@ function style03RecreationFragment() {
   ].join(' ');
 }
 
+// ─── AUTOMATIC LIBRARY REFERENCES ─────────────────────────────────────────────
+// Generating with nothing selected used to ignore the library entirely, so
+// "car with a shield" invented a car and a shield even though both are canonical
+// assets. When nothing is attached, Generate now attaches the best library
+// match for each object the prompt names, exactly as if it had been picked.
+//
+//   - Canonical subjects: one per object word; the highest name match wins and
+//     ties go to library order.
+//   - Approved icons and application references are finished compositions, so
+//     they are used only when EVERY word of their name is in the prompt —
+//     otherwise "car with a tick" would pull in "Shield tick" for the word tick.
+//   - Semantic badges only when the prompt NAMES the symbol (tick, arrow,
+//     rupee …). A badge matched by meaning ("approved", "rejected") stays a
+//     suggestion: a confidently-wrong badge is worse than none (HARD RULE 14).
+//   - Logos only when "logo" is written.
+// Anything the user selects overrides all of this; so does recreate mode,
+// where the attached image is the brief.
+const STYLE03_AUTO_MAX = 3;
+// "cross" is left out on purpose: "red cross" is the hospital's own emblem,
+// not a request for the Close Cross badge. "check" likewise ("health check").
+const STYLE03_SYMBOL_WORDS = ['tick', 'checkmark', 'close', 'arrow', 'rupee',
+  'plus', 'star', 'clock', 'gear', 'exchange', 'sunburst', 'percent', 'lock', 'heart',
+  'bell', 'info', 'calendar', 'shield', 'search'];
+// Words that describe a variant rather than name an object. They never earn a
+// pick on their own.
+const STYLE03_AUTO_WEAK = new Set(['minimal', 'plain', 'colour', 'color', 'grey', 'gray',
+  'white', 'black', 'purple', 'green', 'red', 'blue', 'lavender', 'silver', 'outlined',
+  'layered', 'layers', 'core', 'opened', 'closed', 'empty', 'small', 'large', 'big',
+  'type', 'set', 'canonical', 'abstract']);
+let style03AutoLibrary = true;
+try { style03AutoLibrary = localStorage.getItem('icongen.autoLibrary') !== 'off'; } catch (e) { /* default on */ }
+
+function setStyle03AutoLibrary(on) {
+  style03AutoLibrary = !!on;
+  try { localStorage.setItem('icongen.autoLibrary', on ? 'on' : 'off'); } catch (e) { /* per-viewer only */ }
+  renderAttachedNote();
+}
+
+function style03AutoPicks(scene) {
+  const text = String(scene || '').toLowerCase().trim();
+  if (!text || !STYLE03 || !STYLE03_MANIFEST) return [];
+  const hasWord = k => new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(e?s)?([^a-z0-9]|$)`).test(text);
+  const content = t => !ICON_NAME_STOPWORDS.has(t) && !STYLE03_AUTO_WEAK.has(t);
+  // Same term rules as the match strip (two-letter words only as capitalised
+  // acronyms, so "EV" counts and "of" does not), minus filler words.
+  const nameTerms = label => style03LabelTerms(label).filter(content);
+  // "coin" and "coins" are one object, so they cover each other.
+  const stem = t => (t.length > 3 ? t.replace(/(es|s)$/, '') : t);
+  const cands = [];
+  let order = 0;
+  (STYLE03.controls.canonical_subject.options || []).forEach(o => {
+    if (!o.url) return;
+    if (o.requires_keywords && !o.requires_keywords.some(hasWord)) return;
+    if (o.suppressed_by && o.suppressed_by.some(hasWord)) return;
+    const hit = nameTerms(o.label).filter(hasWord);
+    if (hit.length) cands.push({ url: o.url, label: o.label, group: 'core', rank: 0, hit, order: order++ });
+  });
+  // A finished composition is used when the prompt asks for most of it: at
+  // least two of its name words and 60% of them. One shared word ("tick" in
+  // Shield tick) is never enough.
+  const composite = (url, label, group, rank, extra) => {
+    const terms = nameTerms(label);
+    const hit = terms.filter(hasWord);
+    if (hit.length >= 2 && hit.length >= 0.6 * terms.length) {
+      cands.push({ url, label, group, rank, hit, order: order++, ...extra });
+    }
+  };
+  style03ApprovedIcons()
+    .filter(it => hasLoadableVehicleImage(it))
+    .forEach(it => composite(resolveItemImageSrc(it) || it.src, iconDisplayName(it), 'approved', 1, { item: it }));
+  Object.entries(STYLE03_MANIFEST.reference || {}).forEach(([name, v]) => {
+    const url = v.ref || v.original;
+    if (url) composite(url, style03LibLabel(name), 'reference', 2);
+  });
+  if (hasWord('logo')) {
+    Object.entries(STYLE03_MANIFEST.logo || {}).forEach(([name, v]) => {
+      const url = v.ref || v.original;
+      const hit = nameTerms(style03LibLabel(name)).filter(hasWord);
+      if (url && hit.length) cands.push({ url, label: style03LibLabel(name), group: 'logo', rank: 3, hit, order: order++ });
+    });
+  }
+  // More object words covered first; a whole composition beats one subject
+  // only when it covers more; then canonical before composite; then library order.
+  cands.sort((a, b) => (b.hit.length - a.hit.length) || (a.rank - b.rank) || (a.order - b.order));
+
+  const picks = [];
+  const covered = new Set();
+  let usedLogo = false;
+  for (const c of cands) {
+    if (picks.length >= STYLE03_AUTO_MAX) break;
+    if (c.group === 'logo' && usedLogo) continue;
+    if (!c.hit.some(t => !covered.has(stem(t)))) continue;
+    picks.push(c);
+    c.hit.forEach(t => covered.add(stem(t)));
+    if (c.group === 'logo') usedLogo = true;
+  }
+
+  // Badges: one per named symbol not already supplied by a subject above.
+  const badgeNames = Object.keys(STYLE03_MANIFEST.semantic || {});
+  for (const w of STYLE03_SYMBOL_WORDS) {
+    if (picks.length >= STYLE03_AUTO_MAX) break;
+    if (covered.has(stem(w)) || !hasWord(w)) continue;
+    const name = badgeNames.find(n => (n + ' ' + style03LibLabel(n)).toLowerCase()
+      .split(/[^a-z0-9]+/).some(t => t === w || t === w + 's'));
+    const entry = name && STYLE03_MANIFEST.semantic[name];
+    const url = entry && (entry.ref || entry.original);
+    if (!url) continue;
+    picks.push({ url, label: style03LibLabel(name), group: 'semantic', hit: [w] });
+    covered.add(stem(w));
+  }
+  return picks;
+}
+
+/** What Generate will attach by itself right now, or [] when it will not. */
+function style03PendingAutoPicks() {
+  if (!isIconMode() || !style03AutoLibrary || style03LibraryRefs.length) return [];
+  if (recreateFromReference && hasOutsideReference()) return [];
+  return style03AutoPicks(document.getElementById('sceneInput')?.value || '');
+}
+
+/**
+ * Attach the automatic picks for this one generation. Returns them so the
+ * caller can take them off again afterwards — they are never left behind as
+ * selections. Picks whose image cannot be loaded (Supabase down, deleted
+ * asset) are dropped, so an outage degrades to a rules-only generation
+ * instead of failing every prompt that has a library match.
+ */
+async function attachStyle03AutoPicks() {
+  const picks = style03PendingAutoPicks();
+  if (!picks.length) return { attached: [], dropped: [] };
+  const used = ['style', 'character', 'custom', 'generated'].filter(k => imagenReferences[k]).length;
+  const room = Math.max(0, STYLE03_REF_MAX - used);
+  const checks = await Promise.all(picks.slice(0, room).map(async p => {
+    try {
+      const r = await fetchWithTimeout(p.url, { method: 'HEAD' }, 8000);
+      return r.ok;
+    } catch (e) { return false; }
+  }));
+  const attached = [], dropped = [];
+  picks.slice(0, room).forEach((p, i) => (checks[i] ? attached : dropped).push(p));
+  attached.forEach(p => style03LibraryRefs.push({ url: p.url, label: p.label, group: p.group, source: 'auto' }));
+  if (attached.some(p => p.group === 'core')) syncCanonicalFromRefs();
+  return { attached, dropped };
+}
+
+function detachStyle03AutoPicks() {
+  const before = style03LibraryRefs.length;
+  style03LibraryRefs = style03LibraryRefs.filter(r => r.source !== 'auto');
+  if (style03LibraryRefs.length !== before) {
+    syncCanonicalFromRefs();
+    renderRefUI();
+  }
+}
+
 /**
  * Says what is attached, next to the button that uses it. The canonical subject
  * is called out separately because it forces the subject outright — attaching a
@@ -9646,6 +9829,23 @@ function style03RecreationFragment() {
 function renderAttachedNote() {
   const host = document.getElementById('attachedNote');
   if (!host) return;
+  if (isIconMode() && !style03LibraryRefs.length && !isGenerating) {
+    const scene = (document.getElementById('sceneInput')?.value || '').trim();
+    const recreating = recreateFromReference && hasOutsideReference();
+    if (scene && !recreating && !style03AutoLibrary) {
+      host.innerHTML = 'Library references are off — the tool will draw everything new. '
+        + '<button type="button" onclick="setStyle03AutoLibrary(true)">Use library</button>';
+      host.hidden = false;
+      return;
+    }
+    const auto = style03PendingAutoPicks();
+    if (auto.length) {
+      host.innerHTML = `Using from library: <b>${escapeHtmlAttr(auto.map(p => p.label).join(', '))}</b> `
+        + '<button type="button" onclick="setStyle03AutoLibrary(false)">Don\'t use library</button>';
+      host.hidden = false;
+      return;
+    }
+  }
   if (!isIconMode() || !style03LibraryRefs.length) { host.hidden = true; host.innerHTML = ''; return; }
   const core = style03LibraryRefs.filter(r => r.group === 'core');
   const rest = style03LibraryRefs.filter(r => r.group !== 'core');
@@ -9736,8 +9936,8 @@ function style03Matches(scene) {
   });
 
   // 2. Approved icons — matched on the prompt they were made from.
-  storeGet('history')
-    .filter(it => it.approved && it.kind === 'icon' && hasLoadableVehicleImage(it))
+  style03ApprovedIcons()
+    .filter(it => hasLoadableVehicleImage(it))
     .forEach(it => {
       // Scored on the library name's content words, whole-word, exactly as
       // canonical subjects are. Matching a raw prompt by substring meant
@@ -10044,8 +10244,7 @@ function renderStyle03Library() {
     // approved at runtime, so there is no file to list them in. Shaped into
     // the same [name, {ref}] pairs so the rendering below is unchanged.
     let entries = key === 'approved'
-      ? storeGet('history')
-          .filter(it => it.approved && it.kind === 'icon')
+      ? style03ApprovedIcons()
           .map(it => [iconDisplayName(it) || 'Approved icon',
                       { ref: resolveItemImageSrc(it) || it.src, historyId: it.id }])
           .filter(([, v]) => !!v.ref)
@@ -10581,6 +10780,7 @@ function copyEnhanced() {
 function onSceneInput() {
   try { renderStyle03Matches(); } catch (e) { /* STYLE03 may not be loaded yet */ }
   try { pruneStripRefs(); } catch (e) { /* ignore */ }
+  try { renderAttachedNote(); } catch (e) { /* ignore */ }
   // Framing on Auto reads the prompt, so its hint has to follow along.
   try {
     if (STYLE03 && style03State.partial_section === 'auto'
@@ -10769,8 +10969,18 @@ async function generate() {
   const btn = document.getElementById('genBtn');
   let pendingIds = [];
   let timerInterval = null;
+  let autoRefs = { attached: [], dropped: [] };
 
   try {
+    // Before the prompt is built, so the canonical lock and per-image notes
+    // treat these exactly like hand-picked assets.
+    if (isIconMode()) {
+      autoRefs = await attachStyle03AutoPicks();
+      if (autoRefs.dropped.length) {
+        setStatus('working', `Library image${autoRefs.dropped.length > 1 ? 's' : ''} unavailable (${
+          autoRefs.dropped.map(p => p.label).join(', ')}) — generating without ${autoRefs.dropped.length > 1 ? 'them' : 'it'}`);
+      }
+    }
     // Vehicle Image Gen: 1 image, 2K; aspect from vehicle panel (16:9 | 4:3)
     if (genMode === 'vehicle') readVehicleResultSettings();
     const vehicleAspect = getVehicleAspect();
@@ -10894,6 +11104,7 @@ async function generate() {
   } finally {
     if (timerInterval) clearInterval(timerInterval);
     isGenerating = false;
+    if (autoRefs.attached.length) detachStyle03AutoPicks();
     const restLabel = genButtonLabel();
     if (btn) { btn.classList.remove('stopping'); btn.title = restLabel; btn.setAttribute('aria-label', restLabel); }
     const icon = document.getElementById('genBtnIcon');
