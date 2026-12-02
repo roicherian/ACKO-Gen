@@ -52,39 +52,6 @@ body {
   transition: all .15s; text-decoration: none;
   margin: 0 8px; border-radius: var(--r-sm);
 }
-.nav-sec-label {
-  font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
-  color: var(--muted); padding: 14px 16px 6px; margin: 0 8px;
-}
-/* Decorative workspace-switcher pill under the logo (matches the Figma
-   push) — no real multi-workspace feature exists yet, so this is
-   intentionally non-interactive (cursor: default, no onclick). */
-.nav-workspace {
-  display: flex; align-items: center; gap: 8px;
-  margin: 0 13px 14px; padding: 7px 10px;
-  border: 1px solid var(--border-s); border-radius: 8px;
-  background: var(--white); cursor: default;
-}
-.nav-workspace-icon {
-  width: 18px; height: 18px; border-radius: 5px; flex-shrink: 0;
-  background: #FF5A36; color: #fff; display: flex; align-items: center; justify-content: center;
-  font: 800 10px/1 var(--font-family);
-}
-.nav-workspace-label {
-  flex: 1; min-width: 0; font: 600 12.5px/1 var(--font-family); color: var(--text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.nav-workspace svg { width: 13px; height: 13px; color: var(--muted); flex-shrink: 0; }
-/* "Coming soon" nav item (Icon Gen) — styled like a real item but inert:
-   greyed out, no pointer events, small badge instead of a destination. */
-.nav-item.disabled {
-  opacity: .45; cursor: default; pointer-events: none;
-}
-.nav-item-soon {
-  margin-left: auto; font: 700 9px/1 var(--font-family); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--muted); background: var(--white); border: 1px solid var(--border-s);
-  padding: 3px 6px; border-radius: 999px; flex-shrink: 0;
-}
 .nav-item:hover { background: var(--bg); color: var(--text); }
 .nav-item.active { background: var(--grad); color: #fff; font-weight: 600; box-shadow: var(--shadow-sm); }
 .nav-item.active svg,
@@ -859,12 +826,6 @@ body.vehicle-mode .vehicle-car-panel-head {
 .gallery-card-title { font: 700 17px/1.2 var(--font-family); color: var(--vg-text); }
 .gallery-card-sub { font: 500 12px/1.4 var(--font-family); color: var(--vg-muted); margin-top: 2px; }
 
-.gen-day-head {
-  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; margin-bottom: 14px;
-}
-.gen-day-label { font: 600 13px/1 var(--font-family); color: #D6D6D9; }
-.gen-day-trust { font: 400 12px/1 var(--font-family); color: #A8A8AE; }
 .gen-batch { grid-column: 1 / -1; margin-bottom: 6px; }
 .gen-batch-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -885,33 +846,20 @@ body.vehicle-mode .vehicle-car-panel-head {
   gap: 12px; margin-bottom: 28px;
 }
 .gen-card {
-  position: relative; background: #101014;
+  position: relative; aspect-ratio: 16/9; background: #101014;
   border-radius: 14px; overflow: hidden; cursor: zoom-in;
   border: 1px solid var(--vg-line, rgba(255,255,255,.08));
-  display: flex; flex-direction: column;
 }
-.gen-card-media { position: relative; aspect-ratio: 16/9; }
-.gen-card.ratio-4-3 .gen-card-media { aspect-ratio: 4/3; }
-.gen-card.ratio-1-1 .gen-card-media { aspect-ratio: 1/1; }
-.gen-card.ratio-9-16 .gen-card-media { aspect-ratio: 9/16; }
-.gen-card.ratio-3-4 .gen-card-media { aspect-ratio: 3/4; }
-.gen-card.ratio-4-5 .gen-card-media { aspect-ratio: 4/5; }
-.gen-card.ratio-3-2 .gen-card-media { aspect-ratio: 3/2; }
-.gen-card.ratio-2-1 .gen-card-media { aspect-ratio: 2/1; }
-.gen-card-media img, .gen-card-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gen-card.has-alpha .gen-card-media { background: repeating-conic-gradient(#1c1c22 0% 25%, #131317 0% 50%) 50% / 16px 16px; }
-.gen-card.has-alpha .gen-card-media img { object-fit: contain; }
-.gen-card-footer {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 10px 14px; min-width: 0;
-}
-.gen-card-label {
-  font: 500 12px/1.3 var(--font-family); color: var(--vg-text, #f3f3f7);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
-}
-.gen-card-dims {
-  font: 400 11px/1 var(--font-family); color: var(--vg-muted, #8b8b9a); flex-shrink: 0;
-}
+.gen-card.ratio-4-3 { aspect-ratio: 4/3; }
+.gen-card.ratio-1-1 { aspect-ratio: 1/1; }
+.gen-card.ratio-9-16 { aspect-ratio: 9/16; }
+.gen-card.ratio-3-4 { aspect-ratio: 3/4; }
+.gen-card.ratio-4-5 { aspect-ratio: 4/5; }
+.gen-card.ratio-3-2 { aspect-ratio: 3/2; }
+.gen-card.ratio-2-1 { aspect-ratio: 2/1; }
+.gen-card img, .gen-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gen-card.has-alpha { background: repeating-conic-gradient(#1c1c22 0% 25%, #131317 0% 50%) 50% / 16px 16px; }
+.gen-card.has-alpha img { object-fit: contain; }
 .gen-card-overlay {
   position: absolute; top: 8px; right: 8px; display: flex; gap: 6px;
   opacity: 0; transition: opacity .15s;
@@ -1167,7 +1115,8 @@ body.vehicle-mode .vehicle-car-panel-head {
   padding: 10px 12px; border-top: 1px solid var(--border); position: relative;
 }
 .sidebar-user-email {
-  display: none;
+  font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; min-width: 0;
 }
 .sidebar-signout {
   flex-shrink: 0; border: none; background: none; color: var(--muted);
@@ -1214,16 +1163,6 @@ body.vehicle-mode .vehicle-car-panel-head {
 }
 .center-title { font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -.025em; }
 .center-sub   { font-size: 13px; color: var(--muted); margin-top: 3px; }
-/* Imagen dark-theme hero (badge + "What should we create" heading) — hidden
-   everywhere else; shown and styled only for the dark Imagen screen below. */
-.imagen-hero { display: none; }
-/* Same pattern as .imagen-hero above — true unscoped default so this never
-   leaks into Vehiclegen/light theme (those lack .imagen-mode entirely when
-   on Vehiclegen, so an imagen-mode-scoped-only rule can't hide it there). */
-.imagen-results-header { display: none; }
-.imagen-detail-view { display: none; }
-.imagen-quicknav { display: none; }
-#collectionsEyebrow { display: none; }
 .btn-adv {
   display: flex; align-items: center; gap: 6px; padding: 7px 13px;
   border: 1px solid var(--border-s); border-radius: 8px; background: var(--white);
@@ -1628,10 +1567,6 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
-
-/* Model is fixed to Nano Banana 2 — no UI needed; Aspect Ratio takes the
-   freed-up column on its own row. */
-#ratioGroup { grid-column: 1 / -1; }
 /* Generate / Stop control — same flat style as Advanced Settings' Save Settings (.adv-save) */
 body.studio-ui .btn-gen {
   width: 100%; height: auto; padding: 12px; border-radius: var(--r-md);
@@ -1850,40 +1785,6 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .gallery-title { font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
 .gallery-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; align-content: start; }
-
-/* Named-collections list (the Collections nav view's landing page, before
-   a specific collection is opened — see collCardsGrid/renderCollectionsListGrid). */
-.coll-cards-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px; align-content: start;
-}
-.coll-card {
-  position: relative; border-radius: 16px; overflow: hidden;
-  border: 1px solid var(--border-s); background: var(--color-card-bg);
-  transition: transform .15s, box-shadow .15s;
-}
-.coll-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.coll-card-click { cursor: pointer; }
-.coll-card-mosaic { display: grid; gap: 2px; height: 180px; background: var(--bg); }
-.coll-card-mosaic.n0, .coll-card-mosaic.n1 { grid-template-columns: 1fr; }
-.coll-card-mosaic.n2 { grid-template-columns: 1.4fr 1fr; }
-.coll-card-mosaic.n3 { grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; }
-.coll-card-mosaic.n3 .coll-card-thumb:first-child { grid-row: 1 / 3; }
-.coll-card-thumb { overflow: hidden; background: var(--bg); }
-.coll-card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.coll-card-thumb-empty { background: var(--purple-pale); }
-.coll-card-body { padding: 14px 16px; }
-.coll-card-name { font: 700 14.5px/1.3 var(--font-family); color: var(--ink); margin-bottom: 4px; }
-.coll-card-meta { font: 500 12px/1.4 var(--font-family); color: var(--muted); }
-.coll-card-delete {
-  position: absolute; top: 10px; right: 10px; width: 30px; height: 30px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(10,10,12,.55); border: 1px solid rgba(255,255,255,.15); color: #fff;
-  cursor: pointer; opacity: 0; transition: opacity .15s;
-}
-.coll-card:hover .coll-card-delete { opacity: 1; }
-.coll-card-delete:hover { background: rgba(225,29,72,.75); }
-.coll-card-delete svg { width: 14px; height: 14px; }
 .gcard {
   position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-s);
   background: var(--color-card-bg); aspect-ratio: 1/1; cursor: pointer; transition: transform .15s, box-shadow .15s;
@@ -2508,864 +2409,9 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .gen-panel { display: none; }
 .gen-panel.active { display: block; }
 .gen-panel-create { flex: 1; }
-
-/* ════════════════════════════════════════════════════════════════════════
-   IMAGEN SCREEN REDESIGN — scoped to the Imagen screen only (not
-   Vehiclegen, History, etc.). Split into two parts:
-
-   1. STRUCTURE (always on, both themes): the References dropdown (4
-      buttons collapsed into one trigger — ids/onclick unchanged so the
-      has-ref/disabled JS logic keeps working), the flex `order` reflow
-      (Prompt → References → Generation settings → Advanced settings),
-      hiding the redundant meta string, the sparkle title mark, radius.
-   2. PALETTE (only under body.theme-light): every color/background/
-      shadow token, gated so unchecking the theme toggle (ThemeToggle in
-      the JS below) falls straight back to this screen's original dark
-      "studio" look with no separate dark ruleset to maintain — dark mode
-      is simply what was already here before this redesign.
-   ════════════════════════════════════════════════════════════════════════ */
-
-/* ── 1. STRUCTURE — always on ───────────────────────────────────────────── */
-body.imagen-mode:not(.vehicle-mode) .center-title {
-  display: flex; align-items: center; gap: 10px;
-}
-body.imagen-mode:not(.vehicle-mode) .center-title::before {
-  content: '';
-  width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
-  background: linear-gradient(135deg, var(--purple-400), var(--purple-600));
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2l1.8 5.6L19.4 9.4 13.8 11.2 12 16.8 10.2 11.2 4.6 9.4 10.2 7.6z'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2l1.8 5.6L19.4 9.4 13.8 11.2 12 16.8 10.2 11.2 4.6 9.4 10.2 7.6z'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
-}
-/* References — collapsed from 4 standing tiles into one "+ Add reference"
-   dropdown trigger, reusing the same 4 buttons/ids/onclick handlers as menu
-   rows instead of standing cards, so none of the has-ref/disabled JS logic
-   bound to those ids had to change. */
-body.imagen-mode:not(.vehicle-mode) .ref-pills { position: relative; display: block; }
-/* These 3 are brand-new elements this redesign introduced (no pre-existing
-   dark styling to fall back to like the rest of this file), so — unlike
-   most of this screen's theming — their colors are written here directly
-   as var()s rather than duplicated per-theme: --white/--border-s/--sub/
-   --ink/--muted/--shadow-* already resolve to the right value for whichever
-   theme is active (light overrides below, dark is each var's own default),
-   so one rule correctly serves both themes. */
-body.imagen-mode:not(.vehicle-mode) .ref-menu-trigger {
-  display: flex; align-items: center; gap: 8px; width: 100%;
-  padding: 11px 14px; border: 1px solid var(--border-s); border-radius: var(--r-sm);
-  background: var(--white); color: var(--sub); box-shadow: var(--shadow-xs);
-  font: 600 13px/1 var(--font-family); cursor: pointer; transition: all .15s;
-}
-body.imagen-mode:not(.vehicle-mode) .ref-menu-trigger:hover { border-color: var(--purple-300); color: var(--ink); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu-trigger svg:first-child { width: 15px; height: 15px; flex-shrink: 0; color: var(--purple-500); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu-trigger span { flex: 1; text-align: left; }
-body.imagen-mode:not(.vehicle-mode) .ref-menu-caret { width: 14px; height: 14px; flex-shrink: 0; color: var(--muted); transition: transform .15s; }
-body.imagen-mode:not(.vehicle-mode) .ref-menu-trigger.open .ref-menu-caret { transform: rotate(180deg); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu {
-  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20;
-  background: var(--white); border: 1px solid var(--border-s); border-radius: var(--r-sm);
-  box-shadow: var(--shadow-lg); padding: 6px; display: flex; flex-direction: column; gap: 2px;
-}
-body.imagen-mode:not(.vehicle-mode) .ref-menu.hidden { display: none; }
-body.imagen-mode:not(.vehicle-mode) .ref-menu .ref-pill {
-  flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px;
-  width: 100%; padding: 9px 10px; border: none; border-radius: 8px; background: none;
-}
-body.imagen-mode:not(.vehicle-mode) .ref-menu .ref-pill svg { width: 17px; height: 17px; color: var(--purple-500); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu .ref-pill span { font: 500 13px/1 var(--font-family); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu .ref-pill:hover { background: rgba(124,58,237,.08); }
-body.imagen-mode:not(.vehicle-mode) .ref-menu .ref-pill.has-ref { background: rgba(124,58,237,.14); }
-
-/* Section-label treatment for "Generation settings" to match References/
-   Prompt's own labels, and hide the "Model · resolution · …" meta string —
-   redundant once the fields themselves sit directly underneath. */
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel .vehicle-car-panel-label {
-  text-transform: none; letter-spacing: normal; font: 700 15px/1 var(--font-family);
-}
-body.imagen-mode:not(.vehicle-mode) #imagenConfigMeta { display: none; }
-
-/* Reorder, via flex `order` only (no DOM/markup change, so nothing JS binds
-   to by id/position shifts) — Prompt first, then References, then
-   Generation settings, then Advanced settings. */
-body.imagen-mode:not(.vehicle-mode) .prompt-scroll-area { order: -1; }
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel { order: 1; }
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel.vehicle-car-panel { display: flex; flex-direction: column; border-radius: 24px; }
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel .ref-row { order: -2; }
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel .vehicle-car-panel-head,
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel .vehicle-select-row.imagen-select-row { order: -1; }
-body.imagen-mode:not(.vehicle-mode) #imagenConfigPanel .btn-adv { order: 0; }
-
-/* ── 2. PALETTE — dark only; the light theme/toggle has been removed, so
-   Imagen always renders the dark palette below regardless of body class. */
-/* ── 3. DARK — GRADIENT GLASS PALETTE (default, non-light branch) ────────
-   Deep radial blue-black backdrop with frosted "glass" cards, matched to
-   a fintech-app reference the user shared. Reuses the same vg-, white,
-   border-s, shadow-, grad and purple tokens the rest of this screen
-   already keys off of, so most components (status pill, gallery cards,
-   result tiles, steppers, dropdowns) pick it up with no rule of their
-   own -- only app/sidebar/prompt-wrap/right need a direct override since
-   their current dark styling is hardcoded, not var-based. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) {
-  /* Full light-mode override of Skills/acko-tokens.css's RAW --color-*
-     semantic tokens themselves — acko-tokens.css only defines these for
-     [data-theme="dark"]/:root (the whole app is single-theme dark by
-     default) and several components (body itself, .sidebar-user-btn,
-     .coll-card, admin tables, etc.) read these raw tokens directly rather
-     than through the --ink/--sub/--bg aliases below, so overriding only
-     the aliases still left those components dark. Values are the same
-     primitive scale acko-tokens.css already defines in :root (grey-*/
-     purple-*), just the opposite end for a light surface. */
-  --color-primary: var(--purple-600);
-  --color-primary-hover: var(--purple-700);
-  --color-primary-active: var(--purple-800);
-  --color-primary-muted: var(--purple-200);
-  --color-primary-subtle: var(--purple-50);
-  --color-primary-ring: var(--purple-200);
-  --color-on-primary: var(--grey-white);
-  --color-surface: var(--grey-50);
-  --color-surface-raised: var(--grey-white);
-  --color-surface-raised-hover: var(--grey-100);
-  --color-surface-raised-active: var(--grey-150);
-  --color-surface-overlay: rgba(0, 0, 0, .4);
-  --color-surface-ghost-hover: rgba(0, 0, 0, .04);
-  --color-text-primary: var(--grey-750);
-  --color-text-default: var(--grey-700);
-  --color-text-supporting: var(--grey-500);
-  --color-text-secondary: var(--grey-400);
-  --color-text-disabled: var(--grey-300);
-  --color-text-invert: var(--grey-white);
-  --color-text-brand: var(--purple-600);
-  --color-text-static: var(--grey-white);
-  --color-border: var(--grey-200);
-  --color-border-strong: var(--grey-300);
-  --color-border-subtle: var(--grey-150);
-  --color-disabled-bg: var(--grey-150);
-  --color-disabled-text: var(--grey-300);
-  --color-disabled-border: var(--grey-200);
-  --color-card-bg: var(--grey-white);
-  --color-card-border: var(--grey-150);
-  --color-card-elevated-bg: var(--grey-white);
-  --color-card-demoted-bg: var(--grey-50);
-  --color-input-bg: var(--grey-white);
-  --color-input-border: var(--grey-200);
-  --color-input-hover-border: var(--grey-300);
-  --color-input-filled-border: var(--grey-300);
-  --color-input-focus-border: var(--purple-400);
-  --color-input-disabled-bg: var(--grey-100);
-  --color-input-disabled-border: var(--grey-200);
-  --color-input-option-hover: var(--grey-100);
-  --color-input-option-selected-bg: var(--purple-50);
-  --color-input-option-selected-text: var(--purple-700);
-  --color-table-header-bg: var(--grey-50);
-  --color-table-header-text: var(--grey-400);
-  --color-table-border: var(--grey-200);
-  --color-table-row-hover: var(--grey-50);
-  --color-table-stripe: rgba(0, 0, 0, .02);
-  --color-btn-secondary-bg: var(--grey-100);
-  --color-btn-secondary-border: var(--purple-600);
-  --color-btn-secondary-text: var(--grey-750);
-  --color-btn-ghost-color: var(--purple-600);
-  --color-btn-ghost-hover-bg: var(--grey-150);
-  --color-btn-disabled-bg: var(--grey-150);
-  --color-btn-disabled-text: var(--grey-350);
-  /* Full light-mode override of Skills/acko-tokens.css's semantic aliases —
-     that file only defines them for [data-theme="dark"]/:root (the whole
-     app is single-theme dark by default), so every one of these must be
-     re-pointed here or shared component classes (.ref-menu-trigger,
-     .coll-card-*, .right-title, etc.) keep rendering near-white dark-mode
-     text/surfaces on top of the new white Imagen cards below. */
-  --ink: #0f0f10;
-  --text: #0f0f10;
-  --sub: #605f63;
-  --bg: #fafafa;
-  --vg-bg: #fafafa;
-  --vg-surface: rgba(104, 65, 230, .1);
-  --vg-elev: #efeff0;
-  --vg-line: rgba(0, 0, 0, .08);
-  --vg-text: #0f0f10;
-  --vg-muted: #7a787d;
-  --vg-accent: #6841e6;
-  --vg-accent-2: #6841e6;
-  --white: #ffffff;
-  --border-s: rgba(0, 0, 0, .14);
-  --border: rgba(0, 0, 0, .08);
-  --muted: #7a787d;
-  --purple: #6841e6;
-  --purple-d: #7a57ea;
-  --purple-l: rgba(104, 65, 230, .14);
-  --purple-pale: rgba(104, 65, 230, .08);
-  --purple-2: #8b6af0;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .04);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, .06);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, .06);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, .08);
-  --grad: linear-gradient(135deg, #6841e6 0%, #8b6af0 100%);
-}
-/* Shared "studio UI" chrome (body.studio-ui, also used by Vehiclegen) ships
-   several colors hardcoded for the dark theme directly rather than through
-   a var — these need a higher-specificity override here, scoped to Imagen
-   only, so Vehiclegen's identical dark chrome is untouched. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .acko-wordmark {
-  fill: #0f0f10 !important;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .nav-item {
-  color: #605f63;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .nav-item:hover {
-  background: rgba(104, 65, 230, .06); color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-clear {
-  color: #605f63;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ring-bg {
-  stroke: #e4e0fb;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ring-fill {
-  stroke: #6841e6;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .app {
-  background: #fafafa;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .sidebar {
-  background: #ffffff;
-  border-right: 1px solid rgba(0, 0, 0, .08);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .nav-item.active {
-  background: rgba(104, 65, 230, .1);
-  color: #6841e6;
-  box-shadow: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .prompt-wrap {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, .08);
-  border-radius: 20px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .prompt-wrap:focus-within {
-  border-color: rgba(104, 65, 230, .4);
-  box-shadow: 0 0 0 3px rgba(104, 65, 230, .14), 0 8px 24px rgba(0, 0, 0, .06);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .prompt-wrap textarea::placeholder {
-  color: rgba(15, 15, 16, .4);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu-trigger,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .sel-wrap,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-adv {
-  background: #efeff0;
-  border-color: rgba(0, 0, 0, .08);
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, .08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .1);
-  left: 0; right: auto; width: 190px;
-  top: auto; bottom: calc(100% + 8px);
-}
-/* These share a [data-theme="dark"] base rule elsewhere that sets their
-   background/border/color independent of --white/--border-s, so the
-   variable cascade above doesn't reach them -- override directly. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-adv,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-action,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .sidebar-user-menu {
-  background: var(--vg-elev);
-  border-color: var(--vg-line);
-  color: var(--vg-muted);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu .ref-pill:hover {
-  background: rgba(104, 65, 230, .08);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu .ref-pill.has-ref {
-  background: rgba(104, 65, 230, .14);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-dock {
-  background: none;
-  border: none;
-  box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-  margin: 0;
-  padding: 10px 4px 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-dock .action-row {
-  display: none;
-}
-/* ── Exact-match compact control row (Figma Sunset Hero push) ─────────────
-   Collapses the Generation Settings panel (header + Resolution/Number of
-   Images/Aspect Ratio row + References label + Advanced Settings button)
-   into one row of small flat pills, with the real #genBtn reparented in
-   here too (see applyImagenDarkControlsLayout()) — same controls, same
-   ids, same onclick handlers, just restyled + laid out inline so the card
-   matches the Figma frame instead of the old stacked settings panel. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenConfigPanel .vehicle-car-panel-head {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenConfigPanel.visible {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 2px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #resRatioRow,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-row {
-  display: contents;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-row-head {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenConfigPanel .form-group {
-  width: auto;
-  min-width: 0;
-  margin: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenConfigPanel .form-label {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #refMenuWrap {
-  order: -2;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu-trigger {
-  width: 34px; height: 34px; padding: 0; justify-content: center;
-  border-radius: 999px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu-trigger span,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu-trigger .ref-menu-caret {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-menu-trigger svg:first-child {
-  width: 16px; height: 16px; color: #0f0f10; margin: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .ref-chips {
-  order: -1;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #resGroup,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #numImagesGroup,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #ratioGroup {
-  order: 0;
-}
-/* Resolution / Number of Images / Aspect Ratio — all three are the same
-   flat dropdown-chevron pill (Figma "Sunset Hero" hi-fi match), not the
-   old stepper +/- buttons. Same #resSelect/#numSelect/#ratioSelect
-   elements and onchange handlers throughout — just the visible control. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #resGroup .sel-wrap,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #numImagesGroup .sel-wrap,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #ratioGroup .sel-wrap {
-  height: 34px; width: auto; border-radius: 999px; padding: 0 12px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #resGroup select,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #numImagesGroup select,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #ratioGroup select {
-  width: auto; font: 600 12.5px/1 var(--font-family); color: #0f0f10; padding-right: 20px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #resGroup .sel-caret svg,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #numImagesGroup .sel-caret svg,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #ratioGroup .sel-caret svg {
-  width: 13px; height: 13px; color: rgba(15, 15, 16, .5);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenAdvBtn.btn-adv {
-  order: 1; margin: 0; width: 34px; height: 34px; padding: 0; justify-content: center;
-  border-radius: 999px; font-size: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-adv span,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-adv svg:last-child {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .btn-adv svg:first-child {
-  width: 16px; height: 16px; color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #imagenConfigPanel .action-row {
-  display: flex;
-  order: 2;
-  margin: 0 0 0 auto;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #genBtn {
-  width: 34px; height: 34px; padding: 0; justify-content: center;
-  border-radius: 999px; background: #6841e6;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #genBtn svg {
-  color: #ffffff;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #genBtnLabel {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .center-head {
-  justify-content: flex-end;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .center-head > div:first-child {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  text-align: center;
-  margin: 4px 0 28px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 500 13.5px/1 var(--font-family);
-  color: rgba(15, 15, 16, .85);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero-badge .pill {
-  display: inline-flex;
-  align-items: center;
-  background: #6841e6;
-  color: #fff;
-  font: 700 11.5px/1 var(--font-family);
-  padding: 4px 11px;
-  border-radius: 999px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero-badge svg {
-  width: 14px; height: 14px; flex-shrink: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero h1 {
-  font: 800 30px/1.2 var(--font-family);
-  color: #0f0f10;
-  letter-spacing: -.02em;
-  margin: 0;
-}
-@media (min-width: 900px) {
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-hero h1 {
-    font-size: 38px;
-  }
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #genBtn {
-  box-shadow: 0 8px 20px rgba(104, 65, 230, .3);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #genBtn:hover:not(:disabled) {
-  background: #7a57ea;
-  box-shadow: 0 10px 24px rgba(104, 65, 230, .4);
-}
-/* Stripped-down results strip — the full gallery chrome (title, Pipeline/
-   Collections toggle, search + filter row) was cluttered next to the
-   Figma-matched hero, so only the plain image grid stays, restyled flat and
-   minimal. Every existing render/filter/pending-placeholder/lightbox JS
-   still targets the same ids, untouched. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vg-gallery-head,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vg-breadcrumb,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vg-toolbar {
-  display: none !important;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .right {
-  background: none; border: none; box-shadow: none;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vehicle-gallery-section {
-  background: none; border: none; padding: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vehicle-gallery-grid {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .vg-empty {
-  color: rgba(15, 15, 16, .45);
-  font: 500 13px/1 var(--font-family);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-card {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, .08);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-batch-prompt {
-  color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-chip {
-  background: #efeff0;
-  border-color: rgba(0, 0, 0, .08);
-  color: #605f63;
-}
-/* "Generation results" page header — hidden until there's at least one
-   real result (see .imagen-has-results, toggled by syncImagenResultsState()
-   whenever the history list changes; base default above). Replaces the
-   centered hero with a page-header + results-grid-on-top /
-   prompt-card-pinned-bottom layout, matching the Figma push. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-has-results .imagen-hero {
-  display: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-has-results .imagen-results-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .irh-eyebrow {
-  font: 500 13px/1 var(--font-family);
-  color: #7a787d;
-  margin-bottom: 10px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .irh-heading {
-  font: 800 28px/1.2 var(--font-family);
-  color: #0f0f10;
-  letter-spacing: -.02em;
-  margin: 0 0 8px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .irh-sub {
-  font: 400 13px/1 var(--font-family);
-  color: #7a787d;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .irh-new-btn {
-  flex-shrink: 0;
-  background: #6841e6;
-  color: #fff;
-  font: 600 12.5px/1 var(--font-family);
-  padding: 11px 18px;
-  border-radius: 999px;
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .irh-new-btn:hover {
-  background: #7a57ea;
-}
-/* Pre-first-generation prompt card — Figma "Sunset Hero" hi-fi frame only
-   shows the prompt text + controls row, no tab toggle or char-counter
-   footer. Hide those two rows for this exact state (both still fully
-   present once imagen-has-results / in other modes, where they're useful
-   and not covered by this reference). */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) .prompt-tab-toggle,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) #promptTabPrompt .prompt-footer {
-  display: none;
-}
-/* With those two rows gone, stop stretching the textarea to fill the
-   column (the Figma card hugs its content: text + controls row, no
-   leftover empty space) — still tall enough for a multi-line prompt. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) .prompt-block {
-  flex: 0 0 auto;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) .prompt-wrap textarea {
-  min-height: 48px;
-  flex: 0 0 auto;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) .prompt-scroll-area {
-  min-height: 0;
-  flex: 0 0 auto;
-}
-/* Landing quick-nav (Sunset Hero wireframe bottom bar) — visible only
-   pre-first-generation; once .imagen-has-results flips on, the richer
-   results header + grid replace this whole area. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light):not(.imagen-has-results) .imagen-quicknav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 16px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-tab {
-  padding: 7px 16px;
-  border-radius: 999px;
-  font: 600 13px/1 var(--font-family);
-  color: rgba(15, 15, 16, .55);
-  cursor: pointer;
-  border: none;
-  background: none;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-tab:hover {
-  color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-tab.on {
-  background: #efeff0;
-  color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-viewall {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 600 13px/1 var(--font-family);
-  color: rgba(15, 15, 16, .8);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-viewall:hover {
-  color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .imagen-quicknav-viewall svg {
-  width: 13px; height: 13px;
-}
-/* Image details view (opened from a result card) — replaces the results
-   grid + prompt card (sidebar stays put), matching the Figma push. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail .imagen-results-header,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail .right-head,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail .center {
-  display: none !important;
-}
-/* #vehicleGallerySection specifically: an existing base rule
-   (`body.imagen-mode #vehicleGallerySection { display: block !important; }`)
-   uses an ID selector, which beats a plain-class rule regardless of
-   !important — match it with the ID here too so this one wins. */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail #vehicleGallerySection {
-  display: none !important;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail .imagen-detail-view {
-  display: block;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-header {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 16px; margin-bottom: 24px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-breadcrumb {
-  font: 500 13px/1 var(--font-family); color: #7a787d; margin-bottom: 10px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-heading {
-  font: 700 28px/1.25 var(--font-family); color: #0f0f10;
-  letter-spacing: -.02em; margin: 0 0 8px; max-width: 480px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-sub {
-  font: 400 13px/1 var(--font-family); color: #7a787d;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-back-btn {
-  flex-shrink: 0; background: #efeff0; color: #0f0f10;
-  font: 600 12.5px/1 var(--font-family); padding: 11px 18px;
-  border-radius: 999px; border: none; cursor: pointer; white-space: nowrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-back-btn:hover {
-  background: #e4e4e6;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-main {
-  display: flex; gap: 24px; align-items: flex-start; margin-bottom: 28px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-preview {
-  flex: 1 1 auto; min-width: 0;
-  background: #efeff0; border: 1px solid rgba(0, 0, 0, .08); border-radius: 16px; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 16/10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-preview img {
-  width: 100%; height: 100%; object-fit: contain;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-info {
-  flex: 0 0 320px; background: #ffffff; border: 1px solid rgba(0, 0, 0, .08);
-  border-radius: 16px; padding: 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-info-eyebrow {
-  font: 700 11px/1 var(--font-family); letter-spacing: .06em; text-transform: uppercase;
-  color: #7a787d; margin-bottom: 14px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-info-title {
-  font: 600 18px/1.35 var(--font-family); color: #0f0f10; margin-bottom: 20px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-info-label {
-  font: 700 10px/1 var(--font-family); letter-spacing: .06em; text-transform: uppercase;
-  color: #7a787d; margin-bottom: 8px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-info-prompt {
-  font: 400 13.5px/1.5 var(--font-family); color: #0f0f10; margin-bottom: 20px;
-  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-meta {
-  display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;
-  padding-bottom: 20px; border-bottom: 1px solid rgba(0,0,0,.08);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-meta-row {
-  display: flex; align-items: center; justify-content: space-between;
-  font: 400 12.5px/1 var(--font-family);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-meta-row span:first-child { color: #7a787d; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-meta-row span:last-child { color: #0f0f10; font-weight: 500; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-download-btn,
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-collection-btn {
-  display: block; width: 100%; text-align: center;
-  font: 600 12.5px/1 var(--font-family); padding: 11px 16px;
-  border-radius: 999px; border: none; cursor: pointer;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-download-btn {
-  background: #6841e6; color: #fff; margin-bottom: 10px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-download-btn:hover { background: #7a57ea; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-collection-btn {
-  background: #efeff0; color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-collection-btn:hover { background: #e4e4e6; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-collection-btn.on {
-  background: rgba(104,65,230,.14); color: #6841e6;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-coll-picker-wrap {
-  position: relative;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-menu {
-  position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 20;
-  background: #ffffff; border: 1px solid rgba(0,0,0,.08); border-radius: 12px;
-  padding: 6px; max-height: 220px; overflow-y: auto;
-  box-shadow: 0 12px 28px rgba(0,0,0,.1);
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-menu.hidden { display: none; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-row {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
-  font: 500 13px/1 var(--font-family); color: #0f0f10; cursor: pointer;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-row:hover { background: #efeff0; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-row input { accent-color: #6841e6; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-new {
-  display: flex; gap: 6px; padding: 8px 6px 2px; border-top: 1px solid rgba(0,0,0,.08); margin-top: 4px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-new input {
-  flex: 1; min-width: 0; background: #efeff0; border: 1px solid rgba(0,0,0,.08);
-  border-radius: 8px; padding: 7px 10px; font: 500 12.5px/1 var(--font-family); color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-new input::placeholder { color: #a0a0a3; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-new button {
-  flex-shrink: 0; background: #6841e6; color: #fff; border: none; border-radius: 8px;
-  padding: 0 14px; font: 600 12px/1 var(--font-family); cursor: pointer;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-picker-new button:hover { background: #7a57ea; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-more-label {
-  font: 600 13px/1 var(--font-family); color: #605f63; margin-bottom: 14px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-strip {
-  display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-thumb {
-  width: 128px; height: 86px; border-radius: 8px; overflow: hidden;
-  border: 2px solid transparent; padding: 0; cursor: pointer; background: #efeff0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-thumb img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-thumb.active {
-  border-color: #6841e6;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-footer-row {
-  display: flex; align-items: flex-start; gap: 24px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-footer-left {
-  flex: 1 1 auto; min-width: 0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-reuse-card {
-  flex: 0 0 320px;
-  background: rgba(104, 65, 230, .06); border: 1px solid rgba(104, 65, 230, .14);
-  border-radius: 12px; padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 14px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-reuse-title {
-  font: 600 13px/1 var(--font-family); color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-reuse-btn {
-  width: 100%; background: #ffffff; color: #0f0f10; border: 1px solid rgba(0,0,0,.08);
-  font: 600 12px/1 var(--font-family); padding: 11px 18px;
-  border-radius: 999px; cursor: pointer; white-space: nowrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-reuse-btn:hover { background: #efeff0; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .idv-disclaimer {
-  font: 400 11px/1 var(--font-family); color: #7a787d;
-}
-/* Collections list page — "Your collections" section label + count,
-   "Recently added" row, bottom tip card, footer stats (Figma match).
-   #view-collections is a top-level view, not nested in #view-generate, so
-   it never carries body.imagen-mode by itself — but it IS shared with
-   Vehiclegen (same view, same [data-theme="dark"] ambient styling), and
-   Vehiclegen's Collections page must stay exactly as it was. Scope these
-   to body.imagen-mode:not(.vehicle-mode):not(.theme-light) instead of the
-   shared [data-theme="dark"] base so only Imagen's Collections page picks
-   up the light ACKO-DS treatment; Vehiclegen keeps the original dark rule
-   wherever one still exists elsewhere (none currently defines colors here,
-   so Vehiclegen simply falls back to each class's plain unscoped default). */
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-section-head {
-  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; margin-bottom: 4px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-section-label {
-  font: 600 13px/1 var(--font-family); color: #605f63;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-section-count {
-  font: 400 12px/1 var(--font-family); color: #7a787d;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-label {
-  font: 600 13px/1 var(--font-family); color: #605f63; margin: 28px 0 14px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-row {
-  display: flex; align-items: center; gap: 16px;
-  background: #ffffff; border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: 13px 16px; margin-bottom: 28px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-thumb {
-  width: 90px; height: 60px; border-radius: 6px; overflow: hidden; flex-shrink: 0; background: #efeff0;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-thumb img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-info { min-width: 0; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-title {
-  font: 500 14px/1.3 var(--font-family); color: #0f0f10;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-sub {
-  font: 400 12px/1.3 var(--font-family); color: #7a787d; margin-top: 4px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-recent-meta {
-  margin-left: auto; display: flex; align-items: center; gap: 40px; flex-shrink: 0;
-  font: 400 12px/1 var(--font-family); color: #7a787d;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-tip-card {
-  background: rgba(104, 65, 230, .06); border: 1px solid rgba(104, 65, 230, .14);
-  border-radius: 14px; padding: 20px 22px;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-tip-title {
-  font: 600 17px/1.3 var(--font-family); color: #0f0f10;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-tip-desc {
-  font: 400 13px/1.4 var(--font-family); color: #7a787d; margin-top: 8px;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-tip-btn {
-  flex-shrink: 0; background: #ffffff; color: #0f0f10; border: 1px solid rgba(0,0,0,.08);
-  font: 600 12px/1 var(--font-family); padding: 11px 18px;
-  border-radius: 999px; cursor: pointer; white-space: nowrap;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-tip-btn:hover { background: #efeff0; }
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) .coll-footer-stats {
-  font: 400 11px/1 var(--font-family); color: #7a787d;
-}
-body.imagen-mode:not(.vehicle-mode):not(.theme-light) #collectionsEyebrow {
-  display: block; font: 500 13px/1 var(--font-family); color: #7a787d; margin-bottom: 10px;
-}
-/* Centered single-column "hero" layout for Imagen, overriding the
-   side-by-side 3-column grid (card | gallery) that kicks in >=1200px --
-   matches the centered-hero design concept instead of a split dashboard. */
-@media (min-width: 1200px) {
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .app {
-    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    overflow-y: auto;
-    column-gap: 0;
-  }
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .center {
-    grid-column: 2; grid-row: 1;
-    border: none; background: none; padding: 40px 48px 24px; margin: 0;
-    height: auto; min-height: calc(100vh - 44px); overflow: visible;
-  }
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .center-head,
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-panels,
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-dock {
-    width: 100%; max-width: 760px; margin-left: auto; margin-right: auto;
-  }
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .gen-panels {
-    flex: 0 1 auto;
-  }
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light) .right {
-    grid-column: 2; grid-row: 2;
-    height: auto; overflow: visible;
-    padding: 0 48px 40px; margin: 0;
-    max-width: 760px; margin-left: auto; margin-right: auto; width: 100%;
-  }
-  /* Image details state: .center is hidden entirely, so let .right (now
-     just the detail view) take the full column height and a wider column
-     — this page is built to show the image prominently, not around the
-     760px-wide composer card the other states are centered on. */
-  body.imagen-mode:not(.vehicle-mode):not(.theme-light).imagen-viewing-detail .right {
-    grid-row: 1 / -1;
-    max-width: 1120px;
-    padding: 40px 48px;
-  }
-}
-
 </style>
 </head>
 <body class="studio-ui imagen-mode">
-<script>
-// Imagen is dark-only now — the light theme/toggle has been removed, so
-// 'theme-light' is never added regardless of any old stored preference.
-try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
-</script>
 
 <!-- LOGIN GATE -->
 <div class="login-overlay" id="loginOverlay">
@@ -3433,27 +2479,15 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
       </svg>
     </div>
 
-    <div class="nav-workspace" title="Workspace switching is not available yet">
-      <span class="nav-workspace-icon">I</span>
-      <span class="nav-workspace-label">Imagen Studio</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-    </div>
-
     <nav>
       <a class="nav-item active" href="#" data-view="generate" onclick="navigateTo('generate');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         Imagen
       </a>
-      <div class="nav-sec-label">Tools</div>
       <a class="nav-item" href="#" data-view="vehicle" onclick="navigateTo('vehicle');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H4a1 1 0 0 1-1-1v-2.5a2 2 0 0 1 .4-1.2l1.7-2.3A3 3 0 0 1 7.5 9h9a3 3 0 0 1 2.4 1.2l1.7 2.3a2 2 0 0 1 .4 1.2V16a1 1 0 0 1-1 1h-1"/><path d="M9 17h6M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
         Vehiclegen
       </a>
-      <a class="nav-item" href="#" data-view="icongen" onclick="navigateTo('icongen');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        Icon Gen
-      </a>
-      <div class="nav-sec-label">Library</div>
       <a class="nav-item" href="#" data-view="history" onclick="navigateTo('history');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
         History
@@ -3466,7 +2500,6 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         Favourites
       </a>
-      <div class="nav-sec-label">Account</div>
       <a class="nav-item" href="#" onclick="openFeedbackModal();return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
         Feedback
@@ -3509,16 +2542,6 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
       </div>
     </div>
 
-    <!-- Dark-theme Imagen hero — hidden in light theme / Vehiclegen (see .imagen-hero) -->
-    <div class="imagen-hero" id="imagenHero">
-      <div class="imagen-hero-badge">
-        <span class="pill">New</span>
-        <span>Faster image generation</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </div>
-      <h1>What should we create, <span id="imagenHeroName">there</span>?</h1>
-    </div>
-
     <!-- Legacy external config stack — studio UI uses in-prompt dropdowns instead -->
 
     <div class="gen-panels">
@@ -3540,7 +2563,7 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
             <div class="vehicle-car-panel-meta" id="imagenConfigMeta">Model · resolution · count · aspect</div>
           </div>
           <div class="vehicle-select-row imagen-select-row" id="resRatioRow">
-            <div class="form-group" id="aiModelGroup" style="display:none">
+            <div class="form-group" id="aiModelGroup">
               <label class="form-label">Model</label>
               <div class="sel-wrap has-icon">
                 <svg class="sel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
@@ -3595,30 +2618,23 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
               <span>References</span>
               <span class="ref-count">(<span id="refCount">0/16</span>)</span>
             </div>
-            <div class="ref-pills" id="refMenuWrap">
-              <button type="button" class="ref-menu-trigger" id="refMenuTrigger" onclick="toggleRefMenu(event)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Add reference</span>
-                <svg class="ref-menu-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="ref-pills">
+              <button type="button" class="ref-pill" id="refCharacterBtn" onclick="openCharacterLibrary()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                <span>Character</span>
               </button>
-              <div class="ref-menu hidden" id="refMenu">
-                <button type="button" class="ref-pill" id="refCharacterBtn" onclick="openCharacterLibrary(); closeRefMenu()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-                  <span>Character</span>
-                </button>
-                <button type="button" class="ref-pill" id="refAddBtn" onclick="openReferencePicker('custom'); closeRefMenu()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-                  <span>Upload image</span>
-                </button>
-                <button type="button" class="ref-pill" id="refGeneratedBtn" onclick="openGeneratedReferencePicker(); closeRefMenu()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
-                  <span>From history</span>
-                </button>
-                <button type="button" class="ref-pill" id="refPromptFromImageBtn" onclick="openPromptFromImagePicker(); closeRefMenu()">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg>
-                  <span>Prompt from image</span>
-                </button>
-              </div>
+              <button type="button" class="ref-pill" id="refAddBtn" onclick="openReferencePicker('custom')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Reference</span>
+              </button>
+              <button type="button" class="ref-pill" id="refGeneratedBtn" onclick="openGeneratedReferencePicker()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                <span>From History</span>
+              </button>
+              <button type="button" class="ref-pill" id="refPromptFromImageBtn" onclick="openPromptFromImagePicker()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Prompt from Image</span>
+              </button>
               <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" hidden onchange="onRefFileSelected(event)">
               <input type="file" id="promptImageFileInput" accept="image/png,image/jpeg,image/webp" hidden onchange="onPromptImageFileSelected(event)">
             </div>
@@ -3792,12 +2808,9 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
     </div>
     </div>
 
-    <!-- Action buttons — dark Imagen moves the actual .action-row/#genBtn
-         markup inline into #imagenConfigPanel's compact control row (see
-         CSS) to sit beside the settings pills, matching the Figma push;
-         this wrapper stays in the DOM for every other mode/theme. -->
-    <div class="gen-dock" id="genDockDefault">
-      <div class="action-row" id="actionRowDefault">
+    <!-- Action buttons -->
+    <div class="gen-dock">
+      <div class="action-row">
         <button class="btn-gen" id="genBtn" onclick="handleGenBtnClick()" title="Generate Image" aria-label="Generate Image">
           <span class="btn-gen-icon" id="genBtnIcon"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg></span>
           <span id="genBtnLabel">Generate Image</span>
@@ -3809,65 +2822,6 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
 
   <!-- RIGHT PANEL -->
   <aside class="right">
-    <!-- Dark Imagen "results" state header — hidden until there's at least
-         one real Imagen (non-vehicle) history item, see .imagen-has-results. -->
-    <div class="imagen-results-header" id="imagenResultsHeader">
-      <div>
-        <div class="irh-eyebrow">Imagen</div>
-        <h2 class="irh-heading">Your ideas, brought to life.</h2>
-        <div class="irh-sub" id="imagenResultsSub"></div>
-      </div>
-      <button type="button" class="irh-new-btn" onclick="startNewImagenGeneration()">New generation</button>
-    </div>
-
-    <!-- Dark Imagen "image details" full view — opened from a result card,
-         replaces the results grid + prompt card (not the sidebar), matching
-         the Figma push. Real data throughout: same history item the result
-         grid card represents, same download/collection actions. -->
-    <div class="imagen-detail-view" id="imagenDetailView">
-      <div class="idv-header">
-        <div>
-          <div class="idv-breadcrumb">Imagen / Generation results</div>
-          <h2 class="idv-heading" id="idvHeading"></h2>
-          <div class="idv-sub" id="idvSub"></div>
-        </div>
-        <button type="button" class="idv-back-btn" onclick="closeImagenImageDetail()">Back to results</button>
-      </div>
-      <div class="idv-main">
-        <div class="idv-preview">
-          <img id="idvImage" alt="">
-        </div>
-        <div class="idv-info">
-          <div class="idv-info-eyebrow">Image details</div>
-          <div class="idv-info-title" id="idvInfoTitle"></div>
-          <div class="idv-info-label">Prompt</div>
-          <div class="idv-info-prompt" id="idvPrompt"></div>
-          <div class="idv-meta">
-            <div class="idv-meta-row"><span>Model</span><span id="idvModel"></span></div>
-            <div class="idv-meta-row"><span>Resolution</span><span id="idvRes"></span></div>
-            <div class="idv-meta-row"><span>Aspect ratio</span><span id="idvRatio"></span></div>
-            <div class="idv-meta-row"><span>Format</span><span>PNG</span></div>
-          </div>
-          <button type="button" class="idv-download-btn" id="idvDownloadBtn">Download image</button>
-          <div class="idv-coll-picker-wrap" id="idvCollPickerWrap">
-            <button type="button" class="idv-collection-btn" id="idvCollectionBtn" onclick="toggleCollectionPicker(event)">Add to collection</button>
-            <div class="coll-picker-menu hidden" id="idvCollPickerMenu" onclick="event.stopPropagation()"></div>
-          </div>
-        </div>
-      </div>
-      <div class="idv-footer-row">
-        <div class="idv-footer-left">
-          <div class="idv-more-label" id="idvMoreLabel">More from this generation</div>
-          <div class="idv-strip" id="idvStrip"></div>
-          <div class="idv-disclaimer">AI-generated content · Review before publishing</div>
-        </div>
-        <div class="idv-reuse-card">
-          <div class="idv-reuse-title">Keep exploring this idea</div>
-          <button type="button" class="idv-reuse-btn" id="idvReuseBtn">Reuse prompt</button>
-        </div>
-      </div>
-    </div>
-
     <div class="right-head">
       <div class="right-title">
         Generation
@@ -3910,19 +2864,6 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
         <div class="empty-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
         <div class="empty-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
       </div>
-    </div>
-
-    <!-- Imagen landing quick-nav — only shown pre-first-generation (dark
-         Imagen, no results yet), matching the Sunset Hero wireframe's bottom
-         tab bar. Once there's at least one real result, the richer
-         imagen-results-header + full grid take over and this hides. -->
-    <div class="imagen-quicknav" id="imagenQuickNav">
-      <button type="button" class="imagen-quicknav-tab on" onclick="navigateTo('history')">Recent generations</button>
-      <button type="button" class="imagen-quicknav-tab" onclick="navigateTo('collections')">Collections</button>
-      <a href="#" class="imagen-quicknav-viewall" onclick="navigateTo('history');return false">
-        View all
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
     </div>
 
     <!-- Vehicle gallery (Vehicle Image Gen) -->
@@ -4038,42 +2979,15 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
   <div id="view-collections" class="gallery-view" style="display:none">
     <div class="gallery-head">
       <div>
-        <div class="irh-eyebrow" id="collectionsEyebrow">Library</div>
-        <div class="gallery-title" id="collectionsPageTitle">Collections</div>
+        <div class="gallery-title">Collections</div>
         <div class="gallery-sub" id="collectionsCount"></div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button class="btn-clear" id="collectionsBackBtn" onclick="closeCollectionDetail()" style="display:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          All collections
-        </button>
-        <button class="btn-clear" id="newCollectionBtn" onclick="promptNewCollection()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New collection
-        </button>
-        <button class="btn-clear" id="collectionsClearBtn" onclick="clearGallery('collections')" style="display:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-          Clear all
-        </button>
-      </div>
+      <button class="btn-clear" id="collectionsClearBtn" onclick="clearGallery('collections')" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        Clear all
+      </button>
     </div>
-    <div class="vg-toolbar" id="collToolbar">
-      <div class="vg-search-wrap" style="flex:1 1 260px;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="collSearchInput" type="search" placeholder="Search collections" oninput="renderCollectionsListGrid()">
-      </div>
-      <div class="sel-wrap vg-filter" style="min-width:170px; max-width:200px;">
-        <select id="collSortSelect" onchange="renderCollectionsListGrid()">
-          <option value="updated">Recently updated</option>
-          <option value="created">Recently created</option>
-          <option value="name">Name (A–Z)</option>
-        </select>
-        <div class="sel-caret"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></div>
-      </div>
-    </div>
-    <div class="coll-cards-grid" id="collCardsGrid"></div>
-    <div id="collExtras"></div>
-    <div class="gallery-grid" id="collectionsGrid" style="display:none"></div>
+    <div class="gallery-grid" id="collectionsGrid"></div>
   </div>
 
   <!-- FAVOURITES VIEW -->
@@ -4585,23 +3499,6 @@ try { localStorage.removeItem('ackoGenImagenTheme'); } catch (e) {}
   </div>
 </div>
 
-<div class="adv-overlay" id="newCollectionOverlay" onclick="if(event.target===this)closeNewCollectionModal()">
-  <div class="adv-modal">
-    <div class="adv-modal-head">
-      <div class="adv-modal-title">New collection</div>
-      <button class="btn-close" onclick="closeNewCollectionModal()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="adv-section">
-      <label class="adv-label">Name</label>
-      <input type="text" id="newCollectionName" class="admin-text-input" placeholder="e.g. Pinterest campaign" maxlength="60"
-        onkeydown="if(event.key==='Enter')submitNewCollection()">
-      <button class="adv-save" onclick="submitNewCollection()">Create collection</button>
-    </div>
-  </div>
-</div>
-
 
 <script>
 // ─── NAVIGATION ───────────────────────────────────────────────────────────────
@@ -4616,11 +3513,6 @@ const GEN_MODES = {
     title: 'Vehiclegen',
     sub: 'Pick a car, tune the frame, generate a studio cutout',
     placeholder: 'Select make, model, color, and year to build the prompt…',
-  },
-  icongen: {
-    title: 'Icon Gen',
-    sub: 'Create clean, on-brand icons with AI',
-    placeholder: 'Describe the icon you want to generate…',
   },
 };
 
@@ -4890,16 +3782,12 @@ function getVehicleGallerySourceItems() {
 }
 
 function isImagenGalleryMode() {
-  return genMode !== 'vehicle';
+  return genMode === 'generate';
 }
 
 function getImagenGallerySourceItems() {
-  // Imagen and Icon Gen share this shell but keep separate result sets —
-  // match the current mode's own kind, while still accepting legacy items
-  // saved before kind-tagging existed (no kind at all → treated as Imagen's).
   return storeGet('history').filter(item =>
     !isVehicleHistoryItem(item)
-    && (genMode === 'icongen' ? item.kind === 'icongen' : item.kind !== 'icongen')
     && hasLoadableVehicleImage(item)
     && !isGalleryVariantItem(item)
   );
@@ -5359,14 +4247,7 @@ function buildImagenGridCard(item) {
   const card = document.createElement('div');
   card.className = `gen-card${galleryThumbRatioClass(item.ratio)}${isCutout ? ' has-alpha' : ''}`;
   card.dataset.itemId = item.id;
-  // Dark Imagen results grid opens the Figma-matched Image details page
-  // (openImagenImageDetail) rather than the generic cross-tab lightbox —
-  // the lightbox's full Edit/Mirror/Regen/Upscale toolset is still one
-  // click away via the overlay's "Open editor" button below.
-  card.onclick = () => openImagenImageDetail(item.id);
-
-  const mediaWrap = document.createElement('div');
-  mediaWrap.className = 'gen-card-media';
+  card.onclick = () => openLightbox(item.id, 'history');
 
   const isVideo = isVideoItem(item);
   const media = document.createElement(isVideo ? 'video' : 'img');
@@ -5386,18 +4267,11 @@ function buildImagenGridCard(item) {
   // that hadn't errored yet, which could re-trigger more rebuilds — enough of
   // that can peg the tab's JS thread and make the whole page look frozen.
   media.onerror = () => { removeHistoryItemById(item.id); if (card.parentNode) card.remove(); };
-  mediaWrap.appendChild(media);
+  card.appendChild(media);
 
   const overlay = document.createElement('div');
   overlay.className = 'gen-card-overlay';
   overlay.onclick = (e) => e.stopPropagation();
-
-  const edit = document.createElement('button');
-  edit.className = 'gen-icon-btn';
-  edit.title = 'Open editor (Edit, Mirror, Regenerate, Upscale…)';
-  edit.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  edit.onclick = () => openLightbox(item.id, 'history');
-  overlay.appendChild(edit);
 
   const dl = document.createElement('button');
   dl.className = 'gen-icon-btn';
@@ -5412,7 +4286,7 @@ function buildImagenGridCard(item) {
   coll.title = isInCollection ? 'Remove from Collection' : 'Add to Collection';
   coll.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16Z"/></svg>';
   coll.onclick = () => {
-    const on = quickToggleCollection(item);
+    const on = toggleStore('collections', item);
     coll.classList.toggle('on', on);
     coll.title = on ? 'Remove from Collection' : 'Add to Collection';
   };
@@ -5435,22 +4309,7 @@ function buildImagenGridCard(item) {
     overlay.appendChild(del);
   }
 
-  mediaWrap.appendChild(overlay);
-  card.appendChild(mediaWrap);
-
-  const footer = document.createElement('div');
-  footer.className = 'gen-card-footer';
-  const label = document.createElement('span');
-  label.className = 'gen-card-label';
-  label.textContent = item.prompt || 'Untitled';
-  label.title = item.fullPrompt || item.prompt || '';
-  const dims = document.createElement('span');
-  dims.className = 'gen-card-dims';
-  dims.textContent = [item.res, item.ratio].filter(Boolean).join(' · ');
-  footer.appendChild(label);
-  footer.appendChild(dims);
-  card.appendChild(footer);
-
+  card.appendChild(overlay);
   return card;
 }
 
@@ -5460,34 +4319,17 @@ function buildImagenPendingCard(pending) {
   card.className = `gen-card is-pending${galleryThumbRatioClass(v.aspect)}`;
   card.dataset.pendingId = pending.id;
   card.innerHTML = `
-    <div class="gen-card-media">
-      <div class="gen-pending-inner">
-        <div class="ph-spinner"></div>
-        <div class="gen-pending-label">Generating…</div>
-        <div class="gen-pending-time" data-pending-timer="${pending.id}">0s</div>
-      </div>
+    <div class="gen-pending-inner">
+      <div class="ph-spinner"></div>
+      <div class="gen-pending-label">Generating…</div>
+      <div class="gen-pending-time" data-pending-timer="${pending.id}">0s</div>
     </div>`;
   return card;
-}
-
-// "Today" / "Yesterday" / short date — groups batches by calendar day,
-// matching the Figma "Generation results" day-section + trust caption.
-function dayGroupLabel(ts) {
-  if (!ts) return '';
-  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diffDays = Math.round((startOfDay(new Date()) - startOfDay(new Date(ts))) / 86400000);
-  if (diffDays === 0) return 'Today';
-  if (diffDays === 1) return 'Yesterday';
-  const d = new Date(ts);
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' });
 }
 
 function buildImagenBatchGroups(items) {
   const frag = document.createDocumentFragment();
   let i = 0;
-  let lastDay = null;
-  let isFirstDayHead = true;
   while (i < items.length) {
     const head = items[i];
     const key = head.batchId || head.id;
@@ -5495,25 +4337,6 @@ function buildImagenBatchGroups(items) {
     let j = i + 1;
     while (j < items.length && (items[j].batchId || items[j].id) === key) { group.push(items[j]); j++; }
     i = j;
-
-    const day = dayGroupLabel(head.ts);
-    if (day !== lastDay) {
-      lastDay = day;
-      const dayHead = document.createElement('div');
-      dayHead.className = 'gen-day-head';
-      const dayLabelEl = document.createElement('span');
-      dayLabelEl.className = 'gen-day-label';
-      dayLabelEl.textContent = day;
-      dayHead.appendChild(dayLabelEl);
-      if (isFirstDayHead) {
-        const trust = document.createElement('span');
-        trust.className = 'gen-day-trust';
-        trust.textContent = 'All images saved to your history';
-        dayHead.appendChild(trust);
-      }
-      isFirstDayHead = false;
-      frag.appendChild(dayHead);
-    }
 
     const batch = document.createElement('div');
     batch.className = 'gen-batch';
@@ -5569,12 +4392,9 @@ function renderVehicleGallery() {
   if (!imagen) syncVehicleGalleryFilterOptions();
   else syncImagenGalleryFilterOptions();
   // Only show pending placeholders started in the mode currently being viewed —
-  // an in-flight generation should never surface in a different mode's gallery
-  // (Imagen/Vehiclegen/Icon Gen are all mutually exclusive here) if the user
-  // switches tabs while it's still running.
-  const modePendingGens = vehiclePendingGens.filter(p =>
-    genMode === 'icongen' ? p.kind === 'icongen' : (p.kind === 'vehicle') === !imagen && p.kind !== 'icongen'
-  );
+  // an in-flight Imagen generation should never surface in the Vehiclegen gallery
+  // (or vice versa) if the user switches tabs while it's still running.
+  const modePendingGens = vehiclePendingGens.filter(p => (p.kind === 'vehicle') === !imagen);
   const items = filteredVehicleGalleryItems();
   grid.innerHTML = '';
   grid.classList.toggle('is-folders', !imagen && vehicleGalleryMode === 'collections' && !vehicleCollectionOpenMake);
@@ -5695,7 +4515,6 @@ function renderVehicleGallery() {
     }
     meta.textContent = bits.join(' · ');
   }
-  syncImagenResultsState();
 }
 
 function startVehicleGalleryPending(meta) {
@@ -5703,7 +4522,7 @@ function startVehicleGalleryPending(meta) {
   // Tag with the mode it was started in so Imagen's in-flight placeholders never
   // leak into the Vehiclegen gallery (and vice versa) if the user switches tabs
   // mid-generation.
-  vehiclePendingGens.unshift({ id, meta: { ...meta }, startedAt: Date.now(), kind: genMode });
+  vehiclePendingGens.unshift({ id, meta: { ...meta }, startedAt: Date.now(), kind: genMode === 'vehicle' ? 'vehicle' : 'generate' });
   renderVehicleGallery();
   return id;
 }
@@ -7008,12 +5827,7 @@ function applyGenMode(mode) {
   // Imagen and Vehiclegen share the same prompt textarea/enhanced box — save
   // Imagen's own prompt before leaving it, so switching tabs doesn't leak one
   // mode's text into the other.
-  // Imagen and Icon Gen are both "non-vehicle" (imagen-like) modes and share
-  // the same prompt textarea/enhanced box/settings panel as each other too —
-  // save the outgoing imagen-like mode's own prompt before leaving it.
-  const wasImagenLike = prevMode !== 'vehicle';
-  const isImagenLike = mode !== 'vehicle';
-  if (wasImagenLike && prevMode !== mode && sceneElPrev) {
+  if (prevMode === 'generate' && mode !== 'generate' && sceneElPrev) {
     imagenPromptBackup = {
       scene: sceneElPrev.value,
       enhanced: enhancedElPrev ? enhancedElPrev.textContent : '',
@@ -7027,11 +5841,10 @@ function applyGenMode(mode) {
   const sceneEl = document.getElementById('sceneInput');
   const panel = document.getElementById('vehicleCarPanel');
   const imagenPanel = document.getElementById('imagenConfigPanel');
-  // Shared Vehiclegen studio shell for Imagen + Vehiclegen + Icon Gen
+  // Shared Vehiclegen studio shell for Imagen + Vehiclegen
   document.body.classList.add('studio-ui');
-  document.body.classList.toggle('imagen-mode', isImagenLike);
+  document.body.classList.toggle('imagen-mode', mode === 'generate');
   document.body.classList.toggle('vehicle-mode', mode === 'vehicle');
-  document.body.classList.toggle('icongen-mode', mode === 'icongen');
   if (titleEl) titleEl.textContent = cfg.title;
   if (subEl) subEl.textContent = cfg.sub;
   if (sceneEl) {
@@ -7044,29 +5857,20 @@ function applyGenMode(mode) {
     sceneEl.classList.toggle('prompt-locked', mode === 'vehicle');
   }
   if (panel) panel.classList.toggle('visible', mode === 'vehicle');
-  if (imagenPanel) imagenPanel.classList.toggle('visible', isImagenLike);
+  if (imagenPanel) imagenPanel.classList.toggle('visible', mode === 'generate');
   renderVehicleModelRefUI();
   applyVehicleLocks(mode === 'vehicle');
-  if (isImagenLike) {
+  if (mode === 'generate') {
     syncImagenConfigMeta();
-    if (!wasImagenLike) {
-      // Restore this imagen-like mode's own prompt/enhanced text instead of
-      // leaving whatever Vehiclegen last wrote into the shared textarea.
+    if (prevMode !== 'generate') {
+      // Restore Imagen's own prompt/enhanced text instead of leaving whatever
+      // Vehiclegen last wrote into the shared textarea.
       const enhancedEl = document.getElementById('enhancedBody');
       if (sceneEl) sceneEl.value = imagenPromptBackup ? imagenPromptBackup.scene : '';
       if (enhancedEl) enhancedEl.textContent = imagenPromptBackup ? imagenPromptBackup.enhanced : '';
       enhancedUserEdited = imagenPromptBackup ? imagenPromptBackup.userEdited : false;
       setPromptTab('prompt');
       onSceneInput();
-    }
-    if (mode === 'icongen') {
-      // Icons default to a square canvas — nudge the ratio picker there each
-      // time Icon Gen is opened; still fully changeable from the dropdown.
-      const ratioSel = document.getElementById('ratioSelect');
-      if (ratioSel && ratioSel.value !== 'square_1_1') {
-        ratioSel.value = 'square_1_1';
-        ratioSel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
     }
   }
   const genLabel = document.getElementById('genBtnLabel');
@@ -7088,172 +5892,6 @@ function applyGenMode(mode) {
   } else {
     renderVehicleGallery();
   }
-  applyImagenDarkControlsLayout();
-}
-
-// Dark-theme Imagen only: moves the real #genBtn's wrapper (.action-row,
-// normally in the .gen-dock strip below the card) inline into
-// #imagenConfigPanel so it sits in the same compact pill row as the
-// settings/reference controls, matching the Figma push exactly. Every
-// other mode/theme keeps it in its original .gen-dock parent — this just
-// reparents the same nodes (same ids, same onclick handlers), nothing is
-// cloned or recreated.
-function applyImagenDarkControlsLayout() {
-  const actionRow = document.getElementById('actionRowDefault');
-  const configPanel = document.getElementById('imagenConfigPanel');
-  const genDock = document.getElementById('genDockDefault');
-  if (!actionRow || !configPanel || !genDock) return;
-  const wantInline = document.body.classList.contains('imagen-mode')
-    && !document.body.classList.contains('vehicle-mode')
-    && !document.body.classList.contains('theme-light');
-  if (wantInline && actionRow.parentElement !== configPanel) {
-    configPanel.appendChild(actionRow);
-  } else if (!wantInline && actionRow.parentElement !== genDock) {
-    genDock.insertBefore(actionRow, genDock.firstChild);
-  }
-  syncGenBtnIcon();
-}
-
-// Dark Imagen's #genBtn uses an up-arrow (Figma "Sunset Hero" match) instead
-// of the play-triangle every other mode/theme uses — same button/id, just a
-// different idle icon. Only touches the idle state; generate()'s own
-// stop/cancel icon swap during an active run is untouched.
-const GEN_ICON_IMAGEN_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
-function syncGenBtnIcon() {
-  if (typeof isGenerating !== 'undefined' && isGenerating) return;
-  const icon = document.getElementById('genBtnIcon');
-  if (!icon) return;
-  const isDarkImagen = document.body.classList.contains('imagen-mode')
-    && !document.body.classList.contains('vehicle-mode')
-    && !document.body.classList.contains('theme-light');
-  icon.innerHTML = isDarkImagen ? GEN_ICON_IMAGEN_UP : GEN_ICON;
-}
-
-// Dark-theme Imagen only: once at least one real (non-vehicle) image exists,
-// the screen flips from the centered "What should we create" hero into a
-// results view — page header + batch grid up top, prompt card pinned at the
-// bottom — matching the Figma "Generation results" push. Toggled by a body
-// class so CSS alone handles the layout swap; no DOM is moved.
-function syncImagenResultsState() {
-  const isDarkImagen = document.body.classList.contains('imagen-mode')
-    && !document.body.classList.contains('vehicle-mode')
-    && !document.body.classList.contains('theme-light');
-  if (!isDarkImagen) { document.body.classList.remove('imagen-has-results'); return; }
-  const count = storeGet('history').filter(it =>
-    it.kind !== 'vehicle' && (genMode === 'icongen' ? it.kind === 'icongen' : it.kind !== 'icongen')
-  ).length;
-  document.body.classList.toggle('imagen-has-results', count > 0);
-  const sub = document.getElementById('imagenResultsSub');
-  if (sub) sub.textContent = count ? `${count} image${count === 1 ? '' : 's'} generated` : '';
-}
-
-function startNewImagenGeneration() {
-  const sceneEl = document.getElementById('sceneInput');
-  const enhancedEl = document.getElementById('enhancedBody');
-  if (enhancedEl) enhancedEl.textContent = '';
-  enhancedUserEdited = false;
-  if (typeof setPromptTab === 'function') setPromptTab('prompt');
-  if (sceneEl) {
-    sceneEl.value = '';
-    if (typeof onSceneInput === 'function') onSceneInput();
-    sceneEl.focus();
-  }
-}
-
-// ─── IMAGEN IMAGE DETAILS (dark results view only) ─────────────────────────
-// A simpler, Figma-matched full view opened from a result card — same real
-// history item data as the grid card, same download/collection actions.
-// The existing cross-tab lightbox (Edit/Mirror/Regen/Upscale) stays reachable
-// via the grid card's "Open editor" overlay button.
-let imagenDetailItemId = null;
-
-function openImagenImageDetail(id) {
-  imagenDetailItemId = id;
-  if (!renderImagenDetailView()) return;
-  document.body.classList.add('imagen-viewing-detail');
-}
-
-function closeImagenImageDetail() {
-  document.body.classList.remove('imagen-viewing-detail');
-  imagenDetailItemId = null;
-}
-
-function renderImagenDetailView() {
-  const item = storeGet('history').find(it => it.id === imagenDetailItemId);
-  if (!item) { closeImagenImageDetail(); return false; }
-
-  const src = resolveItemImageSrc(item);
-  const img = document.getElementById('idvImage');
-  if (img) img.src = src || '';
-
-  const shortLabel = (item.prompt || 'Untitled').slice(0, 60);
-  const heading = document.getElementById('idvHeading');
-  if (heading) heading.textContent = shortLabel;
-  const sub = document.getElementById('idvSub');
-  if (sub) sub.textContent = `Created ${relativeTimeLabel(item.ts)}`;
-
-  const infoTitle = document.getElementById('idvInfoTitle');
-  if (infoTitle) infoTitle.textContent = shortLabel;
-  const promptEl = document.getElementById('idvPrompt');
-  if (promptEl) {
-    // The short display prompt, not the full enhanced/master prompt — that
-    // one can run to hundreds of words and blows the info panel out to many
-    // times the image's height. Full text is still one hover away via title.
-    const short = item.prompt || '';
-    const full = item.fullPrompt || short;
-    promptEl.textContent = short;
-    promptEl.title = full;
-  }
-
-  const modelEl = document.getElementById('idvModel');
-  if (modelEl) modelEl.textContent = item.model || '—';
-  const resEl = document.getElementById('idvRes');
-  if (resEl) resEl.textContent = item.res || '—';
-  const ratioEl = document.getElementById('idvRatio');
-  if (ratioEl) ratioEl.textContent = item.ratio || '—';
-
-  const dlBtn = document.getElementById('idvDownloadBtn');
-  if (dlBtn) dlBtn.onclick = async () => {
-    try { await downloadHistoryItem(item); } catch (err) { alert('Download failed: ' + (err.message || err)); }
-  };
-
-  updateCollectionButtonLabel(item.id);
-
-  const reuseBtn = document.getElementById('idvReuseBtn');
-  if (reuseBtn) reuseBtn.onclick = () => {
-    closeImagenImageDetail();
-    const sceneEl = document.getElementById('sceneInput');
-    if (sceneEl) {
-      sceneEl.value = item.prompt || '';
-      if (typeof onSceneInput === 'function') onSceneInput();
-      sceneEl.focus();
-    }
-  };
-
-  // "More from this generation" — every history item sharing this one's
-  // batchId (a single-image generation just shows itself, strip hidden).
-  const siblings = storeGet('history').filter(it => (it.batchId || it.id) === (item.batchId || item.id));
-  const strip = document.getElementById('idvStrip');
-  const moreLabel = document.getElementById('idvMoreLabel');
-  if (strip) {
-    strip.innerHTML = '';
-    const showStrip = siblings.length > 1;
-    strip.style.display = showStrip ? '' : 'none';
-    if (moreLabel) moreLabel.style.display = showStrip ? '' : 'none';
-    if (showStrip) {
-      siblings.forEach(sib => {
-        const thumb = document.createElement('button');
-        thumb.type = 'button';
-        thumb.className = `idv-thumb${sib.id === item.id ? ' active' : ''}`;
-        const thumbSrc = resolveItemImageSrc(sib) || '';
-        thumb.innerHTML = `<img src="${esc(thumbSrc)}" alt="">`;
-        thumb.onclick = () => { imagenDetailItemId = sib.id; renderImagenDetailView(); };
-        strip.appendChild(thumb);
-      });
-    }
-  }
-
-  return true;
 }
 
 function clearVehicleGalleryFilters() {
@@ -7274,14 +5912,14 @@ function clearVehicleGalleryFilters() {
 
 function navigateTo(view) {
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
-  const showGenerate = view === 'generate' || view === 'vehicle' || view === 'icongen';
+  const showGenerate = view === 'generate' || view === 'vehicle';
   VIEWS.forEach(v => {
     const el = document.getElementById('view-' + v);
     if (!el) return;
     if (v === 'generate') {
       el.style.display = showGenerate ? 'contents' : 'none';
     } else if (v === 'vehicle') {
-      // Vehicle (and Icon Gen) reuse the generate view; no separate panel.
+      // Vehicle reuses the generate view; no separate panel.
       el.style.display = 'none';
     } else {
       el.style.display = v === view ? 'flex' : 'none';
@@ -7444,135 +6082,6 @@ function toggleStore(kind, item) {
   return arr.some(x => x.id === item.id);
 }
 
-// ─── NAMED COLLECTIONS ──────────────────────────────────────────────────────
-// Collections evolved from a single flat "saved" bucket (toggleStore above)
-// into real named collections: the 'collections' store's thin refs now carry
-// a collectionIds array instead of just existing/not-existing. A "Saved"
-// default collection is auto-created so the existing single-click
-// add/remove-from-collection buttons (grid card overlay, image details,
-// lightbox) keep working exactly as before with no picker UI — the
-// Collections page is where specific/multiple collections get assigned.
-const COLLECTION_DEFS_KEY = 'acko_collection_defs';
-function getCollectionDefs() {
-  try { return JSON.parse(localStorage.getItem(COLLECTION_DEFS_KEY)) || []; } catch (e) { return []; }
-}
-function setCollectionDefs(defs) {
-  try { localStorage.setItem(COLLECTION_DEFS_KEY, JSON.stringify(defs)); } catch (e) {}
-}
-function ensureDefaultCollection() {
-  const defs = getCollectionDefs();
-  let def = defs.find(d => d.id === 'saved');
-  if (!def) {
-    def = { id: 'saved', name: 'Saved', createdAt: Date.now(), updatedAt: Date.now() };
-    defs.push(def);
-    setCollectionDefs(defs);
-  }
-  return def;
-}
-function createCollection(name) {
-  const defs = getCollectionDefs();
-  const id = 'col_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const now = Date.now();
-  defs.unshift({ id, name: (name || 'Untitled collection').trim(), createdAt: now, updatedAt: now });
-  setCollectionDefs(defs);
-  return id;
-}
-function touchCollection(id) {
-  const defs = getCollectionDefs();
-  const d = defs.find(x => x.id === id);
-  if (d) { d.updatedAt = Date.now(); setCollectionDefs(defs); }
-}
-function deleteCollection(id) {
-  setCollectionDefs(getCollectionDefs().filter(d => d.id !== id));
-  const items = storeGet('collections')
-    .map(it => ({ ...it, collectionIds: (it.collectionIds || []).filter(cid => cid !== id) }))
-    .filter(it => (it.collectionIds || []).length > 0);
-  storeSet('collections', items);
-}
-function itemCollectionIds(itemId) {
-  const ref = storeGet('collections').find(x => x.id === itemId);
-  return ref ? (ref.collectionIds || []) : [];
-}
-function setItemCollections(item, collectionIds) {
-  const arr = storeGet('collections').filter(x => x.id !== item.id);
-  if (collectionIds.length) {
-    arr.unshift({ id: item.id, cachedTitle: galleryCardTitle(item), cachedTs: item.ts || null, collectionIds: [...collectionIds] });
-    collectionIds.forEach(touchCollection);
-  }
-  storeSet('collections', arr);
-}
-function quickToggleCollection(item) {
-  ensureDefaultCollection();
-  const current = itemCollectionIds(item.id);
-  const has = current.includes('saved');
-  setItemCollections(item, has ? current.filter(id => id !== 'saved') : [...current, 'saved']);
-  return !has;
-}
-
-// Full picker (Image details page's "Add to collection" button) — lets an
-// image be filed into any number of specific named collections, not just
-// the quick-save "Saved" default the icon buttons toggle.
-function updateCollectionButtonLabel(itemId) {
-  const btn = document.getElementById('idvCollectionBtn');
-  if (!btn) return;
-  const n = itemCollectionIds(itemId).length;
-  btn.textContent = n ? `In ${n} collection${n === 1 ? '' : 's'}` : 'Add to collection';
-  btn.classList.toggle('on', n > 0);
-}
-function toggleCollectionPicker(event) {
-  if (event) event.stopPropagation();
-  const menu = document.getElementById('idvCollPickerMenu');
-  if (!menu) return;
-  const opening = menu.classList.contains('hidden');
-  if (opening) renderCollectionPickerMenu();
-  menu.classList.toggle('hidden', !opening);
-}
-function closeCollectionPicker() {
-  const menu = document.getElementById('idvCollPickerMenu');
-  if (menu) menu.classList.add('hidden');
-}
-function renderCollectionPickerMenu() {
-  const itemId = imagenDetailItemId;
-  const item = storeGet('history').find(it => it.id === itemId);
-  const menu = document.getElementById('idvCollPickerMenu');
-  if (!item || !menu) return;
-  const defs = getCollectionDefs().slice().sort((a, b) => b.updatedAt - a.updatedAt);
-  const current = itemCollectionIds(itemId);
-  const rows = defs.map(def => `
-    <label class="coll-picker-row">
-      <input type="checkbox" ${current.includes(def.id) ? 'checked' : ''} onchange="toggleItemInCollection('${itemId}','${def.id}',this.checked)">
-      <span>${esc(def.name)}</span>
-    </label>`).join('');
-  menu.innerHTML = rows + `
-    <div class="coll-picker-new">
-      <input type="text" id="collPickerNewName" placeholder="New collection…" maxlength="60"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();createCollectionFromPicker('${itemId}');}">
-      <button type="button" onclick="createCollectionFromPicker('${itemId}')">Add</button>
-    </div>`;
-}
-function toggleItemInCollection(itemId, collectionId, checked) {
-  const item = storeGet('history').find(it => it.id === itemId);
-  if (!item) return;
-  const current = itemCollectionIds(itemId);
-  setItemCollections(item, checked ? [...current, collectionId] : current.filter(c => c !== collectionId));
-  updateCollectionButtonLabel(itemId);
-}
-function createCollectionFromPicker(itemId) {
-  const input = document.getElementById('collPickerNewName');
-  const name = (input && input.value || '').trim();
-  if (!name) return;
-  const item = storeGet('history').find(it => it.id === itemId);
-  if (!item) return;
-  const id = createCollection(name);
-  setItemCollections(item, [...itemCollectionIds(itemId), id]);
-  updateCollectionButtonLabel(itemId);
-  renderCollectionPickerMenu();
-}
-document.addEventListener('click', (e) => {
-  const wrap = document.getElementById('idvCollPickerWrap');
-  if (wrap && !wrap.contains(e.target)) closeCollectionPicker();
-});
-
 let itemSeq = 0;
 function newItemId() { return 'img_' + (Date.now().toString(36)) + '_' + (itemSeq++); }
 
@@ -7597,7 +6106,6 @@ function deriveTags(item) {
   if (item.model) tags.push(item.model);
   if (item.ratio) tags.push(item.ratio);
   if (item.kind === 'vehicle') tags.push('Vehicle');
-  if (item.kind === 'icongen') tags.push('Icon');
   if (item.vehicle && item.vehicle.make) tags.push(item.vehicle.make);
   if (item.vehicle && item.vehicle.model) tags.push(item.vehicle.model);
   const words = String(item.prompt || '').toLowerCase().match(/[a-z]{4,}/g) || [];
@@ -7625,167 +6133,7 @@ function setHistoryFilter(filter) {
   renderGallery('history');
 }
 
-let openCollectionId = null;
-
-function promptNewCollection() {
-  const overlay = document.getElementById('newCollectionOverlay');
-  const input = document.getElementById('newCollectionName');
-  if (input) input.value = '';
-  if (overlay) overlay.classList.add('open');
-  if (input) setTimeout(() => input.focus(), 30);
-}
-function closeNewCollectionModal() {
-  const overlay = document.getElementById('newCollectionOverlay');
-  if (overlay) overlay.classList.remove('open');
-}
-function submitNewCollection() {
-  const input = document.getElementById('newCollectionName');
-  const name = (input && input.value || '').trim();
-  if (!name) { if (input) input.focus(); return; }
-  closeNewCollectionModal();
-  const id = createCollection(name);
-  openCollectionDetail(id);
-}
-function openCollectionDetail(id) {
-  openCollectionId = id;
-  renderGallery('collections');
-}
-function closeCollectionDetail() {
-  openCollectionId = null;
-  renderGallery('collections');
-}
-function deleteCollectionWithConfirm(id, name) {
-  if (!confirm(`Delete "${name}"? Images stay in your library — this only removes the collection itself.`)) return;
-  deleteCollection(id);
-  if (openCollectionId === id) closeCollectionDetail();
-  else renderCollectionsListGrid();
-}
-function renderCollectionsListGrid() {
-  const grid = document.getElementById('collCardsGrid');
-  if (!grid) return;
-  const searchEl = document.getElementById('collSearchInput');
-  const sortEl = document.getElementById('collSortSelect');
-  const query = (searchEl && searchEl.value || '').trim().toLowerCase();
-  const sortMode = (sortEl && sortEl.value) || 'updated';
-
-  let defs = getCollectionDefs().slice();
-  if (query) defs = defs.filter(d => d.name.toLowerCase().includes(query));
-  if (sortMode === 'name') defs.sort((a, b) => a.name.localeCompare(b.name));
-  else if (sortMode === 'created') defs.sort((a, b) => b.createdAt - a.createdAt);
-  else defs.sort((a, b) => b.updatedAt - a.updatedAt);
-
-  const allRefs = storeGet('collections');
-  const extras = document.getElementById('collExtras');
-  if (!getCollectionDefs().length) {
-    grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
-      <div class="empty-icon">${EMPTY_STATES.collections.icon}</div>
-      <div class="empty-title">No collections yet</div>
-      <div class="empty-desc">Create a collection to organize your favourite generations.</div>
-      <button class="empty-cta" onclick="promptNewCollection()">Create a collection</button>
-    </div></div>`;
-    if (extras) extras.innerHTML = '';
-    return;
-  }
-  if (!defs.length) {
-    grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
-      <div class="empty-title">No matches</div>
-      <div class="empty-desc">No collections match "${esc(query)}".</div>
-    </div></div>`;
-    if (extras) extras.innerHTML = '';
-    return;
-  }
-  const sectionHead = `<div class="coll-section-head">
-    <span class="coll-section-label">Your collections</span>
-    <span class="coll-section-count">${defs.length} collection${defs.length === 1 ? '' : 's'}</span>
-  </div>`;
-  grid.innerHTML = sectionHead + defs.map(def => {
-    const memberRefs = allRefs.filter(r => (r.collectionIds || []).includes(def.id));
-    const thumbs = memberRefs.slice(0, 3)
-      .map(r => { const it = findItem(r.id); return it ? resolveItemImageSrc(it) : ''; })
-      .filter(Boolean);
-    const thumbsHtml = thumbs.length
-      ? thumbs.map(src => `<div class="coll-card-thumb"><img src="${esc(src)}" alt=""></div>`).join('')
-      : `<div class="coll-card-thumb coll-card-thumb-empty"></div>`;
-    return `<div class="coll-card">
-      <div class="coll-card-click" onclick="openCollectionDetail('${def.id}')">
-        <div class="coll-card-mosaic n${Math.min(thumbs.length, 3)}">${thumbsHtml}</div>
-        <div class="coll-card-body">
-          <div class="coll-card-name">${esc(def.name)}</div>
-          <div class="coll-card-meta">${memberRefs.length} image${memberRefs.length === 1 ? '' : 's'} · Updated ${relativeTimeLabel(def.updatedAt)}</div>
-        </div>
-      </div>
-      <button class="coll-card-delete" title="Delete collection" onclick="event.stopPropagation(); deleteCollectionWithConfirm('${def.id}', ${JSON.stringify(def.name).replace(/"/g, '&quot;')})">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      </button>
-    </div>`;
-  }).join('');
-
-  if (extras) {
-    const defsById = new Map(getCollectionDefs().map(d => [d.id, d]));
-    const mostRecentRef = allRefs.slice().sort((a, b) => (b.cachedTs || 0) - (a.cachedTs || 0))[0];
-    const recentItem = mostRecentRef ? findItem(mostRecentRef.id) : null;
-    const recentCollectionName = mostRecentRef && (mostRecentRef.collectionIds || [])
-      .map(id => defsById.get(id) && defsById.get(id).name).filter(Boolean)[0] || '';
-    const recentRow = recentItem ? `
-      <div class="coll-recent-label">Recently added</div>
-      <div class="coll-recent-row">
-        <div class="coll-recent-thumb"><img src="${esc(resolveItemImageSrc(recentItem))}" alt=""></div>
-        <div class="coll-recent-info">
-          <div class="coll-recent-title">${esc(galleryCardTitle ? galleryCardTitle(recentItem) : (recentItem.prompt || 'Untitled'))}</div>
-          <div class="coll-recent-sub">${esc(recentCollectionName)}</div>
-        </div>
-        <div class="coll-recent-meta">
-          <span>${esc([recentItem.res, recentItem.ratio].filter(Boolean).join(' · ') || 'PNG')}</span>
-          <span>${esc(relativeTimeLabel(mostRecentRef.cachedTs || recentItem.ts))}</span>
-        </div>
-      </div>` : '';
-    const totalImages = allRefs.length;
-    extras.innerHTML = `${recentRow}
-      <div class="coll-tip-card">
-        <div>
-          <div class="coll-tip-title">Make room for your next idea.</div>
-          <div class="coll-tip-desc">Organize campaign directions, save favourites, and pick up right where you left off.</div>
-        </div>
-        <button type="button" class="coll-tip-btn" onclick="promptNewCollection()">Create a collection</button>
-      </div>
-      <div class="coll-footer-stats">${defs.length} collection${defs.length === 1 ? '' : 's'} · ${totalImages} saved image${totalImages === 1 ? '' : 's'}</div>`;
-  }
-}
-
 function renderGallery(kind) {
-  if (kind === 'collections') {
-    const listEl = document.getElementById('collCardsGrid');
-    const gridWrapEl = document.getElementById('collectionsGrid');
-    const backBtn = document.getElementById('collectionsBackBtn');
-    const newBtn = document.getElementById('newCollectionBtn');
-    const titleEl = document.getElementById('collectionsPageTitle');
-    const subEl = document.getElementById('collectionsCount');
-    const toolbarEl = document.getElementById('collToolbar');
-    if (!openCollectionId) {
-      if (listEl) listEl.style.display = '';
-      if (gridWrapEl) gridWrapEl.style.display = 'none';
-      if (backBtn) backBtn.style.display = 'none';
-      if (newBtn) newBtn.style.display = '';
-      if (toolbarEl) toolbarEl.style.display = '';
-      if (titleEl) titleEl.textContent = 'Collections';
-      if (subEl) subEl.textContent = 'A home for your best ideas. Curate, revisit and create again.';
-      const clearBtnList = document.getElementById('collectionsClearBtn');
-      if (clearBtnList) clearBtnList.style.display = 'none';
-      renderCollectionsListGrid();
-      return;
-    }
-    if (listEl) listEl.style.display = 'none';
-    if (gridWrapEl) gridWrapEl.style.display = '';
-    if (backBtn) backBtn.style.display = '';
-    if (newBtn) newBtn.style.display = 'none';
-    if (toolbarEl) toolbarEl.style.display = 'none';
-    const extrasDetail = document.getElementById('collExtras');
-    if (extrasDetail) extrasDetail.innerHTML = '';
-    const def = getCollectionDefs().find(d => d.id === openCollectionId);
-    if (titleEl) titleEl.textContent = def ? def.name : 'Collection';
-    if (subEl) subEl.textContent = '';
-  }
-
   const grid = document.getElementById(kind + 'Grid');
   const countEl = document.getElementById(kind + 'Count');
   const clearBtn = document.getElementById(kind + 'ClearBtn');
@@ -7796,9 +6144,7 @@ function renderGallery(kind) {
   // "Image removed" placeholder instead of a broken/blank card.
   let allItems = kind === 'history'
     ? storeGet(kind)
-    : storeGet(kind)
-        .filter(ref => kind !== 'collections' || !openCollectionId || (ref.collectionIds || []).includes(openCollectionId))
-        .map(ref => findItem(ref.id) || { id: ref.id, removed: true, cachedTitle: ref.cachedTitle, ts: ref.cachedTs });
+    : storeGet(kind).map(ref => findItem(ref.id) || { id: ref.id, removed: true, cachedTitle: ref.cachedTitle, ts: ref.cachedTs });
 
   // Apply history filter (Imagen = all, Vechilegen = motor only)
   if (kind === 'history' && historyFilter === 'motor') {
@@ -7812,12 +6158,11 @@ function renderGallery(kind) {
 
   if (!allItems.length) {
     const e = EMPTY_STATES[kind];
-    const isOpenCollection = kind === 'collections' && openCollectionId;
     grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
       <div class="empty-icon">${e.icon}</div>
-      <div class="empty-title">${isOpenCollection ? 'No images in this collection yet' : e.title}</div>
-      <div class="empty-desc">${isOpenCollection ? 'Add images here from History, or from an image’s details page.' : e.desc}</div>
-      <button class="empty-cta" onclick="${isOpenCollection ? "navigateTo('history')" : "navigateTo('generate')"}">${isOpenCollection ? 'Browse History' : 'Open Imagen'}</button>
+      <div class="empty-title">${e.title}</div>
+      <div class="empty-desc">${e.desc}</div>
+      <button class="empty-cta" onclick="navigateTo('generate')">Open Imagen</button>
     </div></div>`;
     return;
   }
@@ -8250,23 +6595,13 @@ async function updateUserPermission(email, permission, selectEl) {
 function cardToggle(kind, id, currentView, btn) {
   const item = findItem(id);
   if (!item) return;
-  let on;
-  if (kind === 'collections' && currentView === 'collections' && openCollectionId) {
-    // Inside one opened named collection — toggle membership in THIS
-    // collection specifically, not the quick-save "Saved" default.
-    const current = itemCollectionIds(id);
-    on = !current.includes(openCollectionId);
-    setItemCollections(item, on ? [...current, openCollectionId] : current.filter(c => c !== openCollectionId));
-  } else if (kind === 'collections') {
-    on = quickToggleCollection(item);
-  } else {
-    on = toggleStore(kind, item);
-  }
+  const on = toggleStore(kind, item);
   btn.classList.toggle('on', on);
   const svg = btn.querySelector('svg');
   if (kind === 'favourites') svg.setAttribute('fill', on ? 'currentColor' : 'none');
   // If we removed an item from the very list we're viewing, re-render to drop it
   if (currentView === kind && !on) renderGallery(currentView);
+  else if (currentView !== kind) { /* just update counts if that view later opens */ }
 }
 
 function dismissRemovedRef(kind, id) {
@@ -8289,16 +6624,6 @@ function findItem(id) {
 }
 
 function clearGallery(kind) {
-  if (kind === 'collections' && openCollectionId) {
-    const def = getCollectionDefs().find(d => d.id === openCollectionId);
-    if (!confirm(`Remove all images from "${def ? def.name : 'this collection'}"? The collection itself stays, and images remain in your library.`)) return;
-    const items = storeGet('collections')
-      .map(it => ({ ...it, collectionIds: (it.collectionIds || []).filter(cid => cid !== openCollectionId) }))
-      .filter(it => (it.collectionIds || []).length > 0);
-    storeSet('collections', items);
-    renderGallery(kind);
-    return;
-  }
   if (!confirm(`Clear all ${kind}? This cannot be undone.`)) return;
   storeSet(kind, []);
   renderGallery(kind);
@@ -9076,7 +7401,7 @@ async function lbMirrorImage() {
   }
 }
 function lbToggleFav() { if (!lbItem) return; toggleStore('favourites', lbItem); syncLbButtons(); refreshOpenView(); }
-function lbToggleColl() { if (!lbItem) return; quickToggleCollection(lbItem); syncLbButtons(); refreshOpenView(); }
+function lbToggleColl() { if (!lbItem) return; toggleStore('collections', lbItem); syncLbButtons(); refreshOpenView(); }
 async function lbDownload() {
   if (!lbItem) return;
   const btn = document.getElementById('lbDownloadBtn');
@@ -9335,7 +7660,7 @@ async function doRegenerate(item) {
 function refreshOpenView() {
   const active = document.querySelector('.nav-item.active');
   const v = active ? active.dataset.view : 'generate';
-  if (v === 'generate' || v === 'vehicle' || v === 'icongen') renderVehicleGallery();
+  if (v === 'generate' || v === 'vehicle') renderVehicleGallery();
   else renderGallery(v);
 }
 
@@ -9959,8 +8284,6 @@ function hideLoginGate(email) {
   const btn = document.getElementById('sidebarUserBtn');
   const displayName = displayNameFromEmail(resolvedEmail);
   if (nameEl) nameEl.textContent = displayName;
-  const heroNameEl = document.getElementById('imagenHeroName');
-  if (heroNameEl) heroNameEl.textContent = displayName || 'there';
   if (emailEl) emailEl.textContent = resolvedEmail;
   if (avatarEl) avatarEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
   if (btn) btn.title = resolvedEmail;
@@ -9976,31 +8299,6 @@ document.addEventListener('click', (e) => {
   const wrap = document.getElementById('sidebarUserWrap');
   const menu = document.getElementById('sidebarUserMenu');
   if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (typeof applyImagenDarkControlsLayout === 'function') applyImagenDarkControlsLayout();
-  if (typeof syncImagenResultsState === 'function') syncImagenResultsState();
-});
-
-
-function toggleRefMenu(event) {
-  if (event) event.stopPropagation();
-  document.getElementById('refMenu').classList.toggle('hidden');
-  document.getElementById('refMenuTrigger').classList.toggle('open');
-}
-function closeRefMenu() {
-  document.getElementById('refMenu').classList.add('hidden');
-  document.getElementById('refMenuTrigger').classList.remove('open');
-}
-document.addEventListener('click', (e) => {
-  const wrap = document.getElementById('refMenuWrap');
-  const menu = document.getElementById('refMenu');
-  const trigger = document.getElementById('refMenuTrigger');
-  if (wrap && menu && !wrap.contains(e.target)) {
-    menu.classList.add('hidden');
-    if (trigger) trigger.classList.remove('open');
-  }
 });
 
 function applyPermission(permission) {
@@ -10171,44 +8469,105 @@ const MOODS = {
   'internal-brand': 'warm and professionally confident, at ease in their environment',
 };
 
-// Each product only carries a lighting signature and a product-typical-prop
-// hint now — the actual backdrop is no longer picked from a fixed per-product
-// list (that kept landing on the wrong one of ~5 canned options, or
-// overriding an explicit scene with a random pick). SETTING_INSTRUCTION below
-// instead has the image model infer the real location directly from the
-// scene text itself, so any situation gets a backdrop that actually matches
-// it instead of the closest keyword match.
+// Each product gets several distinct backdrops rather than one fixed scene —
+// picked at random per generation (see pickScene()) so repeated generations
+// in the same category don't all land on the same identical background.
+// Each scene entry carries `match` keywords — if the user's own scene text
+// names a specific location (e.g. "show room", "car wash"), that backdrop is
+// used instead of a random one. Random picking only kicks in when nothing in
+// the scene text points to a specific one of these, so an unspecified prompt
+// still gets variety, but an explicit one is never overridden/contradicted.
 const SETTINGS = {
   motor: {
+    scenes: [
+      { text: 'a clean, uncluttered modern Indian car service centre — one plain wall, a single tidy tool rack, minimal and calm',
+        match: ['service centre', 'service center', 'servicing', 'mechanic', 'workshop', 'repair shop'] },
+      { text: 'a quiet residential street beside a parked car — tidy pavement, a single gate or compound wall softly blurred behind',
+        match: ['residential street', 'parked outside', 'outside the house', 'on the street'] },
+      { text: 'an open-air car wash bay — wet pavement, a coiled hose to one side, minimal clutter',
+        match: ['car wash', 'wash bay', 'washing the car', 'washing his car', 'washing her car'] },
+      { text: 'a modern car dealership showroom floor — one clean glass wall, soft reflections, minimal signage',
+        match: ['showroom', 'show room', 'dealership', 'car delivery', 'new car delivery', 'delivery day', 'picking up the car', 'picking up his car', 'picking up her car', 'picking up their car'] },
+      { text: 'a home driveway or covered parking area — plain wall, a single visible pillar, uncluttered',
+        match: ['driveway', 'parking area', 'home garage', 'home parking'] },
+    ],
     propsHint: 'if the scene involves a vehicle or mechanic, a plain dark navy work uniform and a single compact Indian hatchback with a state number plate are appropriate',
     light: 'bright even daylight from a large open shutter — soft natural fill, clean neutral whites',
   },
   health: {
+    scenes: [
+      { text: 'a clean, modern Indian clinic — a plain beige wall and minimal furnishings, a single small green plant',
+        match: ['clinic', 'doctor visit', "doctor's office"] },
+      { text: 'a hospital corridor with soft daylight from a side window, plain walls, minimal signage',
+        match: ['hospital', 'hospital corridor', 'hospital ward', 'admitted'] },
+      { text: 'a pharmacy counter, clean shelving softly blurred behind, minimal clutter',
+        match: ['pharmacy', 'chemist', 'medicine store', 'medical store'] },
+      { text: 'a home bedroom during recovery — plain wall, a single bedside table, uncluttered',
+        match: ['recovering at home', 'bed rest', 'recovery at home', 'convalescing', 'resting at home'] },
+      { text: "a doctor's private consultation room — one bookshelf softly blurred, minimal and calm",
+        match: ['consultation', "doctor's room", 'checkup', 'check-up', 'appointment with'] },
+    ],
     propsHint: 'if the scene involves a doctor or consultation, a white coat and stethoscope are appropriate',
     light: 'soft diffused window light with gentle neutral overhead fill — bright and clean',
   },
   travel: {
+    scenes: [
+      { text: 'a calm, modern Indian airport interior — clean floor and large windows, minimal and uncrowded',
+        match: ['airport'] },
+      { text: 'a quiet hotel room balcony, soft cityscape blurred behind, minimal furniture',
+        match: ['hotel', 'hotel room', 'hotel balcony'] },
+      { text: 'a train platform with a single bench, clean and uncrowded, soft depth blur',
+        match: ['train', 'railway station', 'platform'] },
+      { text: 'the back seat of a car mid road-trip, a window view softly blurred outside, minimal interior',
+        match: ['road trip', 'road-trip', 'car ride', 'driving to'] },
+      { text: 'a boarding gate seating area — clean flooring, large windows, uncrowded',
+        match: ['boarding gate', 'boarding pass', 'departure gate', 'waiting for the flight'] },
+    ],
     propsHint: 'if the scene involves travel, a single cabin suitcase or boarding pass is appropriate',
     light: 'soft afternoon daylight through large windows — bright, airy, mostly neutral tone',
   },
   home: {
+    scenes: [
+      { text: 'a warm, tidy Indian family home — a wooden table and a single small potted plant, uncluttered',
+        match: ['dining table', 'family home', 'dinner table'] },
+      { text: 'a home kitchen counter, plain tiled backdrop, minimal utensils in soft focus',
+        match: ['kitchen', 'cooking'] },
+      { text: 'a balcony or terrace with a single chair, plants softly blurred, uncluttered',
+        match: ['balcony', 'terrace'] },
+      { text: 'a living room sofa corner, one lamp, plain wall, minimal decor',
+        match: ['living room', 'sofa', 'couch'] },
+      { text: 'a home study desk, one bookshelf softly blurred, minimal and tidy',
+        match: ['study desk', 'work from home', 'home office', 'at his desk', 'at her desk'] },
+    ],
     propsHint: 'if the scene calls for it, a cup of chai or a tablet is appropriate',
     light: 'soft diffused window light — bright, mostly neutral domestic fill',
   },
   general: {
+    scenes: [
+      { text: 'a real, contemporary Indian home interior — clean, uncluttered, plain wall',
+        match: ['at home', 'home interior'] },
+      { text: 'a quiet Indian office desk, minimal decor, soft window light blurred behind',
+        match: ['office', 'workplace', 'at work'] },
+      { text: 'a quiet street corner, clean pavement, a single building wall softly blurred',
+        match: ['street corner', 'sidewalk', 'pavement'] },
+      { text: 'a park bench under a tree, soft foliage blurred behind, minimal and calm',
+        match: ['park bench', 'in the park', 'garden'] },
+      { text: 'a café table by a window, minimal decor, a soft street view blurred outside',
+        match: ['café', 'cafe', 'coffee shop', 'restaurant'] },
+    ],
     propsHint: '',
     light: 'bright clean natural light — mostly neutral, not dramatic',
   },
 };
-
-// Replaces the old fixed scenes list + keyword match/random-fallback picker.
-// Tells the image model to work out the real location itself from the scene
-// text, so the backdrop always matches the actual situation described (a
-// dealership for a handover, a clinic for a check-up, a living room for a
-// family evening) instead of being forced into one of a handful of canned
-// options. BACKGROUND_RULE/PROPS_RULE below still apply on top of whatever
-// location it infers, so the clutter/prop discipline is unchanged.
-const SETTING_INSTRUCTION = 'Setting: work out the single real-world location where this exact scene would genuinely take place, directly from the scene description above, and render it specifically and believably — for example a dealership showroom dressed with a ribbon and confetti for a car handover, a clinic reception for a doctor’s visit, a home living room for a family evening, a park path for a jog, an office desk for a workday. Authentic to contemporary Indian life, grounded and specific to this exact situation — never generic, vague, or unrelated to what the scene actually describes.';
+function pickScene(s, sceneText) {
+  const list = s.scenes || [];
+  if (!list.length) return '';
+  const text = String(sceneText || '').toLowerCase();
+  const matched = list.find(entry => (entry.match || []).some(k => text.includes(k)));
+  if (matched) return matched.text;
+  const pick = list[Math.floor(Math.random() * list.length)] || list[0];
+  return pick.text;
+}
 
 // Strict background discipline — minimal, clean, only what the context needs
 const BACKGROUND_RULE = 'Keep the background minimal, clean and uncluttered — softly blurred, with only the few elements the context genuinely needs. No crowds, no rush, no busy scenery, no extra people, props or activity competing for attention.';
@@ -10273,6 +8632,7 @@ function buildPrompt(scene) {
   if (!state.momentManual) syncMomentPill(inferred.moment);
   const s    = SETTINGS[state.product] || SETTINGS.general;
   const cam  = CAMERA_ANGLES[state.cameraAngle] || CAMERA_ANGLES['eye-level'];
+  const scenePick = pickScene(s, scene);
 
   // Frame phrase follows the selected aspect ratio
   const ratioOpt   = document.getElementById('ratioSelect').selectedOptions[0];
@@ -10288,7 +8648,7 @@ function buildPrompt(scene) {
     return [
       `Cinematic photorealistic still-life photograph, ${FRAME}, ${cam}, shot on 50mm lens at f/2.8, shallow depth of field.`,
       scene ? `${scene}.` : `An object, product or environment relevant to the ACKO brand context.`,
-      SETTING_INSTRUCTION,
+      `Setting: ${scenePick}.`,
       BACKGROUND_RULE,
       PROPS_RULE + (s.propsHint ? ` (${s.propsHint}.)` : ''),
       `${s.light}. Clean neutral whites, natural honest tones — bright modern commercial photography, never dark, moody or oversaturated.`,
@@ -10315,7 +8675,7 @@ function buildPrompt(scene) {
   return [
     `Cinematic photorealistic lifestyle photograph, ${FRAME}, ${cam}, shot on 50mm lens at f/2.8, shallow depth of field.`,
     scene ? `A ${subject} — ${scene}.` : `A ${subject} in an authentic, contemporary Indian setting.`,
-    SETTING_INSTRUCTION,
+    `Setting: ${scenePick}.`,
     BACKGROUND_RULE,
     PROPS_RULE + (s.propsHint ? ` (${s.propsHint}.)` : ''),
     `${s.light}. Clean neutral whites, natural honest skin tones with a clear, healthy complexion — bright modern Indian commercial photography, never dark, moody or oversaturated.`,
@@ -10593,7 +8953,7 @@ async function generate() {
       provider: model.provider,
       ratio: ratioLabel,
       res: resLabel,
-      kind: genMode,
+      kind: genMode === 'vehicle' ? 'vehicle' : 'generate',
       vehicle: vehicleMeta,
       batchId: Date.now(),
     };
@@ -10650,7 +9010,8 @@ async function generate() {
     if (timerInterval) clearInterval(timerInterval);
     isGenerating = false;
     if (btn) { btn.classList.remove('stopping'); btn.title = 'Generate Image'; btn.setAttribute('aria-label', 'Generate Image'); }
-    syncGenBtnIcon();
+    const icon = document.getElementById('genBtnIcon');
+    if (icon) icon.innerHTML = GEN_ICON;
     const label = document.getElementById('genBtnLabel');
     if (label) label.textContent = 'Generate Image';
   }
@@ -10848,7 +9209,7 @@ async function blobToPersisted(blob, sourceUrl) {
 
 /** Save image bytes to server ./generated (local disk; S3 later). */
 async function saveGeneratedToLocalDisk({ b64, mime, url, kind, meta }) {
-  const body = { kind: kind || (genMode), mime: mime || 'image/png' };
+  const body = { kind: kind || (genMode === 'vehicle' ? 'vehicle' : 'generate'), mime: mime || 'image/png' };
   if (b64) body.image_b64 = String(b64).startsWith('data:') ? b64 : `data:${body.mime};base64,${b64}`;
   else if (url) body.image_url = url;
   else return null;
@@ -10866,7 +9227,8 @@ async function saveGeneratedToLocalDisk({ b64, mime, url, kind, meta }) {
 }
 
 async function persistImageDataForHistory(imageData, opts = {}) {
-  const kind = opts.kind || (lastGenMeta && lastGenMeta.kind) || genMode;
+  const kind = opts.kind
+    || (genMode === 'vehicle' || (lastGenMeta && lastGenMeta.kind === 'vehicle') ? 'vehicle' : 'generate');
   let persisted = null;
 
   if (imageData && imageData.b64) {
