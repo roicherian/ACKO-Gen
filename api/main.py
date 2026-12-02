@@ -34,6 +34,37 @@ import sys
 # path). Harmless no-op there since the entry is already present.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# This file lives in api/ (Vercel's Python runtime only recognizes the
+# `handler` convention for files under api/), but generate.html, Skills/,
+# Vehicles-data/, and vehicle_catalog.json/.txt all still live at the
+# project root one level up.
+HTML_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENV_FILE = os.path.join(HTML_DIR, ".env")
+
+
+def load_env_file(path):
+    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
+    without overriding anything already set in the real environment."""
+    try:
+        with open(path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                key, value = key.strip(), value.strip()
+                if key and key not in os.environ:
+                    os.environ[key] = value
+    except FileNotFoundError:
+        pass
+
+
+# MUST run before importing db/blob_store/user_store/etc. below — each of
+# those reads its own env vars (DATABASE_URL, SUPABASE_*, ...) at module
+# import time, not lazily. Loading .env after the import (as this used to)
+# meant every local run silently saw empty values no matter what .env held.
+load_env_file(ENV_FILE)
+
 import db
 import blob_store
 import user_store
@@ -49,12 +80,6 @@ PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
 OPENAI_BASE = "https://api.openai.com"
 REMOVE_BG_API = "https://api.remove.bg/v1.0/removebg"
-# This file lives in api/ (Vercel's Python runtime only recognizes the
-# `handler` convention for files under api/), but generate.html, Skills/,
-# Vehicles-data/, and vehicle_catalog.json/.txt all still live at the
-# project root one level up.
-HTML_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENV_FILE = os.path.join(HTML_DIR, ".env")
 # Only used for local dev now — Vercel/Miniapps deployments get every var
 # from their own dashboard's Environment Variables, not a checked-in-adjacent
 # .env file.
@@ -96,24 +121,6 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     }
 
 
-def load_env_file(path):
-    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
-    without overriding anything already set in the real environment."""
-    try:
-        with open(path, "r") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, _, value = line.partition("=")
-                key, value = key.strip(), value.strip()
-                if key and key not in os.environ:
-                    os.environ[key] = value
-    except FileNotFoundError:
-        pass
-
-
-load_env_file(ENV_FILE)
 MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")
 # GPT Image 1, called directly against OpenAI (not via Magnific) — same
 # server-side-only key pattern as MAGNIFIC_KEY: the browser never sees it.

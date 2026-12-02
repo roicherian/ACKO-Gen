@@ -9,7 +9,6 @@ Protocol: JSON-RPC 2.0 over stdin/stdout (MCP spec 2024-11-05)
 import sys
 import os
 import json
-import random
 import urllib.request
 import urllib.error
 import time
@@ -34,103 +33,55 @@ MOOD_MAP = {
     "internal-brand": "warm and professionally confident, at ease in their environment",
 }
 
-# Mirrors generate.html's SETTINGS object exactly (the web app's version was
-# already fixed to avoid forcing an unrelated backdrop into every scene, e.g.
-# a "health" product tag no longer forces a hospital ward onto a scene that's
-# actually set on a football turf — see PROPS_RULE/BACKGROUND_RULE below).
-# Each scene entry carries "match" keywords — if the caller's own scene text
-# names a specific location (e.g. "show room", "car wash"), that backdrop is
-# used instead of a random one (see pick_scene). Random picking only kicks in
-# when nothing in the scene text points to a specific one of these, so an
-# unspecified scene still gets variety, but an explicit one is never
-# overridden/contradicted (the original bug: "car delivery from car show
-# room" kept landing on a car SERVICE CENTRE backdrop since scene picking was
-# pure random, ignoring the scene text entirely). Kept in sync: any change to
-# one setting's scene/props list should be mirrored in generate.html's copy
-# of the same entry, and vice versa.
+# Mirrors generate.html's SETTINGS object exactly. Each product only carries
+# "props"/"light" now — a lighting signature and a product-typical-prop hint.
+# The actual backdrop is no longer picked from a fixed per-product list (that
+# approach kept landing on the wrong one of ~5 canned options, or overriding
+# an explicit scene with a random pick); DYNAMIC_SETTING_RULE below instead
+# has the image model infer the real location directly from the scene text
+# itself, so any situation gets a backdrop that actually matches it instead
+# of the closest keyword match. Kept in sync: any change to one product's
+# props/light should be mirrored in generate.html's copy of the same entry,
+# and vice versa.
 SETTING_MAP = {
     "motor": {
-        "scenes": [
-            {"text": "a clean, uncluttered modern Indian car service centre — one plain wall, a single tidy tool rack, minimal and calm",
-             "match": ["service centre", "service center", "servicing", "mechanic", "workshop", "repair shop"]},
-            {"text": "a quiet residential street beside a parked car — tidy pavement, a single gate or compound wall softly blurred behind",
-             "match": ["residential street", "parked outside", "outside the house", "on the street"]},
-            {"text": "an open-air car wash bay — wet pavement, a coiled hose to one side, minimal clutter",
-             "match": ["car wash", "wash bay", "washing the car", "washing his car", "washing her car"]},
-            {"text": "a modern car dealership showroom floor — one clean glass wall, soft reflections, minimal signage",
-             "match": ["showroom", "show room", "dealership", "car delivery", "new car delivery", "delivery day",
-                       "picking up the car", "picking up his car", "picking up her car", "picking up their car"]},
-            {"text": "a home driveway or covered parking area — plain wall, a single visible pillar, uncluttered",
-             "match": ["driveway", "parking area", "home garage", "home parking"]},
-        ],
         "props": "if the scene involves a vehicle or mechanic, a plain dark navy work uniform and a single compact Indian hatchback with a state number plate are appropriate",
         "light": "bright even daylight from a large open shutter — soft natural fill, clean neutral whites",
     },
     "health": {
-        "scenes": [
-            {"text": "a clean, modern Indian clinic — a plain beige wall and minimal furnishings, a single small green plant",
-             "match": ["clinic", "doctor visit", "doctor's office"]},
-            {"text": "a hospital corridor with soft daylight from a side window, plain walls, minimal signage",
-             "match": ["hospital", "hospital corridor", "hospital ward", "admitted"]},
-            {"text": "a pharmacy counter, clean shelving softly blurred behind, minimal clutter",
-             "match": ["pharmacy", "chemist", "medicine store", "medical store"]},
-            {"text": "a home bedroom during recovery — plain wall, a single bedside table, uncluttered",
-             "match": ["recovering at home", "bed rest", "recovery at home", "convalescing", "resting at home"]},
-            {"text": "a doctor's private consultation room — one bookshelf softly blurred, minimal and calm",
-             "match": ["consultation", "doctor's room", "checkup", "check-up", "appointment with"]},
-        ],
         "props": "if the scene involves a doctor or consultation, a white coat and stethoscope are appropriate",
         "light": "soft diffused window light with gentle neutral overhead fill — bright and clean",
     },
     "travel": {
-        "scenes": [
-            {"text": "a calm, modern Indian airport interior — clean floor and large windows, minimal and uncrowded",
-             "match": ["airport"]},
-            {"text": "a quiet hotel room balcony, soft cityscape blurred behind, minimal furniture",
-             "match": ["hotel", "hotel room", "hotel balcony"]},
-            {"text": "a train platform with a single bench, clean and uncrowded, soft depth blur",
-             "match": ["train", "railway station", "platform"]},
-            {"text": "the back seat of a car mid road-trip, a window view softly blurred outside, minimal interior",
-             "match": ["road trip", "road-trip", "car ride", "driving to"]},
-            {"text": "a boarding gate seating area — clean flooring, large windows, uncrowded",
-             "match": ["boarding gate", "boarding pass", "departure gate", "waiting for the flight"]},
-        ],
         "props": "if the scene involves travel, a single cabin suitcase or boarding pass is appropriate",
         "light": "soft afternoon daylight through large windows — bright, airy, mostly neutral tone",
     },
     "home": {
-        "scenes": [
-            {"text": "a warm, tidy Indian family home — a wooden table and a single small potted plant, uncluttered",
-             "match": ["dining table", "family home", "dinner table"]},
-            {"text": "a home kitchen counter, plain tiled backdrop, minimal utensils in soft focus",
-             "match": ["kitchen", "cooking"]},
-            {"text": "a balcony or terrace with a single chair, plants softly blurred, uncluttered",
-             "match": ["balcony", "terrace"]},
-            {"text": "a living room sofa corner, one lamp, plain wall, minimal decor",
-             "match": ["living room", "sofa", "couch"]},
-            {"text": "a home study desk, one bookshelf softly blurred, minimal and tidy",
-             "match": ["study desk", "work from home", "home office", "at his desk", "at her desk"]},
-        ],
         "props": "if the scene calls for it, a cup of chai or a tablet is appropriate",
         "light": "soft diffused window light — bright, mostly neutral domestic fill",
     },
     "general": {
-        "scenes": [
-            {"text": "a real, contemporary Indian home interior — clean, uncluttered, plain wall",
-             "match": ["at home", "home interior"]},
-            {"text": "a quiet Indian office desk, minimal decor, soft window light blurred behind",
-             "match": ["office", "workplace", "at work"]},
-            {"text": "a quiet street corner, clean pavement, a single building wall softly blurred",
-             "match": ["street corner", "sidewalk", "pavement"]},
-            {"text": "a park bench under a tree, soft foliage blurred behind, minimal and calm",
-             "match": ["park bench", "in the park", "garden"]},
-            {"text": "a café table by a window, minimal decor, a soft street view blurred outside",
-             "match": ["café", "cafe", "coffee shop", "restaurant"]},
-        ],
         "props": "",
         "light": "bright clean natural light — mostly neutral, not dramatic",
     },
 }
+
+# Replaces the old fixed scenes list + keyword match/random-fallback picker.
+# Tells the image model to work out the real location itself from the scene
+# text, so the backdrop always matches the actual situation described (a
+# dealership for a handover, a clinic for a check-up, a living room for a
+# family evening) instead of being forced into one of a handful of canned
+# options. BACKGROUND_RULE/PROPS_RULE below still apply on top of whatever
+# location it infers, so the clutter/prop discipline is unchanged.
+DYNAMIC_SETTING_RULE = (
+    "Setting: work out the single real-world location where this exact scene would "
+    "genuinely take place, directly from the scene description above, and render it "
+    "specifically and believably — for example a dealership showroom dressed with a ribbon "
+    "and confetti for a car handover, a clinic reception for a doctor's visit, a home living "
+    "room for a family evening, a park path for a jog, an office desk for a workday. Authentic "
+    "to contemporary Indian life, grounded and specific to this exact situation — never "
+    "generic, vague, or unrelated to what the scene actually describes."
+)
 
 # Same discipline rules as generate.html's BACKGROUND_RULE/PROPS_RULE — without
 # these, a product tag's setting/props get force-injected regardless of what
@@ -225,19 +176,9 @@ MAGNIFIC_SIZES = {
 }
 
 
-def pick_scene(s, scene_text):
-    scenes = s["scenes"]
-    text = (scene_text or "").lower()
-    for entry in scenes:
-        if any(k in text for k in entry["match"]):
-            return entry["text"]
-    return random.choice(scenes)["text"]
-
-
 def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_stage="",
                   camera_angle="", no_characters=False):
     s        = SETTING_MAP.get(product, SETTING_MAP["general"])
-    scene_pick = pick_scene(s, scene)
     cam = CAMERA_ANGLES.get(camera_angle, CAMERA_ANGLES[""])
 
     if no_characters:
@@ -245,7 +186,7 @@ def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_s
             f"Cinematic photorealistic still-life photograph, 16:9 widescreen, {cam}, "
             "shot on 50mm lens at f/2.8, shallow depth of field.",
             f"{scene}." if scene else "An object, product or environment relevant to the ACKO brand context.",
-            f"Setting: {scene_pick}.",
+            DYNAMIC_SETTING_RULE,
             BACKGROUND_RULE,
             PROPS_RULE + (f" ({s['props']}.)" if s["props"] else ""),
             f"{s['light']}. Clean neutral whites, natural honest tones — bright modern commercial "
@@ -270,7 +211,7 @@ def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_s
         f"Cinematic photorealistic lifestyle photograph, 16:9 widescreen, {cam}, "
         "shot on 50mm prime lens at f/2.8 to f/4, shallow depth of field.",
         f"A {subject} — {scene}.",
-        f"Setting: {scene_pick}.",
+        DYNAMIC_SETTING_RULE,
         BACKGROUND_RULE,
         PROPS_RULE + (f" ({s['props']}.)" if s["props"] else ""),
         f"{s['light']}. Warm whites, natural skin tones with a clear, healthy complexion "
