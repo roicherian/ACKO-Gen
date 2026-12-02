@@ -1,0 +1,491 @@
+{
+  "core": {
+    "Canonical_Car_hatchback": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Car_hatchback@1k.png"
+    },
+    "Canonical_Scooter": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Scooter@1k.png"
+    },
+    "Canonical_Hospital": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital@1k.png"
+    },
+    "Canonical_Woman": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Woman@1k.png"
+    },
+    "Canonical_Man": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Man@1k.png"
+    },
+    "Canonical_Abstract_Family": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Abstract_Family@1k.png"
+    },
+    "Canonical_Pap_smear": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Pap_smear@1k.png"
+    },
+    "Canonical_X_ray": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_X_ray@1k.png"
+    },
+    "Canonical_Blood_test": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Blood_test@1k.png"
+    },
+    "Canonical_Scooter_green_badge": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Scooter_green_badge@1k.png"
+    },
+    "Canonical_Gift_box_opened": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Gift_box_opened@1k.png"
+    },
+    "Canonical_Traffic_light": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traffic_light@1k.png"
+    },
+    "Canonical_Globe": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Globe@1k.png"
+    },
+    "Canonical_Ambulance": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Ambulance@1k.png"
+    },
+    "Canonical_Clock": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clock@1k-v2.png"
+    },
+    "Canonical_Dash_camera": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Dash_camera@1k.png"
+    },
+    "Canonical_Emergency_siren": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Emergency_siren@1k.png"
+    },
+    "Canonical_Gift_box_closed": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Gift_box_closed@1k.png"
+    },
+    "Canonical_Kids": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Kids@1k.png"
+    },
+    "Canonical_Medical_guide": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Medical_guide@1k.png"
+    },
+    "Canonical_Missed_call": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Missed_call@1k.png"
+    },
+    "Canonical_Parents": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Parents@1k.png"
+    },
+    "Canonical_Spouse": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Spouse@1k.png"
+    },
+    "Canonical_Subscriptions": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Subscriptions@1k.png"
+    },
+    "Canonical_User": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_User@1k.png"
+    },
+    "Canonical_Phone": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Phone@1k.png"
+    },
+    "Canonical_Calendar": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar@1k.png",
+      "label": "Calendar — date tiles"
+    },
+    "Canonical_Umbrella": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Umbrella@1k.png"
+    },
+    "Canonical_Shield_Outlined": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Outlined@1k.png",
+      "label": "Shield — outlined"
+    },
+    "Canonical_Shield_Layered_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_2@1k.png",
+      "label": "Shield — two layers"
+    },
+    "Canonical_Shield_Layered_3_Grey": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_Grey@1k.png",
+      "label": "Shield — three layers, grey core"
+    },
+    "Canonical_Shield_Layered_3_White": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Layered_3_White@1k.png",
+      "label": "Shield — three layers, white core"
+    },
+    "Canonical_Document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Document@1k.png"
+    },
+    "Canonical_Clipboard_Pen_Lined": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Lined@1k.png",
+      "label": "Clipboard Pen Fill Form Write"
+    },
+    "Canonical_Clipboard_Pen_Blank": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Blank@1k.png",
+      "label": "Clipboard Pen Blank Form Fill Write"
+    },
+    "Canonical_House_Home": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_House_Home@1k-v2.png",
+      "label": "House Home"
+    },
+    "Canonical_Bank_Institution": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Bank_Institution@1k.png",
+      "label": "Bank Institution"
+    },
+    "Canonical_Minimal_Hospital_Building_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_1@1k.png",
+      "label": "Minimal Hospital Building 1"
+    },
+    "Canonical_Minimal_Hospital_Building_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_2@1k.png",
+      "label": "Minimal Hospital Building 2"
+    },
+    "Canonical_Office_building": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Office_building@1k.png",
+      "label": "Office building"
+    },
+    "Canonical_Calendar_blank": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Calendar_blank@1k.png",
+      "label": "Calendar — blank page"
+    },
+    "Canonical_Flight": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Flight@1k-v2.png",
+      "label": "Flight 1"
+    },
+    "Canonical_Hospital_Glass": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_Glass@1k.png",
+      "label": "Hospital — glass façade"
+    },
+    "Canonical_Tyre": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Tyre@1k.png",
+      "label": "Tyre (tire, wheel)"
+    },
+    "Canonical_Minimal_Hospital_Building_3": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k-v2.png",
+      "label": "Minimal Hospital Building 3"
+    },
+    "Canonical_Cancer_cell": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Cancer_cell@1k.png",
+      "label": "Cancer cell (tumour, oncology)"
+    },
+    "Canonical_Heart": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Heart@1k.png",
+      "label": "Heart (cardiac, cardiology)"
+    },
+    "Canonical_Heart_surgery": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Heart_surgery@1k.png",
+      "label": "Heart surgery cardiac cardiology"
+    },
+    "Canonical_Knee_implant": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Knee_implant@1k.png",
+      "label": "Knee implant replacement prosthesis"
+    },
+    "Canonical_Hospital_bed": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Hospital_bed@1k.png",
+      "label": "Hospital bed inpatient"
+    },
+    "Canonical_Traveller": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traveller@1k.png",
+      "label": "Traveller backpacker tourist trip"
+    },
+    "Canonical_Rupee_coin": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Rupee_coin@1k.png",
+      "label": "Rupee coin money cash payment"
+    },
+    "Canonical_Folder_empty": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_empty@1k-v3.png",
+      "label": "Folder empty file"
+    },
+    "Canonical_Folder_files": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Folder_files@1k-v3.png",
+      "label": "Folder Files Paper"
+    },
+    "Canonical_EV_car": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_EV_car@1k.png",
+      "label": "EV Electric car (electric vehicle, EV car)"
+    },
+    "Canonical_Award_badge": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Award_badge@1k.png",
+      "label": "Award badge medal reward achievement"
+    },
+    "Canonical_Lavender_Rupee_Bundle_with_Silver_Coins": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Lavender_Rupee_Bundle_with_Silver_Coins@1k-v2.png",
+      "label": "Cash Money Coins"
+    },
+    "Canonical_Search_Magnifier_Lens": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Search_Magnifier_Lens@1k.png",
+      "label": "Search Magnifier Lens"
+    },
+    "Canonical_Process_Gear_Settings": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Process_Gear_Settings@1k.png",
+      "label": "Process Gear Settings"
+    },
+    "Canonical_Shield_Plain": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_Plain@1k-v2.png",
+      "label": "Plain shield"
+    },
+    "Canonical_Money_coins": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Money_coins@1k.png",
+      "label": "Money coins"
+    },
+    "Canonical_Sand_Clock": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Sand_Clock@1k-v2.png",
+      "label": "Sand clock"
+    }
+  },
+  "reference": {
+    "Reference_Family": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Family@1k.png"
+    },
+    "Reference_Maternity": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Maternity@1k.png"
+    },
+    "Reference_Baggage": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Baggage@1k.png"
+    },
+    "Reference_Money_coins": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Money_coins@1k.png",
+      "label": "Money Coins Rupee"
+    },
+    "Reference_Cash_wallet": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_wallet@1k.png"
+    },
+    "Reference_Insurance_policies": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Insurance_policies@1k.png"
+    },
+    "Reference_Premium_increase": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Premium_increase@1k.png"
+    },
+    "Reference_Car_Rupee_coin": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_Rupee_coin@1k.png",
+      "label": "Car + Rupee coin"
+    },
+    "Reference_Hospitalised_bed_calendar": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospitalised_bed_calendar@1k.png",
+      "label": "Hospitalised bed calendar"
+    },
+    "Reference_User_hospital_visit": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_User_hospital_visit@1k.png",
+      "label": "User hospital visit consultation OPD"
+    },
+    "Reference_Hospital_pre_post_hospitalisation": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hospital_pre_post_hospitalisation@1k.png",
+      "label": "Hospital Pre post hospitalisation (pre-hospitalisation, post-hospitalisation, before and after)"
+    },
+    "Reference_Cash_Money_Coins_Tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_Money_Coins_Tick@1k.png",
+      "label": "Cash Money Coins Tick"
+    }
+  },
+  "semantic": {
+    "Add_plus": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Add_plus@1k.png",
+      "label": "Add plus"
+    },
+    "Ask_Question_QnA_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Ask_Question_QnA_1@1k.png"
+    },
+    "Ask_Question_QnA_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Ask_Question_QnA_2@1k.png"
+    },
+    "Clock_Time_Waiting": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Clock_Time_Waiting@1k.png"
+    },
+    "Close_cross": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Close_cross@1k.png",
+      "label": "Close Cross Cancel"
+    },
+    "Completed__Approved_Done_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Completed__Approved_Done_1@1k.png"
+    },
+    "Completed__Approved_Done_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Completed__Approved_Done_2@1k.png"
+    },
+    "Continue": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Continue@1k.png"
+    },
+    "Cover_Shield": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Cover_Shield@1k.png"
+    },
+    "Delay_On_hold": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Delay_On_hold@1k.png"
+    },
+    "Details_Data": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data@1k.png",
+      "label": "Details Data Info"
+    },
+    "Details_Data_minimal": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Details_Data_minimal@1k.png",
+      "label": "Details Data Info minimal"
+    },
+    "Discount_Offer_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Discount_Offer_1@1k.png"
+    },
+    "Discount_Offer_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Discount_Offer_2@1k.png"
+    },
+    "Edit_write": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Edit_write@1k.png"
+    },
+    "Flight": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Flight@1k.png"
+    },
+    "Fuel_Blood_liquid": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Fuel_Blood_liquid@1k.png"
+    },
+    "Gift_box": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Gift_box@1k.png"
+    },
+    "Health_Hospital_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_1@1k.png",
+      "label": "Health Hospital Plus 1"
+    },
+    "Health_Hospital_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Health_Hospital_2@1k.png",
+      "label": "Health Hospital Plus 2"
+    },
+    "Heart_Life_Like": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Heart_Life_Like@1k.png"
+    },
+    "Idea_bulb": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Idea_bulb@1k.png"
+    },
+    "Location_grey": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Location_grey@1k.png"
+    },
+    "Location_in_circle": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Location_in_circle@1k.png"
+    },
+    "Lock": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Lock@1k.png"
+    },
+    "New_Premium_Fresh": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/New_Premium_Fresh@1k.png"
+    },
+    "No_Close_Disapproved": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/No_Close_Disapproved@1k.png"
+    },
+    "Open_Gift_box": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Open_Gift_box@1k.png"
+    },
+    "Processing_Gear_settings_colour": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Processing_Gear_settings_colour@1k.png"
+    },
+    "Processing_Gear_settings_grey": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Processing_Gear_settings_grey@1k.png"
+    },
+    "Recomended_Star_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Recomended_Star_1@1k.png"
+    },
+    "Recomended_Star_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Recomended_Star_2@1k.png"
+    },
+    "Rupee_Money_Cash": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Rupee_Money_Cash@1k.png"
+    },
+    "Rupee_Money_Cash_minimal": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Rupee_Money_Cash_minimal@1k.png"
+    },
+    "Search_Find_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Search_Find_1@1k.png"
+    },
+    "Search_Find_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Search_Find_2@1k.png"
+    },
+    "Sorry": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Sorry@1k.png"
+    },
+    "Spanner_Service": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Spanner_Service@1k.png"
+    },
+    "Spanner_Service_minimal": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Spanner_Service_minimal@1k.png"
+    },
+    "Switch_Renew_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_1@1k.png",
+      "label": "Switch Renew Change 1"
+    },
+    "Switch_Renew_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_2@1k.png",
+      "label": "Switch Renew Change 2"
+    },
+    "Theft": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Theft@1k.png"
+    },
+    "Unlock": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Unlock@1k.png"
+    },
+    "User_Profile_member": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/User_Profile_member@1k.png"
+    },
+    "Withdrawn_return_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Withdrawn_return_1@1k.png"
+    },
+    "Withdrawn_return_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Withdrawn_return_2@1k.png"
+    },
+    "caution_exclamation_alert_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/caution_exclamation_alert_1@1k.png"
+    },
+    "caution_exclamation_error_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/caution_exclamation_error_2@1k.png"
+    },
+    "caution_exclamation_error_3": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/caution_exclamation_error_3@1k.png"
+    },
+    "Complete_Success_Tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Complete_Success_Tick@1k.png"
+    },
+    "Complete_Success_Tick_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Complete_Success_Tick_2@1k.png"
+    },
+    "Upload_Up_arrow": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Upload_Up_arrow@1k.png",
+      "label": "Upload Up arrow"
+    },
+    "Switch_Renew_3": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Switch_Renew_3@1k.png",
+      "label": "Switch Renew Change 3"
+    },
+    "Clock_Time_Waiting_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Clock_Time_Waiting_2@1k.png",
+      "label": "Clock Time Waiting 2"
+    },
+    "Pre_Post": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Pre_Post@1k.png",
+      "label": "Pre Post"
+    },
+    "No_Close_Disapproved_Red": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/No_Close_Disapproved_Red@1k.png",
+      "label": "No Close Disapproved Red"
+    },
+    "Tick_Sunburst": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/semantic/Tick_Sunburst@1k.png",
+      "label": "Tick Sunburst"
+    }
+  },
+  "_missing": [],
+  "_note": "Core set is the ACKO_STYLE_03_GEMINI_GEM_v1.0.0 package naming; Globe comes from the loose exports.",
+  "logo": {
+    "Logo_Stacked_Colour": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Colour@1k.png",
+      "label": "Logo — stacked, colour"
+    },
+    "Logo_Stacked_Black": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Black@1k.png",
+      "label": "Logo — stacked, black"
+    },
+    "Logo_Stacked_White": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_White@1k.png",
+      "label": "Logo — stacked, white"
+    },
+    "Logo_Stacked_Colour_White_Type": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Stacked_Colour_White_Type@1k.png",
+      "label": "Logo — stacked, colour mark, white type"
+    },
+    "Logo_Horizontal_Colour": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Colour@1k.png",
+      "label": "Logo — horizontal, colour"
+    },
+    "Logo_Horizontal_Black": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Black@1k.png",
+      "label": "Logo — horizontal, black"
+    },
+    "Logo_Horizontal_White": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_White@1k.png",
+      "label": "Logo — horizontal, white"
+    },
+    "Logo_Horizontal_Colour_White_Type": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/logo/Logo_Horizontal_Colour_White_Type@1k.png",
+      "label": "Logo — horizontal, colour mark, white type"
+    }
+  }
+}

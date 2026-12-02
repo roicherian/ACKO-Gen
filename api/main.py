@@ -34,6 +34,31 @@ import sys
 # path). Harmless no-op there since the entry is already present.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+
+def load_env_file(path):
+    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
+    without overriding anything already set in the real environment."""
+    try:
+        with open(path, "r") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                key, value = key.strip(), value.strip()
+                if key and key not in os.environ:
+                    os.environ[key] = value
+    except FileNotFoundError:
+        pass
+
+
+# MUST run before the sibling imports below: db.py and blob_store.py read
+# DATABASE_URL / SUPABASE_* at module scope, so anything loaded after them is
+# already too late. Deployments set these in the dashboard instead, where the
+# .env file simply doesn't exist and this is a no-op.
+load_env_file(os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
 import db
 import blob_store
 import user_store
@@ -43,6 +68,7 @@ import catalogue_prompt_builder
 import acko_mcp_server
 import character_store
 import history_store
+import collection_store
 import feedback_store
 
 PORT = int(os.environ.get("PORT", 3458))
@@ -87,7 +113,12 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     safe_kind = "".join(c if c.isalnum() or c in "-_" else "-" for c in (kind or "generate"))[:40] or "generate"
     short = uuid.uuid4().hex[:10]
     path_hint = f"generated/{safe_kind}-{short}{_ext_for_mime(mime)}"
-    url = blob_store.upload_bytes(raw_bytes, mime or "image/png", path_hint)
+    # Icongen generations get a thumbnail and long-lived browser caching;
+    # every other mode keeps the plain upload it had.
+    if safe_kind == "icon":
+        url = blob_store.upload_icongen(raw_bytes, mime or "image/png", path_hint)
+    else:
+        url = blob_store.upload_bytes(raw_bytes, mime or "image/png", path_hint)
     return {
         "id": short,
         "url": url,
@@ -96,24 +127,6 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     }
 
 
-def load_env_file(path):
-    """Minimal .env parser (stdlib only) — sets os.environ from KEY=VALUE lines,
-    without overriding anything already set in the real environment."""
-    try:
-        with open(path, "r") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, _, value = line.partition("=")
-                key, value = key.strip(), value.strip()
-                if key and key not in os.environ:
-                    os.environ[key] = value
-    except FileNotFoundError:
-        pass
-
-
-load_env_file(ENV_FILE)
 MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")
 # GPT Image 1, called directly against OpenAI (not via Magnific) — same
 # server-side-only key pattern as MAGNIFIC_KEY: the browser never sees it.
@@ -371,6 +384,17 @@ def sanitize_reference_images(refs):
 
 
 ALLOWED_EMAIL_DOMAIN = "acko.tech"
+
+
+def is_allowed_email(email):
+    """A bare "@acko.tech" satisfies endswith("@acko.tech") — the local part is
+    allowed to be empty — so the domain check alone let empty-name accounts be
+    created and then sit in the user list as real people. Require a local part."""
+    email = str(email or "").strip().lower()
+    if email.count("@") != 1:
+        return False
+    local, _, domain = email.partition("@")
+    return domain == ALLOWED_EMAIL_DOMAIN and len(local) >= 2
 SESSION_TTL_SECONDS = 12 * 60 * 60  # 12 hours
 
 # /mcp cost guardrail — a sliding-window limit, not an audit record
@@ -438,6 +462,7 @@ def _ensure_initialized():
     catalogue_db.init_db()
     character_store.init_db()
     history_store.init_db()
+    collection_store.init_db()
     feedback_store.init_db()
     init_mcp_rate_table()
     if not SESSION_SECRET:
@@ -481,7 +506,7 @@ def verify_session(token):
     if payload.get("exp", 0) < time.time():
         return False, None
     email = payload.get("email", "").lower()
-    if not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+    if not is_allowed_email(email):
         return False, None
     return True, email
 
@@ -960,7 +985,8 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Vehicle catalog + exportable prompt lists.
-        if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt"):
+        if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt",
+                             "/style03_icon_settings.json", "/style03_asset_manifest.json"):
             fname = path_no_query.lstrip("/")
             try:
                 with open(os.path.join(HTML_DIR, fname), "rb") as f:
@@ -1146,8 +1172,29 @@ class handler(BaseHTTPRequestHandler):
                 before_ts = int(before_ts) if before_ts else None
             except ValueError:
                 before_ts = None
-            items = history_store.list_history(limit=limit, before_ts=before_ts)
+            # ?approved=icon returns every approved Icongen icon however old,
+            # so the Style 03 library and prompt matching are not limited to
+            # the newest page of history. Without it, the route is unchanged.
+            if (qs.get("approved") or [""])[0] == "icon":
+                items = history_store.list_approved(limit=1000, kind="icon")
+            else:
+                items = history_store.list_history(limit=limit, before_ts=before_ts)
             self.send_json(200, {"items": items, "you": email})
+            return
+
+        # Icongen's saved collection, per person. Imagen/Vehiclegen keep
+        # theirs in the browser's localStorage — untouched by this route.
+        # Returns only the caller's own saves; a collection is private.
+        if path_no_query == "/api/collections":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            self.send_json(200, {"items": collection_store.list_for(email)})
             return
 
         # Today's generation-count vs the per-person daily cap — lets the UI
@@ -1370,7 +1417,7 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(400, {"error": "Invalid request body."})
                 return
             email = str(data.get("email", "")).strip().lower()
-            if "@" not in email or not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+            if not is_allowed_email(email):
                 self.send_json(403, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
                 return
             user = user_store.get_or_create_user(email)
@@ -1395,7 +1442,7 @@ class handler(BaseHTTPRequestHandler):
                 return
             target_email = str(data.get("email", "")).strip().lower()
             new_permission = str(data.get("permission", "")).strip()
-            if "@" not in target_email or not target_email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+            if not is_allowed_email(target_email):
                 self.send_json(400, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
                 return
             user_store.get_or_create_user(target_email)
@@ -1591,6 +1638,48 @@ class handler(BaseHTTPRequestHandler):
         # character delete: nothing else references a history row by id, so
         # letting people clean up their own noise while Admins moderate the
         # rest fits a shared gallery better than an Admin-only landmine.
+        # Save / unsave one icon to the caller's own collection. `saved`
+        # is the desired end state, so a double-click can't flip it twice.
+        if self.path == "/api/collections/toggle":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            item_id = str(data.get("id", "")).strip()
+            if not item_id:
+                self.send_json(400, {"error": "Missing image id."})
+                return
+            if data.get("saved"):
+                collection_store.add(
+                    email, item_id,
+                    cached_title=str(data.get("cachedTitle", ""))[:300],
+                    cached_ts=data.get("cachedTs") if isinstance(data.get("cachedTs"), int) else None,
+                )
+            else:
+                collection_store.remove(email, item_id)
+            self.send_json(200, {"ok": True, "saved": bool(data.get("saved"))})
+            return
+
+        # Empty the caller's own collection. Never touches anyone else's.
+        if self.path == "/api/collections/clear":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            collection_store.clear(email)
+            self.send_json(200, {"ok": True})
+            return
+
         if self.path == "/api/history/delete":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             if not ok:
@@ -1615,6 +1704,11 @@ class handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
+            # Best-effort: a stale bookmark is harmless, a failed delete is not.
+            try:
+                collection_store.remove_item_everywhere(hist_id)
+            except Exception as e:
+                print(f"[collections] cleanup after delete failed: {e}")
             self.send_json(200, {"ok": True})
             return
 
@@ -1645,6 +1739,116 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Admin-only: mark a feedback item reviewed/unreviewed, to keep the list manageable.
+        # Approving a generation is what promotes it into the reusable Style 03
+        # library, so it is deliberately admin-only — the tool owner curates it.
+        # Rename an icon in the Style 03 library. The prompt is never changed —
+        # it stays the record of what was asked for.
+        # Admin-only: rename a Style 03 library asset. The label lives in the
+        # manifest, and for canonical subjects ALSO in canonical_meta, which
+        # takes precedence when the dropdown and matcher are built — so both
+        # have to move together or a rename half-applies.
+        if self.path == "/admin/style03/label":
+            ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            group = str(data.get("group", "")).strip()
+            key = str(data.get("key", "")).strip()
+            label = str(data.get("label", "")).strip()[:160]
+            if group not in ("core", "reference", "semantic", "logo"):
+                self.send_json(400, {"error": "Unknown library group."})
+                return
+            if not key or not label:
+                self.send_json(400, {"error": "Both an asset and a name are required."})
+                return
+            man_path = os.path.join(HTML_DIR, "style03_asset_manifest.json")
+            set_path = os.path.join(HTML_DIR, "style03_icon_settings.json")
+            try:
+                with open(man_path, "r", encoding="utf-8") as f:
+                    man = json.load(f)
+                if key not in man.get(group, {}):
+                    self.send_json(404, {"error": "No such asset in that group."})
+                    return
+                man[group][key]["label"] = label
+                tmp = man_path + ".tmp"
+                with open(tmp, "w", encoding="utf-8") as f:
+                    json.dump(man, f, indent=2, ensure_ascii=False)
+                os.replace(tmp, man_path)
+
+                if group == "core":
+                    with open(set_path, "r", encoding="utf-8") as f:
+                        cfg = json.load(f)
+                    if key in cfg.get("canonical_meta", {}):
+                        cfg["canonical_meta"][key]["label"] = label
+                        tmp = set_path + ".tmp"
+                        with open(tmp, "w", encoding="utf-8") as f:
+                            json.dump(cfg, f, indent=2, ensure_ascii=False)
+                        os.replace(tmp, set_path)
+            except Exception as e:
+                self.send_json(500, {"error": f"Could not save the name: {e}"})
+                return
+            self.send_json(200, {"ok": True, "group": group, "key": key, "label": label})
+            return
+
+        if self.path == "/admin/history/title":
+            ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            history_id = str(data.get("id", "")).strip()
+            if not history_id:
+                self.send_json(400, {"error": "Missing image id."})
+                return
+            title = str(data.get("title", "")).strip()
+            if not history_store.set_title(history_id, title):
+                self.send_json(404, {"error": "No such history item."})
+                return
+            self.send_json(200, {"ok": True, "id": history_id, "title": title[:120]})
+            return
+
+        if self.path == "/admin/history/approve":
+            ok, admin_email = require_admin(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(403, {"error": "Admin access required."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            history_id = str(data.get("id", "")).strip()
+            approved = bool(data.get("approved", True))
+            # Approving is where an icon gets its library name, so the rename
+            # rides along rather than needing a second round-trip.
+            if "title" in data:
+                try:
+                    history_store.set_title(history_id, str(data.get("title", "")))
+                except Exception as e:
+                    print(f"[history] could not set title on {history_id}: {e}")
+            try:
+                found = history_store.set_approved(history_id, approved, admin_email)
+            except ValueError as e:
+                self.send_json(400, {"error": str(e)})
+                return
+            if not found:
+                self.send_json(404, {"error": "No such history item."})
+                return
+            self.send_json(200, {"ok": True, "id": history_id, "approved": approved})
+            return
+
         if self.path == "/admin/feedback/resolve":
             ok, _admin_email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
@@ -2000,8 +2204,13 @@ class handler(BaseHTTPRequestHandler):
 
         req = urllib.request.Request(target, data=body_in, headers=upstream_headers(provider, self.headers), method="POST")
 
+        # Image generation/edit calls are synchronous upstream and routinely run
+        # past 90s at high quality — a short timeout here surfaces as a failed
+        # generation even though the upstream request was still working.
+        upstream_timeout = 300 if "/images/" in self.path else 90
+
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=upstream_timeout) as r:
                 body_out = r.read()
             self.send_response(r.status)
             self.send_header("Content-Type", "application/json")
@@ -2038,7 +2247,20 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(body_out)
         except Exception as ex:
             _log_gen_debug(f"upstream exception path={self.path}: {ex}")
-            msg = json.dumps({"error": str(ex)}).encode()
+            # A stalled upstream surfaces here as socket's bare "The read
+            # operation timed out", which reached the user verbatim and says
+            # nothing about what happened or what to do about it.
+            if isinstance(ex, (TimeoutError, OSError)) and "timed out" in str(ex).lower():
+                detail = (
+                    "The image service stopped responding, so the request was dropped "
+                    f"after {upstream_timeout // 60} minutes. Nothing came back and "
+                    "nothing was saved. This is almost always a temporary stall "
+                    "upstream rather than a problem with your prompt — generate again. "
+                    "If it keeps happening, try with fewer reference images."
+                )
+            else:
+                detail = str(ex)
+            msg = json.dumps({"error": detail}).encode()
             self.send_response(502)
             self.send_header("Content-Type", "application/json")
             self.send_cors()

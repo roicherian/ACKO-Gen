@@ -7,6 +7,11 @@
       "runtimeArgs": ["/Users/roy.cherian/Documents/ACKO-Gen-main/api/main.py"],
       "port": 3458,
       "autoPort": true
+    },
+    {
+      "name": "icongen-v2",
+      "url": "http://localhost:5800",
+      "port": 5800
     }
   ]
 }

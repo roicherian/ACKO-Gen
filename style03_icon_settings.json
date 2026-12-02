@@ -1,0 +1,1512 @@
+{
+  "_meta": {
+    "name": "ACKO Style 03 — Icongen advanced-settings metadata",
+    "version": "2.5-draft",
+    "status": "SPEC ONLY — not wired into generate.html yet",
+    "purpose": "Converts the Style 03 rulebook into (a) invariants that are always emitted, (b) derived values, (c) the small set of genuine user controls, and (d) a pre-generation validation list.",
+    "partition_principle": "Most of Style 03 is a HARD RULE, which means it is NOT a setting. A control exists only where the rulebook genuinely admits variation. Everything else is an invariant or is derived from another field.",
+    "calibration_note": "Fade, badge placement and badge depth are described from measurements of the approved assets rather than from the rulebook's prose — see each derived rule's measured_from field."
+  },
+  "invariants": {
+    "_note": "Always emitted verbatim in every icon prompt. Never exposed as UI. Each entry cites the HARD RULE it encodes.",
+    "realism": {
+      "rule": "HR01",
+      "text": "Clean, premium, minimal, semi-realistic 3D. Believable reality with simplified detail and controlled materials. Not toy-like, not cartoon 3D, not clay, not hyperreal, not photorealistic, not generic glossy CGI, not cinematic."
+    },
+    "detail": {
+      "rule": "HR02",
+      "text": "Retain only detail that improves identification, concept clarity, material recognition or hierarchy. If removing a detail does not reduce understanding, remove it."
+    },
+    "light_surface": {
+      "rule": "HR08",
+      "text": "Light-coloured surfaces use base #F2F0FA, never #FFFFFF across the body. #FFFFFF is reserved for the lightest highlights only. Build form with tonal modelling, material response, controlled highlights and ambient occlusion. No outlines for separation.",
+      "tokens": {
+        "base": "#F2F0FA",
+        "highlight": "#FFFFFF"
+      }
+    },
+    "true_material_colour": {
+      "rule": "HR07",
+      "text": "Purple is lighting, not recolouring. Intrinsic material colour stays dominant: natural skin stays natural, dark hair stays dark, black glass and black rubber stay dark, light fabric stays light-neutral, metal keeps metal character, semantic colour keeps its meaning."
+    },
+    "rim_placement": {
+      "rule": "HR06",
+      "text": "Purple is rim/edge lighting only: silhouette edge, nearby side surface, physically plausible reflections. Never a broad ambient wash, global tint, unexplained patch, front-face colouring, or dominant top/roof illumination."
+    },
+    "shadow": {
+      "rule": "HR09",
+      "text": "Soft black overlay shadow: true black with feathered alpha, darkest at contact points, softening quickly outward, restrained, behaving like a multiply overlay. Never grey haze, grey light, purple shadow, coloured ground glow or luminous shadow. Rim light and shadow are separate systems."
+    },
+    "background": {
+      "rule": "HR10",
+      "text": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. The background is completely empty and fully transparent right up to the subject's silhouette. Never bake in white, checkerboard, environment, scenery, gradient or floor texture, and never add any glow, halo, aura, bloom, haze, mist, smoke, cloud, light burst, vignette or gradient wash around the subject or behind it — the only thing permitted outside the subject's own form is its soft black contact shadow."
+    },
+    "materials": {
+      "rule": "HR11",
+      "text": "Materials stay identifiable and distinct: plastic smooth with restrained highlight; metal sharper controlled highlight; glass believable depth and controlled reflection; fabric subtle textile; skin smooth semi-realistic; hair grouped masses; rubber dark matte. Never one generic glossy material on everything."
+    }
+  },
+  "derived": {
+    "_note": "Computed, never independently set. Listed so the UI can show them as read-only consequences.",
+    "rim_side": {
+      "rule": "HR05",
+      "from": "visual_angle",
+      "map": {
+        "right": "left",
+        "left": "right",
+        "straight": "left"
+      },
+      "text": "Purple directional rim from ONE side only. Never bilateral or symmetrical."
+    },
+    "badge_lighting": {
+      "rule": "HR17",
+      "from": "semantic_badge",
+      "text": "Floating semantic badges need no purple rim and no ground or contact shadow. They are never faded, never cropped and never partially transparent: each badge is rendered fully opaque, crisp and complete, whatever fading applies to the main subject."
+    },
+    "badge_orientation": {
+      "rule": "HR15",
+      "from": "semantic_badge",
+      "text": "The badge's outline is the one in the supplied asset and nothing else: a shield asset stays a shield, a starburst stays a starburst, a circle stays a circle. Never place it inside, behind or on top of an added container — no surrounding disc, circle, rounded square, pill, plate, frame, ring or backing plate that is not part of the asset itself. The badge faces the viewer square-on, parallel to the picture plane, and keeps the asset's proportions exactly — a circular asset stays a perfect circle rather than an ellipse, which is the quickest way to see whether it has been wrongly rotated. Its volume reads as a softly domed, cushion-like form: the face curves gently towards the viewer with smooth gradient shading, and any internal symbol sits raised above that face with its own soft contact shadow. It is not a flat sticker and not a slab with a visible extruded side wall — no side face, edge band or thickness is turned towards the viewer, and nothing recedes. It never inherits the subject's perspective, camera angle or vanishing point: no tilt, no rotation into a 3/4 view, no skew, no perspective distortion, no isometric treatment. The badge's orientation is independent of the subject's: turning, mirroring, re-angling or re-posing the subject never turns the badge with it. However the subject faces, the badge stays square-on to the viewer.",
+      "measured_from": "The badge inside Canonical_Scooter_green_badge is a domed disc with a raised symbol, shaded top-light to bottom-dark and symmetric left-to-right (no side-face shading), and perfectly circular — so it carries volume without perspective. The supplied badge PNGs are flat gradient shapes by comparison. An instruction to make a document icon 'left facing' rotated the badge with it into a tilted disc showing its side wall — width/height 0.65 where a square-on circle is 1.00 — because nothing said the badge is exempt from a change aimed at the subject."
+    },
+    "boundary_fade": {
+      "rule": "HR19, HR20",
+      "from": "partial_section",
+      "text": "Only the MAIN SUBJECT's open, cropped edges fade; every other edge stays fully sharp and opaque. Fading means the subject's own form stops being drawn: across roughly the last 10-15% of its length on that axis its opacity falls from fully opaque to nothing, passing about half opacity a twentieth of the way in. Nothing new is drawn to achieve this — do NOT add a glow, halo, haze, mist, smoke, cloud, blur, vignette, gradient wash or any lighting effect around the subject; the background stays completely empty and fully transparent right up to the subject. The boundary must also not be sealed: no straight cut-off edge, no capped or rounded-off stump, no base or plinth, no closed silhouette, no enclosed bust shape, no frame. Where a region carries the meaning of the image, that region stays sharp even if an edge near it fades.",
+      "measured_from": "Canonical_Man and Canonical_Woman fade on the bottom edge only, over ~10% and ~15% of height. Canonical_X_ray fades on all four edges over 15-21%. Canonical_Pap_smear fades on three edges and keeps the instrument edge sharp. Canonical_Car_hatchback and Canonical_Hospital stay sharp on every edge — their only alpha falloff is the ground shadow, which is wider than the object."
+    },
+    "badge_tier": {
+      "rule": "HR15",
+      "from": "attached semantic badges",
+      "map": {
+        "0": "none",
+        "1": "primary 3D",
+        "2+": "first primary 3D, the rest flat 2D"
+      },
+      "text": "Render the first semantic badge with dimensionality; any further badges stay flat and 2D."
+    },
+    "badge_reflection": {
+      "rule": "HR18",
+      "from": "physical plausibility",
+      "text": "The badge bounces its semantic colour onto the subject. On the subject surface nearest the badge — the facing plane it would physically light — lay a clearly visible wash of the badge's own colour, reaching about a quarter of the badge's colour strength where it is strongest, as a green badge tints the scooter seat directly beneath it. Keep it tight: it is strongest at the surface closest to the badge and fades to nothing within roughly half a badge-width, so it reads as bounced light on one surface and not as a wash over the whole subject. The badge itself always stays far more saturated than its bounce, intrinsic material colour stays dominant everywhere else, and no surface away from the badge is tinted.",
+      "measured_from": "Canonical_Scooter_green_badge: on the body surface within 80px of the badge the green excess peaks at 38 against a badge strength of 147 — about 26% — and drops to 0-1 beyond that, so the bounce is strong but confined to the seat. A generated document with the purple upload badge reached only 8 against a badge strength of 120 (under 7%), roughly four times weaker and not localised on the facing surface. The old wording was four clauses of which three were limits ('may reflect subtly', 'stays stronger', 'weakens with distance', 'never globally recoloured'), so adding no reflection at all satisfied every one of them."
+    },
+    "framing": {
+      "rule": "HR19, HR20",
+      "from": "partial_section=auto",
+      "text": "Resolved before the boundary-fade instruction is emitted."
+    },
+    "camera_mode": {
+      "rule": "HR03",
+      "from": "subject_class",
+      "text": "Conceptual framing for medical_section and medical_imaging; the standard front 3/4 otherwise."
+    },
+    "human_crop": {
+      "rule": "HR19, HR20",
+      "from": "subject_class = human_realistic",
+      "text": "Shown from roughly mid-torso up. Across the last ~10-15% of the frame's height the torso and arms themselves become progressively transparent until they are gone, so the person visibly continues below the frame. Everything above that stays fully opaque, and the left, right and top edges of the figure stay sharp. No sealed bust, no cut-off line across the chest, no pedestal, and no glow or haze standing in for the fade."
+    },
+    "no_invention": {
+      "rule": "HR02, HR21, HR22",
+      "from": "an attached canonical subject",
+      "text": "Depict only what the subject description names, plus the supplied references. Do not invent a profession, uniform, costume, accessory, prop, background element or scene that is neither in the reference nor named in the description. If the description is short, keep the subject plain rather than adding context to fill it out."
+    },
+    "badge_placement": {
+      "rule": "HR15, HR17",
+      "from": "an attached semantic badge",
+      "text": "Each semantic badge is a SEPARATE element floating in FRONT of the scene, like a sticker on the glass rather than on the subject. It may overlap the subject's silhouette and may extend beyond the subject's outline — by default it sits high on one side, crossing the subject's bounding box and rising above its top edge, as in the approved reference. When the subject description says where the badge goes — a side, a corner, the centre — put it exactly there instead; the described position always wins over the default. What it must never do is become part of the subject: never printed, embossed, engraved, stitched, moulded or applied onto its surface; never part of its design, livery, branding or decoration; never inside a screen, display, panel, label or window belonging to it; never following the curvature of any surface; and never receiving the subject's shading or reflections.",
+      "measured_from": "Canonical_Scooter_green_badge: badge height 0.38 of subject height, centred about a quarter across and near the top, overlapping the subject's bounding box and extending ~99px above the subject's top edge."
+    },
+    "lighting_change": {
+      "text": "If the instruction asks for the rim, lighting or highlights to be stronger, brighter, more intense, more visible or more dramatic, deliver it entirely on the subject itself: deepen the saturation and raise the contrast of the purple along the silhouette edge and the nearby side surface, and let the lit edge read crisper against the body. The subject never emits light into its surroundings — add no glow, halo, aura, bloom, haze or light spill of any colour around it, do not brighten or tint the area outside the silhouette, and leave the background fully transparent and empty. If the instruction asks for less, reduce that same edge response rather than removing purple altogether.",
+      "measured_from": "A rework asked to 'make the purple rim slightly more intense' answered with a white bloom around the whole subject: bright haze rose from 0.60% of the frame to 12.85%, while purple on the subject moved only 4.53% -> 7.01%. The ban on a broad wash in rim_placement covers PURPLE spill only, so a neutral bloom slipped past it, and nothing said how an intensity change should be carried out. Stating the rule among the other lighting clauses only moved it to 9.42% — the ambiguous phrase sits at the top of the prompt and the counter-rule at the bottom, so the clarifier is now appended directly to the instruction itself.",
+      "encodes": "HARD RULE 09 (background) + HARD RULE 11 (rim lighting)",
+      "inline_clarifier": "To be carried out strictly as an edge-lighting change on the subject itself: deepen the purple saturation and raise the contrast along the silhouette edge and the nearby side surface, keeping that lit edge thin and crisp against the body. Every pixel outside the subject's silhouette stays fully transparent and unlit — no glow, halo, aura, bloom, haze or light spill of any colour, and no brightening of the empty space around the subject."
+    },
+    "facing_override": {
+      "text": "The requested facing decides which way the subject points; the locked characteristics decide what the subject IS. Where the requested facing differs from the direction the reference image happens to face, mirror the reference horizontally rather than redesigning it — keep every identifying feature, the silhouette, proportions, components, materials and detail level, and reverse only which way it faces. Any left or right wording in the locked characteristics describes the reference as it was supplied, so it mirrors with it: a side wall described on the right sits on the left once mirrored. The purple rim light follows the facing actually requested, never the reference's.",
+      "measured_from": "A prompt asking for a right-facing hospital, with Visual angle set to Facing right, returned a left-facing building. The prompt carried 'Subject faces right' from the control and 'the deep side wall turned to the right' from the canonical lock — which describes a left-facing asset — alongside the reproduce-exactly note that travels with the reference image. Nothing said which of the two governed facing, so the instruction attached to the image won and the requested direction was ignored.",
+      "encodes": "HARD RULE 14 (canonical reuse) + HARD RULE 10 (visual angle)"
+    },
+    "colour_change": {
+      "text": "A request to change something's colour is a change to that object's own surface, never to the light around it. Repaint the material itself in the new colour, keeping its existing shading, highlights and contact shadow, and keep everything else exactly as it was. Do not express the new colour as emitted light: add no glow, halo, aura, bloom, haze or coloured light spill around the object, do not tint the empty space beside it, and leave the background fully transparent.",
+      "inline_clarifier": "Change only the object's own surface colour — repaint the material, keep its existing shading, highlights and contact shadow. Do not add any glow, halo, bloom, haze or coloured light around it, and do not tint the empty space; everything outside its silhouette stays transparent and unlit.",
+      "measured_from": "An iteration reading 'make the purple exclamation yellow' came back with a yellow glow around the badge: bright haze 0.79% on the source rose to 24.25%. Every anti-glow rule was present in that prompt, so the ban was not the problem — nothing said how a colour change should be delivered, and the model answered it with light. The same failure as a request for a stronger rim, reached by a different instruction.",
+      "encodes": "HARD RULE 09 (background) + HARD RULE 12 (true material colour)"
+    }
+  },
+  "controls": {
+    "_note": "The actual Icongen Advanced Settings. Order here is the proposed panel order.",
+    "subject_class": {
+      "label": "Subject class",
+      "type": "derived",
+      "default": "generic_object",
+      "rule": "HR01, Core Reference Manifest",
+      "purpose": "Selects which core reference calibrates realism, geometry hardness and material behaviour. This is the single highest-leverage control.",
+      "options": [
+        {
+          "value": "vehicle",
+          "label": "Vehicle",
+          "calibration_ref": "Canonical_Car_hatchback.png",
+          "fragment": "Calibrate realism to the Style 03 vehicle tier: believable automotive proportions, simplified construction, broad clean body surfaces, controlled curvature, restrained wheel and headlight detail, dark glass stays convincingly dark, light-neutral body.",
+          "infer_keywords": [
+            "car",
+            "ambulance",
+            "van",
+            "taxi",
+            "bus",
+            "truck",
+            "vehicle",
+            "suv",
+            "sedan"
+          ]
+        },
+        {
+          "value": "small_vehicle",
+          "label": "Small vehicle / mobility",
+          "calibration_ref": "Canonical_Scooter.png",
+          "fragment": "Calibrate to the Style 03 compact-vehicle tier: believable compact proportions, restrained mechanical detail, clean light surfaces, dark rubber and plastic clearly separated, controlled manufactured curvature.",
+          "infer_keywords": [
+            "scooter",
+            "bike",
+            "motorcycle",
+            "moped",
+            "two-wheeler",
+            "cycle"
+          ]
+        },
+        {
+          "value": "architecture",
+          "label": "Architecture / building",
+          "calibration_ref": "Canonical_Hospital.png",
+          "fragment": "Calibrate to the Style 03 architectural tier: sharper geometry than soft consumer objects, clean major masses, minimal architectural detail, dark glass stays dark, light-neutral building surfaces.",
+          "infer_keywords": [
+            "hospital",
+            "clinic",
+            "house",
+            "home",
+            "office",
+            "building",
+            "shop",
+            "garage"
+          ]
+        },
+        {
+          "value": "human_realistic",
+          "label": "Human — semi-realistic",
+          "calibration_ref": "Canonical_Woman.png, Canonical_Man.png",
+          "fragment": "Semi-realistic human: believable anatomy and facial proportions, natural skin, controlled facial detail, grouped simplified hair, restrained light-neutral fabric.",
+          "infer_keywords": [
+            "man",
+            "woman",
+            "person",
+            "doctor",
+            "nurse",
+            "driver",
+            "customer",
+            "agent",
+            "face"
+          ],
+          "default_framing": "on"
+        },
+        {
+          "value": "human_abstract",
+          "label": "Human — neutral abstract",
+          "calibration_ref": "Canonical_Family covered_abstract_gender neutral.png",
+          "fragment": "Faceless neutral human: sphere head, simplified geometric torso, no hair, no facial features, no gender or age markers, minimal light-neutral material, readable at small scale.",
+          "infer_keywords": [
+            "family",
+            "people",
+            "group",
+            "members",
+            "team",
+            "crowd",
+            "users"
+          ]
+        },
+        {
+          "value": "medical_section",
+          "label": "Medical partial section",
+          "calibration_ref": "Canonical_Pap smear.png",
+          "fragment": "Respectful medical abstraction: anatomy understandable and semi-realistic rather than textbook-photorealistic; incomplete anatomy implies continuation; the conceptually important region stays clear.",
+          "infer_keywords": [
+            "smear",
+            "anatomy",
+            "cervix",
+            "organ",
+            "tissue",
+            "procedure",
+            "surgery"
+          ],
+          "default_framing": "on"
+        },
+        {
+          "value": "medical_imaging",
+          "label": "Scan / X-ray",
+          "calibration_ref": "Canonical_X-ray.png",
+          "fragment": "Credible but simplified scan treatment: controlled bone detail and translucency, dark scan/screen material, restrained internal information, semi-realistic medical contrast.",
+          "infer_keywords": [
+            "x-ray",
+            "xray",
+            "scan",
+            "mri",
+            "ct ",
+            "radiograph",
+            "ultrasound"
+          ],
+          "default_framing": "on"
+        },
+        {
+          "value": "glass_liquid",
+          "label": "Glass / liquid / container",
+          "calibration_ref": "Canonical_Blood test.png",
+          "fragment": "Believable transparent glass with controlled reflections and real material thickness; simplified but realistic liquid; semantic liquid colour stays accurate; materials stay visually distinct.",
+          "infer_keywords": [
+            "test tube",
+            "vial",
+            "blood",
+            "sample",
+            "bottle",
+            "syringe",
+            "liquid",
+            "fuel"
+          ]
+        },
+        {
+          "value": "product_geometric",
+          "label": "Box / product form",
+          "calibration_ref": "Canonical_Gift box(opened).png",
+          "fragment": "Clean simplified product geometry, controlled bevels, believable material construction, two dominant exterior planes.",
+          "infer_keywords": [
+            "box",
+            "gift",
+            "package",
+            "parcel",
+            "carton",
+            "container"
+          ]
+        },
+        {
+          "value": "hard_surface",
+          "label": "Machine / equipment",
+          "calibration_ref": "Canonical_Traffic light.png",
+          "fragment": "Precise manufactured geometry with controlled sharper edges, realistic but simplified construction, dark structural materials staying dark, believable lenses with restrained reflections.",
+          "infer_keywords": [
+            "traffic light",
+            "signal",
+            "machine",
+            "pump",
+            "meter",
+            "device",
+            "equipment",
+            "lock",
+            "gear"
+          ]
+        },
+        {
+          "value": "generic_object",
+          "label": "Generic object",
+          "calibration_ref": null,
+          "fragment": "Apply the baseline Style 03 object tier: simplified believable geometry, controlled bevels, restrained surface detail.",
+          "infer_keywords": []
+        }
+      ],
+      "ui": "none",
+      "derivation": "1. canonical_subject's subject_class when one is chosen; 2. first option whose infer_keywords match the prompt; 3. generic_object."
+    },
+    "canonical_subject": {
+      "label": "Canonical subject",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR21, Canonical Asset Registry",
+      "purpose": "Identity lock. When an approved asset exists it must be reused, not redesigned.",
+      "requires_asset_attachment": true,
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto-detect from prompt"
+        },
+        {
+          "value": "none",
+          "label": "New subject (no canonical)"
+        }
+      ],
+      "fragment_canonical": "Reuse the supplied approved Style 03 subject exactly. Preserve its silhouette, proportions, geometry, major component placement, material, colour treatment and detail level, and its appearance — the same face, hair, clothing and clothing colours as the reference. Do not redesign, restyle or recolour it.",
+      "fragment_reference_dna": "Use the supplied reference for style, material and detail calibration only. Subject geometry may be generated as required.",
+      "_note": "Options are rebuilt from style03_asset_manifest.json at runtime and merged with canonical_meta above, so an uploaded asset appears here automatically. Selecting one also attaches its image as a reference — that is what makes HR21 real rather than advisory."
+    },
+    "rim_intensity": {
+      "label": "Rim intensity",
+      "type": "select",
+      "default": "standard",
+      "rule": "HR06",
+      "options": [
+        {
+          "value": "subtle",
+          "label": "Subtle",
+          "fragment": "Keep the purple rim very restrained — a thin edge response only."
+        },
+        {
+          "value": "standard",
+          "label": "Standard",
+          "fragment": "Standard Style 03 rim strength on the silhouette edge and nearby side surface."
+        }
+      ],
+      "ceiling_note": "Neither option may push purple onto front faces, roofs or into a global tint — HR06 and HR07 cap this control."
+    },
+    "camera": {
+      "label": "Camera",
+      "type": "fixed",
+      "ui": "none",
+      "value": "style03_default",
+      "rule": "HR03",
+      "fragment": "Front 3/4 view at approximately eye level. Front and one side are the dominant major exterior planes. No high-angle isometric view, no third major plane, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective.",
+      "rationale": "HARD RULE 03 fixes the camera to front 3/4 at eye level, except where conceptual clarity must override it for medical/anatomical/diagrammatic subjects. Which one applies is derived from the subject class, not asked.",
+      "conceptual_subject_classes": [
+        "medical_section",
+        "medical_imaging"
+      ],
+      "conceptual_fragment": "Camera is driven by conceptual clarity rather than the standard front 3/4 rule, as HARD RULE 03 permits for medical, anatomical and diagrammatic subjects: choose the viewpoint that makes the anatomy or mechanism clearest, and keep it level and undistorted — no wide-angle distortion and no dramatic perspective.",
+      "straight_fragment": "Straight-on front view at approximately eye level: the camera looks directly at the subject's front, with no 3/4 turn. No high-angle isometric view, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective."
+    },
+    "semantic_badge": {
+      "label": "Semantic badge",
+      "type": "group",
+      "rule": "HR14, HR15, HR16, HR17, HR18",
+      "fields": {
+        "_note": "The supplied badge PNGs are structural templates, not pixel-exact assets. Preserve the symbol, its proportions and its semantic colour; repaint it in Style 03 with believable thickness and depth. HARD RULE 14's identity lock applies to canonical subjects and application references, not to badges.",
+        "emphasis": {
+          "label": "Badge emphasis",
+          "type": "select",
+          "default": "standard",
+          "rule": "HR16",
+          "note": "Directional, not exact. Measured: asked 1/9 -> 0.171, 1/4 -> 0.210, 1/3 -> 0.192 of subject height. HARD RULE 16's one-ninth floor is stated in every variant and is comfortably met.",
+          "options": [
+            {
+              "value": "subtle",
+              "label": "Subtle",
+              "fragment": "Keep the semantic badge small and understated — clearly secondary to the subject, but still legible. It must never fall below one ninth of the subject's height."
+            },
+            {
+              "value": "standard",
+              "label": "Standard",
+              "fragment": "Give the semantic badge a balanced presence: clearly readable and obviously a badge, without competing with the subject. It must never fall below one ninth of the subject's height."
+            },
+            {
+              "value": "prominent",
+              "label": "Prominent",
+              "fragment": "Make the semantic badge large and prominent — it should read immediately and carry real weight in the composition, while the subject stays the main element. It must never fall below one ninth of the subject's height."
+            }
+          ]
+        }
+      },
+      "_note": "Badges are picked in the Style 03 Library. Rendering tier (HR15) follows the count and local reflection (HR18) follows physical plausibility — both derived, neither asked."
+    },
+    "partial_section": {
+      "label": "Framing",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR19, HR20",
+      "purpose": "Whether the icon shows a whole object or a cropped view into a larger one.",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto — decide from the prompt",
+          "logic": "Partial when the canonical subject is inherently a section, when the subject class is inherently cropped (see subject_class.default_framing), or when the prompt matches infer_keywords; complete otherwise."
+        },
+        {
+          "value": "off",
+          "label": "Complete object",
+          "fragment": "Show the whole object, complete within the frame."
+        },
+        {
+          "value": "on",
+          "label": "Cropped view",
+          "fragment": "Show only part of a larger body or object. It must not read as a detached enclosed object — the form implies continuation beyond the visible area, and incomplete external boundaries fade naturally into transparency. No hard cut, no circular vignette, no enclosed bust shape. The conceptually important internal region stays sharp."
+        }
+      ],
+      "infer_keywords": [
+        "close-up",
+        "closeup",
+        "cross-section",
+        "cross section",
+        "section",
+        "cutaway",
+        "inside",
+        "internal",
+        "interior",
+        "part of",
+        "portion of",
+        "detail of",
+        "torso",
+        "chest",
+        "abdomen",
+        "anatomy",
+        "organ",
+        "tissue",
+        "cervix",
+        "x-ray",
+        "xray",
+        "scan",
+        "under the skin",
+        "zoomed in"
+      ]
+    },
+    "human_treatment": {
+      "label": "Human treatment",
+      "type": "select",
+      "default": "auto",
+      "rule": "HR12, HR13",
+      "enabled_when": "subject_class in ['human_realistic','human_abstract'] or subject contains a person",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto (abstract when identity is irrelevant)",
+          "logic": "Choose neutral_abstract when identity, emotion, gender and age are all irrelevant or the final scale is small; otherwise semi_realistic."
+        },
+        {
+          "value": "semi_realistic",
+          "label": "Semi-realistic",
+          "fragment": "Semi-realistic human: believable anatomy, natural skin, controlled facial detail, grouped simplified hair, restrained fabric. No pore-level skin, no hyperreal eyes, no individual hair strands, no wax-doll look, no cartoon proportions."
+        },
+        {
+          "value": "neutral_abstract",
+          "label": "Neutral abstract",
+          "fragment": "Neutral faceless Style 03 human: sphere head, simplified geometric torso, no facial features, no hair, no gender or age markers."
+        }
+      ]
+    },
+    "background": {
+      "label": "Background",
+      "type": "fixed",
+      "ui": "none",
+      "value": "transparent",
+      "rule": "HR10",
+      "fragment": "Genuine transparent alpha background with the soft black overlay shadow preserved on transparency. The background is completely empty and fully transparent right up to the subject's silhouette. Never bake in white, checkerboard, environment, scenery, gradient or floor texture, and never add any glow, halo, aura, bloom, haze, mist, smoke, cloud, light burst, vignette or gradient wash around the subject or behind it — the only thing permitted outside the subject's own form is its soft black contact shadow.",
+      "rationale": "HARD RULE 10 makes genuine transparent alpha the production output. The white/#FAFAFA options were preview-only and never valid to ship, so this is not a choice."
+    },
+    "iteration_lock": {
+      "label": "Minimal-change lock",
+      "type": "group",
+      "rule": "HR22, Minimal-Change Principle",
+      "scope": "edit / iterate on an existing Style 03 generation only — not a fresh-generation control",
+      "fields": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "changing": {
+          "type": "multiselect",
+          "default": [],
+          "options": [
+            "colour",
+            "rim_light",
+            "background",
+            "camera",
+            "pose",
+            "badge",
+            "material",
+            "detail",
+            "composition"
+          ]
+        }
+      },
+      "fragment": "This is an iteration on an approved Style 03 visual. Change ONLY: {changing}. Every other attribute is locked — subject geometry, camera, composition, lighting, colours, materials and detail must be preserved exactly."
+    },
+    "quality": {
+      "label": "Quality",
+      "type": "fixed",
+      "ui": "none",
+      "value": "high",
+      "rationale": "Every Icongen generation renders at high quality. Output size/format is chosen at download time instead, per use case."
+    },
+    "visual_angle": {
+      "label": "Visual angle",
+      "type": "select",
+      "default": "right",
+      "rule": "HR05",
+      "derives": [
+        "rim_side"
+      ],
+      "options": [
+        {
+          "value": "right",
+          "label": "Facing right",
+          "rim_side": "left",
+          "fragment": "Subject faces right. Purple rim light from the LEFT side only."
+        },
+        {
+          "value": "left",
+          "label": "Facing left",
+          "rim_side": "right",
+          "fragment": "Subject faces left. Purple rim light from the RIGHT side only."
+        },
+        {
+          "value": "straight",
+          "label": "Straight (front-on)",
+          "rim_side": "left",
+          "fragment": "Subject faces straight towards the viewer: front-on and centred, its front face square to the picture plane and the one dominant surface, with at most a thin sliver of one side edge showing on the left for depth. This overrides any front 3/4 or two-plane instruction. If a supplied reference is turned to one side, rotate it to face the viewer directly rather than mirroring it, keeping every identifying feature, the silhouette, proportions, components, materials and detail level. Purple rim light from the LEFT side only, on that left edge."
+        }
+      ]
+    }
+  },
+  "prompt_assembly_order": [
+    "invariants.realism",
+    "controls.subject_class.fragment",
+    "controls.canonical_subject.fragment",
+    "subject_description (user prompt text)",
+    "controls.camera.fragment",
+    "controls.visual_angle.fragment + derived.rim_side",
+    "controls.rim_intensity.fragment",
+    "invariants.rim_placement",
+    "invariants.true_material_colour",
+    "invariants.materials",
+    "invariants.light_surface",
+    "invariants.detail",
+    "controls.human_treatment.fragment",
+    "controls.partial_section.fragment + derived.boundary_fade",
+    "controls.semantic_badge.* + derived.badge_orientation + derived.badge_lighting",
+    "invariants.shadow",
+    "controls.background.fragment",
+    "negative_clause",
+    "controls.iteration_lock.fragment (edit mode only)"
+  ],
+  "negative_clause": {
+    "_note": "Nano Banana drops negative_prompt (colRatio model), so these must be phrased as positive constraints inside the prompt body rather than sent as a negative prompt.",
+    "text": "No text, letters, numbers or watermark. No outlines. No white or checkerboard background. No grey haze or luminous shadow. No purple shadow or coloured ground glow. No bilateral purple rim. No global purple tint. No high-angle isometric view. No cartoon, clay, toy or photoreal treatment. No multiple icons, grids, variations, frames, mockups or devices."
+  },
+  "persisted_meta_schema": {
+    "_note": "Saved alongside each icon history row (mirroring how vehicle rows persist `vehicle`), so iteration can honour the minimal-change lock and so the registry can be rebuilt.",
+    "style": "style03",
+    "style_version": "string",
+    "subject_class": "string",
+    "canonical_subject": "string|null",
+    "canonical_asset": "string|null",
+    "facing": "right|left|front",
+    "rim_side": "left|right",
+    "rim_intensity": "subtle|standard",
+    "camera": "string",
+    "semantic_badge": {
+      "mode": "string",
+      "asset": "string|null",
+      "size_ratio": "string",
+      "local_reflection": "string"
+    },
+    "partial_section": "boolean",
+    "human_treatment": "string|null",
+    "background": "string",
+    "validation": {
+      "checks": "object",
+      "passed": "boolean"
+    }
+  },
+  "validation_checklist": [
+    {
+      "id": "realism_tier",
+      "rule": "HR01",
+      "depends_on": "subject_class",
+      "check": "Output sits in the semi-realistic tier — not toy, cartoon, clay, hyperreal or glossy CGI."
+    },
+    {
+      "id": "canonical_reuse",
+      "rule": "HR21",
+      "depends_on": "canonical_subject",
+      "check": "If a canonical asset exists for this subject, it was attached and reused rather than redesigned."
+    },
+    {
+      "id": "facing_direction",
+      "rule": "HR05",
+      "depends_on": "visual_angle",
+      "check": "Facing direction matches the request."
+    },
+    {
+      "id": "rim_side",
+      "rule": "HR05",
+      "depends_on": "visual_angle",
+      "check": "Purple rim is on one side only, opposite the facing direction."
+    },
+    {
+      "id": "rim_placement",
+      "rule": "HR06",
+      "depends_on": "rim_intensity",
+      "check": "Purple reads as edge light, not ambient wash, front-face colouring or dominant top illumination."
+    },
+    {
+      "id": "true_material",
+      "rule": "HR07",
+      "depends_on": null,
+      "check": "Intrinsic material colour is stronger than the purple light."
+    },
+    {
+      "id": "light_surface",
+      "rule": "HR08",
+      "depends_on": null,
+      "check": "Light bodies read as #F2F0FA, with #FFFFFF only in highlights. No outlines."
+    },
+    {
+      "id": "shadow",
+      "rule": "HR09",
+      "depends_on": null,
+      "check": "Soft black overlay shadow, darkest at contact, no grey or coloured glow."
+    },
+    {
+      "id": "background",
+      "rule": "HR10",
+      "depends_on": "background",
+      "check": "Transparent alpha for production output, shadow preserved."
+    },
+    {
+      "id": "badge_design",
+      "rule": "HR14",
+      "depends_on": "semantic_badge.asset",
+      "check": "Approved badge design used exactly, not invented."
+    },
+    {
+      "id": "badge_orientation",
+      "rule": "HR15",
+      "depends_on": "semantic_badge.mode",
+      "check": "Badge is straight, front-facing and viewer-facing, not inheriting subject perspective."
+    },
+    {
+      "id": "badge_size",
+      "rule": "HR16",
+      "depends_on": "semantic_badge.size_ratio",
+      "check": "Badge is at least ~1/9 of the subject and legible."
+    },
+    {
+      "id": "partial_fade",
+      "rule": "HR20",
+      "depends_on": "partial_section",
+      "check": "Cropped boundaries fade naturally; no hard cut or vignette."
+    },
+    {
+      "id": "minimal_change",
+      "rule": "HR22",
+      "depends_on": "iteration_lock",
+      "check": "On iteration, only the named attributes changed."
+    },
+    {
+      "id": "camera_compliance",
+      "rule": "HR03",
+      "depends_on": null,
+      "check": "Front 3/4 at eye level with two dominant planes."
+    }
+  ],
+  "_unresolved": [
+    "No Style 03 reference images exist in this repo. All 12 core references and every canonical/semantic asset slot above resolve to null. HR14 and HR21 cannot be enforced until these PNGs are added and attachable as reference_images.",
+    "The approved semantic badge set has not been supplied — the four badge options listed are a placeholder shape, not approved designs.",
+    "Transparent alpha output (HR10) depends on what the provider actually returns. Nano Banana's text-to-image path is not known to return alpha; the repo has a separate /api/vehicle/remove-bg route (remove.bg) that may be the real mechanism. Needs a decision before HR10 can be met.",
+    "Canvas 512 and 1024 both map to resolution '1K' today, so only 2048 changes the request. Icon output size needs its own decision.",
+    "Style 03 purple has no hex value in the supplied rules — only #F2F0FA for light surfaces is specified."
+  ],
+  "badge_suggestions": [
+    {
+      "asset": "Spanner_Service",
+      "keywords": [
+        "service",
+        "servicing",
+        "repair",
+        "garage",
+        "mechanic",
+        "workshop"
+      ]
+    },
+    {
+      "asset": "Complete_Success_Tick",
+      "keywords": [
+        "tick",
+        "check",
+        "completed",
+        "complete",
+        "approved",
+        "success",
+        "successful",
+        "done",
+        "verified",
+        "confirmed",
+        "accepted"
+      ]
+    },
+    {
+      "asset": "Completed__Approved_Done_1",
+      "keywords": [
+        "completed",
+        "complete",
+        "approved",
+        "done",
+        "success",
+        "accepted",
+        "verified"
+      ]
+    },
+    {
+      "asset": "No_Close_Disapproved",
+      "keywords": [
+        "rejected",
+        "declined",
+        "disapproved",
+        "not covered",
+        "denied"
+      ]
+    },
+    {
+      "asset": "caution_exclamation_alert_1",
+      "keywords": [
+        "alert",
+        "warning",
+        "caution",
+        "risk",
+        "attention"
+      ]
+    },
+    {
+      "asset": "caution_exclamation_error_2",
+      "keywords": [
+        "error",
+        "failed",
+        "failure",
+        "problem",
+        "issue"
+      ]
+    },
+    {
+      "asset": "Clock_Time_Waiting",
+      "keywords": [
+        "waiting",
+        "pending",
+        "time",
+        "duration",
+        "soon"
+      ]
+    },
+    {
+      "asset": "Delay_On_hold",
+      "keywords": [
+        "delay",
+        "delayed",
+        "on hold",
+        "paused",
+        "postponed"
+      ]
+    },
+    {
+      "asset": "Processing_Gear_settings_colour",
+      "keywords": [
+        "processing",
+        "in progress",
+        "settings",
+        "configure"
+      ]
+    },
+    {
+      "asset": "Cover_Shield",
+      "keywords": [
+        "cover",
+        "covered",
+        "protection",
+        "protected",
+        "secure",
+        "insured",
+        "shield"
+      ]
+    },
+    {
+      "asset": "Theft",
+      "keywords": [
+        "theft",
+        "stolen",
+        "burglary",
+        "robbery"
+      ]
+    },
+    {
+      "asset": "Rupee_Money_Cash",
+      "keywords": [
+        "premium",
+        "payment",
+        "refund",
+        "cost",
+        "price",
+        "money",
+        "cash",
+        "rupee",
+        "claim amount"
+      ]
+    },
+    {
+      "asset": "Discount_Offer_1",
+      "keywords": [
+        "discount",
+        "offer",
+        "deal",
+        "save",
+        "cashback"
+      ]
+    },
+    {
+      "asset": "Health_Hospital_1",
+      "keywords": [
+        "health",
+        "hospital",
+        "medical",
+        "treatment",
+        "clinic"
+      ]
+    },
+    {
+      "asset": "Heart_Life_Like",
+      "keywords": [
+        "life",
+        "heart",
+        "wellness",
+        "care"
+      ]
+    },
+    {
+      "asset": "Flight",
+      "keywords": [
+        "flight",
+        "travel",
+        "trip",
+        "airline",
+        "baggage"
+      ]
+    },
+    {
+      "asset": "Lock",
+      "keywords": [
+        "lock",
+        "locked",
+        "private",
+        "secured"
+      ]
+    },
+    {
+      "asset": "Unlock",
+      "keywords": [
+        "unlock",
+        "unlocked",
+        "access granted"
+      ]
+    },
+    {
+      "asset": "Switch_Renew_1",
+      "keywords": [
+        "renew",
+        "renewal",
+        "switch",
+        "port",
+        "transfer"
+      ]
+    },
+    {
+      "asset": "Withdrawn_return_1",
+      "keywords": [
+        "withdrawn",
+        "return",
+        "returned",
+        "cancelled",
+        "reversal"
+      ]
+    },
+    {
+      "asset": "Search_Find_1",
+      "keywords": [
+        "search",
+        "find",
+        "compare",
+        "explore",
+        "look up"
+      ]
+    },
+    {
+      "asset": "Details_Data",
+      "keywords": [
+        "details",
+        "data",
+        "report",
+        "document",
+        "policy document",
+        "info",
+        "information"
+      ]
+    },
+    {
+      "asset": "User_Profile_member",
+      "keywords": [
+        "profile",
+        "member",
+        "account",
+        "customer",
+        "user"
+      ]
+    },
+    {
+      "asset": "Recomended_Star_1",
+      "keywords": [
+        "recommended",
+        "rating",
+        "top",
+        "best",
+        "star",
+        "popular"
+      ]
+    },
+    {
+      "asset": "New_Premium_Fresh",
+      "keywords": [
+        "new",
+        "fresh",
+        "launch",
+        "premium plan"
+      ]
+    },
+    {
+      "asset": "Gift_box",
+      "keywords": [
+        "gift",
+        "reward",
+        "bonus",
+        "surprise"
+      ]
+    },
+    {
+      "asset": "Idea_bulb",
+      "keywords": [
+        "idea",
+        "tip",
+        "suggestion",
+        "insight",
+        "learn"
+      ]
+    },
+    {
+      "asset": "Ask_Question_QnA_1",
+      "keywords": [
+        "question",
+        "faq",
+        "help",
+        "query",
+        "doubt",
+        "support"
+      ]
+    },
+    {
+      "asset": "Fuel_Blood_liquid",
+      "keywords": [
+        "fuel",
+        "blood",
+        "liquid",
+        "sample",
+        "petrol",
+        "diesel"
+      ]
+    },
+    {
+      "asset": "Location_in_circle",
+      "keywords": [
+        "location",
+        "address",
+        "nearby",
+        "map",
+        "pin"
+      ]
+    },
+    {
+      "asset": "Sorry",
+      "keywords": [
+        "sorry",
+        "apology",
+        "regret",
+        "unfortunately"
+      ]
+    },
+    {
+      "asset": "Upload_Up_arrow",
+      "keywords": [
+        "upload",
+        "uploading",
+        "upload document",
+        "submit",
+        "attach",
+        "up arrow",
+        "send document"
+      ]
+    },
+    {
+      "asset": "Pre_Post",
+      "keywords": [
+        "pre",
+        "post",
+        "pre post",
+        "pre-hospitalisation",
+        "post-hospitalisation",
+        "hospitalisation",
+        "exchange",
+        "two-way",
+        "both ways",
+        "before and after"
+      ]
+    },
+    {
+      "asset": "No_Close_Disapproved_Red",
+      "keywords": [
+        "rejected",
+        "declined",
+        "disapproved",
+        "not covered",
+        "denied",
+        "blocked",
+        "not allowed",
+        "excluded",
+        "exclusion"
+      ]
+    },
+    {
+      "asset": "Tick_Sunburst",
+      "keywords": [
+        "tick",
+        "verified",
+        "approved",
+        "certified",
+        "guaranteed",
+        "assured",
+        "sunburst",
+        "seal",
+        "completed",
+        "success"
+      ]
+    }
+  ],
+  "canonical_meta": {
+    "Canonical_Car_hatchback": {
+      "label": "Car",
+      "subject_class": "vehicle",
+      "lock": "silhouette, body proportions, front/rear treatment, windows, wheel language, material treatment, simplification level"
+    },
+    "Canonical_Scooter": {
+      "label": "Scooter",
+      "subject_class": "small_vehicle",
+      "lock": "silhouette, proportions, wheel and seat treatment, simplification level"
+    },
+    "Canonical_Scooter_green_badge": {
+      "label": "Scooter + badge",
+      "subject_class": "small_vehicle",
+      "lock": "scooter silhouette and proportions, badge design and placement"
+    },
+    "Canonical_Hospital": {
+      "label": "Hospital",
+      "subject_class": "architecture",
+      "lock": "standalone hospital geometry, dark-window treatment"
+    },
+    "Canonical_Woman": {
+      "label": "Woman",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "face, hair and its styling, skin tone, garment shape and its light-neutral colour"
+    },
+    "Canonical_Man": {
+      "label": "Man",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "face, hair, moustache, skin tone, garment shape and its light-neutral colour"
+    },
+    "Canonical_Abstract_Family": {
+      "label": "Abstract family",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere head, simplified torso, no hair/face/gender markers"
+    },
+    "Canonical_Pap_smear": {
+      "label": "Pap smear",
+      "subject_class": "medical_section",
+      "framing": "on",
+      "lock": "anatomical proportions, instrument shape and metal treatment"
+    },
+    "Canonical_X_ray": {
+      "label": "X-ray",
+      "subject_class": "medical_imaging",
+      "framing": "on",
+      "lock": "torso proportions, scan panel placement, bone rendering and contrast"
+    },
+    "Canonical_Blood_test": {
+      "label": "Blood test",
+      "subject_class": "glass_liquid",
+      "lock": "tube proportions, cap shape, liquid level and its semantic red"
+    },
+    "Canonical_Gift_box_opened": {
+      "label": "Gift box (opened)",
+      "subject_class": "product_geometric",
+      "requires_keywords": [
+        "open",
+        "opened",
+        "opening",
+        "unwrap",
+        "unwrapped",
+        "unwrapping"
+      ],
+      "lock": "box and lid proportions, ribbon placement, colour split, lid angle"
+    },
+    "Canonical_Traffic_light": {
+      "label": "Traffic light",
+      "subject_class": "hard_surface",
+      "lock": "housing proportions, lens order and their semantic colours, pole treatment"
+    },
+    "Canonical_Globe": {
+      "label": "Globe",
+      "subject_class": "generic_object",
+      "lock": "sphere proportions, landmass treatment, pin placement and colours"
+    },
+    "Canonical_Ambulance": {
+      "label": "Ambulance",
+      "subject_class": "vehicle",
+      "lock": "silhouette, body proportions, window and door treatment, wheel language, livery colours and markings"
+    },
+    "Canonical_Clock": {
+      "label": "Clock",
+      "subject_class": "hard_surface",
+      "lock": "round wall clock seen in three-quarter view turned slightly left so the case rim shows down its left side, thick white bezel around a plain white dial with no numerals, twelve dark rounded tick marks, two purple hands reading about ten past ten with a purple centre cap, and no second hand"
+    },
+    "Canonical_Dash_camera": {
+      "label": "Dash camera",
+      "subject_class": "hard_surface",
+      "lock": "body silhouette, lens and mount treatment, material and colour"
+    },
+    "Canonical_Emergency_siren": {
+      "label": "Emergency siren",
+      "subject_class": "hard_surface",
+      "lock": "dome shape, base, lens colour and proportions"
+    },
+    "Canonical_Gift_box_closed": {
+      "label": "Gift box (closed)",
+      "subject_class": "product_geometric",
+      "suppressed_by": [
+        "open",
+        "opened",
+        "opening",
+        "unwrap",
+        "unwrapped",
+        "unwrapping"
+      ],
+      "lock": "box proportions, ribbon placement and width, colour split"
+    },
+    "Canonical_Medical_guide": {
+      "label": "Medical emergency guide",
+      "subject_class": "product_geometric",
+      "lock": "cover proportions, cross emblem, page edge treatment, colours"
+    },
+    "Canonical_Missed_call": {
+      "label": "Missed call",
+      "subject_class": "hard_surface",
+      "lock": "handset silhouette, badge placement, colours"
+    },
+    "Canonical_Subscriptions": {
+      "label": "Subscriptions",
+      "subject_class": "product_geometric",
+      "lock": "tray and document proportions, crown emblem, colours"
+    },
+    "Canonical_User": {
+      "label": "User",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere head, simplified torso, proportions, light-neutral material"
+    },
+    "Canonical_Spouse": {
+      "label": "Spouse",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count, grouping, proportions, light-neutral material"
+    },
+    "Canonical_Kids": {
+      "label": "Kids",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count and relative sizes, light-neutral material"
+    },
+    "Canonical_Parents": {
+      "label": "Parents",
+      "subject_class": "human_abstract",
+      "lock": "faceless sphere heads, figure count, grouping, light-neutral material"
+    },
+    "Canonical_Phone": {
+      "label": "Phone",
+      "subject_class": "hard_surface",
+      "lock": "body silhouette and proportions, bezel and screen treatment, edge colour"
+    },
+    "Canonical_Calendar": {
+      "label": "Calendar — date tiles",
+      "subject_class": "product_geometric",
+      "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side, and the five raised rounded date tiles on the front page — three across the upper row and two on the lower row",
+      "suppressed_by": [
+        "blank",
+        "empty",
+        "plain",
+        "unmarked"
+      ]
+    },
+    "Canonical_Umbrella": {
+      "label": "Umbrella",
+      "subject_class": "product_geometric",
+      "lock": "canopy curvature, panel count and seams, tip and ferrule treatment, colour"
+    },
+    "Canonical_Shield_Outlined": {
+      "label": "Shield — outlined",
+      "subject_class": "product_geometric",
+      "lock": "single shield with an inset outlined border, purple edge depth"
+    },
+    "Canonical_Shield_Layered_2": {
+      "label": "Shield — two layers",
+      "subject_class": "product_geometric",
+      "lock": "two stacked shield layers, soft white faces, purple edge depth"
+    },
+    "Canonical_Shield_Layered_3_Grey": {
+      "label": "Shield — three layers, grey core",
+      "subject_class": "product_geometric",
+      "lock": "three stacked shield layers with a grey innermost face, purple edge depth"
+    },
+    "Canonical_Shield_Layered_3_White": {
+      "label": "Shield — three layers, white core",
+      "subject_class": "product_geometric",
+      "lock": "three stacked shield layers with a white innermost face, purple edge depth"
+    },
+    "Canonical_Document": {
+      "label": "Document",
+      "subject_class": "product_geometric",
+      "lock": "rounded-rectangle sheet proportions, corner radius, the three grey text bars and their differing lengths and spacing, the single coloured spine along the left edge, the slight left-leaning tilt, flat front face, material treatment and simplification level"
+    },
+    "Canonical_Clipboard_Pen_Lined": {
+      "label": "Clipboard Pen Fill Form Write",
+      "subject_class": "product_geometric",
+      "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, plus the three grey text bars on the sheet with their differing lengths and spacing",
+      "suppressed_by": [
+        "blank",
+        "empty",
+        "unfilled",
+        "unwritten"
+      ]
+    },
+    "Canonical_Clipboard_Pen_Blank": {
+      "label": "Clipboard Pen Blank Form Fill Write",
+      "subject_class": "product_geometric",
+      "lock": "dark charcoal board with rounded corners, the coloured spine down the right edge, the brushed silver clip centred at the top, the inset light sheet with its own rounded corners, and the silver ballpoint pen with a dark grip lying diagonally across the lower left — its proportions, material and angle, with the sheet left completely blank — no text bars, no ruled lines, no marks of any kind",
+      "requires_keywords": [
+        "blank",
+        "empty",
+        "unfilled",
+        "unwritten"
+      ]
+    },
+    "Canonical_House_Home": {
+      "label": "House Home",
+      "subject_class": "product_geometric",
+      "lock": "gabled roof with its deep overhang on both sides and the standing-seam metal covering with vertical seams running up the slope, the darker fascia along the right gable edge, single-storey body, the dark door with its slim vertical handle set under the right gable, the single two-pane window to the left, flat front-on elevation, material treatment and simplification level",
+      "suppressed_by": [
+        "bank",
+        "hospital",
+        "clinic",
+        "office",
+        "apartment",
+        "tower"
+      ]
+    },
+    "Canonical_Bank_Institution": {
+      "label": "Bank Institution",
+      "subject_class": "product_geometric",
+      "lock": "triangular pediment with the round medallion at its centre, the row of six round columns on plinths, the dark glazing behind them, the stepped base, flat front-on elevation, material treatment and simplification level",
+      "requires_keywords": [
+        "bank",
+        "institution",
+        "branch",
+        "financial"
+      ]
+    },
+    "Canonical_Minimal_Hospital_Building_1": {
+      "label": "Minimal Hospital Building 1",
+      "subject_class": "product_geometric",
+      "lock": "two blocks of differing height with the taller one on the left, the circular badge carrying the red cross on the taller block, the flat cornice caps and base bands, two square windows per block, and the four-window arrangement overall",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Minimal_Hospital_Building_2": {
+      "label": "Minimal Hospital Building 2",
+      "subject_class": "product_geometric",
+      "lock": "single narrow tall block, the circular badge carrying the red cross high on the front face, one square window below it and a tall dark doorway beneath that, the flat cornice cap, and the deep side wall turned to the right",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Office_building": {
+      "label": "Office building",
+      "subject_class": "product_geometric",
+      "lock": "three stacked blocks of differing height with the tallest on the left and its sloped roof, the stepped silhouette down to the right, five floor bands with one wide letterbox window per floor per block, and the horizontal floor lines",
+      "suppressed_by": [
+        "house",
+        "home",
+        "bank",
+        "institution",
+        "branch",
+        "financial",
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Calendar_blank": {
+      "label": "Calendar — blank page",
+      "subject_class": "product_geometric",
+      "lock": "block proportions, the three dark metal ring binders through the top edge, the stack of pages behind the front one, the purple spine down the left side and dark back cover, and the COMPLETELY BLANK front page — no date tiles, numbers, grid or markings of any kind on it"
+    },
+    "Canonical_Flight": {
+      "label": "Flight 1",
+      "subject_class": "vehicle",
+      "lock": "narrow-body twin-engine airliner in a steep nose-up climb of roughly thirty degrees, seen from below and to the left so the underside of the near wing and the belly face the viewer and both engine intakes are seen from underneath, white fuselage with its single row of small dark cabin windows and the dark cockpit glazing, the purple vertical tail fin shown broadside, purple upturned winglets, landing gear retracted"
+    },
+    "Canonical_Hospital_Glass": {
+      "label": "Hospital — glass façade",
+      "subject_class": "product_geometric",
+      "lock": "single tall block seen from the front three-quarter left, its whole front face a dark glazed curtain wall explicitly DIVIDED into a three-by-four grid of panes by pale mullions, the bare red cross mounted directly on that glass at mid height with no disc or badge behind it, two tall narrow windows on the left side wall, the flat cornice cap and matching base band, and the dark double doors under their own flat canopy",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Tyre": {
+      "label": "Tyre (tire, wheel)",
+      "subject_class": "hard_surface",
+      "lock": "a pair of tyres: one standing upright on the right carrying a silver five-spoke alloy wheel with a round centre cap, and a second bare tyre lying on its side in front and to the left with no wheel in it, both with the same deep zig-zag tread running around the shoulder, black rubber with the purple rim light down the left edge of each"
+    },
+    "Canonical_Minimal_Hospital_Building_3": {
+      "label": "Minimal Hospital Building 3",
+      "subject_class": "product_geometric",
+      "lock": "single tall block seen from the front three-quarter left, its front face one large UNBROKEN dark glass panel with no mullions or pane grid dividing it, the bare red cross raised on that glass at mid height with no disc behind it, ONE tall narrow window running down the left side wall, the flat cornice cap, and the dark double doors with slim vertical handles under their own flat canopy",
+      "requires_keywords": [
+        "hospital",
+        "clinic",
+        "medical",
+        "emergency",
+        "health"
+      ]
+    },
+    "Canonical_Cancer_cell": {
+      "label": "Cancer cell (tumour, oncology)",
+      "subject_class": "medical_section",
+      "lock": "single rounded tumour cell with a lumpy, blistered red-pink surface and long tapering tentacle-like pseudopodia radiating from it in every direction, accompanied by four smaller smooth pale-purple immune cells placed around it — upper left, right, lower right and one small one at the right edge"
+    },
+    "Canonical_Heart": {
+      "label": "Heart (cardiac, cardiology)",
+      "subject_class": "medical_section",
+      "lock": "anatomical human heart seen from the front, red muscle with the yellow fatty tissue patch high on the left ventricle, the purple-blue vena cava running behind it and the purple pulmonary artery crossing in front, the aortic arch with its three branching vessels at the top, and red and purple coronary vessels tracing down the front — the muscle surface unbroken and unmarked"
+    },
+    "Canonical_Heart_surgery": {
+      "label": "Heart surgery cardiac cardiology",
+      "subject_class": "medical_section",
+      "lock": "the same anatomical human heart seen from the front, red muscle with the yellow fatty patch, purple vena cava behind and purple pulmonary artery crossing in front, aortic arch with three branches, coronary vessels down the face — and a closed surgical incision running diagonally down the lower right of the ventricle, held by four evenly spaced metal staples across the cut line"
+    },
+    "Canonical_Knee_implant": {
+      "label": "Knee implant replacement prosthesis",
+      "subject_class": "medical_section",
+      "lock": "side view of a human knee with a metal joint replacement fitted: the polished steel femoral component capping the thigh bone with its curved condyle, a white plastic spacer beneath it, and the steel tibial tray with its downward stem set into the shin bone, surrounded by pink-red muscle and the pale kneecap to the right"
+    },
+    "Canonical_Hospital_bed": {
+      "label": "Hospital bed inpatient",
+      "subject_class": "product_geometric",
+      "lock": "hospital bed seen square-on from the side with the head end on the left, its backrest raised at a slant, a white pillow against it, a flat purple mattress pad, a tall plain pale side rail along the foot half, and a brushed steel chassis rail beneath carrying three castor wheels with pale hubs and dark tyres",
+      "requires_keywords": [
+        "bed",
+        "ward",
+        "admission",
+        "admitted",
+        "inpatient",
+        "stay"
+      ]
+    },
+    "Canonical_Traveller": {
+      "label": "Traveller backpacker tourist trip",
+      "subject_class": "human_abstract",
+      "lock": "faceless pale-lavender figure shown head and shoulders as a smooth rounded bust, wearing a dark charcoal wide-brim bucket hat with two small eyelets on the right side of its crown, and a dark charcoal backpack whose body sits behind the shoulders with its zip pull visible on the left and whose two padded straps run down the chest through square buckles — no facial features of any kind",
+      "requires_keywords": [
+        "travel",
+        "traveller",
+        "traveler",
+        "trip",
+        "tourist",
+        "backpack",
+        "holiday",
+        "vacation",
+        "journey"
+      ]
+    },
+    "Canonical_Rupee_coin": {
+      "label": "Rupee coin money cash payment",
+      "subject_class": "product_geometric",
+      "lock": "a single thick silver coin standing upright and turned slightly left so its milled edge band shows down the left side, a raised flat rim around the face with a recessed inner disc inside it, and the Indian rupee symbol raised in relief at the centre of that disc — one coin only, no stack and no second coin"
+    },
+    "Canonical_Folder_empty": {
+      "label": "Folder empty file",
+      "subject_class": "product_geometric",
+      "lock": "open folder seen square-on from the front in soft lavender with a deeper purple rim down its left edge and around the fold, back panel upright behind and front panel leaning forward with the raised tab step along the top right — EMPTY, with no papers, sheets or documents inside it",
+      "suppressed_by": [
+        "papers",
+        "sheets",
+        "documents",
+        "files",
+        "full"
+      ]
+    },
+    "Canonical_Folder_files": {
+      "label": "Folder Files Paper",
+      "subject_class": "product_geometric",
+      "lock": "the same soft lavender open folder, its back panel upright and front panel leaning forward with the raised tab step along the top right and the purple rim down the left edge, holding TWO plain white sheets of paper set just inside the back panel, both level and only slightly above the front panel — not three, not fanned out"
+    },
+    "Canonical_EV_car": {
+      "label": "EV Electric car (electric vehicle, EV car)",
+      "subject_class": "vehicle",
+      "lock": "white compact SUV seen from the front three-quarter right, blacked-out glasshouse with purple-tinted rear side windows, slim blue LED headlight strips joined across the nose, a closed front with no grille, the GREEN number plate that marks it as electric — blank, no characters — five-spoke alloys, dark lower body cladding, material treatment and simplification level"
+    },
+    "Canonical_Award_badge": {
+      "label": "Award badge medal reward achievement",
+      "subject_class": "product_geometric",
+      "lock": "polished silver rosette seen square-on, its outer edge a ring of soft rounded wavy scallops, a raised silver bezel around a plain white centre disc that is EMPTY — no star, number, text or symbol on it — and two purple satin ribbon tails hanging below, splayed apart, each ending in a notched V cut"
+    },
+    "Canonical_Lavender_Rupee_Bundle_with_Silver_Coins": {
+      "label": "Cash Money Coins",
+      "subject_class": "product_geometric",
+      "lock": "a thick bundle of lavender rupee banknotes seen front-on and turned slightly so the stacked note edges show down the left side, a coral-red paper band wrapped vertically around the middle, a purple rupee symbol in a pale circle on the left half of the top note, a plain pale circle on the right half, purple quarter-circle corners and a faint lace pattern at the bottom right; on top, two flat silver coins stacked on the left and one silver coin leaning upright against them on the right, its rupee symbol raised in relief"
+    },
+    "Canonical_Search_Magnifier_Lens": {
+      "label": "Search Magnifier Lens",
+      "subject_class": "product_geometric",
+      "lock": "a single magnifying glass tilted diagonally with the round lens at the upper left and the handle running down to the lower right; a thick brushed-silver ring frame with visible depth around a clear, slightly blue-grey glass lens carrying a soft curved highlight, a short polished silver neck, and a rounded dark charcoal matte grip"
+    },
+    "Canonical_Process_Gear_Settings": {
+      "label": "Process Gear Settings",
+      "subject_class": "product_geometric",
+      "lock": "a single thick brushed-silver gear standing upright and nearly face-on, with six broad rounded teeth, a large round hole through the centre showing a smooth inner wall, softly bevelled edges, and its deep side wall turned to the left; one gear only, no second gear and no bolts or spokes"
+    },
+    "Canonical_Shield_Plain": {
+      "label": "Plain shield",
+      "subject_class": "product_geometric",
+      "lock": "a single plain pale lavender-white shield standing upright and face-on, a smooth slightly domed face with no symbol on it, a thin raised rounded rim running all the way round just inside the edge, a soft purple rim light down the left edge, floating a little above a short soft black shadow beneath its point"
+    },
+    "Canonical_Money_coins": {
+      "label": "Money coins",
+      "subject_class": "product_geometric",
+      "lock": "two short stacks of thick plain brushed-silver coins, three coins each — a rear stack on the left and a front stack lower on the right — with one larger silver coin leaning at an angle on top of the front stack, its face turned towards the viewer showing a raised rim, a recessed inner disc and the Indian rupee symbol raised in relief; the stacked coins show only their plain edges, and the purple rim light falls on the left edges"
+    },
+    "Canonical_Sand_Clock": {
+      "label": "Sand clock",
+      "subject_class": "product_geometric",
+      "lock": "a single upright hourglass seen straight on: two flat round satin lavender-purple metal caps, one on top and one at the base, holding a clear glass body with a narrow waist; dark charcoal sand fills most of the upper bulb, falls in a thin stream through the waist, and forms a cone-shaped pile in the lower bulb; no frame posts, no stand"
+    }
+  }
+}

@@ -90,3 +90,68 @@ def delete_urls(urls):
             client.delete_object(Bucket=SUPABASE_BUCKET, Key=k)
         except Exception:
             pass
+
+
+# ---------------------------------------------------------------------------
+# Icongen only. Nothing else calls these, so other modes keep upload_bytes()
+# and its behaviour unchanged.
+#
+# Every Icongen object lives at a key that is never overwritten: generations
+# get a random suffix, library replacements get a new -v2/-v3 key. That makes
+# it safe to let browsers keep a copy for a year, which is what stops the same
+# image being downloaded again on every visit (the cached-egress quota).
+# Tiles show a 400px WebP thumbnail at thumbs/<key>.webp instead of the
+# ~1 MB original; the original is still what downloads and generation use.
+# ---------------------------------------------------------------------------
+ICONGEN_CACHE_CONTROL = "public, max-age=31536000, immutable"
+ICONGEN_THUMB_PX = 400
+
+
+def public_url(key):
+    return f"{SUPABASE_PROJECT_URL.rstrip('/')}/storage/v1/object/public/{SUPABASE_BUCKET}/{key}"
+
+
+def key_from_url(url):
+    prefix = public_url("")
+    return url[len(prefix):] if url and url.startswith(prefix) else None
+
+
+def thumb_key(key):
+    return f"thumbs/{key}.webp"
+
+
+def make_thumbnail(data, px=ICONGEN_THUMB_PX):
+    """400px WebP with the alpha channel kept, so transparency and the soft
+    black shadow survive. Downscale only; a smaller source is left as is."""
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(data))
+    im = im.convert("RGBA")
+    im.thumbnail((px, px), Image.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, "WEBP", quality=85, method=6)
+    return out.getvalue()
+
+
+def put_icongen_object(key, data, mime="image/png", with_thumb=True):
+    """Upload one Icongen object with long-lived caching and, for images,
+    its thumbnail. The thumbnail is best-effort: a failure there must never
+    lose the image itself. Returns the original's public URL."""
+    client = _get_client()
+    client.put_object(Bucket=SUPABASE_BUCKET, Key=key, Body=data,
+                      ContentType=mime or "image/png",
+                      CacheControl=ICONGEN_CACHE_CONTROL)
+    if with_thumb and (mime or "").startswith("image/"):
+        try:
+            client.put_object(Bucket=SUPABASE_BUCKET, Key=thumb_key(key),
+                              Body=make_thumbnail(data), ContentType="image/webp",
+                              CacheControl=ICONGEN_CACHE_CONTROL)
+        except Exception as e:
+            print(f"[icongen] thumbnail failed for {key}: {e}")
+    return public_url(key)
+
+
+def upload_icongen(data, mime, path_hint):
+    """upload_bytes() for Icongen: same unique-key scheme, plus caching and
+    a thumbnail."""
+    return put_icongen_object(f"{path_hint}-{uuid.uuid4().hex[:12]}", data, mime)
