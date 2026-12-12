@@ -3521,6 +3521,12 @@ html.pg .imagen-history-card {
 html.pg .imagen-history-card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
 html.pg .imagen-history-card:focus-visible { outline: 2px solid var(--pg-select-ring); outline-offset: 2px; }
 .imagen-history-card-img { width: 100%; height: 188px; object-fit: cover; display: block; background: var(--pg-card); }
+.imagen-history-card-media { position: relative; }
+.imagen-history-card-count {
+  position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, .62); color: var(--grey-white); font: 600 12px/16px var(--font-family);
+  backdrop-filter: blur(6px);
+}
 .imagen-history-card-cap { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 13px; min-width: 0; }
 html.pg .imagen-history-card-title {
   font: 500 14px/20px var(--font-family); color: var(--pg-lib-heading);
@@ -12644,6 +12650,11 @@ async function imagenDeleteResultFromEntry(entryId, idx) {
   entry.results.splice(idx, 1);
   if (entry.resultIds) entry.resultIds.splice(idx, 1);
   if (entry.successes) entry.successes = Math.max(0, entry.successes - 1);
+  if (!entry.results.length) {
+    imagenThreadEntries = imagenThreadEntries.filter(e => e !== entry);
+    if (!imagenThreadEntries.length) document.body.classList.remove('imagen-thread-active');
+    pgSyncHistoryFlag();
+  }
   renderImagenThread();
   return true;
 }
@@ -12982,14 +12993,42 @@ function pgSyncHistoryFlag() {
   document.body.classList.toggle('pg-has-history', pgMyImagenHistory().length > 0);
 }
 
-function pgHistoryCard(it) {
+// One history card = one generation (all images that shared a batchId), newest
+// image first as the cover. Opening it shows that generation as a chat thread.
+function pgHistoryGroups(items) {
+  const byKey = new Map();
+  items.forEach(it => {
+    const key = String(it.batchId || it.id);
+    if (!byKey.has(key)) byKey.set(key, { key, items: [] });
+    byKey.get(key).items.push(it);
+  });
+  return Array.from(byKey.values()).map(g => {
+    g.items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    g.head = g.items[g.items.length - 1];
+    g.ts = Math.max(...g.items.map(x => x.ts || 0));
+    return g;
+  }).sort((a, b) => b.ts - a.ts);
+}
+
+function pgHistoryCard(group) {
+  const it = group.head;
+  const n = group.items.length;
   const card = document.createElement('button');
   card.type = 'button';
   card.className = 'imagen-history-card';
-  card.onclick = () => openLightbox(it.id, 'history');
+  card.onclick = () => openImagenHistoryChat(group.key);
+  const media = document.createElement('div');
+  media.className = 'imagen-history-card-media';
   const img = document.createElement('img');
   img.className = 'imagen-history-card-img';
   img.src = it.src; img.alt = ''; img.loading = 'lazy';
+  media.appendChild(img);
+  if (n > 1) {
+    const count = document.createElement('span');
+    count.className = 'imagen-history-card-count';
+    count.textContent = `${n} images`;
+    media.appendChild(count);
+  }
   const cap = document.createElement('div');
   cap.className = 'imagen-history-card-cap';
   const title = document.createElement('div');
@@ -12998,19 +13037,44 @@ function pgHistoryCard(it) {
   title.title = it.prompt || '';
   const meta = document.createElement('div');
   meta.className = 'imagen-history-card-meta' + (it.isEdit ? ' is-edited' : '');
-  meta.textContent = [it.badge || 'Original', pgSizeInfo(it.ratio, it.res).caption].filter(Boolean).join(' · ');
+  meta.textContent = [it.isEdit ? (it.badge || 'Edited') : '', pgSizeInfo(it.ratio, it.res).caption].filter(Boolean).join(' · ');
   cap.appendChild(title);
   cap.appendChild(meta);
-  card.appendChild(img);
+  card.appendChild(media);
   card.appendChild(cap);
   return card;
+}
+
+// Rebuilds a past generation as a thread entry (prompt bubble + its images) and
+// shows it in the conversation view — same view, Edit/Download actions and
+// follow-up composer as a generation made this session.
+function openImagenHistoryChat(key) {
+  const group = pgHistoryGroups(pgMyImagenHistory()).find(g => g.key === String(key));
+  if (!group) return;
+  const head = group.head;
+  const entry = {
+    id: 'hist_' + group.key,
+    prompt: head.prompt || head.title || '',
+    num: group.items.length, resLabel: head.res || '',
+    size: pgSizeInfo(head.ratio, head.res),
+    results: group.items.map(x => x.src),
+    resultIds: group.items.map(x => x.id),
+    status: 'ready', successes: group.items.length, total: group.items.length, error: '',
+  };
+  // Keep any generation still running in this session at the end of the thread.
+  const running = imagenThreadEntries.filter(e => e.status === 'generating');
+  imagenThreadEntries = [entry, ...running];
+  closeImagenHistory();
+  closeImagenEditWorkspace();
+  document.body.classList.add('imagen-thread-active');
+  renderImagenThread();
 }
 
 function renderImagenHistory() {
   const body = document.getElementById('imagenHistoryBody');
   if (!body) return;
   body.innerHTML = '';
-  const items = pgMyImagenHistory().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const items = pgHistoryGroups(pgMyImagenHistory());
   if (!items.length) {
     const empty = document.createElement('div');
     empty.className = 'imagen-history-empty';
@@ -13034,7 +13098,7 @@ function renderImagenHistory() {
     h.textContent = label;
     const grid = document.createElement('div');
     grid.className = 'imagen-history-grid';
-    list.forEach(it => grid.appendChild(pgHistoryCard(it)));
+    list.forEach(g => grid.appendChild(pgHistoryCard(g)));
     section.appendChild(h);
     section.appendChild(grid);
     body.appendChild(section);
