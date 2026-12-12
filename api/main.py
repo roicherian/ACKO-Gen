@@ -131,6 +131,10 @@ MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")
 # GPT Image 1, called directly against OpenAI (not via Magnific) — same
 # server-side-only key pattern as MAGNIFIC_KEY: the browser never sees it.
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+# Google Identity Services client ID — not secret (it's sent to the browser
+# so the Sign-In button can initialize), but still only meaningful alongside
+# its matching OAuth consent screen in Google Cloud Console. See /auth/google.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 # Same API the https://github.com/remove-bg/remove-bg-cli tool uses.
 REMOVE_BG_API_KEY = os.environ.get("REMOVE_BG_API_KEY", "")
 
@@ -383,7 +387,8 @@ def sanitize_reference_images(refs):
     return out
 
 
-ALLOWED_EMAIL_DOMAIN = "acko.tech"
+ALLOWED_EMAIL_DOMAINS = ("acko.tech", "acko.com")
+ALLOWED_EMAIL_DOMAINS_LABEL = " or ".join(f"@{d}" for d in ALLOWED_EMAIL_DOMAINS)
 
 
 def is_allowed_email(email):
@@ -394,7 +399,32 @@ def is_allowed_email(email):
     if email.count("@") != 1:
         return False
     local, _, domain = email.partition("@")
-    return domain == ALLOWED_EMAIL_DOMAIN and len(local) >= 2
+    return domain in ALLOWED_EMAIL_DOMAINS and len(local) >= 2
+
+
+def verify_google_id_token(credential):
+    """Verifies a Google Identity Services ID token (the JWT the Sign-In
+    button hands back) via Google's own tokeninfo endpoint — Google checks
+    the signature/expiry/issuer shape server-side, so this needs no new
+    dependency (just urllib, already used everywhere else in this file) and
+    no JWKS caching of our own. Fine at this app's scale; a high-volume
+    product would instead verify locally against Google's public keys.
+    Returns the decoded claims dict, or None if the token is invalid/expired
+    or wasn't issued for our own GOOGLE_CLIENT_ID."""
+    credential = str(credential or "").strip()
+    if not credential or not GOOGLE_CLIENT_ID:
+        return None
+    url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + urllib.parse.quote(credential)
+    try:
+        with urllib.request.urlopen(url, timeout=8) as resp:
+            payload = json.loads(resp.read().decode())
+    except Exception:
+        return None
+    if payload.get("aud") != GOOGLE_CLIENT_ID:
+        return None
+    if str(payload.get("email_verified", "")).lower() != "true":
+        return None
+    return payload
 SESSION_TTL_SECONDS = 12 * 60 * 60  # 12 hours
 
 # /mcp cost guardrail — a sliding-window limit, not an audit record
@@ -984,6 +1014,14 @@ class handler(BaseHTTPRequestHandler):
                 self.end_headers()
             return
 
+        # Public, non-secret config the login screen needs before anyone's
+        # signed in — just the Google OAuth client ID (client IDs are meant
+        # to be visible to the browser; the server-side token check is what
+        # actually matters, see /auth/google).
+        if path_no_query == "/auth/config":
+            self.send_json(200, {"googleClientId": GOOGLE_CLIENT_ID})
+            return
+
         # Vehicle catalog + exportable prompt lists.
         if path_no_query in ("/vehicle_catalog.json", "/vehicle_prompts.json", "/vehicle_prompts.txt",
                              "/style03_icon_settings.json", "/style03_asset_manifest.json"):
@@ -1418,7 +1456,37 @@ class handler(BaseHTTPRequestHandler):
                 return
             email = str(data.get("email", "")).strip().lower()
             if not is_allowed_email(email):
-                self.send_json(403, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
+                self.send_json(403, {"error": f"Access is limited to {ALLOWED_EMAIL_DOMAINS_LABEL} email addresses."})
+                return
+            user = user_store.get_or_create_user(email)
+            token = make_session(email)
+            self.send_json(200, {
+                "token": token, "email": email, "expiresIn": SESSION_TTL_SECONDS,
+                "permission": user["permission"],
+            })
+            return
+
+        # Google Sign-In — the browser's Google Identity Services button hands
+        # back a signed ID token (not a password), which we verify server-side
+        # before trusting the email it claims. Same session/response shape as
+        # /auth/login so the frontend's existing session handling is unchanged.
+        if self.path == "/auth/google":
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            if not GOOGLE_CLIENT_ID:
+                self.send_json(500, {"error": "Google sign-in is not configured on the server."})
+                return
+            claims = verify_google_id_token(data.get("credential"))
+            if not claims:
+                self.send_json(401, {"error": "Could not verify Google sign-in — please try again."})
+                return
+            email = str(claims.get("email", "")).strip().lower()
+            if not is_allowed_email(email):
+                self.send_json(403, {"error": f"Access is limited to {ALLOWED_EMAIL_DOMAINS_LABEL} email addresses."})
                 return
             user = user_store.get_or_create_user(email)
             token = make_session(email)
@@ -1443,7 +1511,7 @@ class handler(BaseHTTPRequestHandler):
             target_email = str(data.get("email", "")).strip().lower()
             new_permission = str(data.get("permission", "")).strip()
             if not is_allowed_email(target_email):
-                self.send_json(400, {"error": f"Access is limited to @{ALLOWED_EMAIL_DOMAIN} email addresses."})
+                self.send_json(400, {"error": f"Access is limited to {ALLOWED_EMAIL_DOMAINS_LABEL} email addresses."})
                 return
             user_store.get_or_create_user(target_email)
             try:

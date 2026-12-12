@@ -20,9 +20,9 @@ PERMISSION_LEVELS = ["No access", "Full access", "Imagen access", "Icongen acces
 # Levels allowed to use the image generator (the one gated feature that exists today).
 IMAGE_GEN_ALLOWED = {"Full access", "Imagen access", "Admin"}
 
-# Kept in sync with main.py's ALLOWED_EMAIL_DOMAIN — a personal access token is
-# only ever valid for the same email domain the interactive login enforces.
-ALLOWED_EMAIL_DOMAIN = "acko.tech"
+# Kept in sync with main.py's ALLOWED_EMAIL_DOMAINS — a personal access token is
+# only ever valid for the same email domains the interactive login enforces.
+ALLOWED_EMAIL_DOMAINS = ("acko.tech", "acko.com")
 
 API_TOKEN_PREFIX = "acko_pat_"
 
@@ -279,6 +279,7 @@ def verify_pat(token):
     email = row["email"]
     conn.execute("UPDATE api_tokens SET last_used_at = %s WHERE id = %s", (now_iso(), row["id"]))
     conn.commit()
-    if not email.endswith("@" + ALLOWED_EMAIL_DOMAIN):
+    domain = email.rsplit("@", 1)[-1] if "@" in email else ""
+    if domain not in ALLOWED_EMAIL_DOMAINS:
         return False, None
     return True, email

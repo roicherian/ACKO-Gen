@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class="pg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/Skills/font-euclid.css">
 <link rel="stylesheet" href="/Skills/acko-tokens.css">
 <link rel="stylesheet" href="/node_modules/@coreui/icons/css/free.min.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* App shell vars come from Skills/acko-tokens.css (dark semantics + aliases). */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,9 +54,9 @@ body {
   margin: 0 8px; border-radius: var(--r-sm);
 }
 .nav-item:hover { background: var(--bg); color: var(--text); }
-.nav-item.active { background: var(--grad); color: #fff; font-weight: 600; box-shadow: var(--shadow-sm); }
+.nav-item.active { background: var(--grad); color: var(--grey-white); font-weight: 600; box-shadow: var(--shadow-sm); }
 .nav-item.active svg,
-.nav-item.active i[class^="cil-"] { color: #fff; }
+.nav-item.active i[class^="cil-"] { color: var(--grey-white); }
 .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: .7; }
 .nav-item i[class^="cil-"] {
   font-size: 17px; line-height: 1; width: 17px; text-align: center;
@@ -150,12 +151,12 @@ body.studio-ui .sidebar {
 }
 body.studio-ui .sidebar-logo { border-bottom-color: var(--vg-line); }
 body.studio-ui .logo-sub { color: var(--vg-muted); }
-body.studio-ui .acko-wordmark { fill: #f3f3f7 !important; }
-body.studio-ui .nav-item { color: #b8b8c6; }
-body.studio-ui .nav-item:hover { background: rgba(255,255,255,.05); color: #fff; }
+body.studio-ui .acko-wordmark { fill: var(--grey-100) !important; }
+body.studio-ui .nav-item { color: var(--grey-300); }
+body.studio-ui .nav-item:hover { background: var(--color-surface-ghost-hover); color: var(--grey-white); }
 body.studio-ui .nav-item.active {
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%);
-  color: #fff;
+  background: var(--grad);
+  color: var(--grey-white);
 }
 body.studio-ui .sidebar-user { border-top-color: var(--vg-line); }
 body.studio-ui .sidebar-user-email { color: var(--vg-muted); }
@@ -203,24 +204,24 @@ body.studio-ui .enhanced-wrap { order: 3; }
 body.imagen-mode .center-head .btn-adv {
   background: var(--vg-elev);
   border: 1px solid var(--vg-line);
-  color: #cfcfd8;
+  color: var(--grey-250);
   border-radius: 999px;
 }
 body.imagen-mode .center-head .btn-adv:hover {
   border-color: rgba(196,181,253,.45);
-  color: #e9e0ff;
+  color: var(--purple-100);
 }
 body.imagen-mode .action-row { margin-bottom: 10px; }
 body.imagen-mode .btn-action {
   background: var(--vg-elev);
   border: 1px solid var(--vg-line);
-  color: #cfcfd8;
+  color: var(--grey-250);
   border-radius: 999px;
   box-shadow: none;
 }
 body.imagen-mode .btn-action:hover {
   border-color: rgba(196,181,253,.45);
-  color: #e9e0ff;
+  color: var(--purple-100);
   background: rgba(124,58,237,.18);
 }
 body.imagen-mode .enhanced-wrap {
@@ -240,7 +241,7 @@ body.imagen-mode .enhanced-body {
   overflow-y: auto;
   flex: 1 1 auto;
 }
-body.imagen-mode .enhanced-body:empty:before { color: #6d6d7c; }
+body.imagen-mode .enhanced-body:empty:before { color: var(--grey-400); }
 
 /* Hard-guard: Imagen enhance / advanced stay visible in imagen-mode only
    (:not(.vehicle-mode) so vehicle locks still win if both classes ever collide) */
@@ -302,7 +303,7 @@ body.icon-mode .attached-note:not([hidden]) {
   margin-top: 8px; font-size: 11.5px; color: var(--muted);
 }
 .attached-note b { color: var(--vg-text, var(--text)); font-weight: 600; }
-.attached-note .an-warn { color: #fbbf24; }
+.attached-note .an-warn { color: var(--color-warning-text); }
 .attached-note button {
   border: 0; background: none; padding: 0; cursor: pointer;
   color: var(--purple, #7c3aed); font-size: 11.5px;
@@ -328,7 +329,7 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 .s3m-tick {
   position: absolute; top: 4px; left: 4px; width: 18px; height: 18px;
   border-radius: 50%; display: none; place-items: center;
-  background: var(--purple, #7c3aed); color: #fff;
+  background: var(--purple, #7c3aed); color: var(--grey-white);
 }
 .s3m.is-on .s3m-tick { display: grid; }
 .s3m-tick svg { width: 11px; height: 11px; display: block; }
@@ -345,7 +346,7 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 .s3m-dl {
   position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
   border: 0; border-radius: 6px; cursor: pointer; padding: 0;
-  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+  background: rgba(0,0,0,.55); color: var(--grey-white); opacity: 0; transition: opacity .12s;
 }
 .s3m:hover .s3m-dl { opacity: 1; }
 .s3m-dl svg { width: 12px; height: 12px; margin: 0 auto; display: block; }
@@ -354,7 +355,7 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 .s3lib-dl {
   position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
   border-radius: 6px; cursor: pointer; display: grid; place-items: center;
-  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+  background: rgba(0,0,0,.55); color: var(--grey-white); opacity: 0; transition: opacity .12s;
 }
 .s3lib-item:hover .s3lib-dl, .s3lib-dl:focus-visible { opacity: 1; }
 .s3lib-dl svg { width: 13px; height: 13px; display: block; }
@@ -363,7 +364,7 @@ body.icon-mode .s3match:not([hidden]) { display: block; }
 .s3lib-rn {
   position: absolute; top: 4px; right: 30px; width: 22px; height: 22px;
   border-radius: 6px; cursor: pointer; display: grid; place-items: center;
-  background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .12s;
+  background: rgba(0,0,0,.55); color: var(--grey-white); opacity: 0; transition: opacity .12s;
 }
 .s3lib-item:hover .s3lib-rn, .s3lib-rn:focus-visible { opacity: 1; }
 .s3lib-rn svg { width: 13px; height: 13px; display: block; }
@@ -520,7 +521,7 @@ body.vehicle-mode .vg-model-ref { display: flex; }
   border-radius: 999px;
   border: 1px dashed rgba(196,181,253,.45);
   background: rgba(139,92,246,.12);
-  color: #ddd6fe;
+  color: var(--purple-200);
   font: 600 12.5px/1 var(--font-family);
   cursor: pointer;
   transition: border-color .15s, background .15s, color .15s;
@@ -528,7 +529,7 @@ body.vehicle-mode .vg-model-ref { display: flex; }
 .vg-ref-add:hover {
   border-color: rgba(196,181,253,.8);
   background: rgba(139,92,246,.22);
-  color: #fff;
+  color: var(--grey-white);
 }
 .vg-ref-add i { font-size: 15px; line-height: 1; }
 .vg-ref-add.has-ref { display: none; }
@@ -537,13 +538,13 @@ body.vehicle-mode .vg-model-ref { display: flex; }
   min-width: 0; max-width: 100%;
   padding: 4px 8px 4px 4px;
   border-radius: 999px;
-  background: rgba(255,255,255,.05);
+  background: var(--color-surface-ghost-hover);
   border: 1px solid var(--vg-line);
 }
 .vg-ref-preview.hidden { display: none; }
 .vg-ref-preview img {
   width: 40px; height: 40px; border-radius: 50%;
-  object-fit: cover; background: #0f0f14; flex-shrink: 0;
+  object-fit: cover; background: var(--grey-750); flex-shrink: 0;
 }
 .vg-ref-meta {
   display: flex; flex-direction: column; gap: 2px; min-width: 0;
@@ -558,7 +559,7 @@ body.vehicle-mode .vg-model-ref { display: flex; }
 .vg-ref-clear {
   width: 28px; height: 28px; border-radius: 50%;
   border: none; background: rgba(255,255,255,.08);
-  color: #fff; font-size: 18px; line-height: 1; cursor: pointer;
+  color: var(--grey-white); font-size: 18px; line-height: 1; cursor: pointer;
   flex-shrink: 0;
 }
 .vg-ref-clear:hover { background: rgba(248,113,113,.35); }
@@ -586,7 +587,7 @@ body.studio-ui .prompt-wrap .vehicle-select-row .sel-wrap {
 body.studio-ui .prompt-wrap .vehicle-select-row .sel-wrap:focus-within {
   border-color: rgba(196,181,253,.55);
   box-shadow: 0 0 0 3px rgba(139,92,246,.18);
-  background: #22222c;
+  background: var(--grey-600);
 }
 body.studio-ui .prompt-wrap .vehicle-select-row select {
   font: 500 12.5px/1 var(--font-family);
@@ -655,7 +656,7 @@ body.vehicle-mode .vg-year-ref-locked .sel-wrap {
   position: absolute; top: calc(100% + 6px); left: 0;
   min-width: max(100%, 260px); max-width: min(360px, 92vw);
   z-index: 80;
-  background: #121218;
+  background: var(--grey-700);
   border: 1px solid rgba(255,255,255,.1);
   border-radius: 14px;
   box-shadow: 0 18px 50px rgba(0,0,0,.45);
@@ -669,14 +670,14 @@ body.vehicle-mode .vg-year-ref-locked .sel-wrap {
   border-bottom: 1px solid rgba(255,255,255,.08);
 }
 .vg-combo-search i[class^="cil-"] {
-  font-size: 14px; color: #8b8b9a; flex-shrink: 0;
+  font-size: 14px; color: var(--grey-350); flex-shrink: 0;
 }
 .vg-combo-search input {
   flex: 1; min-width: 0; border: none; outline: none;
-  background: transparent; color: #f4f4f7;
+  background: transparent; color: var(--grey-100);
   font: 500 13px/1.3 var(--font-family);
 }
-.vg-combo-search input::placeholder { color: #6d6d7c; }
+.vg-combo-search input::placeholder { color: var(--grey-400); }
 .vg-combo-list {
   max-height: 320px; overflow: auto;
   padding: 6px 0 8px;
@@ -686,21 +687,21 @@ body.vehicle-mode .vg-year-ref-locked .sel-wrap {
   padding: 8px 12px 4px;
   font: 600 10px/1 var(--font-family);
   letter-spacing: .08em; text-transform: uppercase;
-  color: #8b8b9a;
+  color: var(--grey-350);
 }
 .vg-combo-letter {
   padding: 8px 12px 2px;
   font: 700 12px/1 var(--font-family);
-  color: #a78bfa;
+  color: var(--purple-400);
   letter-spacing: .04em;
   position: sticky; top: 0;
-  background: linear-gradient(180deg, #121218 70%, rgba(18,18,24,0));
+  background: linear-gradient(180deg, var(--grey-700) 70%, rgba(18,18,24,0));
   z-index: 1;
 }
 .vg-combo-option {
   display: block; width: 100%;
   border: none; background: transparent;
-  color: #f0f0f5; text-align: left;
+  color: var(--grey-100); text-align: left;
   padding: 8px 14px 8px 18px;
   font: 500 13px/1.3 var(--font-family);
   cursor: pointer;
@@ -709,18 +710,18 @@ body.vehicle-mode .vg-year-ref-locked .sel-wrap {
 .vg-combo-option:hover,
 .vg-combo-option.is-active {
   background: rgba(139,92,246,.18);
-  color: #fff;
+  color: var(--grey-white);
 }
 .vg-combo-option.is-selected {
   background: rgba(139,92,246,.28);
-  color: #fff;
+  color: var(--grey-white);
   font-weight: 600;
 }
 .vg-combo-empty {
   padding: 18px 14px;
   text-align: center;
   font: 500 12.5px/1.4 var(--font-family);
-  color: #6d6d7c;
+  color: var(--grey-400);
 }
 
 body.vehicle-mode .vg-combo-trigger {
@@ -737,10 +738,10 @@ body.vehicle-mode .vg-combo-trigger.is-open,
 body.vehicle-mode .vg-combo-trigger:focus-visible {
   border-color: rgba(196,181,253,.55);
   box-shadow: 0 0 0 3px rgba(139,92,246,.18);
-  background: #22222c;
+  background: var(--grey-600);
   outline: none;
 }
-body.vehicle-mode .vg-combo-label.is-placeholder { color: #8b8b9a; }
+body.vehicle-mode .vg-combo-label.is-placeholder { color: var(--grey-350); }
 body.vehicle-mode .vg-combo-caret { color: var(--vg-muted); }
 body.studio-ui .prompt-wrap .vehicle-select-row .vg-combo {
   width: auto;
@@ -748,7 +749,7 @@ body.studio-ui .prompt-wrap .vehicle-select-row .vg-combo {
 
 body.studio-ui .prompt-block > .form-label { display: none; }
 body.studio-ui .prompt-wrap {
-  background: linear-gradient(180deg, #17171f 0%, #121218 100%);
+  background: linear-gradient(180deg, var(--grey-650) 0%, var(--grey-700) 100%);
   border: 1px solid var(--vg-line);
   border-radius: 22px;
   box-shadow: 0 18px 50px rgba(0,0,0,.35);
@@ -776,7 +777,7 @@ body.vehicle-mode .prompt-wrap textarea.prompt-locked {
   opacity: .92;
   user-select: text;
 }
-body.studio-ui .prompt-wrap textarea::placeholder { color: #6d6d7c; }
+body.studio-ui .prompt-wrap textarea::placeholder { color: var(--grey-400); }
 body.studio-ui .prompt-footer {
   padding: 8px 12px 12px 18px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -788,7 +789,7 @@ body.studio-ui .prompt-footer .btn-gen {
   padding: 11px 18px;
   border-radius: 999px;
   font: 700 13px/1 var(--font-family);
-  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  background: var(--grad);
   box-shadow: 0 8px 24px rgba(99,102,241,.35);
 }
 body.studio-ui .prompt-footer .btn-gen:hover:not(:disabled) {
@@ -806,9 +807,9 @@ body.studio-ui .status-pill {
 body.studio-ui .btn-clear {
   background: var(--vg-elev);
   border-color: var(--vg-line);
-  color: #cfcfd8;
+  color: var(--grey-250);
 }
-body.studio-ui .btn-clear:hover { border-color: #f87171; color: #f87171; }
+body.studio-ui .btn-clear:hover { border-color: var(--red-400); color: var(--red-400); }
 body.studio-ui .progress-card {
   background: var(--vg-surface);
   border-color: var(--vg-line);
@@ -816,8 +817,8 @@ body.studio-ui .progress-card {
 }
 body.studio-ui .progress-title { color: var(--vg-text); }
 body.studio-ui .progress-sub { color: var(--vg-muted); }
-body.studio-ui .ring-bg { stroke: #2a2a35; }
-body.studio-ui .ring-fill { stroke: #a78bfa; }
+body.studio-ui .ring-bg { stroke: var(--grey-550); }
+body.studio-ui .ring-fill { stroke: var(--purple-400); }
 body.studio-ui .ring-pct { color: var(--vg-text); }
 body.studio-ui .progress-cancel {
   border-color: var(--vg-line);
@@ -840,15 +841,15 @@ body.studio-ui .empty-ph {
   background: var(--vg-surface);
   border: 1px dashed var(--vg-line);
   border-radius: 16px;
-  color: #555566;
+  color: var(--grey-450);
 }
 body.studio-ui .img-badge {
   background: rgba(20,20,28,.88);
-  color: #fff;
+  color: var(--grey-white);
   border: 1px solid rgba(255,255,255,.1);
 }
 body.studio-ui .img-badge.cutout {
-  background: #7c3aed;
+  background: var(--purple);
   border-color: transparent;
 }
 /* Shared studio gallery panel (Imagen + Vehiclegen) */
@@ -892,7 +893,7 @@ body.vehicle-mode #vgFilterImgTimeWrap { display: none !important; }
   font: 500 13px/1 var(--font-family);
   color: var(--vg-text, #f3f3f7);
 }
-.vg-search-wrap input::placeholder { color: #6d6d7c; }
+.vg-search-wrap input::placeholder { color: var(--grey-400); }
 .vg-filter {
   height: 38px; border-radius: 999px !important;
   background: var(--vg-elev, #1c1c24) !important;
@@ -1031,7 +1032,7 @@ body.vehicle-mode .vehicle-car-panel-head {
   gap: 12px; margin-bottom: 28px;
 }
 .gen-card {
-  position: relative; aspect-ratio: 16/9; background: #101014;
+  position: relative; aspect-ratio: 16/9; background: var(--grey-750);
   border-radius: 14px; overflow: hidden; cursor: zoom-in;
   border: 1px solid var(--vg-line, rgba(255,255,255,.08));
 }
@@ -1043,7 +1044,7 @@ body.vehicle-mode .vehicle-car-panel-head {
 .gen-card.ratio-3-2 { aspect-ratio: 3/2; }
 .gen-card.ratio-2-1 { aspect-ratio: 2/1; }
 .gen-card img, .gen-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gen-card.has-alpha { background: repeating-conic-gradient(#1c1c22 0% 25%, #131317 0% 50%) 50% / 16px 16px; }
+.gen-card.has-alpha { background: repeating-conic-gradient(var(--grey-650) 0% 25%, var(--grey-700) 0% 50%) 50% / 16px 16px; }
 .gen-card.has-alpha img { object-fit: contain; }
 .gen-card-overlay {
   position: absolute; top: 8px; right: 8px; display: flex; gap: 6px;
@@ -1052,13 +1053,13 @@ body.vehicle-mode .vehicle-car-panel-head {
 .gen-card:hover .gen-card-overlay { opacity: 1; }
 .gen-icon-btn {
   width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.12); color: #f3f3f7;
+  background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.12); color: var(--grey-100);
   backdrop-filter: blur(4px); cursor: pointer; font-size: 14px; flex-shrink: 0;
 }
 .gen-icon-btn svg { width: 15px; height: 15px; }
 .gen-icon-btn:hover { background: rgba(124,58,237,.35); }
 .gen-icon-btn.danger:hover { background: rgba(225,29,72,.45); }
-.gen-icon-btn.on { background: rgba(124,58,237,.55); border-color: rgba(196,181,253,.6); color: #fff; }
+.gen-icon-btn.on { background: rgba(124,58,237,.55); border-color: rgba(196,181,253,.6); color: var(--grey-white); }
 .gen-icon-btn.on svg { fill: currentColor; }
 .vg-card {
   background: var(--vg-surface, #14141a);
@@ -1072,7 +1073,7 @@ body.vehicle-mode .vehicle-car-panel-head {
 .vg-thumb {
   position: relative;
   aspect-ratio: 16/9;
-  background: #101014;
+  background: var(--grey-750);
   cursor: zoom-in;
   overflow: hidden;
 }
@@ -1087,12 +1088,12 @@ body.vehicle-mode .vehicle-car-panel-head {
   width: 100%; height: 100%; object-fit: contain; display: block;
 }
 .vg-thumb.has-alpha {
-  background-color: #1a1a20;
+  background-color: var(--grey-650);
   background-image:
-    linear-gradient(45deg, #2a2a32 25%, transparent 25%),
-    linear-gradient(-45deg, #2a2a32 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #2a2a32 75%),
-    linear-gradient(-45deg, transparent 75%, #2a2a32 75%);
+    linear-gradient(45deg, var(--grey-550) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grey-550) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grey-550) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grey-550) 75%);
   background-size: 18px 18px;
   background-position: 0 0, 0 9px, 9px -9px, -9px 0;
 }
@@ -1100,30 +1101,30 @@ body.vehicle-mode .vehicle-car-panel-head {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 14px; color: var(--vg-muted, #8b8b9a);
-  background: linear-gradient(180deg, #16161e, #101016);
+  background: linear-gradient(180deg, var(--grey-700), var(--grey-750));
 }
 .vg-pending-inner .ph-spinner {
   width: 40px; height: 40px;
   border: 3px solid rgba(167,139,250,.25);
-  border-top-color: #a78bfa;
+  border-top-color: var(--purple-400);
   border-radius: 50%;
   animation: spin .7s linear infinite;
 }
-.vg-pending-label { font: 600 16px/1 var(--font-family); color: #c4b5fd; }
-.vg-pending-time { font: 500 14px/1 var(--font-family); color: #6d6d7c; }
+.vg-pending-label { font: 600 16px/1 var(--font-family); color: var(--purple-300); }
+.vg-pending-time { font: 500 14px/1 var(--font-family); color: var(--grey-400); }
 .gen-card.is-pending { cursor: default; }
 .gen-pending-inner {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 10px; color: var(--vg-muted, #8b8b9a);
-  background: linear-gradient(180deg, #16161e, #101016);
+  background: linear-gradient(180deg, var(--grey-700), var(--grey-750));
 }
 .gen-pending-inner .ph-spinner {
   width: 30px; height: 30px; border: 3px solid rgba(167,139,250,.25);
-  border-top-color: #a78bfa; border-radius: 50%; animation: spin .7s linear infinite;
+  border-top-color: var(--purple-400); border-radius: 50%; animation: spin .7s linear infinite;
 }
-.gen-pending-label { font: 600 13px/1 var(--font-family); color: #c4b5fd; }
-.gen-pending-time { font: 500 11.5px/1 var(--font-family); color: #6d6d7c; }
+.gen-pending-label { font: 600 13px/1 var(--font-family); color: var(--purple-300); }
+.gen-pending-time { font: 500 11.5px/1 var(--font-family); color: var(--grey-400); }
 .vg-card-body { padding: 20px 22px 22px; }
 .vg-card-title {
   font: 700 22px/1.25 var(--font-family);
@@ -1133,9 +1134,9 @@ body.vehicle-mode .vehicle-car-panel-head {
 }
 .vg-card-line {
   font: 500 15px/1.45 var(--font-family);
-  color: #b8b8c6;
+  color: var(--grey-300);
 }
-.vg-card-line.muted { color: #7a7a8a; margin-top: 4px; }
+.vg-card-line.muted { color: var(--grey-400); margin-top: 4px; }
 .vg-card-actions {
   display: flex; gap: 10px; margin-top: 16px;
 }
@@ -1144,28 +1145,28 @@ body.vehicle-mode .vehicle-car-panel-head {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 14px; font: 600 14px/1 var(--font-family);
   border-radius: 12px;
-  background: #22222c; color: #e8e8f0;
+  background: var(--grey-600); color: var(--grey-150);
   border: 1px solid rgba(255,255,255,.1);
 }
 .vg-card-actions .btn-dl i[class^="cil-"] { font-size: 16px; line-height: 1; }
 .vg-card-actions .btn-dl:hover {
-  border-color: rgba(167,139,250,.45); color: #fff;
+  border-color: rgba(167,139,250,.45); color: var(--grey-white);
 }
 .vg-card-actions .btn-dl.primary {
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
-  border-color: transparent; color: #fff;
+  background: var(--grad);
+  border-color: transparent; color: var(--grey-white);
   box-shadow: 0 8px 20px rgba(99,102,241,.28);
 }
 .vg-card-actions .btn-dl.primary:hover {
   filter: brightness(1.06);
-  border-color: transparent; color: #fff;
+  border-color: transparent; color: var(--grey-white);
 }
 .vg-card-actions .btn-dl.danger {
   flex: 0 0 auto; padding-left: 12px; padding-right: 12px;
   color: #fda4af; border-color: rgba(225,29,72,.35);
 }
 .vg-card-actions .btn-dl.danger:hover {
-  background: rgba(225,29,72,.18); border-color: rgba(225,29,72,.5); color: #fff;
+  background: rgba(225,29,72,.18); border-color: rgba(225,29,72,.5); color: var(--grey-white);
 }
 .vg-card-actions .btn-dl:disabled {
   opacity: .65; cursor: wait; transform: none; filter: none;
@@ -1199,8 +1200,8 @@ body.vehicle-mode .vehicle-car-panel-head {
   transition: background .15s, color .15s;
 }
 .vg-view-toggle button.on {
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
-  color: #fff;
+  background: var(--grad);
+  color: var(--grey-white);
 }
 .vg-breadcrumb {
   display: none; align-items: center; gap: 8px;
@@ -1210,12 +1211,12 @@ body.vehicle-mode .vehicle-car-panel-head {
 .vg-crumb-btn {
   border: 1px solid var(--vg-line, rgba(255,255,255,.08));
   background: var(--vg-elev, #1c1c24);
-  color: #cfcfd8; border-radius: 999px;
+  color: var(--grey-250); border-radius: 999px;
   padding: 6px 12px; cursor: pointer;
   font: 600 12px/1 var(--font-family);
 }
-.vg-crumb-btn:hover { border-color: rgba(196,181,253,.4); color: #fff; }
-.vg-crumb-sep { color: #555566; font-size: 12px; }
+.vg-crumb-btn:hover { border-color: rgba(196,181,253,.4); color: var(--grey-white); }
+.vg-crumb-sep { color: var(--grey-450); font-size: 12px; }
 .vg-crumb-current {
   font: 600 13px/1 var(--font-family); color: var(--vg-text, #f3f3f7);
 }
@@ -1239,7 +1240,7 @@ body.vehicle-mode .vehicle-car-panel-head {
 .vg-folder-stack {
   position: relative; height: 88px;
   border-radius: 12px; overflow: hidden;
-  background: #101014;
+  background: var(--grey-750);
 }
 .vg-folder-stack img {
   position: absolute; inset: 0;
@@ -1261,7 +1262,7 @@ body.vehicle-mode .vehicle-car-panel-head {
   background: rgba(20,20,28,.85);
   border: 1px solid rgba(255,255,255,.1);
   display: flex; align-items: center; justify-content: center;
-  color: #c4b5fd;
+  color: var(--purple-300);
 }
 .vg-folder-icon svg { width: 15px; height: 15px; }
 .vg-folder-icon i[class^="cil-"] { font-size: 15px; line-height: 1; }
@@ -1318,7 +1319,7 @@ body.vehicle-mode .vehicle-car-panel-head {
 .sidebar-user-btn:hover { border-color: var(--purple, #7c3aed); }
 .sidebar-user-avatar {
   flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
-  background: linear-gradient(135deg, #7c3aed, #6366f1); color: #fff;
+  background: var(--grad); color: var(--grey-white);
   display: flex; align-items: center; justify-content: center;
 }
 .sidebar-user-avatar svg { width: 20px; height: 20px; }
@@ -1531,13 +1532,13 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 .ref-chips:empty { margin-top: 0; }
 .ref-chip {
   display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 5px;
-  border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--vg-line, var(--border-s));
+  border-radius: 999px; background: var(--color-surface-ghost-hover); border: 1px solid var(--vg-line, var(--border-s));
   font: 600 11px/1 var(--font-family); color: var(--vg-text, var(--text));
 }
 .ref-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 .ref-chip-avatar {
   width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font: 700 10px/1 var(--font-family); color: #fff; flex-shrink: 0;
+  font: 700 10px/1 var(--font-family); color: var(--grey-white); flex-shrink: 0;
 }
 .ref-chip-clear {
   width: 16px; height: 16px; border-radius: 50%; border: none; background: rgba(255,255,255,.12);
@@ -1572,7 +1573,7 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
   color: var(--vg-muted, #b8b8c6); font: 600 12.5px/1 var(--font-family); cursor: pointer;
   min-width: 128px; text-align: center;
 }
-.char-tab.active { background: var(--grad, linear-gradient(135deg,#7a62f0,#9b8ff6)); color: #fff; }
+.char-tab.active { background: var(--grad, linear-gradient(135deg,var(--purple),var(--purple-400))); color: var(--grey-white); }
 .char-search-wrap {
   flex: 1; max-width: 280px; display: flex; align-items: center; gap: 8px;
   padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.04);
@@ -1593,11 +1594,11 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
   transition: border-color .15s, transform .15s;
 }
 .char-card:hover { border-color: rgba(196,181,253,.5); transform: translateY(-2px); }
-.char-card.selected { border-color: #a78bfa; background: rgba(124,58,237,.12); }
+.char-card.selected { border-color: var(--purple-400); background: rgba(124,58,237,.12); }
 .char-avatar {
   width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
   display: flex; align-items: center; justify-content: center;
-  font: 700 18px/1 var(--font-family); color: #fff;
+  font: 700 18px/1 var(--font-family); color: var(--grey-white);
 }
 .char-avatar-photo {
   width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 10px;
@@ -1608,17 +1609,17 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 .char-meta { font: 500 11px/1.4 var(--font-family); color: var(--vg-muted, #b8b8c6); margin-top: 3px; }
 .char-fav-btn {
   position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%;
-  border: none; background: rgba(0,0,0,.35); color: #b8b8c6; display: flex; align-items: center; justify-content: center;
+  border: none; background: rgba(0,0,0,.35); color: var(--grey-300); display: flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
 .char-fav-btn svg { width: 13px; height: 13px; }
 .char-delete-btn {
   position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%;
-  border: none; background: rgba(0,0,0,.35); color: #b8b8c6; display: flex; align-items: center; justify-content: center;
+  border: none; background: rgba(0,0,0,.35); color: var(--grey-300); display: flex; align-items: center; justify-content: center;
   cursor: pointer;
 }
 .char-delete-btn svg { width: 12px; height: 12px; }
-.char-delete-btn:hover { background: rgba(220,38,38,.5); color: #fff; }
+.char-delete-btn:hover { background: rgba(220,38,38,.5); color: var(--grey-white); }
 .char-add-form {
   margin: 0 22px 16px; padding: 14px; border-radius: 14px;
   background: rgba(255,255,255,.03); border: 1px solid var(--vg-line, rgba(255,255,255,.08));
@@ -1631,19 +1632,19 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
   background: rgba(255,255,255,.04); border: 1px solid var(--vg-line, rgba(255,255,255,.08));
   color: var(--vg-text, #f3f3f7); font: 500 12.5px/1 var(--font-family); outline: none;
 }
-.char-input:focus { border-color: #a78bfa; }
+.char-input:focus { border-color: var(--purple-400); }
 .char-input-select { flex: 0 0 auto; cursor: pointer; }
 .char-input-file { flex: 1; min-width: 180px; color: var(--vg-muted, #b8b8c6); font: 500 12px/1 var(--font-family); }
 .char-add-save-btn {
-  padding: 8px 16px; border-radius: 999px; border: none; background: var(--grad, linear-gradient(135deg,#7a62f0,#9b8ff6));
-  font: 600 12.5px/1 var(--font-family); color: #fff; cursor: pointer; flex-shrink: 0;
+  padding: 8px 16px; border-radius: 999px; border: none; background: var(--grad, linear-gradient(135deg,var(--purple),var(--purple-400)));
+  font: 600 12.5px/1 var(--font-family); color: var(--grey-white); cursor: pointer; flex-shrink: 0;
 }
 .char-add-cancel-btn {
   padding: 8px 14px; border-radius: 999px; border: none; background: none;
   color: var(--vg-muted, #b8b8c6); font: 600 12.5px/1 var(--font-family); cursor: pointer; flex-shrink: 0;
 }
-.char-add-cancel-btn:hover { color: #f87171; }
-.char-fav-btn.on { color: #e11d48; }
+.char-add-cancel-btn:hover { color: var(--red-400); }
+.char-fav-btn.on { color: var(--red); }
 .char-fav-btn.on svg { fill: currentColor; }
 .char-grid-empty { grid-column: 1/-1; text-align: center; color: var(--vg-muted, #b8b8c6); padding: 40px 0; font-size: 13px; }
 
@@ -1697,17 +1698,17 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
   cursor: pointer; transition: all .13s;
 }
 .apill:hover { border-color: var(--purple); color: var(--purple); box-shadow: var(--shadow-xs); }
-.apill.on { border-color: transparent; background: var(--grad); color: #fff; font-weight: 600; box-shadow: var(--shadow-sm); }
+.apill.on { border-color: transparent; background: var(--grad); color: var(--grey-white); font-weight: 600; box-shadow: var(--shadow-sm); }
 .adv-save {
   width: 100%; padding: 12px; border-radius: var(--r-md); border: none;
-  background: var(--grad); font: 600 14px/1 var(--font-family); color: #fff;
+  background: var(--grad); font: 600 14px/1 var(--font-family); color: var(--grey-white);
   cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; margin-top: 4px;
   box-shadow: var(--shadow-sm);
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .adv-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md); }
 .adv-save:disabled { opacity: .7; cursor: not-allowed; }
-.adv-save.stopping { background: linear-gradient(135deg, #ef4444, #b91c1c); cursor: pointer; }
+.adv-save.stopping { background: linear-gradient(135deg, var(--red-400), var(--red-700)); cursor: pointer; }
 .adv-save .btn-gen-icon svg { width: 16px; height: 16px; }
 
 /* TOGGLE SWITCH (No Characters, etc.) */
@@ -1737,7 +1738,7 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 .btn-gen {
   width: 100%; padding: 14px; border-radius: var(--r-md); border: none;
   background: var(--grad);
-  font: 700 14.5px/1 var(--font-family); color: #fff;
+  font: 700 14.5px/1 var(--font-family); color: var(--grey-white);
   cursor: pointer; transition: all .18s;
   display: flex; align-items: center; justify-content: center; gap: 9px;
   box-shadow: var(--shadow-md);
@@ -1746,7 +1747,7 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 .btn-gen:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 .btn-gen svg { width: 16px; height: 16px; }
 .btn-gen i[class^="cil-"] { font-size: 16px; line-height: 1; }
-.btn-gen.stopping { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+.btn-gen.stopping { background: linear-gradient(135deg, var(--red-400), var(--red-700)); }
 .btn-gen.stopping:hover:not(:disabled) { filter: brightness(1.08); }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -1755,15 +1756,15 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 /* Generate / Stop control — same flat style as Advanced Settings' Save Settings (.adv-save) */
 body.studio-ui .btn-gen {
   width: 100%; height: auto; padding: 12px; border-radius: var(--r-md);
-  background: var(--grad); color: #fff; gap: 8px;
+  background: var(--grad); color: var(--grey-white); gap: 8px;
   box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s;
 }
 body.studio-ui .btn-gen:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-md); }
 body.studio-ui .btn-gen-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 body.studio-ui .btn-gen-icon svg { width: 16px; height: 16px; }
 body.studio-ui #genBtnLabel { font: 600 14px/1 var(--font-family); }
-body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: var(--shadow-sm); }
-.btn-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red-400), var(--red-700)); box-shadow: var(--shadow-sm); }
+.btn-spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-top-color: var(--grey-white); border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* RIGHT PANEL */
@@ -1845,12 +1846,12 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .img-card img  { width: 100%; height: 100%; object-fit: cover; display: block; }
 .img-card.has-alpha {
   /* CSS-only transparency preview — not baked into the PNG pixels */
-  background-color: #fff;
+  background-color: var(--grey-white);
   background-image:
-    linear-gradient(45deg, #e8e8e8 25%, transparent 25%),
-    linear-gradient(-45deg, #e8e8e8 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e8e8e8 75%),
-    linear-gradient(-45deg, transparent 75%, #e8e8e8 75%);
+    linear-gradient(45deg, var(--grey-150) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grey-150) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grey-150) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grey-150) 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
@@ -1861,7 +1862,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12);
   pointer-events: none;
 }
-.img-badge.cutout { background: var(--purple); color: #fff; }
+.img-badge.cutout { background: var(--purple); color: var(--grey-white); }
 .img-overlay {
   position: absolute; inset: 0; background: rgba(0,0,0,.5);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -1924,7 +1925,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .empty-desc { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 .empty-cta {
   margin-top: 6px; padding: 10px 24px; border-radius: 10px; border: none;
-  background: var(--purple); color: #fff; font: 600 13px/1 var(--font-family);
+  background: var(--purple); color: var(--grey-white); font: 600 13px/1 var(--font-family);
   cursor: pointer; transition: background .15s;
 }
 .empty-cta:hover { background: var(--purple-d); }
@@ -1956,13 +1957,13 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 [data-theme="dark"] .gallery-search-wrap { background: var(--vg-elev, #19191a); border-color: var(--vg-line, rgba(255,255,255,.08)); }
 .gcard-tags { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 16px); }
 .gcard-tag {
-  font: 600 9.5px/1 var(--font-family); letter-spacing: .02em; color: #fff;
+  font: 600 9.5px/1 var(--font-family); letter-spacing: .02em; color: var(--grey-white);
   background: rgba(10,10,12,.6); backdrop-filter: blur(3px);
   padding: 3px 7px; border-radius: 999px; white-space: nowrap;
 }
 .gcard-creator {
   position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 4px;
-  font: 600 9.5px/1 var(--font-family); letter-spacing: .02em; color: #fff;
+  font: 600 9.5px/1 var(--font-family); letter-spacing: .02em; color: var(--grey-white);
   background: rgba(10,10,12,.6); backdrop-filter: blur(3px);
   padding: 3px 8px 3px 6px; border-radius: 999px; white-space: nowrap; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis;
 }
@@ -1995,10 +1996,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .gact:hover { color: var(--text); }
 .gact svg { width: 15px; height: 15px; }
 .gact i[class^="cil-"] { font-size: 15px; line-height: 1; }
-.gact.on i.cil-heart { color: #e11d48; }
-.gact.on { background: var(--purple); color: #fff; }
-.gact.on svg { fill: #fff; }
-.gact.danger:hover { color: #e11d48; background: rgba(225,29,72,.15); }
+.gact.on i.cil-heart { color: var(--red); }
+.gact.on { background: var(--purple); color: var(--grey-white); }
+.gact.on svg { fill: var(--grey-white); }
+.gact.danger:hover { color: var(--red); background: rgba(225,29,72,.15); }
 
 /* GALLERY EMPTY STATE (reuses empty-view styling, centered in grid area) */
 .gallery-empty { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 50vh; }
@@ -2015,7 +2016,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   cursor: pointer; transition: all .15s;
 }
 .admin-tab:hover { border-color: var(--purple); color: var(--purple); }
-.admin-tab.active { background: var(--grad); border-color: transparent; color: #fff; box-shadow: var(--shadow-sm); }
+.admin-tab.active { background: var(--grad); border-color: transparent; color: var(--grey-white); box-shadow: var(--shadow-sm); }
 .admin-empty { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; }
 .admin-table {
   width: 100%; border-collapse: collapse; background: var(--white);
@@ -2066,7 +2067,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 }
 .admin-grant-btn {
   padding: 6px 14px; border-radius: 7px; border: none; background: var(--grad);
-  font: 600 12px/1 var(--font-family); color: #fff; cursor: pointer; transition: transform .15s;
+  font: 600 12px/1 var(--font-family); color: var(--grey-white); cursor: pointer; transition: transform .15s;
 }
 .admin-grant-btn:hover { transform: translateY(-1px); }
 .admin-grant-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
@@ -2088,39 +2089,39 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .lightbox.open { display: flex; }
 .lb-close {
   position: absolute; top: 22px; right: 26px; width: 40px; height: 40px; border-radius: 50%;
-  border: none; background: rgba(255,255,255,.14); color: #fff; cursor: pointer;
+  border: none; background: rgba(255,255,255,.14); color: var(--grey-white); cursor: pointer;
   display: flex; align-items: center; justify-content: center; transition: background .15s;
 }
 .lb-close:hover { background: rgba(255,255,255,.28); }
 .lb-close svg { width: 20px; height: 20px; }
 .lb-close i[class^="cil-"] { font-size: 20px; line-height: 1; }
 .lb-inner {
-  display: flex; gap: 0; background: #14141a; border-radius: 16px; overflow: hidden;
+  display: flex; gap: 0; background: var(--grey-700); border-radius: 16px; overflow: hidden;
   max-width: 1000px; max-height: 84vh; box-shadow: 0 24px 60px rgba(0,0,0,.4);
 }
 .lb-stage {
   flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0;
-  background: #121218; width: min(640px, 58vw);
+  background: var(--grey-700); width: min(640px, 58vw);
   --lb-stage-fg: rgba(255,255,255,.92);
   --lb-stage-muted: rgba(255,255,255,.72);
   --lb-stage-chip: rgba(12,12,18,.72);
   --lb-stage-chip-border: rgba(255,255,255,.14);
 }
 .lb-stage.lb-theme-light {
-  background: #ececf1;
-  --lb-stage-fg: #1a1a22;
+  background: var(--grey-150);
+  --lb-stage-fg: var(--grey-650);
   --lb-stage-muted: rgba(26,26,34,.7);
   --lb-stage-chip: rgba(255,255,255,.88);
   --lb-stage-chip-border: rgba(20,20,28,.12);
 }
 .lb-img-wrap {
   flex: 1 1 auto; display: flex; align-items: center; justify-content: center;
-  background-color: #121218;
+  background-color: var(--grey-700);
   background-image:
-    linear-gradient(45deg, #1a1a22 25%, transparent 25%),
-    linear-gradient(-45deg, #1a1a22 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #1a1a22 75%),
-    linear-gradient(-45deg, transparent 75%, #1a1a22 75%);
+    linear-gradient(45deg, var(--grey-650) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grey-650) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grey-650) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grey-650) 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0;
   min-width: 0; min-height: 360px; height: calc(84vh - 88px);
@@ -2129,12 +2130,12 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   cursor: zoom-in;
 }
 .lb-stage.lb-theme-light .lb-img-wrap {
-  background-color: #f4f4f7;
+  background-color: var(--grey-100);
   background-image:
-    linear-gradient(45deg, #e4e4ea 25%, transparent 25%),
-    linear-gradient(-45deg, #e4e4ea 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #e4e4ea 75%),
-    linear-gradient(-45deg, transparent 75%, #e4e4ea 75%);
+    linear-gradient(45deg, var(--grey-150) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grey-150) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grey-150) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grey-150) 75%);
 }
 .lb-img-wrap.is-zoomed { cursor: grab; }
 .lb-img-wrap.is-panning { cursor: grabbing; }
@@ -2163,10 +2164,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .lb-theme-toggle button svg { width: 13px; height: 13px; flex-shrink: 0; }
 .lb-theme-toggle button:hover { color: var(--lb-stage-fg); }
 .lb-theme-toggle button.on {
-  background: rgba(124,58,237,.55); color: #fff;
+  background: rgba(124,58,237,.55); color: var(--grey-white);
 }
 .lb-stage.lb-theme-light .lb-theme-toggle button.on {
-  background: #7c3aed; color: #fff;
+  background: var(--purple); color: var(--grey-white);
 }
 .lb-zoom-hint {
   position: absolute; left: 12px; top: 12px; z-index: 3;
@@ -2194,13 +2195,13 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 }
 .lb-stage-tools .lb-tool svg { width: 14px; height: 14px; flex-shrink: 0; }
 .lb-stage-tools .lb-tool i[class^="cil-"] { font-size: 14px; line-height: 1; }
-.lb-stage-tools .lb-tool:hover { background: rgba(167,139,250,.35); border-color: rgba(167,139,250,.55); color: #fff; }
+.lb-stage-tools .lb-tool:hover { background: rgba(167,139,250,.35); border-color: rgba(167,139,250,.55); color: var(--grey-white); }
 .lb-stage-tools .lb-tool:disabled { opacity: .35; cursor: default; }
 .lb-stage-tools .lb-tool.on {
-  background: rgba(124,58,237,.55); border-color: rgba(167,139,250,.7); color: #fff;
+  background: rgba(124,58,237,.55); border-color: rgba(167,139,250,.7); color: var(--grey-white);
 }
 .lb-stage.lb-theme-light .lb-stage-tools .lb-tool.on {
-  background: #7c3aed; border-color: #7c3aed; color: #fff;
+  background: var(--purple); border-color: var(--purple); color: var(--grey-white);
 }
 .lb-zoom-controls {
   position: absolute; right: 12px; bottom: 12px; z-index: 3;
@@ -2218,7 +2219,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   background: transparent; color: var(--lb-stage-fg); font-size: 18px; line-height: 1;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
 }
-.lb-zoom-controls button:hover { background: rgba(167,139,250,.35); border-color: rgba(167,139,250,.55); color: #fff; }
+.lb-zoom-controls button:hover { background: rgba(167,139,250,.35); border-color: rgba(167,139,250,.55); color: var(--grey-white); }
 .lb-zoom-controls button:disabled { opacity: .35; cursor: default; }
 .lb-dl-block { display: flex; flex-direction: column; gap: 10px; }
 .lb-dl-formats {
@@ -2227,12 +2228,12 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .lb-dl-formats label {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 11px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.1); background: #1c1c24;
-  font: 600 12px/1 var(--font-family); color: #d8d8e2;
+  border: 1px solid rgba(255,255,255,.1); background: var(--grey-650);
+  font: 600 12px/1 var(--font-family); color: var(--grey-200);
   cursor: pointer; user-select: none;
 }
 .lb-dl-formats label:has(input:checked) {
-  border-color: #a78bfa; color: #c4b5fd; background: rgba(124,58,237,.22);
+  border-color: var(--purple-400); color: var(--purple-300); background: rgba(124,58,237,.22);
 }
 .lb-dl-formats input {
   accent-color: var(--purple); margin: 0; width: 14px; height: 14px;
@@ -2240,27 +2241,27 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .lb-versions {
   display: none; flex-shrink: 0; gap: 10px; padding: 10px 14px 12px;
   justify-content: center; align-items: stretch;
-  background: #0c0c10; border-top: 1px solid rgba(255,255,255,.08);
+  background: var(--grey-750); border-top: 1px solid rgba(255,255,255,.08);
 }
 .lb-versions.visible { display: flex; }
 .lb-stage.lb-theme-light .lb-versions {
-  background: #e2e2e8; border-top-color: rgba(20,20,28,.1);
+  background: var(--grey-200); border-top-color: rgba(20,20,28,.1);
 }
 .lb-version-thumb {
   width: 88px; border: none; padding: 0; cursor: pointer;
-  background: transparent; color: #cfcfd8; text-align: center;
+  background: transparent; color: var(--grey-250); text-align: center;
   border-radius: 10px; overflow: hidden;
   outline: 2px solid transparent; outline-offset: 2px;
   transition: outline-color .15s, transform .12s;
 }
-.lb-stage.lb-theme-light .lb-version-thumb { color: #3a3a48; }
+.lb-stage.lb-theme-light .lb-version-thumb { color: var(--grey-500); }
 .lb-version-thumb:hover { transform: translateY(-1px); }
-.lb-version-thumb.on { outline-color: #a78bfa; }
+.lb-version-thumb.on { outline-color: var(--purple-400); }
 .lb-version-thumb img {
   display: block; width: 88px; height: 52px; object-fit: cover;
-  background: #1a1a22; border-radius: 8px 8px 0 0;
+  background: var(--grey-650); border-radius: 8px 8px 0 0;
 }
-.lb-stage.lb-theme-light .lb-version-thumb img { background: #d8d8e0; }
+.lb-stage.lb-theme-light .lb-version-thumb img { background: var(--grey-200); }
 .lb-version-thumb span {
   display: block; padding: 5px 4px 6px;
   font: 600 10px/1 var(--font-family);
@@ -2300,33 +2301,33 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 }
 .lb-info { font-size: 12px; color: var(--muted); margin-bottom: 12px; display: none; }
 /* Lightbox side panel — same dark chrome for Imagen + Vehiclegen */
-.lb-inner { background: #14141a; }
-.lb-meta { background: #14141a; }
-.lb-label { color: #8b8b9a; }
-.lb-prompt { color: #f3f3f7; }
-.lb-prompt-toggle { color: #c4b5fd; }
+.lb-inner { background: var(--grey-700); }
+.lb-meta { background: var(--grey-700); }
+.lb-label { color: var(--grey-350); }
+.lb-prompt { color: var(--grey-100); }
+.lb-prompt-toggle { color: var(--purple-300); }
 .lb-pill {
-  background: #1c1c24; border-color: rgba(255,255,255,.08); color: #d8d8e2;
+  background: var(--grey-650); border-color: rgba(255,255,255,.08); color: var(--grey-200);
 }
-.lb-pill strong { color: #8b8b9a; }
+.lb-pill strong { color: var(--grey-350); }
 .lb-actions { display: flex; flex-direction: column; gap: 8px; }
 .lb-btn {
   display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.1); background: #1c1c24; color: #e8e8f0;
+  border: 1px solid rgba(255,255,255,.1); background: var(--grey-650); color: var(--grey-150);
   font: 600 13px/1 var(--font-family); cursor: pointer; transition: all .12s;
 }
-.lb-btn:hover { border-color: #a78bfa; color: #c4b5fd; }
+.lb-btn:hover { border-color: var(--purple-400); color: var(--purple-300); }
 .lb-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 .lb-btn i[class^="cil-"] { font-size: 17px; line-height: 1; flex-shrink: 0; }
-.lb-btn.on i.cil-heart { color: #e11d48; }
+.lb-btn.on i.cil-heart { color: var(--red); }
 .empty-icon i[class^="cil-"] { font-size: 48px; line-height: 1; color: var(--muted); }
 .lb-btn.primary,
 .lb-btn.on {
-  background: linear-gradient(135deg, #7c3aed, #6366f1);
-  border-color: transparent; color: #fff;
+  background: var(--grad);
+  border-color: transparent; color: var(--grey-white);
 }
-.lb-btn.primary:hover { filter: brightness(1.06); color: #fff; }
-.lb-btn.on svg { fill: #fff; }
+.lb-btn.primary:hover { filter: brightness(1.06); color: var(--grey-white); }
+.lb-btn.on svg { fill: var(--grey-white); }
 @media (max-width: 760px) {
   .lb-inner { flex-direction: column; max-height: 90vh; }
   .lb-meta { flex-basis: auto; }
@@ -2371,8 +2372,8 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   font: 600 12.5px/1 var(--font-family);
 }
 .edit-tool-card svg { width: 22px; height: 22px; }
-.edit-tool-card:hover { border-color: #7c3aed; color: var(--text); }
-.edit-tool-card.on { border-color: #7c3aed; color: #a78bfa; background: rgba(124,58,237,.1); }
+.edit-tool-card:hover { border-color: var(--purple); color: var(--text); }
+.edit-tool-card.on { border-color: var(--purple); color: var(--purple-400); background: rgba(124,58,237,.1); }
 .edit-tool-card:disabled { opacity: .45; cursor: not-allowed; }
 .edit-tool-card:disabled:hover { border-color: var(--border-s); color: var(--muted); }
 .edit-brush-size-card {
@@ -2380,7 +2381,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
   padding: 0 16px; border-radius: 14px; border: 1px solid var(--border-s); background: var(--bg);
 }
 .edit-brush-size-card span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-.edit-brush-size-card input[type="range"] { width: 100%; accent-color: #7c3aed; }
+.edit-brush-size-card input[type="range"] { width: 100%; accent-color: var(--purple); }
 .edit-brush-size-head { display: flex; align-items: center; justify-content: space-between; }
 .edit-brush-size-swatch {
   width: 32px; height: 32px; border-radius: 8px; background: var(--white);
@@ -2469,7 +2470,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 }
 .login-btn {
   width: 100%; padding: 12px; border-radius: var(--radius-lg, 10px); border: none;
-  background: var(--grad, linear-gradient(135deg, #7a62f0 0%, #9b8ff6 100%)); font: 600 14px/1 inherit; color: var(--color-on-primary, #fff);
+  background: var(--grad, linear-gradient(135deg, var(--purple) 0%, var(--purple-400) 100%)); font: 600 14px/1 inherit; color: var(--color-on-primary, #fff);
   cursor: pointer; transition: transform .15s ease, box-shadow .15s;
   box-shadow: var(--shadow-btn-inner, none), var(--shadow-subtle, 0 1px 4px rgba(0,0,0,.28));
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -2477,6 +2478,16 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .login-btn svg { width: 17px; height: 17px; }
 .login-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover, 0 4px 8px rgba(0,0,0,.3)); }
 .login-btn:disabled { opacity: .6; cursor: not-allowed; }
+.google-signin-wrap { width: 100%; margin-bottom: 14px; }
+.google-signin-wrap #googleSignInBtn { width: 100%; display: flex; justify-content: center; }
+.google-signin-wrap #googleSignInBtn > div { width: 100% !important; }
+.login-divider {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 16px 0 2px;
+  font-size: 12px; color: var(--color-text-secondary, #8f8e92); font-family: inherit;
+}
+.login-divider::before, .login-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--color-border, #242324);
+}
 
 /* Global dark app chrome (Imagen + galleries + admin) — Skills tokens */
 [data-theme="dark"] .app {
@@ -2594,6 +2605,987 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 .gen-panel { display: none; }
 .gen-panel.active { display: block; }
 .gen-panel-create { flex: 1; }
+
+/* ═══ Imagen home redesign — Gemini-style hero + condensed settings popover ═══
+   Scoped strictly to body.imagen-home (true Imagen / genMode 'generate' only,
+   set in applyGenMode()). Icon Gen keeps its original always-open Generation
+   Settings card; Vehiclegen is completely untouched. */
+.imagen-hero { display: none; }
+body.imagen-home .center-head { display: none; }
+body.imagen-home .imagen-hero {
+  display: block;
+  position: relative;
+  text-align: center;
+  padding: 26px 16px 20px;
+  overflow: hidden;
+}
+.imagen-hero-glow {
+  position: absolute; inset: -30px -10% auto;
+  height: 170px;
+  background:
+    radial-gradient(220px 140px at 20% 35%, rgba(122,98,240,.3), transparent 70%),
+    radial-gradient(220px 140px at 80% 25%, rgba(155,143,246,.2), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.imagen-hero-title {
+  position: relative; z-index: 1;
+  font: 700 26px/1.3 var(--font-family);
+  letter-spacing: -.3px;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+.imagen-hero-sub {
+  position: relative; z-index: 1;
+  font: 500 13px/1.5 var(--font-family);
+  color: var(--vg-muted);
+  max-width: 340px;
+  margin: 0 auto;
+}
+.imagen-hero-badge {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 auto 14px;
+  padding: 5px 12px 5px 6px;
+  border-radius: var(--radius-full);
+  background: var(--purple-900);
+  color: var(--purple-100);
+  font: 600 12px/1 var(--font-family);
+}
+.imagen-hero-badge svg { width: 13px; height: 13px; opacity: .85; }
+.imagen-hero-badge-new {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: var(--purple-600);
+  color: var(--purple-50);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* Compact pill row replaces the always-open card for Imagen home only.
+   All pills + the settings trigger are flex children of .prompt-wrap itself
+   (see below) so the whole thing reads as one rounded "prompt card". */
+.imagen-settings-trigger, .imagen-chip { display: none; }
+body.imagen-home .imagen-settings-trigger,
+body.imagen-home .imagen-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 13px;
+  border: 1px solid var(--vg-line);
+  border-radius: 999px;
+  background: var(--vg-elev);
+  color: var(--vg-text);
+  font: 600 12px/1 var(--font-family);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s, background .15s;
+}
+body.imagen-home .imagen-settings-trigger { flex: 1 1 auto; min-width: 0; }
+body.imagen-home .imagen-chip-attach { padding: 9px; border-radius: 50%; }
+body.imagen-home .imagen-settings-trigger:hover,
+body.imagen-home .imagen-chip:hover { border-color: rgba(196,181,253,.45); }
+body.imagen-home .imagen-settings-trigger svg:first-child,
+body.imagen-home .imagen-chip svg:first-child { width: 14px; height: 14px; flex-shrink: 0; opacity: .8; }
+body.imagen-home .imagen-settings-trigger span {
+  flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.imagen-home .imagen-settings-trigger .ic-settings-caret,
+body.imagen-home .imagen-chip .ic-settings-caret {
+  width: 12px; height: 12px; flex-shrink: 0; transition: transform .15s;
+}
+body.imagen-home .imagen-settings-trigger[aria-expanded="true"] .ic-settings-caret { transform: rotate(180deg); }
+
+/* .prompt-wrap becomes the whole rounded "prompt card": a wrapping pill row
+   (attach / count / resolution / model+advanced) followed by the textarea
+   block on its own line, achieved with flex-wrap rather than an extra wrapper
+   element around the existing pill buttons. */
+body.imagen-home .prompt-wrap {
+  position: relative; overflow: visible;
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 16px 16px 10px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius-4xl);
+  background: var(--grey-650);
+}
+body.imagen-home .prompt-wrap > .s3match,
+body.imagen-home .prompt-wrap > .prompt-scroll-area { flex: 1 1 100%; order: 2; }
+body.imagen-home .prompt-wrap > .imagen-chip,
+body.imagen-home .prompt-wrap > .imagen-settings-trigger { order: 1; }
+
+/* The settings card itself becomes a floating popover instead of an always-open
+   block — only while imagen-home AND the trigger has opened it. */
+body.imagen-home #imagenConfigPanel.visible:not(.settings-open) { display: none !important; }
+body.imagen-home #imagenConfigPanel.visible.settings-open {
+  display: block !important;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0; right: 0;
+  z-index: 60;
+  background: var(--grey-700);
+  border: 1px solid var(--vg-line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+}
+
+/* Generate button: pulled snug under the prompt card and shrunk to a circular
+   icon-only button for Imagen home, instead of the full-width bar other modes
+   use (Vehiclegen/Icon Gen keep the original .gen-dock/.btn-gen look entirely —
+   this only restyles it, the element itself is never moved in the DOM). */
+body.imagen-home .gen-dock { margin-top: 8px; }
+body.imagen-home .action-row { justify-content: flex-end; margin-bottom: 6px; }
+body.imagen-home .btn-gen {
+  flex: 0 0 auto; width: 40px; height: 40px; padding: 0;
+  border-radius: 50%;
+  background: var(--purple-200);
+  box-shadow: none;
+}
+body.imagen-home .btn-gen:hover { background: var(--purple-100); }
+body.imagen-home .btn-gen-icon { color: var(--purple-800); }
+body.imagen-home .btn-gen #genBtnLabel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+
+/* ═══ Imagen conversation thread — generate-mode only, shown once a request
+   has been made this session (body.imagen-thread-active, set alongside the
+   first imagenThreadBeginRequest()). ═══ */
+body.imagen-home.imagen-thread-active .imagen-hero { display: none; }
+.imagen-thread { display: none; }
+body.imagen-home.imagen-thread-active .imagen-thread {
+  display: flex; flex-direction: column; gap: 22px;
+  padding: 4px 4px 18px;
+}
+.imagen-thread-entry + .imagen-thread-entry { padding-top: 22px; border-top: 1px solid var(--vg-line); }
+.imagen-thread-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font: 600 13px/1 var(--font-family); color: var(--color-text-primary);
+}
+.imagen-thread-badge {
+  padding: 6px 12px; border-radius: var(--radius-full);
+  background: var(--purple-900); color: var(--purple-200);
+  font: 600 11px/1 var(--font-family); white-space: nowrap;
+}
+.imagen-thread-prompt-row { display: flex; justify-content: flex-end; }
+.imagen-thread-prompt-bubble {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--grey-600);
+  color: var(--color-text-primary);
+  font: 500 13.5px/1.5 var(--font-family);
+  white-space: pre-wrap;
+}
+.imagen-thread-response { display: flex; gap: 12px; align-items: flex-start; }
+.imagen-thread-avatar {
+  flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--purple-900); color: var(--purple-200);
+  font-size: 15px;
+}
+.imagen-thread-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.imagen-thread-intro-title { font: 700 16px/1.3 var(--font-family); color: var(--color-text-primary); }
+.imagen-thread-intro-sub { font: 500 13px/1.5 var(--font-family); color: var(--vg-muted); margin-top: 2px; }
+.imagen-thread-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
+.imagen-thread-tile {
+  position: relative; width: 220px; height: 220px;
+  border-radius: var(--radius-2xl); overflow: hidden;
+  border: 1px solid var(--vg-line);
+  background: linear-gradient(135deg, var(--purple-950) 14%, var(--purple-800) 57%, var(--purple-950) 85%);
+  display: flex; align-items: center; justify-content: center;
+}
+.imagen-thread-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imagen-thread-tile.is-error {
+  background: var(--grey-650); flex-direction: column; gap: 8px; padding: 14px; text-align: center;
+  color: var(--color-text-error, #f87171); font: 600 12px/1.4 var(--font-family);
+}
+.imagen-thread-progress-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 140px; }
+.imagen-thread-progress-track {
+  width: 100%; height: 4px; border-radius: var(--radius-full);
+  background: rgba(0,0,0,.4); overflow: hidden;
+}
+.imagen-thread-progress-fill {
+  height: 100%; width: 40%; border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--purple-400), var(--purple-300));
+  animation: imagenThreadProgress 1.4s ease-in-out infinite;
+}
+@keyframes imagenThreadProgress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+.imagen-thread-progress-label { font: 600 11px/1 var(--font-family); color: var(--purple-200); }
+.imagen-thread-caption-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.imagen-thread-caption { font: 600 11.5px/1 var(--font-family); color: var(--vg-muted); }
+.imagen-thread-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Shared small pill buttons for the edit/compare workspaces below. */
+.imagen-pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-full);
+  font: 600 11.5px/1 var(--font-family); cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-primary);
+  transition: border-color .15s, background .15s;
+}
+.imagen-pill-btn:hover { border-color: var(--purple-400); background: var(--color-surface-ghost-hover); }
+.imagen-pill-btn-back { padding: 10px 16px; font-size: 13px; }
+
+/* ═══ Imagen edit workspace / comparison — replace the thread+composer in
+   place when editing a single result (see openImagenEditWorkspace()). Scoped
+   to body.imagen-home only, same as the rest of the conversation flow. ═══ */
+.imagen-edit-view { display: none; }
+body.imagen-home.imagen-edit-active .imagen-hero,
+body.imagen-home.imagen-edit-active .imagen-thread,
+body.imagen-home.imagen-edit-active .prompt-block,
+body.imagen-home.imagen-edit-active .gen-dock { display: none !important; }
+body.imagen-home.imagen-edit-active .imagen-edit-view.is-active { display: flex; }
+.imagen-edit-view { flex-direction: column; gap: 22px; padding: 4px 4px 18px; }
+.imagen-edit-intro { display: flex; flex-direction: column; gap: 6px; }
+.imagen-edit-intro-title { font: 700 22px/1.3 var(--font-family); color: var(--color-text-primary); letter-spacing: -.1px; }
+.imagen-edit-intro-sub { font: 500 14px/1.5 var(--font-family); color: var(--vg-muted); }
+.imagen-edit-cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.imagen-edit-preview-col { display: flex; flex-direction: column; gap: 10px; flex: 1 1 340px; max-width: 440px; }
+.imagen-edit-preview-img-wrap {
+  position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: var(--radius-2xl);
+  border: 2px solid var(--purple-300); overflow: hidden;
+}
+.imagen-edit-preview-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imagen-edit-details-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.imagen-edit-selected-badge {
+  padding: 5px 10px; border-radius: var(--radius-full); background: var(--purple-900);
+  color: var(--purple-200); font: 600 11.5px/1 var(--font-family); white-space: nowrap;
+}
+.imagen-edit-meta-actions { display: flex; align-items: center; gap: 8px; }
+.imagen-edit-meta-label { font: 600 11.5px/1 var(--font-family); color: var(--vg-muted); }
+.imagen-edit-controls-col {
+  flex: 1 1 320px; max-width: 434px; display: flex; flex-direction: column; gap: 20px;
+  padding: 22px; border-radius: var(--radius-3xl);
+  background: var(--color-card-bg); border: 1px solid var(--color-border-strong);
+}
+.imagen-edit-guidance-title { font: 700 13.5px/1.3 var(--font-family); color: var(--color-text-primary); }
+.imagen-edit-guidance-sub { font: 500 13px/1.5 var(--font-family); color: var(--vg-muted); margin-top: 3px; }
+.imagen-edit-textarea-field { display: flex; flex-direction: column; gap: 4px; }
+.imagen-edit-textarea-label { font: 600 12.5px/1 var(--font-family); color: var(--color-text-supporting); }
+.imagen-edit-textarea {
+  width: 100%; min-height: 128px; resize: vertical; padding: 12px 14px;
+  border-radius: var(--radius-2xl); border: 1px solid var(--color-border-strong);
+  background: var(--grey-750); color: var(--color-text-primary);
+  font: 500 14px/1.5 var(--font-family);
+}
+.imagen-edit-textarea:focus { outline: none; border-color: var(--purple-400); }
+.imagen-edit-textarea-count { align-self: flex-end; font: 500 11px/1 var(--font-family); color: var(--vg-muted); }
+
+.imagen-compare-cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.imagen-compare-col { display: flex; flex-direction: column; gap: 10px; flex: 1 1 300px; max-width: 420px; }
+.imagen-compare-col-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.imagen-compare-col-title { font: 700 13.5px/1 var(--font-family); color: var(--color-text-primary); }
+.imagen-compare-col-title.is-edited { color: var(--purple-200); }
+.imagen-compare-img-wrap { width: 100%; aspect-ratio: 1 / 1; border-radius: var(--radius-2xl); overflow: hidden; border: 1px solid var(--color-border-strong); }
+.imagen-compare-img-wrap.is-edited { border: 2px solid var(--purple-300); }
+.imagen-compare-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imagen-compare-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.imagen-compare-footer-note { font: 500 13.5px/1.5 var(--font-family); color: var(--vg-muted); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PixaGen shell — Figma "PixaGen" (o4Bue1tNzyM8gco2NPIrHj, section 105:2573).
+   Everything below is scoped under html.pg and sits last in the cascade so it
+   wins over the older studio/imagen rules without editing them one by one.
+   ═══════════════════════════════════════════════════════════════════════ */
+html.pg {
+  --sidebar-w: 246px;
+  --pg-canvas: var(--grey-700);              /* #141414 */
+  --pg-sidebar-bg: #202020;
+  --pg-sidebar-line: #343438;
+  --pg-sep: #38383d;
+  --pg-card: #242424;
+  --pg-card-border: rgba(255, 255, 255, .14); /* #ffffff24 */
+  --pg-pill-bg: rgba(255, 255, 255, .07);     /* #ffffff12 */
+  --pg-pill-border: rgba(255, 255, 255, .10); /* #ffffff1a */
+  --pg-pill-muted: rgba(255, 255, 255, .05);  /* #ffffff0d */
+  --pg-outline: rgba(255, 255, 255, .60);     /* #ffffff99 secondary-onDark border */
+  --pg-hover: rgba(255, 255, 255, .05);
+  --pg-text: var(--grey-100);                 /* #F5F5F5 */
+  --pg-text-2: var(--grey-250);               /* #CCCCCD */
+  --pg-text-3: var(--grey-350);
+  --pg-nav-active-bg: #34313b;
+  --pg-nav-active-border: rgba(174, 157, 208, .63); /* #ae9dd0a1 */
+  --pg-accent-soft: #e1d6ff;
+  --pg-accent-soft-hover: #ece5ff;
+  --pg-accent-ink: #0a0a0d;
+  --pg-primary-bg: var(--grey-white);
+  --pg-primary-ink: #491ba5;
+  --pg-chip-new-bg: #322849;
+  --pg-chip-new-text: #e5d5ff;
+  --pg-bubble: #2c2935;
+  --pg-mark-bg: #302645;
+  --pg-mark-fg: #d9c5ff;
+  --pg-badge-bg: #24222d;
+  --pg-badge-text: #cfbfef;
+  --pg-select-bg: #302641;
+  --pg-select-text: #e3d1ff;
+  --pg-select-ring: #c6b0fa;
+  --pg-panel-bg: #24212b;
+  --pg-panel-border: #42394f;
+  --pg-field-bg: #191721;
+  --pg-field-border: #74628a;
+  --pg-heading: #f4eff8;
+  --pg-body-soft: #c9c4d3;
+  --pg-edited-text: #e1c8ff;
+  --pg-tile-border: #49405e;
+  --pg-tile-bg: linear-gradient(135deg, #201e30 14%, #30294a 57%, #221f35 85%);
+  --pg-progress: linear-gradient(90deg, #987cf4, #bca8fa);
+  --pg-progress-label: #d7caee;
+  --pg-brand-grad: linear-gradient(135deg, #6d4fff 0%, #ff6f61 100%);
+  --pg-halo: radial-gradient(closest-side, rgba(38, 60, 157, .93) 0%, rgba(29, 46, 127, .78) 32%,
+             rgba(22, 34, 80, .42) 63%, rgba(20, 22, 46, .12) 88%, rgba(19, 19, 21, 0) 100%);
+  /* v3 (frames 113:3891, 112:971, 105:2988, 113:4250) */
+  --pg-composer-border: rgba(255, 255, 255, .08); /* #ffffff14 */
+  --pg-composer-text: #f2f2f3;
+  --pg-pill-text: #d6d6d9;
+  --pg-submit-bg: #f2f2f3;
+  --pg-submit-bg-hover: var(--grey-white);
+  --pg-menu-bg: var(--pg-canvas);
+  --pg-menu-border: var(--pg-pill-muted);
+  --pg-menu-selected: #371678;
+  --pg-lib-card: #24222a;
+  --pg-lib-heading: #f3eff8;
+  --pg-lib-sub: #c4bed1;
+  --pg-lib-meta: #c5bece;
+  --pg-lib-meta-edited: #d9c4f7;
+  --pg-meta-muted: #bdb7c9;
+
+  /* Re-point the shared semantic tokens so every view inherits the same surfaces. */
+  --color-surface: var(--pg-canvas);
+  --color-surface-raised: var(--pg-sidebar-bg);
+  --color-surface-ghost-hover: var(--pg-hover);
+  --color-card-bg: var(--pg-card);
+  --color-card-border: var(--pg-card-border);
+  --color-border: var(--pg-pill-border);
+  --color-border-strong: var(--pg-card-border);
+  --color-border-subtle: rgba(255, 255, 255, .07);
+  --color-text-primary: var(--pg-text);
+  --color-text-default: var(--pg-text);
+  --color-text-secondary: var(--pg-text-2);
+  --color-input-bg: var(--pg-pill-muted);
+  --color-input-border: var(--pg-pill-border);
+  --color-input-hover-border: var(--pg-card-border);
+  --color-table-header-bg: var(--pg-sidebar-bg);
+  --color-table-border: var(--pg-pill-border);
+  --color-table-row-hover: var(--pg-hover);
+}
+html.pg body { background: var(--pg-canvas); color: var(--pg-text); }
+html.pg .app { background: var(--pg-canvas) !important; }
+
+/* ── Sidebar ─────────────────────────────────────────────────────────────── */
+html.pg .app .sidebar {
+  width: var(--sidebar-w); flex: 0 0 var(--sidebar-w);
+  background: var(--pg-sidebar-bg) !important;
+  border-right: 1px solid var(--pg-sidebar-line) !important;
+  box-shadow: none !important;
+  padding: 0; display: flex; flex-direction: column; height: 100vh; overflow-y: auto;
+}
+html.pg .app .sidebar .sidebar-logo.pg-brand {
+  display: flex; flex-direction: row; align-items: center; gap: 10px;
+  padding: 22px 19px 0; margin: 0 0 32px; border: 0;
+}
+.pg-brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--pg-brand-grad); flex-shrink: 0; }
+.pg-brand-name { font: 600 14px/20px var(--font-family); color: var(--pg-text); white-space: nowrap; }
+html.pg .app .sidebar nav { display: flex; flex-direction: column; gap: 4px; padding: 0 14px; }
+html.pg .app .sidebar .nav-item {
+  height: 40px; margin: 0; padding: 7px 12px; gap: 12px;
+  border: 1px solid transparent; border-radius: 20px;
+  background: transparent; box-shadow: none;
+  font: 500 14px/20px var(--font-family); color: var(--pg-text-2);
+}
+html.pg .app .sidebar .nav-item svg { width: 16px; height: 16px; opacity: 1; flex-shrink: 0; }
+html.pg .app .sidebar .nav-item:hover { background: var(--pg-hover); color: var(--pg-text); }
+html.pg .app .sidebar .nav-item.active {
+  background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border);
+  color: var(--pg-text); font-weight: 600; box-shadow: none;
+}
+html.pg .app .sidebar .nav-item.active svg { color: var(--pg-text); }
+.pg-nav-sep { height: 1px; background: var(--pg-sep); margin: 8px 8px 15px; flex-shrink: 0; }
+html.pg .app .sidebar .sidebar-user {
+  margin: 0 16px; padding: 12px 0 23px; border-top: 1px solid var(--pg-sep);
+}
+html.pg .app .sidebar .sidebar-user-btn {
+  background: transparent; border: 0; padding: 8px 6px; gap: 10px; border-radius: 12px;
+}
+html.pg .app .sidebar .sidebar-user-btn:hover { background: var(--pg-hover); }
+html.pg .app .sidebar .sidebar-user-avatar { width: 26px; height: 26px; background: var(--pg-brand-grad); }
+html.pg .app .sidebar .sidebar-user-avatar svg,
+html.pg .app .sidebar .sidebar-user-email,
+html.pg .app .sidebar .sidebar-user-chevron { display: none; }
+html.pg .app .sidebar .sidebar-user-name { font: 600 13px/16px var(--font-family); color: var(--pg-text); }
+html.pg .sidebar-user-menu {
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 14px; box-shadow: var(--shadow-xl);
+}
+
+/* ── Imagen canvas (true Imagen only: body.imagen-home) ──────────────────── */
+html.pg body.imagen-home .app {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  column-gap: 0 !important;
+}
+html.pg body.imagen-home .right { display: none !important; }
+html.pg body.imagen-home .center {
+  grid-column: 2; grid-row: 1;
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  height: 100vh; min-width: 0; margin: 0; padding: max(40px, 26.5vh) 16px 40px;
+  border: 0 !important; border-radius: 0 !important; background: transparent !important;
+  overflow-x: hidden; overflow-y: auto;
+}
+html.pg body.imagen-home .center::before {
+  content: ''; position: absolute; left: 50%; top: 52.5%;
+  width: 1000px; height: 760px; max-width: 100%; transform: translate(-50%, -50%);
+  background: var(--pg-halo); pointer-events: none; z-index: 0;
+}
+html.pg body.imagen-home .center > * { position: relative; z-index: 1; }
+html.pg body.imagen-home .center-head,
+html.pg body.imagen-home .gen-dock,
+html.pg body.imagen-home .imagen-hero-glow,
+html.pg body.imagen-home .imagen-hero-sub { display: none !important; }
+
+html.pg body.imagen-home .imagen-hero { padding: 0; overflow: visible; width: 100%; }
+html.pg body.imagen-home .imagen-hero-badge {
+  display: inline-flex; gap: 10px; padding: 0; margin: 0 auto; background: none;
+  font: 500 14px/20px var(--font-family); color: var(--pg-text);
+}
+html.pg body.imagen-home .imagen-hero-badge .pg-ico { width: 14px; height: 14px; opacity: 1; }
+html.pg body.imagen-home .imagen-hero-badge-new {
+  padding: 3px 11px; border-radius: var(--radius-full);
+  background: var(--pg-chip-new-bg); color: var(--pg-chip-new-text);
+  font: 500 12px/16px var(--font-family);
+}
+html.pg body.imagen-home .imagen-hero-title {
+  margin: 17px 0 43px;
+  font: 600 40px/44px var(--font-family); letter-spacing: -.6px; color: var(--pg-text);
+  text-wrap: balance;
+}
+
+/* Composer card — .prompt-wrap is the card; text line first, controls below. */
+html.pg body.imagen-home .gen-panels { width: min(706px, 100%); flex: 0 0 auto; overflow: visible !important; min-height: 0; }
+html.pg body.imagen-home .prompt-block { margin: 0 !important; }
+html.pg body.imagen-home .prompt-block > .form-label { display: none; }
+html.pg body.imagen-home .prompt-wrap {
+  position: relative; overflow: visible;
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 30px;
+  padding: 18px 20px 14px;
+  background: var(--pg-card) !important; border: 1px solid var(--pg-composer-border) !important;
+  border-radius: 20px; box-shadow: none !important;
+}
+html.pg body.imagen-home .prompt-wrap > .prompt-scroll-area { order: 1; flex: 1 1 100%; max-height: none; overflow: visible; padding: 0; margin: 0; }
+html.pg body.imagen-home .prompt-wrap > .imagen-chip,
+html.pg body.imagen-home .prompt-wrap > .imagen-settings-trigger { order: 2; }
+html.pg body.imagen-home .prompt-wrap > .pg-submit-slot { order: 3; margin-left: auto; display: flex; }
+html.pg body.imagen-home .prompt-wrap > .s3match { order: 4; }
+html.pg body.imagen-home .prompt-wrap > .prompt-scroll-area,
+html.pg body.imagen-home #promptTabPrompt { display: block; min-height: 0; height: auto; }
+html.pg body.imagen-home #promptTabPrompt textarea#sceneInput {
+  display: block; width: 100%; min-height: 18px; height: 18px; max-height: 220px;
+  padding: 0; margin: 0; border: 0; outline: none; resize: none; background: transparent;
+  font: 400 15px/18px var(--font-family); color: var(--pg-composer-text); overflow-y: auto;
+}
+html.pg body.imagen-home #sceneInput::placeholder { color: var(--pg-text-2); opacity: 1; }
+html.pg body.imagen-home #promptTabPrompt .prompt-footer { display: none; }
+html.pg body.imagen-home #promptTabPrompt .prompt-footer:has(.pg-near-limit) { display: flex; justify-content: flex-end; margin-top: 6px; }
+html.pg body.imagen-home #promptTabPrompt .prompt-footer .btn-icon-sq { display: none; }
+html.pg body.imagen-home #promptTabPrompt .char-count { font: 500 12px/16px var(--font-family); color: var(--pg-text-2); }
+html.pg body.imagen-home #promptTabEnhanced .enhanced-wrap { background: transparent; border: 0; padding: 0; }
+html.pg body.imagen-home #promptTabEnhanced .enhanced-body {
+  min-height: 22px; max-height: 220px; padding: 0; font: 400 16px/22px var(--font-family); color: var(--pg-text);
+}
+html.pg body.imagen-home #promptTabEnhanced .prompt-footer { margin-top: 8px; }
+
+html.pg body.imagen-home .imagen-chip,
+html.pg body.imagen-home .imagen-settings-trigger {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  height: 34px; padding: 0 13px;
+  background: var(--pg-pill-bg); border: 1px solid var(--pg-pill-border); border-radius: var(--radius-full);
+  font: 600 12.5px/16px var(--font-family); color: var(--pg-pill-text);
+}
+html.pg body.imagen-home .imagen-settings-trigger { font: 500 12px/16px var(--font-family); color: var(--grey-white); }
+html.pg body.imagen-home .imagen-chip[aria-expanded="true"] { border-color: var(--pg-card-border); background: rgba(255, 255, 255, .1); }
+html.pg body.imagen-home .imagen-chip[aria-expanded="true"] .ic-settings-caret { transform: rotate(180deg); }
+html.pg body.imagen-home .imagen-chip:hover,
+html.pg body.imagen-home .imagen-settings-trigger:hover { border-color: var(--pg-card-border); background: rgba(255, 255, 255, .1); }
+html.pg body.imagen-home .imagen-chip-attach { width: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+html.pg body.imagen-home .imagen-chip .pg-ico:first-child { width: 14px; height: 14px; opacity: 1; }
+html.pg body.imagen-home .imagen-chip-attach .pg-ico:first-child { width: 16px; height: 16px; }
+html.pg body.imagen-home .imagen-chip .ic-settings-caret { width: 10px; height: 10px; }
+
+/* Number-of-images pill is a +/- stepper instead of a dropdown. */
+html.pg body.imagen-home .imagen-stepper { padding: 0 6px; gap: 2px; }
+html.pg body.imagen-home .imagen-stepper-btn {
+  width: 22px; height: 22px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: inherit; cursor: pointer;
+}
+html.pg body.imagen-home .imagen-stepper-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+html.pg body.imagen-home .imagen-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
+html.pg body.imagen-home .imagen-stepper-btn .pg-ico { width: 10px; height: 10px; opacity: 1; }
+html.pg body.imagen-home .imagen-stepper #imagenCountChipLabel { min-width: 14px; text-align: center; padding: 0 2px; }
+
+/* Advanced settings pill is icon-only; the label stays for screen readers and
+   the native title attribute shows "Advanced settings" on hover. */
+html.pg body.imagen-home .imagen-settings-trigger {
+  width: 34px; padding: 0; justify-content: center; border-radius: 50%;
+  background: var(--pg-pill-muted); border-color: var(--pg-pill-muted);
+}
+html.pg body.imagen-home .imagen-settings-trigger .pg-ico { width: 16px; height: 16px; opacity: 1; }
+
+/* Submit — #genBtn is moved into .pg-submit-slot by pgPlaceImagenControls(). */
+.pg-submit-slot { display: none; }
+.pg-submit-arrow { display: none; }
+html.pg body.imagen-home .pg-submit-slot .btn-gen {
+  width: 34px; height: 34px; padding: 0; margin: 0; border-radius: 17px;
+  background: var(--pg-submit-bg) !important; color: var(--pg-accent-ink);
+  box-shadow: none !important; transform: none !important;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html.pg body.imagen-home .pg-submit-slot .btn-gen:hover { background: var(--pg-submit-bg-hover) !important; }
+html.pg body.imagen-home .pg-submit-slot .btn-gen .btn-gen-icon { display: none; }
+html.pg body.imagen-home .pg-submit-slot .btn-gen .pg-submit-arrow { display: inline-flex; color: var(--pg-accent-ink); }
+html.pg body.imagen-home .pg-submit-slot .btn-gen .pg-submit-arrow svg { width: 16px; height: 16px; }
+html.pg body.imagen-home .pg-submit-slot .btn-gen.stopping .btn-gen-icon { display: inline-flex; color: var(--pg-accent-ink); }
+html.pg body.imagen-home .pg-submit-slot .btn-gen.stopping .btn-gen-icon svg { width: 14px; height: 14px; }
+html.pg body.imagen-home .pg-submit-slot .btn-gen.stopping .pg-submit-arrow { display: none; }
+html.pg body.imagen-home .pg-submit-slot #genBtnLabel {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+
+/* Settings popover: "+" shows references only, the other pills show settings. */
+html.pg body.imagen-home #imagenConfigPanel.visible.settings-open {
+  top: calc(100% + 10px); left: 0; right: 0; padding: 18px 20px;
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .5);
+}
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="refs"] .vehicle-car-panel-head,
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="refs"] #resRatioRow,
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="refs"] .pg-pop-row,
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="refs"] .pg-pop-quota,
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="refs"] #imagenAdvBtn,
+html.pg body.imagen-home #imagenConfigPanel[data-pg-section="settings"] .ref-row { display: none !important; }
+html.pg body.imagen-home #imagenConfigPanel .vehicle-car-panel-label span { font: 600 14px/20px var(--font-family); color: var(--pg-text); }
+.pg-pop-row, .pg-pop-quota { display: none; }
+html.pg body.imagen-home #imagenConfigPanel .pg-pop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 0;
+}
+.pg-pop-label { font: 500 12px/16px var(--font-family); color: var(--pg-text-2); }
+html.pg body.imagen-home #imagenConfigPanel .pg-pop-quota { display: block; margin: 12px 0 0; }
+html.pg body.imagen-home #imagenConfigPanel .pg-pop-quota .daily-usage-note {
+  margin: 0; padding: 0; text-align: left; font: 500 12px/16px var(--font-family); color: var(--pg-text-2);
+}
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle { margin: 0; }
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle {
+  display: inline-flex; gap: 4px; padding: 3px; border-radius: var(--radius-full);
+  background: var(--pg-pill-muted); border: 1px solid var(--pg-pill-border);
+}
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle .ptab-btn {
+  width: auto; height: 28px; padding: 0 12px; gap: 6px; border: 1px solid transparent; border-radius: var(--radius-full);
+  background: transparent; color: var(--pg-text-2); font: 500 12px/16px var(--font-family);
+}
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle .ptab-btn.active {
+  background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border); color: var(--pg-text);
+}
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle .ptab-btn svg { width: 14px; height: 14px; }
+html.pg body.imagen-home #imagenConfigPanel .prompt-tab-toggle .ptab-label { display: inline; position: static; width: auto; opacity: 1; }
+html.pg body.imagen-home #imagenConfigPanel #imagenAdvBtn { margin-top: 14px; }
+
+/* Pill menus — count / image size (Figma "Aspect ratio menu", 112:971). */
+.pg-option-menu { display: none; }
+html.pg body.imagen-home .pg-option-menu.is-open {
+  position: absolute; z-index: 40; top: calc(100% + 9px);
+  display: flex; flex-direction: column; gap: 8px; min-width: 212px; padding: 16px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--pg-menu-bg); border: 1px solid var(--pg-menu-border); border-radius: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .04), 0 16px 48px rgba(0, 0, 0, .5);
+}
+html.pg body.imagen-home.imagen-thread-active .pg-option-menu.is-open { top: auto; bottom: calc(100% + 9px); }
+.pg-menu-label { padding: 0 4px; font: 500 12px/16px var(--font-family); color: var(--pg-text-2); }
+.pg-menu-label + .pg-menu-option, .pg-menu-label + .pg-menu-seg { margin-top: -2px; }
+.pg-option-menu > * { flex-shrink: 0; }
+.pg-menu-option {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 16px;
+  border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left;
+  font: 400 14px/20px var(--font-family); color: var(--pg-text);
+}
+.pg-menu-option:hover { background: var(--pg-hover); }
+.pg-menu-option.is-selected { background: var(--pg-menu-selected); }
+.pg-menu-option span { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+.pg-menu-option svg { width: 10px; height: 8px; flex-shrink: 0; }
+.pg-menu-seg { display: flex; gap: 4px; }
+.pg-menu-seg .pg-menu-option { justify-content: center; padding: 0 8px; }
+.pg-menu-seg .pg-menu-option span { flex: 0 0 auto; }
+.pg-menu-sep { height: 1px; margin: 4px 0; background: var(--pg-pill-border); }
+
+/* Advanced settings modal — Model, prompt view and quota sit on top while Imagen is open. */
+.pg-adv-top { display: none; }
+html.pg body.imagen-home .pg-adv-top { display: flex; flex-direction: column; gap: 14px; }
+html.pg body.imagen-home .pg-adv-top #aiModelGroup { margin: 0; }
+html.pg body.imagen-home .pg-adv-top #aiModelGroup .form-label { font: 600 13px/18px var(--font-family); color: var(--pg-text); }
+html.pg body.imagen-home .pg-adv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.pg body.imagen-home .pg-adv-row .prompt-tab-toggle {
+  display: inline-flex; gap: 4px; padding: 3px; margin: 0; border-radius: var(--radius-full);
+  background: var(--pg-pill-muted); border: 1px solid var(--pg-pill-border);
+}
+html.pg body.imagen-home .pg-adv-row .prompt-tab-toggle .ptab-btn {
+  width: auto; height: 28px; padding: 0 12px; gap: 6px; border: 1px solid transparent; border-radius: var(--radius-full);
+  background: transparent; color: var(--pg-text-2); font: 500 12px/16px var(--font-family);
+}
+html.pg body.imagen-home .pg-adv-row .prompt-tab-toggle .ptab-btn.active {
+  background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border); color: var(--pg-text);
+}
+html.pg body.imagen-home .pg-adv-row .prompt-tab-toggle .ptab-btn svg { width: 14px; height: 14px; }
+html.pg body.imagen-home .pg-adv-row .prompt-tab-toggle .ptab-label { display: inline; position: static; width: auto; opacity: 1; }
+html.pg body.imagen-home .pg-adv-quota .daily-usage-note {
+  margin: 0; padding: 0; text-align: left; font: 500 12px/16px var(--font-family); color: var(--pg-text-2);
+}
+
+/* ── Imagen conversation (thread / generating / ready) ───────────────────── */
+.pg-thread-header { display: none; }
+html.pg body.imagen-home.imagen-thread-active .center,
+html.pg body.imagen-home.imagen-edit-active .center { padding: 0; justify-content: flex-start; overflow: hidden; }
+html.pg body.imagen-home.imagen-thread-active .center::before,
+html.pg body.imagen-home.imagen-edit-active .center::before { opacity: .3; top: calc(62px + 380px); }
+html.pg body.imagen-home.imagen-thread-active .pg-thread-header,
+html.pg body.imagen-home.imagen-edit-active .pg-thread-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; flex: 0 0 auto; padding: 27px 40px 0;
+}
+.pg-thread-title {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 14px/20px var(--font-family); color: var(--pg-text);
+}
+.pg-thread-badge {
+  flex-shrink: 0; padding: 8px 14px; border-radius: 20px;
+  background: var(--pg-badge-bg); color: var(--pg-badge-text); font: 500 12px/16px var(--font-family);
+}
+.pg-thread-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+/* "New generation" (105:3030): idle hero + a top bar with Generation history. */
+.pg-fresh-nav { display: none; }
+html.pg body.imagen-home.pg-has-history:not(.imagen-thread-active):not(.imagen-edit-active):not(.imagen-history-active) .center > .pg-fresh-nav {
+  position: absolute; top: 27px; left: 40px; right: 40px; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.pg-fresh-title { font: 600 14px/20px var(--font-family); color: var(--pg-lib-heading); }
+html.pg body.imagen-home.imagen-thread-active .imagen-thread {
+  width: 100%; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  gap: 40px; padding: 35px max(16px, calc((100% - 748px) / 2)) 24px;
+}
+html.pg body.imagen-home .imagen-thread-entry { display: flex; flex-direction: column; gap: 20px; }
+html.pg body.imagen-home .imagen-thread-entry + .imagen-thread-entry { padding-top: 0; border-top: 0; }
+html.pg body.imagen-home .imagen-thread-entry .imagen-thread-header { display: none; }
+html.pg body.imagen-home .imagen-thread-prompt-bubble {
+  max-width: 85%; padding: 14px 20px; border-radius: 22px;
+  background: var(--pg-bubble); color: var(--pg-text); font: 400 16px/22px var(--font-family);
+}
+html.pg body.imagen-home .imagen-thread-response { gap: 14px; }
+html.pg body.imagen-home .imagen-thread-avatar {
+  width: 36px; height: 36px; border-radius: 18px;
+  background: var(--pg-mark-bg); color: var(--pg-mark-fg); font-size: 21px; line-height: 1;
+}
+html.pg body.imagen-home .imagen-thread-body { gap: 12px; }
+html.pg body.imagen-home .imagen-thread-intro-title { font: 600 20px/26px var(--font-family); letter-spacing: -.1px; color: var(--pg-text); }
+html.pg body.imagen-home .imagen-thread-intro-sub { margin-top: -8px; font: 400 16px/22px var(--font-family); color: var(--pg-text-2); }
+html.pg body.imagen-home .imagen-thread-tiles { gap: 16px; }
+/* Tiles take the requested aspect ratio (--pg-ar = w/h): one image fits 432×480,
+   a batch fits 222×352 per tile — 432² / 222² squares and 198×352 for 9:16 (107:720, 105:3525). */
+html.pg body.imagen-home .imagen-thread-tile {
+  width: min(432px, calc(480px * var(--pg-ar, 1)), 100%); height: auto; aspect-ratio: var(--pg-ar, 1);
+  border-radius: 12px; border: 1px solid var(--pg-tile-border); background: var(--pg-tile-bg);
+}
+html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-tile { width: min(222px, calc(352px * var(--pg-ar, 1))); }
+html.pg body.imagen-home .imagen-thread-tile:has(img) { border: 0; background: var(--pg-card); }
+html.pg body.imagen-home .imagen-thread-tile img { height: 100%; object-fit: cover; border-radius: 12px; }
+html.pg body.imagen-home .imagen-thread-tile.is-error {
+  width: min(432px, 100%) !important; height: auto !important; aspect-ratio: auto; padding: 20px;
+  background: var(--pg-card); border: 1px solid var(--pg-card-border);
+  color: var(--color-text-error); font: 500 13px/18px var(--font-family);
+}
+html.pg body.imagen-home .imagen-thread-progress-wrap { width: 160px; gap: 14px; }
+html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-progress-wrap { width: 124px; max-width: calc(100% - 24px); }
+html.pg body.imagen-home .imagen-thread-progress-track { height: 4px; background: var(--pg-canvas); }
+html.pg body.imagen-home .imagen-thread-progress-fill { width: 25%; background: var(--pg-progress); }
+html.pg body.imagen-home .imagen-thread-progress-label { font: 500 12px/16px var(--font-family); color: var(--pg-progress-label); }
+html.pg body.imagen-home .imagen-thread-caption-row { width: min(432px, 100%); min-height: 32px; }
+html.pg body.imagen-home .imagen-thread-tiles.is-multi ~ .imagen-thread-caption-row { width: 100%; }
+html.pg body.imagen-home .imagen-thread-caption { font: 500 12px/16px var(--font-family); color: var(--pg-text-2); white-space: pre; }
+html.pg body.imagen-home .imagen-thread-tile.is-pickable { cursor: pointer; }
+
+/* Follow-up composer pinned to the bottom of the canvas: 706px card on the 748px thread column (113:3928). */
+html.pg body.imagen-home.imagen-thread-active .gen-panels {
+  width: min(748px, calc(100% - 32px)); margin: 0 auto 33px;
+}
+html.pg body.imagen-home.imagen-thread-active .gen-panels .prompt-wrap { max-width: 706px; }
+html.pg body.imagen-home.imagen-thread-active #imagenConfigPanel.visible.settings-open {
+  top: auto; bottom: calc(100% + 10px);
+}
+
+/* ── Buttons (Figma Button component) ────────────────────────────────────── */
+/* Secondary-onDark: transparent, white 60% hairline, white label. */
+html.pg .imagen-pill-btn {
+  height: 32px; padding: 0 16px; gap: 6px; border-radius: var(--radius-full);
+  background: transparent; border: 1px solid var(--pg-outline); color: var(--grey-white);
+  font: 500 12px/16px var(--font-family);
+}
+html.pg .imagen-pill-btn:hover { background: rgba(255, 255, 255, .08); border-color: var(--grey-white); }
+html.pg .imagen-pill-btn-back { height: 40px; padding: 0 16px; font: 500 14px/20px var(--font-family); }
+/* Primary-onDark: white fill, brand-ink label. */
+html.pg .adv-save,
+html.pg .login-btn,
+html.pg .admin-grant-btn,
+html.pg .empty-cta,
+html.pg body:not(.imagen-home) .btn-gen,
+html.pg .imagen-compare-footer .imagen-pill-btn-back {
+  background: var(--pg-primary-bg) !important; color: var(--pg-primary-ink) !important;
+  border: 0 !important; border-radius: var(--radius-full) !important; box-shadow: none !important;
+  font-family: var(--font-family); font-weight: 500;
+}
+html.pg .adv-save:hover:not(:disabled),
+html.pg .login-btn:hover:not(:disabled),
+html.pg .admin-grant-btn:hover:not(:disabled),
+html.pg .empty-cta:hover,
+html.pg body:not(.imagen-home) .btn-gen:hover:not(:disabled),
+html.pg .imagen-compare-footer .imagen-pill-btn-back:hover { background: var(--pg-accent-soft) !important; transform: none; }
+html.pg .adv-save.stopping,
+html.pg body:not(.imagen-home) .btn-gen.stopping { background: var(--red-400) !important; color: var(--grey-white) !important; }
+html.pg .admin-grant-btn { height: 32px; padding: 0 16px; font-size: 12px; }
+/* Secondary pills used across views. */
+html.pg .btn-clear,
+html.pg .btn-action,
+html.pg .admin-tab,
+html.pg .ref-pill,
+html.pg .btn-adv,
+html.pg .char-tab {
+  background: var(--pg-pill-bg) !important; border: 1px solid var(--pg-pill-border) !important;
+  border-radius: var(--radius-full) !important; color: var(--pg-text) !important; box-shadow: none !important;
+  font-family: var(--font-family); font-weight: 500;
+}
+html.pg .btn-clear:hover,
+html.pg .btn-action:hover,
+html.pg .admin-tab:hover,
+html.pg .ref-pill:hover:not(:disabled),
+html.pg .btn-adv:hover,
+html.pg .char-tab:hover { border-color: var(--pg-card-border) !important; background: rgba(255, 255, 255, .1) !important; }
+html.pg .admin-tab.active,
+html.pg .char-tab.active {
+  background: var(--pg-nav-active-bg) !important; border-color: var(--pg-nav-active-border) !important; font-weight: 600;
+}
+html.pg .btn-adv { border-radius: 20px !important; }
+html.pg .ref-pill { border-radius: 16px !important; border-style: dashed !important; background: var(--pg-pill-muted) !important; }
+html.pg .history-tab { font: 500 14px/20px var(--font-family); color: var(--pg-text-2); }
+html.pg .history-tab.active { color: var(--pg-text); border-bottom-color: var(--pg-nav-active-border); font-weight: 600; }
+
+/* ── Edit workspace / comparison (107:871, 107:970) ─────────────────────── */
+html.pg body.imagen-home.imagen-edit-active .imagen-edit-view.is-active {
+  width: 100%; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  gap: 24px; padding: 47px max(16px, calc((100% - 976px) / 2)) 40px;
+  align-items: flex-start;
+}
+html.pg .imagen-edit-intro { gap: 6px; }
+html.pg .imagen-edit-intro-title { font: 600 24px/30px var(--font-family); letter-spacing: -.12px; color: var(--pg-heading); }
+html.pg .imagen-edit-intro-sub { font: 400 16px/22px var(--font-family); color: var(--pg-body-soft); }
+html.pg .imagen-edit-cols { gap: 28px; flex-wrap: wrap; }
+html.pg .imagen-edit-preview-col { flex: 0 1 478px; max-width: 478px; gap: 10px; }
+html.pg .imagen-edit-preview-img-wrap { border: 2px solid var(--pg-select-ring); border-radius: 16px; aspect-ratio: var(--pg-ar, 1); }
+/* Portrait results sit centred on a 478×480 stage (113:4252); square/landscape fill the column. */
+.imagen-edit-stage { width: 100%; display: flex; align-items: center; justify-content: center; }
+html.pg .imagen-edit-stage.is-letterbox {
+  height: 480px; background: var(--pg-panel-bg); border: 1px solid var(--pg-panel-border); border-radius: 20px; overflow: hidden;
+}
+html.pg .imagen-edit-stage.is-letterbox .imagen-edit-preview-img-wrap { width: auto; height: 100%; max-width: 100%; }
+html.pg .imagen-edit-side { flex: 0 1 434px; max-width: 434px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+html.pg .imagen-edit-picker {
+  display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: 20px;
+  background: var(--pg-panel-bg); border: 1px solid var(--pg-panel-border);
+}
+html.pg .imagen-edit-picker[hidden] { display: none; }
+.imagen-edit-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html.pg .imagen-edit-picker-title { font: 600 14px/20px var(--font-family); color: var(--pg-heading); }
+html.pg .imagen-edit-picker-count { font: 500 12px/18px var(--font-family); color: var(--pg-meta-muted); }
+.imagen-edit-picker-options { display: flex; gap: 10px; }
+.imagen-edit-pick {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 0;
+  border: 0; background: none; cursor: pointer; text-align: left;
+}
+.imagen-edit-pick-thumb { width: 100%; height: 77px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
+.imagen-edit-pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html.pg .imagen-edit-pick-label { font: 500 12px/18px var(--font-family); color: var(--pg-meta-muted); white-space: nowrap; }
+html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-thumb { border-color: var(--pg-select-ring); }
+html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-label { color: var(--pg-select-text); }
+html.pg .imagen-edit-pick:focus-visible { outline: 2px solid var(--pg-select-ring); outline-offset: 2px; border-radius: 8px; }
+html.pg .imagen-edit-selected-badge {
+  padding: 5px 10px; border-radius: 20px; background: var(--pg-select-bg); color: var(--pg-select-text);
+  font: 500 12px/18px var(--font-family);
+}
+html.pg .imagen-edit-meta-label { font: 500 12px/18px var(--font-family); color: var(--pg-meta-muted); }
+html.pg .imagen-edit-controls-col {
+  flex: 0 0 auto; width: 100%; max-width: none; gap: 24px; padding: 24px; border-radius: 20px;
+  background: var(--pg-panel-bg); border: 1px solid var(--pg-panel-border);
+}
+html.pg .imagen-edit-guidance-title { font: 600 14px/20px var(--font-family); color: var(--pg-heading); }
+html.pg .imagen-edit-guidance-sub { margin-top: 6px; font: 400 16px/22px var(--font-family); color: var(--pg-body-soft); }
+html.pg .imagen-edit-textarea-label { font: 500 14px/20px var(--font-family); color: #e0d6eb; }
+html.pg .imagen-edit-textarea {
+  height: 140px; min-height: 140px; padding: 14px; border-radius: 12px;
+  background: var(--pg-field-bg); border: 1px solid var(--pg-field-border); color: var(--pg-heading);
+  font: 400 16px/22px var(--font-family);
+}
+html.pg .imagen-edit-textarea:focus { border-color: var(--pg-select-ring); }
+html.pg .imagen-edit-textarea-field { position: relative; }
+html.pg .imagen-edit-textarea { padding-bottom: 34px; }
+html.pg .imagen-edit-textarea-count {
+  position: absolute; right: 14px; bottom: 14px; pointer-events: none;
+  font: 400 12px/16px var(--font-family); color: #e0d6eb;
+}
+html.pg #imagenEditApplyBtn { height: 48px; margin: 0; font: 500 16px/22px var(--font-family); }
+html.pg .imagen-compare-cols { gap: 24px; flex-wrap: wrap; width: 100%; }
+html.pg .imagen-edit-cols { width: 100%; }
+html.pg .imagen-compare-col { flex: 0 1 448px; max-width: 448px; gap: 10px; }
+html.pg .imagen-compare-col-title { font: 600 14px/20px var(--font-family); color: var(--pg-heading); }
+html.pg .imagen-compare-col-title.is-edited { color: var(--pg-edited-text); }
+html.pg .imagen-compare-img-wrap {
+  border: 0; border-radius: 18px; aspect-ratio: var(--pg-ar, 1); width: min(100%, calc(480px * var(--pg-ar, 1)));
+}
+html.pg .imagen-compare-img-wrap.is-edited { border: 2px solid var(--pg-select-ring); }
+html.pg .imagen-compare-footer { width: 100%; max-width: 920px; }
+html.pg .imagen-compare-footer-note { font: 400 16px/22px var(--font-family); color: var(--pg-body-soft); }
+html.pg .imagen-compare-footer .imagen-pill-btn-back { height: 40px; }
+
+/* ── Generation history (105:2939) — replaces the Imagen canvas content ─── */
+.imagen-history-view { display: none; }
+html.pg body.imagen-home.imagen-history-active .imagen-hero,
+html.pg body.imagen-home.imagen-history-active .pg-thread-header,
+html.pg body.imagen-home.imagen-history-active .imagen-thread,
+html.pg body.imagen-home.imagen-history-active .imagen-edit-view,
+html.pg body.imagen-home.imagen-history-active .gen-panels { display: none !important; }
+html.pg body.imagen-home.imagen-history-active .center { padding: 0; justify-content: flex-start; overflow-y: auto; }
+html.pg body.imagen-home.imagen-history-active .imagen-history-view {
+  display: flex; flex-direction: column; gap: 24px;
+  width: 100%; padding: 94px max(16px, calc((100% - 1062px) / 2)) 40px;
+}
+.imagen-history-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.imagen-history-intro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+html.pg .imagen-history-title { font: 600 24px/30px var(--font-family); letter-spacing: -.12px; color: var(--pg-lib-heading); }
+html.pg .imagen-history-sub { font: 400 14px/20px var(--font-family); color: var(--pg-lib-sub); }
+html.pg .pg-primary-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0;
+  height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-full); cursor: pointer;
+  background: var(--pg-primary-bg); color: var(--pg-primary-ink); font: 500 16px/22px var(--font-family);
+}
+html.pg .pg-primary-btn:hover { background: var(--pg-accent-soft); }
+.imagen-history-body { display: flex; flex-direction: column; gap: 24px; }
+.imagen-history-section { display: flex; flex-direction: column; gap: 12px; }
+html.pg .imagen-history-section-title { font: 600 14px/20px var(--font-family); color: var(--pg-lib-heading); }
+.imagen-history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+html.pg .imagen-history-card {
+  display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 0; border-radius: 16px;
+  background: var(--pg-lib-card); cursor: pointer; text-align: left; color: inherit;
+}
+html.pg .imagen-history-card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+html.pg .imagen-history-card:focus-visible { outline: 2px solid var(--pg-select-ring); outline-offset: 2px; }
+.imagen-history-card-img { width: 100%; height: 188px; object-fit: cover; display: block; background: var(--pg-card); }
+.imagen-history-card-cap { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 13px; min-width: 0; }
+html.pg .imagen-history-card-title {
+  font: 500 14px/20px var(--font-family); color: var(--pg-lib-heading);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html.pg .imagen-history-card-meta { font: 500 12px/16px var(--font-family); color: var(--pg-lib-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.pg .imagen-history-card-meta.is-edited { color: var(--pg-lib-meta-edited); }
+html.pg .imagen-history-empty { font: 400 14px/20px var(--font-family); color: var(--pg-lib-sub); }
+
+/* ── Other views: same canvas, cards, type ───────────────────────────────── */
+html.pg .gallery-view,
+html.pg .admin-view { background: var(--pg-canvas); padding: 27px 40px 40px; }
+html.pg .gallery-view > *,
+html.pg .admin-view > * { flex-shrink: 0; }
+html.pg .gallery-title,
+html.pg .admin-title { font: 600 24px/30px var(--font-family); letter-spacing: -.12px; color: var(--pg-text); }
+html.pg .gallery-sub { font: 400 14px/20px var(--font-family); color: var(--pg-text-2); }
+html.pg .gcard { border: 1px solid var(--pg-pill-border); border-radius: 12px; background: var(--pg-card); }
+html.pg .gcard:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+html.pg .gallery-search-wrap,
+html.pg .vg-search-wrap {
+  background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important;
+  border-radius: var(--radius-full) !important; box-shadow: none !important;
+}
+html.pg .admin-table { background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px; }
+html.pg .admin-table th { color: var(--pg-text-2); border-bottom-color: var(--pg-pill-border); background: transparent; }
+html.pg .admin-table td { color: var(--pg-text); border-bottom-color: var(--pg-pill-border); }
+html.pg .tokens-intro { color: var(--pg-text-2); font: 400 14px/22px var(--font-family); }
+html.pg .tokens-mcp-url,
+html.pg .token-reveal,
+html.pg .admin-text-input {
+  background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important;
+  border-radius: 12px !important; color: var(--pg-text) !important;
+}
+html.pg .gallery-card,
+html.pg .vehicle-gallery-section.gallery-card {
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px;
+}
+html.pg .vg-card { background: var(--pg-card); border: 1px solid var(--pg-pill-border); border-radius: 20px; }
+html.pg .vg-card:hover { border-color: var(--pg-nav-active-border); }
+
+/* Icon Gen keeps its settings card + gallery layout, restyled to match. */
+@media (min-width: 1200px) {
+  html.pg body.icon-mode .app { column-gap: 24px; }
+  html.pg body.icon-mode .center {
+    background: var(--pg-card) !important; border: 1px solid var(--pg-card-border) !important; border-radius: 20px !important;
+  }
+}
+html.pg body.icon-mode .prompt-wrap,
+html.pg body.icon-mode .vehicle-car-panel {
+  background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important; border-radius: 20px !important;
+}
+
+/* Modals, login, lightbox */
+html.pg .adv-overlay,
+html.pg .edit-overlay,
+html.pg .char-overlay { background: rgba(0, 0, 0, .6); }
+html.pg .adv-modal,
+html.pg .edit-modal,
+html.pg .char-modal,
+html.pg .s3lib-modal,
+html.pg .login-card {
+  background: var(--pg-card) !important; border: 1px solid var(--pg-card-border) !important;
+  border-radius: 20px !important; box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important; color: var(--pg-text);
+}
+html.pg .adv-modal-title,
+html.pg .char-modal-title,
+html.pg .login-title { font-family: var(--font-family); font-weight: 600; color: var(--pg-text); }
+html.pg .login-overlay { background: var(--pg-canvas); }
+html.pg .login-btn { height: 44px; padding: 0 16px; }
+html.pg .login-input-wrap {
+  background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important; border-radius: 12px !important;
+}
+
+/* ── Narrow screens ──────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  html.pg body:not(.studio-ui) .app { flex-direction: column; }
+  html.pg body.imagen-home .app { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr) !important; }
+  html.pg body.imagen-home .center { grid-column: 1; grid-row: 2; height: auto; min-height: 0; padding-top: 48px; }
+  html.pg body.imagen-home.imagen-thread-active .center,
+  html.pg body.imagen-home.imagen-edit-active .center { height: calc(100vh - 120px); }
+  html.pg .app .sidebar {
+    width: 100%; flex-basis: auto; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: 6px; padding: 10px 12px; overflow: visible;
+    border-right: 0 !important; border-bottom: 1px solid var(--pg-sidebar-line);
+  }
+  html.pg .app .sidebar .sidebar-logo.pg-brand { padding: 0; margin: 0 8px 0 4px; }
+  html.pg .app .sidebar nav { flex-direction: row; flex-wrap: wrap; padding: 0; }
+  html.pg .app .sidebar .nav-item { height: 34px; padding: 6px 12px; }
+  html.pg .app .sidebar .pg-nav-sep,
+  html.pg .app .sidebar .sidebar-spacer { display: none; }
+  html.pg .app .sidebar .sidebar-user { margin: 0 0 0 auto; padding: 0; border: 0; }
+  html.pg body.imagen-home .imagen-hero-title { font-size: 30px; line-height: 36px; margin-bottom: 28px; }
+  html.pg .gallery-view, html.pg .admin-view { padding: 20px 16px 32px; }
+  html.pg body.imagen-home.imagen-thread-active .pg-thread-header,
+  html.pg body.imagen-home.imagen-edit-active .pg-thread-header { padding: 16px 16px 0; flex-wrap: wrap; }
+  html.pg body.imagen-home.pg-has-history:not(.imagen-thread-active):not(.imagen-edit-active):not(.imagen-history-active) .center > .pg-fresh-nav { top: 12px; left: 16px; right: 16px; }
+  html.pg body.imagen-home.imagen-history-active .imagen-history-view { padding-top: 24px; }
+  html.pg .imagen-edit-stage.is-letterbox { height: min(480px, 70vh); }
+}
 </style>
 </head>
 <body class="studio-ui imagen-mode">
@@ -2623,6 +3615,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
     <div id="loginFormView">
       <div class="login-title">Welcome back <span class="login-wave">👋</span></div>
       <div class="login-sub">Sign in to continue to ACKO Gen</div>
+      <div id="googleSignInWrap" class="google-signin-wrap hidden">
+        <div id="googleSignInBtn"></div>
+        <div class="login-divider"><span>or</span></div>
+      </div>
       <div class="login-field-label">Work email</div>
       <div class="login-input-wrap">
         <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -2641,64 +3637,43 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 
   <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-logo">
-      <!-- Official ACKO logo -->
-      <svg class="sidebar-logo-svg" viewBox="0 0 527.58 126.62" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <style>
-            .acko-lens { fill: #b59cf5; }
-            .acko-wordmark { fill: #28205f; }
-            .acko-hex-light { fill: #926ff3; }
-            .acko-hex-dark { fill: #4e29bb; }
-          </style>
-        </defs>
-        <g>
-          <path class="acko-wordmark" d="M225.37,21.1h22.24l35.44,84.42h-24.74l-6.07-14.97h-32.11l-5.95,14.97h-24.26l35.44-84.42ZM245.59,72.47l-9.28-23.83-9.39,23.83h18.67Z"/>
-          <path class="acko-wordmark" d="M277.56,63.55v-.24c0-24.26,18.67-43.29,43.88-43.29,17.01,0,27.95,7.14,35.32,17.36l-17.36,13.44c-4.76-5.95-10.23-9.75-18.2-9.75-11.65,0-19.86,9.87-19.86,22v.24c0,12.49,8.21,22.24,19.86,22.24,8.68,0,13.8-4.04,18.79-10.11l17.36,12.37c-7.85,10.82-18.43,18.79-36.87,18.79-23.78,0-42.93-18.2-42.93-43.05Z"/>
-          <path class="acko-wordmark" d="M364.6,21.1h23.07v34.25l28.66-34.25h27.35l-31.51,36.3,32.59,48.12h-27.71l-20.93-31.35-8.44,9.53v21.83h-23.07V21.1Z"/>
-          <path class="acko-wordmark" d="M437.91,63.55v-.24c0-23.9,19.27-43.29,44.95-43.29s44.72,19.15,44.72,43.05v.24c0,23.91-19.27,43.29-44.95,43.29s-44.72-19.15-44.72-43.05ZM504.03,63.55v-.24c0-12.01-8.68-22.48-21.41-22.48s-21.05,10.23-21.05,22.24v.24c0,12.01,8.68,22.48,21.29,22.48s21.17-10.23,21.17-22.24Z"/>
-          <path class="acko-hex-dark" d="M168.83,44.06v38.35c0,2.94-1.37,5.49-4.14,7.25-34.68,22-60.94,31.24-70.12,33.81-12.67,3.55-19.38,3.18-20.48,3.1-23.13-1.62-62.1-32.45-62.1-32.45,0,0,31.79,7.52,105.26-26.34,13.77-6.35,29.15-13.2,47.02-21.22,0,0,3.9-1.63,4.56-2.5Z"/>
-          <path class="acko-hex-light" d="M166.79,42.99c.44-.27,1.03-.64,1.23-1.37.18-.66.1-1.48-.27-2.07-.68-1.08-1.81-1.8-3.06-2.59C130.01,14.97,103.75,5.72,94.56,3.15,81.89-.4,75.18-.03,74.09.05,50.96,1.67,11.99,32.5,11.99,32.5c0,0,31.79-7.52,105.26,26.34,2.36,1.09,4.78,2.19,7.24,3.32l40.13-18.02s1.48-.71,2.17-1.14Z"/>
-          <path class="acko-lens" d="M49.22,63.28c.04-8.18,1.1-16.37,3.04-24.46,0,0,.26-1.01.26-1.01-14.47-3.3-25.13-3.99-31.54-3.99-5.29,0-8.09.46-9.05.66-1.72.37-2.94,1.69-3.81,2.81C2.96,43.94,0,53.41,0,63.28H0c0,9.87,2.96,19.34,8.13,25.98.87,1.11,2.08,2.44,3.81,2.81.96.2,3.76.66,9.05.66,6.4,0,17.07-.69,31.54-3.99,0,0-.26-1.01-.26-1.01-1.94-8.09-3-16.28-3.04-24.46Z"/>
-        </g>
-      </svg>
+    <div class="sidebar-logo pg-brand">
+      <span class="pg-brand-mark" aria-hidden="true"></span>
+      <span class="pg-brand-name">Imagen Studio</span>
     </div>
 
     <nav>
       <a class="nav-item active" href="#" data-view="generate" onclick="navigateTo('generate');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M4.66667 2H11.3333C12.8061 2 14 3.19391 14 4.66667V11.3333C14 12.8061 12.8061 14 11.3333 14H4.66667C3.19391 14 2 12.8061 2 11.3333V4.66667C2 3.19391 3.19391 2 4.66667 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7.2 6.66667C7.2 7.32941 6.66274 7.86667 6 7.86667C5.33726 7.86667 4.8 7.32941 4.8 6.66667C4.8 6.00393 5.33726 5.46667 6 5.46667C6.66274 5.46667 7.2 6.00393 7.2 6.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M14 10L10.6667 6.66667L3.33333 14" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
         Imagen
       </a>
-      <a class="nav-item" href="#" data-view="vehicle" onclick="navigateTo('vehicle');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H4a1 1 0 0 1-1-1v-2.5a2 2 0 0 1 .4-1.2l1.7-2.3A3 3 0 0 1 7.5 9h9a3 3 0 0 1 2.4 1.2l1.7 2.3a2 2 0 0 1 .4 1.2V16a1 1 0 0 1-1 1h-1"/><path d="M9 17h6M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-        Vehiclegen
-      </a>
       <a class="nav-item" href="#" data-view="icon" onclick="navigateTo('icon');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="3.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14 21 21h-7z"/></svg>
-        Icongen
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_0_68)"><path d="M8 1.33333L1.33333 4.66667L8 8L14.6667 4.66667L8 1.33333Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 11.3333L8 14.6667L14.6667 11.3333" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 8L8 11.3333L14.6667 8" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g><defs><clipPath><rect width="16" height="16" fill="white"/></clipPath></defs></svg>
+        Icon Gen
       </a>
+      <a class="nav-item" href="#" data-view="collections" onclick="navigateTo('collections');return false">
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M3 2H6.33333C6.88562 2 7.33333 2.44772 7.33333 3V6.33333C7.33333 6.88562 6.88562 7.33333 6.33333 7.33333H3C2.44772 7.33333 2 6.88562 2 6.33333V3C2 2.44772 2.44772 2 3 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M9.66667 2H13C13.5523 2 14 2.44772 14 3V6.33333C14 6.88562 13.5523 7.33333 13 7.33333H9.66667C9.11438 7.33333 8.66667 6.88562 8.66667 6.33333V3C8.66667 2.44772 9.11438 2 9.66667 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M3 8.66667H6.33333C6.88562 8.66667 7.33333 9.11438 7.33333 9.66667V13C7.33333 13.5523 6.88562 14 6.33333 14H3C2.44772 14 2 13.5523 2 13V9.66667C2 9.11438 2.44772 8.66667 3 8.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M9.66667 8.66667H13C13.5523 8.66667 14 9.11438 14 9.66667V13C14 13.5523 13.5523 14 13 14H9.66667C9.11438 14 8.66667 13.5523 8.66667 13V9.66667C8.66667 9.11438 9.11438 8.66667 9.66667 8.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+        Collections
+      </a>
+      <div class="pg-nav-sep" role="separator"></div>
       <a class="nav-item" href="#" data-view="history" onclick="navigateTo('history');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
         History
-      </a>
-      <a class="nav-item" href="#" data-view="collections" onclick="navigateTo('collections');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="4.5" rx="2"/><rect x="4" y="10" width="16" height="4.5" rx="2"/><rect x="4" y="16" width="16" height="4.5" rx="2"/></svg>
-        Collections
       </a>
       <a class="nav-item" href="#" data-view="favourites" onclick="navigateTo('favourites');return false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         Favourites
       </a>
       <a class="nav-item" href="#" onclick="openFeedbackModal();return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M14 10C14 10.3536 13.8595 10.6928 13.6095 10.9428C13.3594 11.1929 13.0203 11.3333 12.6667 11.3333H4.66667L2 14V3.33333C2 2.97971 2.14048 2.64057 2.39052 2.39052C2.64057 2.14048 2.97971 2 3.33333 2H12.6667C13.0203 2 13.3594 2.14048 13.6095 2.39052C13.8595 2.64057 14 2.97971 14 3.33333V10Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
         Feedback
       </a>
       <a class="nav-item" href="#" data-view="tokens" onclick="navigateTo('tokens');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8.66667 10.3333C8.66667 12.3584 7.02504 14 5 14C2.97496 14 1.33333 12.3584 1.33333 10.3333C1.33333 8.30829 2.97496 6.66667 5 6.66667C7.02504 6.66667 8.66667 8.30829 8.66667 10.3333Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M14 1.33333L7.6 7.73333M10.3333 5L12.3333 7L14.6667 4.66667L12.6667 2.66667" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
         API Tokens
       </a>
       <a class="nav-item" href="#" data-view="admin" id="adminNavItem" onclick="navigateTo('admin');return false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8 1.33333L2.66667 3.33333V7.33333C2.66667 10.6667 4.93333 13.1333 8 14.6667C11.0667 13.1333 13.3333 10.6667 13.3333 7.33333V3.33333L8 1.33333Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
         Admin
       </a>
     </nav>
@@ -2731,6 +3706,126 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       </div>
     </div>
 
+    <!-- Imagen home hero — generate-mode only (see .imagen-hero CSS, scoped to body.imagen-home) -->
+    <div class="imagen-hero" id="imagenHero" aria-hidden="true">
+      <div class="imagen-hero-glow"></div>
+      <div class="imagen-hero-badge">
+        <span class="imagen-hero-badge-new">New</span>
+        <span>Faster image generation</span>
+        <svg class="pg-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M2.91667 7H11.0833" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7 2.91667L11.0833 7L7 11.0833" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+      </div>
+      <div class="imagen-hero-title" id="imagenHeroTitle">What should we create today?</div>
+      <div class="imagen-hero-sub">Describe the image — Imagen keeps every result on-brand, automatically.</div>
+    </div>
+
+    <!-- Imagen conversation thread — generate-mode only, populated once a
+         generation has been started this session (see imagenThreadBeginRequest).
+         Sits between the hero and the composer so the composer naturally reads
+         as a pinned follow-up bar once the thread has entries. -->
+    <div class="pg-thread-header" id="pgThreadHeader">
+      <span class="pg-thread-title" id="pgThreadTitle"></span>
+      <div class="pg-thread-actions">
+        <button type="button" class="imagen-pill-btn" onclick="openImagenHistory()">Generation history</button>
+        <span class="pg-thread-badge">Image generation</span>
+      </div>
+    </div>
+    <div class="imagen-thread" id="imagenThread" aria-live="polite" hidden></div>
+
+    <!-- "New generation" top bar (Figma 105:3030) — idle hero once you have history. -->
+    <div class="pg-fresh-nav" id="pgFreshNav">
+      <span class="pg-fresh-title">Imagen</span>
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="openImagenHistory()">Generation history</button>
+    </div>
+
+    <!-- Generation history (Figma 105:2939) — your past Imagen generations. -->
+    <div class="imagen-history-view" id="imagenHistoryView">
+      <div class="imagen-history-head">
+        <div class="imagen-history-intro">
+          <div class="imagen-history-title">Generation history</div>
+          <div class="imagen-history-sub">Find past images and edited versions, or start a new generation.</div>
+        </div>
+        <button type="button" class="pg-primary-btn" onclick="startNewImagenGeneration()">+ New generation</button>
+      </div>
+      <div class="imagen-history-body" id="imagenHistoryBody"></div>
+    </div>
+
+    <!-- Imagen edit workspace — replaces the thread+composer in place while
+         editing one result image (see openImagenEditWorkspace()). -->
+    <div class="imagen-edit-view" id="imagenEditWorkspace">
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">Back to results</button>
+      <div class="imagen-edit-intro">
+        <div class="imagen-edit-intro-title" id="imagenEditTitle">Edit selected image</div>
+        <div class="imagen-edit-intro-sub" id="imagenEditSub">Describe the changes you want to make to this image.</div>
+      </div>
+      <div class="imagen-edit-cols">
+        <div class="imagen-edit-preview-col">
+          <div class="imagen-edit-stage" id="imagenEditStage">
+            <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"></div>
+          </div>
+          <div class="imagen-edit-details-row">
+            <span class="imagen-edit-selected-badge">✓ Selected image</span>
+            <div class="imagen-edit-meta-actions">
+              <span class="imagen-edit-meta-label" id="imagenEditResLabel"></span>
+              <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('original')">Download original</button>
+            </div>
+          </div>
+        </div>
+        <div class="imagen-edit-side">
+        <!-- Multi-image batches (Figma 113:4193): pick which result to edit. -->
+        <div class="imagen-edit-picker" id="imagenEditPicker" hidden>
+          <div class="imagen-edit-picker-head">
+            <span class="imagen-edit-picker-title">Generated images</span>
+            <span class="imagen-edit-picker-count" id="imagenEditPickerCount"></span>
+          </div>
+          <div class="imagen-edit-picker-options" id="imagenEditPickerOptions" role="radiogroup" aria-label="Generated images"></div>
+        </div>
+        <div class="imagen-edit-controls-col">
+          <div>
+            <div class="imagen-edit-guidance-title">What should change?</div>
+            <div class="imagen-edit-guidance-sub">Be specific about what to change and what to keep.</div>
+          </div>
+          <div class="imagen-edit-textarea-field">
+            <label class="imagen-edit-textarea-label" for="imagenEditInstructions">Edit prompt</label>
+            <textarea class="imagen-edit-textarea" id="imagenEditInstructions" maxlength="500"
+                      placeholder="e.g. Make the sunset warmer, but keep the subject and framing the same."
+                      oninput="syncImagenEditCount()"></textarea>
+            <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
+          </div>
+          <button type="button" class="adv-save" id="imagenEditApplyBtn" onclick="applyImagenEdit()">Apply edit</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Imagen edit comparison — shown after a successful edit (see applyImagenEdit()). -->
+    <div class="imagen-edit-view" id="imagenEditComparison">
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="backToImagenEditor()">Back to editor</button>
+      <div class="imagen-edit-intro">
+        <div class="imagen-edit-intro-title">Compare your edit</div>
+        <div class="imagen-edit-intro-sub" id="imagenCompareSub"></div>
+      </div>
+      <div class="imagen-compare-cols">
+        <div class="imagen-compare-col">
+          <div class="imagen-compare-col-head">
+            <span class="imagen-compare-col-title">Original</span>
+            <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('original')">Download original</button>
+          </div>
+          <div class="imagen-compare-img-wrap"><img id="imagenCompareOriginalImg" alt="Original image"></div>
+        </div>
+        <div class="imagen-compare-col">
+          <div class="imagen-compare-col-head">
+            <span class="imagen-compare-col-title is-edited">Edited</span>
+            <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('edited')">Download edited</button>
+          </div>
+          <div class="imagen-compare-img-wrap is-edited"><img id="imagenCompareEditedImg" alt="Edited image"></div>
+        </div>
+      </div>
+      <div class="imagen-compare-footer">
+        <span class="imagen-compare-footer-note">The original is unchanged.</span>
+        <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">Back to results</button>
+      </div>
+    </div>
+
     <!-- Legacy external config stack — studio UI uses in-prompt dropdowns instead -->
 
     <div class="gen-panels">
@@ -2742,6 +3837,42 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
     <div class="form-group prompt-block" style="margin-bottom:10px">
       <label class="form-label">Prompt</label>
       <div class="prompt-wrap">
+        <!-- Imagen home only: a pill row (attach / count / resolution / model+advanced)
+             that opens imagenConfigPanel as a popover instead of the always-open card
+             (icon-mode keeps the old always-open card). All three chips below open the
+             same popover — they're read-only reflections of the selects inside it. -->
+        <button type="button" class="imagen-chip imagen-chip-attach" id="imagenAttachBtn"
+                onclick="toggleImagenSettingsPanel(undefined, 'refs')" title="Attach a reference" aria-haspopup="true">
+          <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8 3.33333V12.6667" stroke-width="1.33333" stroke-linecap="round" stroke="currentColor"/><path d="M3.33333 8H12.6667" stroke-width="1.33333" stroke-linecap="round" stroke="currentColor"/></g></svg>
+        </button>
+        <div class="imagen-chip imagen-stepper" id="imagenCountChip" role="group" aria-label="Number of images">
+          <button type="button" class="imagen-stepper-btn" id="imagenCountMinus" onclick="pgStepCount(-1)" title="Fewer images" aria-label="Fewer images">
+            <svg class="pg-ico" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.5 5H8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <span id="imagenCountChipLabel" aria-live="polite">1</span>
+          <button type="button" class="imagen-stepper-btn" id="imagenCountPlus" onclick="pgStepCount(1)" title="More images" aria-label="More images">
+            <svg class="pg-ico" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 1.5V8.5M1.5 5H8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <button type="button" class="imagen-chip" id="imagenResolutionChip"
+                onclick="pgToggleOptionMenu('resolution', this)" title="Resolution" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pg-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M4.66667 1.75H2.91667C2.60725 1.75 2.3105 1.87292 2.09171 2.09171C1.87292 2.3105 1.75 2.60725 1.75 2.91667V4.66667M9.33333 1.75H11.0833C11.3928 1.75 11.6895 1.87292 11.9083 2.09171C12.1271 2.3105 12.25 2.60725 12.25 2.91667V4.66667M4.66667 12.25H2.91667C2.60725 12.25 2.3105 12.1271 2.09171 11.9083C1.87292 11.6895 1.75 11.3928 1.75 11.0833V9.33333M9.33333 12.25H11.0833C11.3928 12.25 11.6895 12.1271 11.9083 11.9083C12.1271 11.6895 12.25 11.3928 12.25 11.0833V9.33333" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+          <span id="imagenResolutionChipLabel">1K</span>
+          <svg class="pg-ico ic-settings-caret" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="1.08333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+        </button>
+        <button type="button" class="imagen-chip" id="imagenResChip"
+                onclick="pgToggleOptionMenu('ratio', this)" title="Aspect ratio" aria-haspopup="listbox" aria-expanded="false">
+          <svg class="pg-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.33" y="3.5" width="9.33" height="7" rx="1.2" stroke="currentColor" stroke-width="1.05"/></svg>
+          <span id="imagenResChipLabel">16:9</span>
+          <svg class="pg-ico ic-settings-caret" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M2.5 3.75L5 6.25L7.5 3.75" stroke-width="1.08333" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+        </button>
+        <button type="button" class="imagen-settings-trigger" id="imagenSettingsTrigger"
+                onclick="pgOpenImagenAdvanced()" title="Advanced settings" aria-haspopup="dialog" aria-expanded="false">
+          <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8.14667 1.33333H7.85333C7.49971 1.33333 7.16057 1.47381 6.91052 1.72386C6.66048 1.97391 6.52 2.31304 6.52 2.66667V2.78667C6.51976 3.02048 6.45804 3.25013 6.34103 3.45256C6.22401 3.65499 6.05582 3.82309 5.85333 3.94L5.56667 4.10667C5.36397 4.22369 5.13405 4.2853 4.9 4.2853C4.66595 4.2853 4.43603 4.22369 4.23333 4.10667L4.13333 4.05333C3.82738 3.87684 3.46389 3.82896 3.12267 3.92021C2.78144 4.01145 2.49037 4.23436 2.31333 4.54L2.16667 4.79333C1.99018 5.09929 1.9423 5.46278 2.03354 5.804C2.12478 6.14522 2.34769 6.4363 2.65333 6.61333L2.75333 6.68C2.95485 6.79634 3.12241 6.96339 3.23937 7.16455C3.35632 7.36572 3.4186 7.59398 3.42 7.82667V8.16667C3.42093 8.40161 3.35977 8.63264 3.2427 8.83634C3.12562 9.04004 2.95681 9.20919 2.75333 9.32667L2.65333 9.38667C2.34769 9.5637 2.12478 9.85478 2.03354 10.196C1.9423 10.5372 1.99018 10.9007 2.16667 11.2067L2.31333 11.46C2.49037 11.7656 2.78144 11.9886 3.12267 12.0798C3.46389 12.171 3.82738 12.1232 4.13333 11.9467L4.23333 11.8933C4.43603 11.7763 4.66595 11.7147 4.9 11.7147C5.13405 11.7147 5.36397 11.7763 5.56667 11.8933L5.85333 12.06C6.05582 12.1769 6.22401 12.345 6.34103 12.5474C6.45804 12.7499 6.51976 12.9795 6.52 13.2133V13.3333C6.52 13.687 6.66048 14.0261 6.91052 14.2761C7.16057 14.5262 7.49971 14.6667 7.85333 14.6667H8.14667C8.50029 14.6667 8.83943 14.5262 9.08948 14.2761C9.33952 14.0261 9.48 13.687 9.48 13.3333V13.2133C9.48024 12.9795 9.54196 12.7499 9.65897 12.5474C9.77599 12.345 9.94418 12.1769 10.1467 12.06L10.4333 11.8933C10.636 11.7763 10.866 11.7147 11.1 11.7147C11.334 11.7147 11.564 11.7763 11.7667 11.8933L11.8667 11.9467C12.1726 12.1232 12.5361 12.171 12.8773 12.0798C13.2186 11.9886 13.5096 11.7656 13.6867 11.46L13.8333 11.2067C14.0098 10.9007 14.0577 10.5372 13.9665 10.196C13.8752 9.85478 13.6523 9.5637 13.3467 9.38667L13.2467 9.32C13.0452 9.20366 12.8776 9.03661 12.7606 8.83545C12.6437 8.63428 12.5814 8.40602 12.58 8.17333V7.83333C12.5791 7.59839 12.6402 7.36736 12.7573 7.16366C12.8744 6.95996 13.0432 6.79081 13.2467 6.67333L13.3467 6.61333C13.6523 6.4363 13.8752 6.14522 13.9665 5.804C14.0577 5.46278 14.0098 5.09929 13.8333 4.79333L13.6867 4.54C13.5096 4.23436 13.2186 4.01145 12.8773 3.92021C12.5361 3.82896 12.1726 3.87684 11.8667 4.05333L11.7667 4.10667C11.564 4.22369 11.334 4.2853 11.1 4.2853C10.866 4.2853 10.636 4.22369 10.4333 4.10667L10.1467 3.94C9.94418 3.82309 9.77599 3.65499 9.65897 3.45256C9.54196 3.25013 9.48024 3.02048 9.48 2.78667V2.66667C9.48 2.31304 9.33952 1.97391 9.08948 1.72386C8.83943 1.47381 8.50029 1.33333 8.14667 1.33333Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10 8C10 9.10457 9.10457 10 8 10C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6C9.10457 6 10 6.89543 10 8Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
+          <span id="imagenSettingsTriggerLabel" class="sr-only">Advanced settings</span>
+        </button>
+        <span class="pg-submit-slot" id="pgSubmitSlot"></span>
+        <div class="pg-option-menu" id="pgOptionMenu" role="listbox"></div>
         <!-- Imagen: model / res / count / aspect — same in-box chrome as Vehiclegen -->
         <div id="imagenConfigPanel" class="vehicle-car-panel imagen-config-panel">
           <div class="vehicle-car-panel-head">
@@ -2866,6 +3997,8 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
 
           </div>
 
+          <div class="pg-pop-row" id="pgPromptViewSlot"><span class="pg-pop-label">Prompt view</span></div>
+          <div class="pg-pop-quota" id="pgQuotaSlot"></div>
           <button class="btn-adv" id="imagenAdvBtn" onclick="openGenAdv()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07"/></svg>
             <span style="flex:1;text-align:left">Advanced Settings</span>
@@ -3048,6 +4181,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       <div class="action-row">
         <button class="btn-gen" id="genBtn" onclick="handleGenBtnClick()" title="Generate Image" aria-label="Generate Image">
           <span class="btn-gen-icon" id="genBtnIcon"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg></span>
+          <span class="pg-submit-arrow" aria-hidden="true"><svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8 12.6667V3.33333" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M3.33333 8L8 3.33333L12.6667 8" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg></span>
           <span id="genBtnLabel">Generate Image</span>
         </button>
       </div>
@@ -3602,6 +4736,14 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
       </button>
     </div>
 
+    <!-- Imagen only: the Model select, Prompt/Enhanced toggle and daily quota are
+         moved in here by pgPlaceImagenControls() (and back out for other modes). -->
+    <div class="adv-section pg-adv-top" id="pgAdvTop">
+      <div id="pgAdvModelSlot"></div>
+      <div class="pg-adv-row" id="pgAdvViewSlot"><span class="pg-pop-label">Prompt view</span></div>
+      <div class="pg-adv-quota" id="pgAdvQuotaSlot"></div>
+    </div>
+
     <div class="adv-section">
       <label class="toggle-row" id="noCharToggleRow">
         <div class="toggle-text">
@@ -3842,8 +4984,8 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, #ef4444, 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
       <svg class="feedback-success-icon" viewBox="0 0 64 64" fill="none">
-        <circle cx="32" cy="32" r="19" stroke="#4ADE80" stroke-width="3"/>
-        <path d="M24 33l5.5 5.5L41 26" stroke="#4ADE80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="19" stroke="var(--green-400)" stroke-width="3"/>
+        <path d="M24 33l5.5 5.5L41 26" stroke="var(--green-400)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       <div class="feedback-success-title">Thanks! Your feedback has been sent.</div>
       <button class="adv-save" onclick="closeFeedbackModal()">Got it</button>
@@ -4272,16 +5414,214 @@ function snapshotIconPendingMeta() {
 
 function syncImagenConfigMeta() {
   const meta = document.getElementById('imagenConfigMeta');
-  if (!meta) return;
   const modelOpt = document.getElementById('modelSelect')?.selectedOptions?.[0];
   const ratioOpt = document.getElementById('ratioSelect')?.selectedOptions?.[0];
   const res = document.getElementById('resSelect')?.value || '';
   const num = document.getElementById('numSelect')?.value || '';
   const modelLabel = (modelOpt && modelOpt.textContent.trim()) || 'Model';
   const ratioLabel = ratioOpt ? (ratioOpt.dataset.label || ratioOpt.textContent.trim()) : '';
-  meta.textContent = [modelLabel, res, `${num || '—'} image${num === '1' ? '' : 's'}`, ratioLabel]
-    .filter(Boolean).join(' · ');
+  if (meta) {
+    meta.textContent = [modelLabel, res, `${num || '—'} image${num === '1' ? '' : 's'}`, ratioLabel]
+      .filter(Boolean).join(' · ');
+  }
+  // Imagen-home's compact trigger shows just the model name — the rest lives
+  // inside the popover it opens, so it doesn't need the full meta string.
+
+  // Imagen-home's count/resolution/ratio chips mirror the same selects read-only.
+  const countChip = document.getElementById('imagenCountChipLabel');
+  if (countChip) countChip.textContent = num || '1';
+  pgSyncCountStepper();
+  const resolutionChip = document.getElementById('imagenResolutionChipLabel');
+  if (resolutionChip) resolutionChip.textContent = res || '1K';
+  const resChip = document.getElementById('imagenResChipLabel');
+  if (resChip) resChip.textContent = (ratioOpt && (ratioOpt.dataset.label || ratioOpt.textContent.split('—')[0].trim())) || '16:9';
 }
+
+// +/- stepper for the number-of-images pill — steps the same #numSelect the
+// dropdown used to, so generation reads exactly what it did before.
+function pgStepCount(delta) {
+  const sel = document.getElementById('numSelect');
+  if (!sel) return;
+  const opts = Array.from(sel.options).map(o => o.value);
+  const idx = opts.indexOf(sel.value);
+  const next = opts[Math.min(opts.length - 1, Math.max(0, (idx < 0 ? 0 : idx) + delta))];
+  if (next === undefined || next === sel.value) return;
+  sel.value = next;
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function pgSyncCountStepper() {
+  const sel = document.getElementById('numSelect');
+  const minus = document.getElementById('imagenCountMinus');
+  const plus = document.getElementById('imagenCountPlus');
+  if (!sel || !minus || !plus) return;
+  const opts = Array.from(sel.options).map(o => o.value);
+  const idx = opts.indexOf(sel.value);
+  minus.disabled = idx <= 0;
+  plus.disabled = idx < 0 || idx >= opts.length - 1;
+}
+
+// Size wording shared by the size pill, thread captions and history cards.
+// Squares read as pixels ("1024×1024", Figma 113:3891); other ratios by shape ("9:16 portrait", 105:3525).
+const PG_RES_PX = { '1K': 1024, '2K': 2048, '4K': 4096 };
+function pgSizeInfo(ratioLabel, res) {
+  const m = String(ratioLabel || '').match(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/);
+  const w = m ? parseFloat(m[1]) : 1;
+  const h = m ? parseFloat(m[2]) : 1;
+  const ar = w / h || 1;
+  const px = PG_RES_PX[String(res || '').toUpperCase()] || 0;
+  if (!m || ar === 1) {
+    return {
+      ar: 1, orient: 'square',
+      pill: px ? `${px}×${px}` : (res || '1:1'),
+      caption: px ? `${px} × ${px}` : [res, m ? m[0] : ''].filter(Boolean).join(' · '),
+    };
+  }
+  const ratio = `${m[1]}:${m[2]}`;
+  const orient = ar < 1 ? 'portrait' : 'landscape';
+  return { ar, orient, pill: [ratio, res].filter(Boolean).join(' · '), caption: `${ratio} ${orient}` };
+}
+
+// ── Count / size pill menus (Figma "Aspect ratio menu" 112:971) ──
+// Each menu drives the same hidden selects (#numSelect, #resSelect, #ratioSelect)
+// through their own change handlers, so generation reads exactly what it did before.
+const PG_RATIO_ORDER = ['square_1_1', 'social_story_9_16', 'social_post_4_5', 'traditional_3_4',
+  'widescreen_16_9', 'classic_4_3', 'standard_3_2', 'horizontal_2_1'];
+const PG_RATIO_NAMES = {
+  square_1_1: 'Square', social_story_9_16: 'Portrait', social_post_4_5: 'Social post', traditional_3_4: 'Portrait',
+  widescreen_16_9: 'Widescreen', classic_4_3: 'Classic', standard_3_2: 'Standard', horizontal_2_1: 'Panoramic',
+};
+const PG_CHECK_SVG = '<svg viewBox="0 0 10 8" fill="none" aria-hidden="true"><path d="M1 4.2 3.6 6.8 9 1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let pgOpenMenuKind = '';
+
+function pgMenuOption(label, selected, onPick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pg-menu-option' + (selected ? ' is-selected' : '');
+  b.setAttribute('role', 'option');
+  b.setAttribute('aria-selected', String(!!selected));
+  b.innerHTML = `<span></span>${selected ? PG_CHECK_SVG : ''}`;
+  b.querySelector('span').textContent = label;
+  b.onclick = (e) => { e.stopPropagation(); onPick(); };
+  return b;
+}
+
+function pgPickSelectValue(selectId, value) {
+  const sel = document.getElementById(selectId);
+  if (!sel || sel.value === value) { pgCloseOptionMenu(); return; }
+  sel.value = value;
+  sel.dispatchEvent(new Event('change', { bubbles: true }));
+  pgCloseOptionMenu();
+}
+
+function pgBuildOptionMenu(kind) {
+  const menu = document.getElementById('pgOptionMenu');
+  if (!menu) return;
+  menu.innerHTML = '';
+  if (kind === 'resolution') {
+    menu.setAttribute('aria-label', 'Resolution');
+    const resSel = document.getElementById('resSelect');
+    Array.from(resSel ? resSel.options : []).forEach(opt => {
+      menu.appendChild(pgMenuOption(opt.textContent.trim(), opt.value === resSel.value, () => pgPickSelectValue('resSelect', opt.value)));
+    });
+    return;
+  }
+  menu.setAttribute('aria-label', 'Aspect ratio');
+  const ratioSel = document.getElementById('ratioSelect');
+  const opts = Array.from(ratioSel ? ratioSel.options : []);
+  opts.sort((a, b) => {
+    const ia = PG_RATIO_ORDER.indexOf(a.value), ib = PG_RATIO_ORDER.indexOf(b.value);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  opts.forEach(opt => {
+    const short = opt.dataset.label || opt.textContent.split('—')[0].trim();
+    const name = PG_RATIO_NAMES[opt.value] || (opt.textContent.split('—')[1] || '').trim();
+    menu.appendChild(pgMenuOption(`${short} ${name}`.trim(), opt.value === ratioSel.value, () => pgPickSelectValue('ratioSelect', opt.value)));
+  });
+}
+
+function pgCloseOptionMenu() {
+  const menu = document.getElementById('pgOptionMenu');
+  if (menu) menu.classList.remove('is-open');
+  pgOpenMenuKind = '';
+  ['imagenResolutionChip', 'imagenResChip'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function pgToggleOptionMenu(kind, anchor) {
+  if (!document.body.classList.contains('imagen-home')) return;
+  const menu = document.getElementById('pgOptionMenu');
+  if (!menu || !anchor) return;
+  if (pgOpenMenuKind === kind) { pgCloseOptionMenu(); return; }
+  toggleImagenSettingsPanel(false);
+  pgBuildOptionMenu(kind);
+  pgCloseOptionMenu();
+  pgOpenMenuKind = kind;
+  menu.style.left = anchor.offsetLeft + 'px';
+  menu.style.maxHeight = '';
+  menu.classList.add('is-open');
+  anchor.setAttribute('aria-expanded', 'true');
+  // Opens below the card on the idle hero and above it in a thread; keep it on screen.
+  const card = menu.offsetParent ? menu.offsetParent.getBoundingClientRect() : anchor.getBoundingClientRect();
+  const room = document.body.classList.contains('imagen-thread-active')
+    ? card.top - 9 - 16
+    : window.innerHeight - card.bottom - 9 - 16;
+  if (menu.scrollHeight > room) menu.style.maxHeight = Math.max(room, 160) + 'px';
+  const first = menu.querySelector('.pg-menu-option.is-selected') || menu.querySelector('.pg-menu-option');
+  if (first) first.focus({ preventScroll: true });
+}
+
+// "Advanced settings" pill → the Advanced Settings modal only (Model, prompt view
+// and quota are placed at the top of it by pgPlaceImagenControls()).
+function pgOpenImagenAdvanced() {
+  pgCloseOptionMenu();
+  toggleImagenSettingsPanel(false);
+  openGenAdv();
+}
+
+document.addEventListener('click', (e) => {
+  if (!pgOpenMenuKind) return;
+  const menu = document.getElementById('pgOptionMenu');
+  if (menu && menu.contains(e.target)) return;
+  if (e.target.closest && e.target.closest('#imagenResolutionChip, #imagenResChip')) return;
+  pgCloseOptionMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (pgOpenMenuKind) { pgCloseOptionMenu(); return; }
+  const panel = document.getElementById('imagenConfigPanel');
+  if (panel && panel.classList.contains('settings-open')) toggleImagenSettingsPanel(false);
+});
+
+// section: 'refs' (the + button — references only) or 'settings' (count /
+// resolution / Advanced settings pills — everything else). Clicking the pill
+// for the section that's already open closes it; another pill switches section.
+function toggleImagenSettingsPanel(forceOpen, section) {
+  const panel = document.getElementById('imagenConfigPanel');
+  const trigger = document.getElementById('imagenSettingsTrigger');
+  if (!panel || !document.body.classList.contains('imagen-home')) return;
+  const sec = section === 'refs' ? 'refs' : 'settings';
+  const isOpen = panel.classList.contains('settings-open');
+  const sameSec = panel.dataset.pgSection === sec;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : !(isOpen && sameSec);
+  panel.dataset.pgSection = sec;
+  panel.classList.toggle('settings-open', open);
+  if (trigger) trigger.setAttribute('aria-expanded', String(open && sec === 'settings'));
+  const attach = document.getElementById('imagenAttachBtn');
+  if (attach) attach.setAttribute('aria-expanded', String(open && sec === 'refs'));
+}
+// Click-away closes the Imagen-home settings popover (icon-mode's card is
+// always open and unaffected — toggleImagenSettingsPanel no-ops outside imagen-home).
+document.addEventListener('click', (e) => {
+  if (!document.body.classList.contains('imagen-home')) return;
+  const panel = document.getElementById('imagenConfigPanel');
+  const trigger = document.getElementById('imagenSettingsTrigger');
+  if (!panel || !panel.classList.contains('settings-open')) return;
+  if (panel.contains(e.target) || (trigger && trigger.contains(e.target))) return;
+  if (e.target.closest && e.target.closest('.imagen-chip')) return;
+  toggleImagenSettingsPanel(false);
+});
 
 function syncStudioGalleryChrome() {
   // The review queue is the curator's tool: Icongen only, admin only.
@@ -4497,7 +5837,7 @@ function buildVehicleMakeFolderCard(group) {
       stack.appendChild(img);
     });
   } else {
-    stack.style.background = '#18181f';
+    stack.style.background = 'var(--grey-700)';
   }
   const icon = document.createElement('div');
   icon.className = 'vg-folder-icon';
@@ -6424,6 +7764,62 @@ let imagenPromptBackup = null;
 // keeps its own backup — switching tabs must not leak one mode's text into
 // the other. (Vehiclegen rebuilds its prompt from the car selectors instead.)
 const PROMPT_BACKUPS = { generate: null, icon: null };
+// Imagen's Figma composer puts the submit button inside the prompt card and
+// tucks the Prompt/Enhanced toggle + daily quota into the settings popover.
+// Those elements are shared with Icon Gen, so they're moved (not cloned — ids
+// and handlers stay intact) into Imagen's slots only while Imagen is open, and
+// moved back to their original homes for every other mode.
+function pgPlaceImagenControls() {
+  const imagen = document.body.classList.contains('imagen-home');
+  const genBtn = document.getElementById('genBtn');
+  const toggle = document.querySelector('.prompt-tab-toggle');
+  const quota = document.getElementById('dailyUsageNote');
+  const submitSlot = document.getElementById('pgSubmitSlot');
+  // Model, Prompt/Enhanced and the daily quota live in the Advanced settings
+  // modal while Imagen is open (the count/size pills only show their own options).
+  const viewSlot = document.getElementById('pgAdvViewSlot');
+  const quotaSlot = document.getElementById('pgAdvQuotaSlot');
+  const modelSlot = document.getElementById('pgAdvModelSlot');
+  const modelGroup = document.getElementById('aiModelGroup');
+  const resRatioRow = document.getElementById('resRatioRow');
+  const actionRow = document.querySelector('.gen-dock .action-row');
+  const scrollArea = document.querySelector('.prompt-scroll-area');
+  const dock = document.querySelector('.gen-dock');
+  if (imagen) {
+    if (genBtn && submitSlot && genBtn.parentElement !== submitSlot) submitSlot.appendChild(genBtn);
+    if (toggle && viewSlot && toggle.parentElement !== viewSlot) viewSlot.appendChild(toggle);
+    if (quota && quotaSlot && quota.parentElement !== quotaSlot) quotaSlot.appendChild(quota);
+    if (modelGroup && modelSlot && modelGroup.parentElement !== modelSlot) modelSlot.appendChild(modelGroup);
+    try { onSceneInput(); } catch (e) { /* first load: STYLE03 not ready yet */ }
+  } else {
+    const sceneEl = document.getElementById('sceneInput');
+    if (sceneEl) sceneEl.style.height = '';
+    if (genBtn && actionRow && genBtn.parentElement !== actionRow) actionRow.prepend(genBtn);
+    if (toggle && scrollArea && toggle.parentElement !== scrollArea) scrollArea.prepend(toggle);
+    if (quota && dock && quota.parentElement !== dock) dock.appendChild(quota);
+    if (modelGroup && resRatioRow && modelGroup.parentElement !== resRatioRow) resRatioRow.prepend(modelGroup);
+    try { pgCloseOptionMenu(); } catch (e) { /* defined later */ }
+  }
+  pgSyncComposerState();
+}
+
+function pgSyncComposerState() {
+  const sceneEl = document.getElementById('sceneInput');
+  let entries = [];
+  try { entries = imagenThreadEntries; } catch (e) { return; } // not yet initialised on first load
+  const imagenThreadEntriesSafe = entries;
+  const generating = imagenThreadEntriesSafe.some(e => e.status === 'generating');
+  document.body.classList.toggle('pg-generating', generating && isTrueImagenHome());
+  if (sceneEl && isTrueImagenHome() && !imagenThreadEntriesSafe.length) {
+    sceneEl.placeholder = 'Describe the image you want to generate…';
+  }
+  if (!sceneEl || !isTrueImagenHome() || !imagenThreadEntriesSafe.length) return;
+  const last = imagenThreadEntriesSafe[imagenThreadEntriesSafe.length - 1];
+  sceneEl.placeholder = generating
+    ? (last.num > 1 ? `Generating ${last.num} images…` : 'Generating your image…')
+    : 'Describe a change or start a new image';
+}
+
 function applyGenMode(mode) {
   const prevMode = genMode;
   const sceneElPrev = document.getElementById('sceneInput');
@@ -6455,6 +7851,10 @@ function applyGenMode(mode) {
   document.body.classList.toggle('imagen-mode', mode === 'generate' || mode === 'icon');
   document.body.classList.toggle('vehicle-mode', mode === 'vehicle');
   document.body.classList.toggle('icon-mode', mode === 'icon');
+  // Gemini-style hero + condensed settings popover apply to true Imagen only —
+  // Icongen keeps the always-open Generation Settings card, Vehiclegen is unaffected.
+  document.body.classList.toggle('imagen-home', mode === 'generate');
+  if (mode !== 'generate') { const p = document.getElementById('imagenConfigPanel'); if (p) p.classList.remove('settings-open'); }
   if (titleEl) titleEl.textContent = cfg.title;
   if (subEl) subEl.textContent = cfg.sub;
   if (sceneEl) {
@@ -6501,6 +7901,7 @@ function applyGenMode(mode) {
   // Drop in-flight placeholders when switching modes so cards don't leak across
   if (!isGenerating) vehiclePendingGens = [];
   syncStudioGalleryChrome();
+  pgPlaceImagenControls();
   if (mode === 'vehicle') {
     initVehicleSelectors()
       .then(() => renderVehicleGallery())
@@ -6528,6 +7929,7 @@ function clearVehicleGalleryFilters() {
 
 function navigateTo(view) {
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
+  try { closeImagenHistory(); } catch (e) { /* defined later */ }
   const showGenerate = view === 'generate' || view === 'vehicle' || view === 'icon';
   VIEWS.forEach(v => {
     const el = document.getElementById('view-' + v);
@@ -6547,7 +7949,7 @@ function navigateTo(view) {
   if (showGenerate) {
     applyGenMode(view);
   } else {
-    document.body.classList.remove('studio-ui', 'imagen-mode', 'vehicle-mode', 'icon-mode');
+    document.body.classList.remove('studio-ui', 'imagen-mode', 'vehicle-mode', 'icon-mode', 'imagen-home', 'pg-generating');
   }
   if (view === 'admin') loadAdminData();
   else if (view === 'tokens') loadApiTokens();
@@ -6680,6 +8082,7 @@ async function refreshHistoryCache({ rerender = true } = {}) {
       HISTORY_LOAD_ERROR = `The library could not be loaded (server returned ${res.status}). Nothing has been deleted — try again shortly.`;
     }
     if (HISTORY_LOAD_ERROR) console.warn('History load failed:', res.status, HISTORY_LOAD_ERROR);
+    try { pgSyncHistoryFlag(); } catch (e) { /* defined later */ }
   } catch (e) {
     console.warn('Failed to load shared history', e);
     HISTORY_LOAD_ERROR = 'Could not reach the server, so the library could not be loaded. Nothing has been deleted.';
@@ -7344,8 +8747,8 @@ async function addAdminUser() {
   const emailInput = document.getElementById('addUserEmail');
   const permission = document.getElementById('addUserPermission').value;
   const email = emailInput.value.trim().toLowerCase();
-  if (!email || !email.endsWith('@' + ALLOWED_EMAIL_DOMAIN)) {
-    alert(`Please enter a valid @${ALLOWED_EMAIL_DOMAIN} email address.`);
+  if (!email || !ALLOWED_EMAIL_DOMAINS.some(d => email.endsWith('@' + d))) {
+    alert(`Please enter a valid ${ALLOWED_EMAIL_DOMAINS_LABEL} email address.`);
     return;
   }
   const btn = document.getElementById('addUserBtn');
@@ -9075,7 +10478,8 @@ function proxyUrl(path) {
 // What that user can actually DO is decided per gated feature/route, live, on
 // every request (see require_permission on the proxy side) — never cached here
 // beyond what's needed to paint the UI (nav visibility, banners).
-const ALLOWED_EMAIL_DOMAIN = 'acko.tech';
+const ALLOWED_EMAIL_DOMAINS = ['acko.tech', 'acko.com'];
+const ALLOWED_EMAIL_DOMAINS_LABEL = ALLOWED_EMAIL_DOMAINS.map(d => '@' + d).join(' or ');
 const getSessionToken = () => localStorage.getItem('acko_session_token') || '';
 const getSessionEmail = () => localStorage.getItem('acko_session_email') || '';
 let currentPermission = null;
@@ -9113,6 +10517,8 @@ function hideLoginGate(email) {
   if (emailEl) emailEl.textContent = resolvedEmail;
   if (avatarEl) avatarEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>';
   if (btn) btn.title = resolvedEmail;
+  const heroTitle = document.getElementById('imagenHeroTitle');
+  if (heroTitle) heroTitle.textContent = displayName ? `What should we create, ${displayName}?` : 'What should we create today?';
 }
 function showLoginForm() {
   document.getElementById('loginFormView').classList.remove('hidden');
@@ -9135,6 +10541,52 @@ function applyPermission(permission) {
   }
 }
 
+// Google Sign-In — fetches the (non-secret) client ID from the server, then
+// renders Google's own button. The button hands back a signed ID token,
+// which the server verifies before trusting the email it claims (see
+// /auth/google) — same session shape as the email-only /auth/login path,
+// so everything downstream (setSession/applyPermission/hideLoginGate) is
+// shared with submitLogin() below.
+async function initGoogleSignIn() {
+  try {
+    const res = await fetch(proxyUrl('/auth/config'));
+    const data = await res.json();
+    if (!data.googleClientId || typeof google === 'undefined' || !google.accounts) return;
+    google.accounts.id.initialize({
+      client_id: data.googleClientId,
+      callback: handleGoogleCredentialResponse,
+    });
+    google.accounts.id.renderButton(document.getElementById('googleSignInBtn'), {
+      type: 'standard', theme: 'outline', size: 'large', shape: 'pill', width: 316,
+    });
+    document.getElementById('googleSignInWrap').classList.remove('hidden');
+  } catch (e) {
+    // No server config, GIS script blocked/offline, etc. — the email form
+    // alone still works, so fail quiet rather than block sign-in entirely.
+  }
+}
+
+async function handleGoogleCredentialResponse(response) {
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  try {
+    const res = await fetch(proxyUrl('/auth/google'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Google sign-in failed.');
+    setSession(data.token, data.email);
+    applyPermission(data.permission);
+    hideLoginGate(data.email);
+    refreshHistoryCache();
+    refreshCollectionsCache({ rerender: false });
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
 async function submitLogin() {
   const input = document.getElementById('loginEmail');
   const errEl = document.getElementById('loginError');
@@ -9142,8 +10594,8 @@ async function submitLogin() {
   const email = input.value.trim().toLowerCase();
 
   errEl.textContent = '';
-  if (!email || !email.endsWith('@' + ALLOWED_EMAIL_DOMAIN)) {
-    errEl.textContent = `Please use a valid @${ALLOWED_EMAIL_DOMAIN} email address.`;
+  if (!email || !ALLOWED_EMAIL_DOMAINS.some(d => email.endsWith('@' + d))) {
+    errEl.textContent = `Please use a valid ${ALLOWED_EMAIL_DOMAINS_LABEL} email address.`;
     return;
   }
 
@@ -10952,7 +12404,16 @@ function onSceneInput() {
   const max = MAGNIFIC_PROMPT_MAX;
   if (el.value.length > max) el.value = el.value.slice(0, max);
   el.maxLength = max;
-  document.getElementById('charCount').textContent = `${el.value.length} / ${max}`;
+  const countEl = document.getElementById('charCount');
+  countEl.textContent = `${el.value.length} / ${max}`;
+  countEl.classList.toggle('pg-near-limit', el.value.length >= max * 0.9);
+  // Imagen's composer reads as a single growing line, not a fixed textarea.
+  if (document.body.classList.contains('imagen-home')) {
+    el.style.height = '0px';
+    el.style.height = Math.max(18, Math.min(el.scrollHeight, 220)) + 'px';
+  } else {
+    el.style.height = '';
+  }
 }
 
 // ─── MODEL CHANGE ─────────────────────────────────────────────────────────────
@@ -11083,6 +12544,476 @@ function handleGenBtnClick() {
   generate();
 }
 
+// ═══ Imagen conversation thread (generate-mode home only) ═══
+// Presentation-layer only — reuses the existing generate()/runGeneration()/
+// showImage() pipeline untouched (same endpoints, same gallery/history writes).
+// This just renders the same request/response as a chat-style thread instead
+// of (or rather, above) the classic progress-ring + gallery-grid view.
+let imagenThreadEntries = [];
+let currentImagenThreadEntryId = null;
+
+function isTrueImagenHome() {
+  return genMode === 'generate' && !isIconMode() && document.body.classList.contains('imagen-home');
+}
+
+function imagenThreadBeginRequest(promptText, num, resLabel) {
+  const id = 'thread_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  const ratioOpt = document.getElementById('ratioSelect')?.selectedOptions?.[0];
+  const ratioLabel = ratioOpt ? (ratioOpt.dataset.label || ratioOpt.textContent.trim()) : '';
+  const size = pgSizeInfo(ratioLabel, document.getElementById('resSelect')?.value || resLabel);
+  imagenThreadEntries.push({
+    id, prompt: promptText || '', num: num || 1, resLabel: resLabel || '', size,
+    results: [], status: 'generating', error: '',
+  });
+  document.body.classList.add('imagen-thread-active');
+  renderImagenThread();
+  return id;
+}
+
+function imagenThreadResolveEntry(entryId, src) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  if (!entry) return;
+  entry.results.push(src);
+  renderImagenThread();
+}
+
+function imagenThreadFinalizeEntry(entryId, successes, total) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  if (!entry) return;
+  entry.status = successes > 0 ? 'ready' : 'error';
+  entry.successes = successes;
+  entry.total = total;
+  renderImagenThread();
+}
+
+function imagenThreadFailEntry(entryId, message) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  if (!entry) return;
+  entry.status = 'error';
+  entry.error = message || 'Generation failed.';
+  renderImagenThread();
+}
+
+function imagenThreadEscape(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s == null ? '' : s);
+  return d.innerHTML;
+}
+
+function buildImagenThreadEntry(entry) {
+  const wrap = document.createElement('div');
+  wrap.className = 'imagen-thread-entry';
+  wrap.dataset.entryId = entry.id;
+
+  const header = document.createElement('div');
+  header.className = 'imagen-thread-header';
+  const title = document.createElement('span');
+  title.textContent = (entry.prompt || 'Untitled').slice(0, 60);
+  const badge = document.createElement('span');
+  badge.className = 'imagen-thread-badge';
+  badge.textContent = 'Image generation';
+  header.appendChild(title);
+  header.appendChild(badge);
+  wrap.appendChild(header);
+
+  const promptRow = document.createElement('div');
+  promptRow.className = 'imagen-thread-prompt-row';
+  const bubble = document.createElement('div');
+  bubble.className = 'imagen-thread-prompt-bubble';
+  bubble.textContent = entry.prompt || '';
+  promptRow.appendChild(bubble);
+  wrap.appendChild(promptRow);
+
+  const response = document.createElement('div');
+  response.className = 'imagen-thread-response';
+  const avatar = document.createElement('div');
+  avatar.className = 'imagen-thread-avatar';
+  avatar.textContent = '✦';
+  response.appendChild(avatar);
+
+  const body = document.createElement('div');
+  body.className = 'imagen-thread-body';
+
+  const size = entry.size || pgSizeInfo('', '');
+  const introTitle = document.createElement('div');
+  introTitle.className = 'imagen-thread-intro-title';
+  const introSub = document.createElement('div');
+  introSub.className = 'imagen-thread-intro-sub';
+  if (entry.status === 'generating') {
+    introTitle.textContent = entry.num > 1 ? `Generating ${entry.num} images…` : 'Generating your image…';
+    introSub.textContent = `Creating ${pgImagePhrase(entry.num, size)} from your prompt.`;
+  } else if (entry.status === 'ready') {
+    const allDone = entry.successes === entry.total;
+    introTitle.textContent = allDone
+      ? (entry.total > 1 ? 'Your images are ready' : 'Your image is ready')
+      : `${entry.successes} of ${entry.total} completed`;
+    const readyCount = entry.results.length || 1;
+    introSub.textContent = `${readyCount > 1 ? 'Here are' : 'Here’s'} ${pgImagePhrase(readyCount, size)} from your prompt.`;
+  } else {
+    introTitle.textContent = 'Generation failed';
+    introSub.textContent = entry.error || 'Something went wrong — try again.';
+  }
+  body.appendChild(introTitle);
+  body.appendChild(introSub);
+
+  if (entry.status === 'error' && !entry.results.length) {
+    const tile = document.createElement('div');
+    tile.className = 'imagen-thread-tile is-error';
+    tile.style.width = '160px'; tile.style.height = '160px';
+    tile.textContent = entry.error || 'Generation failed.';
+    const tiles = document.createElement('div');
+    tiles.className = 'imagen-thread-tiles';
+    tiles.appendChild(tile);
+    body.appendChild(tiles);
+  } else {
+    const tiles = document.createElement('div');
+    tiles.className = 'imagen-thread-tiles';
+    tiles.style.setProperty('--pg-ar', String(size.ar || 1));
+    const pendingCount = entry.status === 'generating' ? Math.max(entry.num - entry.results.length, 0) : 0;
+    if (entry.results.length + pendingCount > 1) tiles.classList.add('is-multi');
+    entry.results.forEach((src, idx) => {
+      const tile = document.createElement('div');
+      tile.className = 'imagen-thread-tile';
+      const img = document.createElement('img');
+      img.src = src; img.alt = `Generated image ${idx + 1}`;
+      tile.appendChild(img);
+      if (entry.status === 'ready') {
+        tile.classList.add('is-pickable');
+        tile.title = 'Edit this image';
+        tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
+      }
+      tiles.appendChild(tile);
+    });
+    for (let i = 0; i < pendingCount; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'imagen-thread-tile';
+      const posLabel = entry.num > 1
+        ? `Image ${entry.results.length + i + 1} of ${entry.num}`
+        : 'Creating your image';
+      tile.innerHTML = `
+        <div class="imagen-thread-progress-wrap">
+          <div class="imagen-thread-progress-track"><div class="imagen-thread-progress-fill"></div></div>
+          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)}</div>
+        </div>`;
+      tiles.appendChild(tile);
+    }
+    if (tiles.children.length) body.appendChild(tiles);
+
+    const captionRow = document.createElement('div');
+    captionRow.className = 'imagen-thread-caption-row';
+    const caption = document.createElement('div');
+    caption.className = 'imagen-thread-caption';
+    const shown = entry.status === 'ready' ? entry.results.length : entry.num;
+    const bits = [`${shown} image${shown === 1 ? '' : 's'}`];
+    if (size.caption) bits.push(shown > 1 && size.orient === 'square' ? `${size.caption} each` : size.caption);
+    if (entry.status === 'ready') bits.push('AI-generated');
+    caption.textContent = bits.join('  ·  ');
+    captionRow.appendChild(caption);
+    // "Edit image" on a batch opens the picker (113:4193); Download saves every result.
+    if (entry.status === 'ready' && entry.results.length) {
+      const actions = document.createElement('div');
+      actions.className = 'imagen-thread-result-actions';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'imagen-pill-btn';
+      editBtn.textContent = 'Edit image';
+      editBtn.onclick = () => openImagenEditWorkspace(entry.id, 0);
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'imagen-pill-btn';
+      dlBtn.textContent = entry.results.length > 1 ? 'Download all' : 'Download';
+      dlBtn.onclick = () => entry.results.forEach((src, i) => downloadImg({ url: src }, i + 1));
+      actions.appendChild(editBtn);
+      actions.appendChild(dlBtn);
+      captionRow.appendChild(actions);
+    }
+    body.appendChild(captionRow);
+  }
+
+  response.appendChild(body);
+  wrap.appendChild(response);
+  return wrap;
+}
+
+function renderImagenThread() {
+  const container = document.getElementById('imagenThread');
+  if (!container) return;
+  container.innerHTML = '';
+  container.hidden = imagenThreadEntries.length === 0;
+  imagenThreadEntries.forEach(entry => container.appendChild(buildImagenThreadEntry(entry)));
+  container.scrollTop = container.scrollHeight;
+  const titleEl = document.getElementById('pgThreadTitle');
+  if (titleEl) {
+    const first = (imagenThreadEntries[0] && imagenThreadEntries[0].prompt) || '';
+    titleEl.textContent = first.length > 60 ? first.slice(0, 57) + '…' : first;
+  }
+  pgSyncComposerState();
+}
+
+/* ═══ Imagen edit workspace / comparison — "Edit image" on a ready result
+   opens a full-canvas editor in place of the thread+composer (see the
+   .imagen-edit-view CSS). Applying an edit reuses the exact same generation
+   pipeline the main composer uses (generate() → runGeneration() →
+   doOpenAiEdit() with the selected image as a reference) rather than a
+   parallel edit API — same approach as this app's existing Icon Gen
+   "Iterate" dialog, just without that dialog's icon-specific prompt rules,
+   which don't apply to a general Imagen edit. ═══ */
+let imagenEditState = { originalSrc: '', resLabel: '', editedSrc: '', sources: [], index: 0, ar: 1 };
+
+const PG_NUM_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+function pgImagePhrase(n, size) {
+  const shape = size && size.orient && size.orient !== 'square' ? size.orient + ' ' : '';
+  if (n === 1) return shape ? `a ${shape}image` : 'an image';
+  return `${PG_NUM_WORDS[n] || n} ${shape}images`;
+}
+
+// Single result → "Edit selected image" (107:871). A batch → "Pick an image to
+// edit" (113:4193) with a picker over every result of that thread entry.
+function openImagenEditWorkspace(entryId, index) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  if (!entry || !entry.results.length) return;
+  const size = entry.size || pgSizeInfo('', '');
+  imagenEditState = {
+    originalSrc: '', resLabel: size.caption, editedSrc: '',
+    sources: entry.results.slice(), index: 0, ar: size.ar || 1,
+  };
+  const multi = entry.results.length > 1;
+  document.getElementById('imagenEditTitle').textContent = multi ? 'Pick an image to edit' : 'Edit selected image';
+  document.getElementById('imagenEditSub').textContent = multi
+    ? `Choose one of the ${PG_NUM_WORDS[entry.results.length] || entry.results.length} generated images, then describe what you’d like to change.`
+    : 'Describe the changes you want to make to this image.';
+  const stage = document.getElementById('imagenEditStage');
+  if (stage) {
+    stage.style.setProperty('--pg-ar', String(imagenEditState.ar));
+    stage.classList.toggle('is-letterbox', imagenEditState.ar < 1);
+  }
+  ['imagenCompareOriginalImg', 'imagenCompareEditedImg'].forEach(id => {
+    const wrap = document.getElementById(id)?.parentElement;
+    if (wrap) wrap.style.setProperty('--pg-ar', String(imagenEditState.ar));
+  });
+  const resEl = document.getElementById('imagenEditResLabel');
+  if (resEl) resEl.textContent = size.caption || '';
+  const picker = document.getElementById('imagenEditPicker');
+  if (picker) picker.hidden = !multi;
+  selectImagenEditImage(Math.min(Math.max(index || 0, 0), entry.results.length - 1));
+  const ta = document.getElementById('imagenEditInstructions');
+  if (ta) ta.value = '';
+  syncImagenEditCount();
+  const workspace = document.getElementById('imagenEditWorkspace');
+  const compare = document.getElementById('imagenEditComparison');
+  if (compare) compare.classList.remove('is-active');
+  if (workspace) workspace.classList.add('is-active');
+  document.body.classList.add('imagen-edit-active');
+}
+
+function selectImagenEditImage(index) {
+  const sources = imagenEditState.sources || [];
+  if (!sources[index]) return;
+  imagenEditState.index = index;
+  imagenEditState.originalSrc = sources[index];
+  const previewImg = document.getElementById('imagenEditPreviewImg');
+  if (previewImg) previewImg.src = sources[index];
+  const count = document.getElementById('imagenEditPickerCount');
+  if (count) count.textContent = `${index + 1} of ${sources.length} selected`;
+  const options = document.getElementById('imagenEditPickerOptions');
+  if (!options) return;
+  options.innerHTML = '';
+  sources.forEach((src, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'imagen-edit-pick' + (i === index ? ' is-selected' : '');
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(i === index));
+    btn.onclick = () => selectImagenEditImage(i);
+    const thumb = document.createElement('div');
+    thumb.className = 'imagen-edit-pick-thumb';
+    const img = document.createElement('img');
+    img.src = src; img.alt = '';
+    thumb.appendChild(img);
+    const label = document.createElement('span');
+    label.className = 'imagen-edit-pick-label';
+    label.textContent = (i === index ? '✓ ' : '') + `Image ${i + 1}`;
+    btn.appendChild(thumb);
+    btn.appendChild(label);
+    options.appendChild(btn);
+  });
+}
+
+// ── Generation history (105:2939) / New generation (105:3030) ──
+function pgMyImagenHistory() {
+  let items = [];
+  try { items = storeGet('history') || []; } catch (e) { items = []; }
+  const me = (getSessionEmail() || '').toLowerCase();
+  return items.filter(it => it && it.kind === 'generate' && it.src && (!me || String(it.email || '').toLowerCase() === me));
+}
+
+function pgSyncHistoryFlag() {
+  document.body.classList.toggle('pg-has-history', pgMyImagenHistory().length > 0);
+}
+
+function pgHistoryCard(it) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'imagen-history-card';
+  card.onclick = () => openLightbox(it.id, 'history');
+  const img = document.createElement('img');
+  img.className = 'imagen-history-card-img';
+  img.src = it.src; img.alt = ''; img.loading = 'lazy';
+  const cap = document.createElement('div');
+  cap.className = 'imagen-history-card-cap';
+  const title = document.createElement('div');
+  title.className = 'imagen-history-card-title';
+  title.textContent = it.title || it.prompt || 'Untitled image';
+  title.title = it.prompt || '';
+  const meta = document.createElement('div');
+  meta.className = 'imagen-history-card-meta' + (it.isEdit ? ' is-edited' : '');
+  meta.textContent = [it.badge || 'Original', pgSizeInfo(it.ratio, it.res).caption].filter(Boolean).join(' · ');
+  cap.appendChild(title);
+  cap.appendChild(meta);
+  card.appendChild(img);
+  card.appendChild(cap);
+  return card;
+}
+
+function renderImagenHistory() {
+  const body = document.getElementById('imagenHistoryBody');
+  if (!body) return;
+  body.innerHTML = '';
+  const items = pgMyImagenHistory().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'imagen-history-empty';
+    empty.textContent = (typeof HISTORY_LOAD_ERROR === 'string' && HISTORY_LOAD_ERROR)
+      || 'No generations yet. Start a new generation and it will show up here.';
+    body.appendChild(empty);
+    return;
+  }
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const toMs = (ts) => (typeof ts === 'number' ? ts : Date.parse(ts) || 0);
+  const groups = [
+    ['Recent generations', items.filter(it => toMs(it.ts) >= weekAgo)],
+    ['Earlier generations', items.filter(it => toMs(it.ts) < weekAgo)],
+  ];
+  groups.forEach(([label, list]) => {
+    if (!list.length) return;
+    const section = document.createElement('section');
+    section.className = 'imagen-history-section';
+    const h = document.createElement('div');
+    h.className = 'imagen-history-section-title';
+    h.textContent = label;
+    const grid = document.createElement('div');
+    grid.className = 'imagen-history-grid';
+    list.forEach(it => grid.appendChild(pgHistoryCard(it)));
+    section.appendChild(h);
+    section.appendChild(grid);
+    body.appendChild(section);
+  });
+}
+
+function openImagenHistory() {
+  if (!isTrueImagenHome()) return;
+  pgCloseOptionMenu();
+  toggleImagenSettingsPanel(false);
+  renderImagenHistory();
+  document.body.classList.add('imagen-history-active');
+  const center = document.querySelector('.center');
+  if (center) center.scrollTop = 0;
+  refreshHistoryCache({ rerender: false }).then(() => {
+    pgSyncHistoryFlag();
+    if (document.body.classList.contains('imagen-history-active')) renderImagenHistory();
+  });
+}
+
+function closeImagenHistory() {
+  document.body.classList.remove('imagen-history-active');
+}
+
+// Fresh thread: the previous conversation stays in Generation history (server side).
+function startNewImagenGeneration() {
+  closeImagenHistory();
+  closeImagenEditWorkspace();
+  imagenThreadEntries = [];
+  currentImagenThreadEntryId = null;
+  document.body.classList.remove('imagen-thread-active');
+  const sceneEl = document.getElementById('sceneInput');
+  if (sceneEl && !isGenerating) { sceneEl.value = ''; try { onSceneInput(); } catch (e) { /* noop */ } }
+  renderImagenThread();
+  pgSyncHistoryFlag();
+  if (sceneEl) sceneEl.focus({ preventScroll: true });
+}
+
+function closeImagenEditWorkspace() {
+  document.body.classList.remove('imagen-edit-active');
+  const workspace = document.getElementById('imagenEditWorkspace');
+  const compare = document.getElementById('imagenEditComparison');
+  if (workspace) workspace.classList.remove('is-active');
+  if (compare) compare.classList.remove('is-active');
+}
+
+function backToImagenEditor() {
+  const workspace = document.getElementById('imagenEditWorkspace');
+  const compare = document.getElementById('imagenEditComparison');
+  if (compare) compare.classList.remove('is-active');
+  if (workspace) workspace.classList.add('is-active');
+}
+
+function syncImagenEditCount() {
+  const ta = document.getElementById('imagenEditInstructions');
+  const count = document.getElementById('imagenEditCount');
+  if (ta && count) count.textContent = `${ta.value.length}/500`;
+}
+
+function downloadImagenEditImage(which) {
+  const src = which === 'edited' ? imagenEditState.editedSrc : imagenEditState.originalSrc;
+  if (!src) return;
+  downloadImg({ url: src }, which === 'edited' ? 2 : 1);
+}
+
+async function applyImagenEdit() {
+  const instructions = (document.getElementById('imagenEditInstructions').value || '').trim();
+  if (!instructions) { alert('Describe what should change.'); return; }
+  if (!imagenEditState.originalSrc) return;
+
+  const btn = document.getElementById('imagenEditApplyBtn');
+  const originalLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Applying edit…';
+  const sceneEl = document.getElementById('sceneInput');
+  const prevScene = sceneEl.value;
+  try {
+    imagenReferences.generated = { id: null, src: imagenEditState.originalSrc, label: 'Selected image' };
+    renderRefUI();
+    sceneEl.value = instructions;
+    onSceneInput();
+
+    const entriesBefore = imagenThreadEntries.length;
+    await generate();
+    const newEntry = imagenThreadEntries[imagenThreadEntries.length - 1];
+    const succeeded = newEntry && imagenThreadEntries.length > entriesBefore
+      && newEntry.status === 'ready' && newEntry.results.length;
+
+    if (succeeded) {
+      imagenEditState.editedSrc = newEntry.results[0];
+      document.getElementById('imagenCompareOriginalImg').src = imagenEditState.originalSrc;
+      document.getElementById('imagenCompareEditedImg').src = imagenEditState.editedSrc;
+      document.getElementById('imagenCompareSub').textContent = instructions;
+      document.getElementById('imagenEditWorkspace').classList.remove('is-active');
+      document.getElementById('imagenEditComparison').classList.add('is-active');
+    } else {
+      // Generation failed (e.g. no API key configured) — the error already
+      // renders inline in the thread itself, so just return to it.
+      closeImagenEditWorkspace();
+    }
+  } catch (e) {
+    alert('Could not apply the edit: ' + (e && e.message ? e.message : e));
+  } finally {
+    sceneEl.value = prevScene;
+    onSceneInput();
+    btn.disabled = false;
+    btn.textContent = originalLabel;
+  }
+}
+
 const GEN_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg>';
 const STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 
@@ -11209,6 +13140,10 @@ async function generate() {
       batchId: Date.now(),
     };
 
+    if (isTrueImagenHome()) {
+      currentImagenThreadEntryId = imagenThreadBeginRequest(lastGenMeta.prompt, num, resLabel);
+    }
+
     state.cancelRequested = false;
     isGenerating = true;
     if (btn) { btn.classList.add('stopping'); btn.title = 'Stop generating'; btn.setAttribute('aria-label', 'Stop generating'); }
@@ -11234,6 +13169,7 @@ async function generate() {
     if (state.cancelRequested) {
       pendingIds.forEach(finishVehicleGalleryPending);
       setStatus('err', 'Cancelled');
+      if (currentImagenThreadEntryId) imagenThreadFailEntry(currentImagenThreadEntryId, 'Cancelled.');
       return;
     }
 
@@ -11244,6 +13180,13 @@ async function generate() {
     });
     renderVehicleGallery();
     refreshDailyUsage();
+    if (currentImagenThreadEntryId) {
+      imagenThreadFinalizeEntry(currentImagenThreadEntryId, successes, num);
+      if (!successes) {
+        const detail = firstErr && firstErr.reason ? (firstErr.reason.message || String(firstErr.reason)) : 'Generation failed.';
+        imagenThreadFailEntry(currentImagenThreadEntryId, detail.slice(0, 160));
+      }
+    }
     if (successes) {
       setStatus('done', `${successes} of ${num} completed`);
       // Point at refining rather than regenerating: Generate always makes a new
@@ -11260,10 +13203,12 @@ async function generate() {
     console.error('generate() error:', e);
     pendingIds.forEach(finishVehicleGalleryPending);
     setStatus('err', (e && e.message ? e.message : String(e)).slice(0, 120));
+    if (currentImagenThreadEntryId) imagenThreadFailEntry(currentImagenThreadEntryId, e && e.message ? e.message : String(e));
     alert('Generation failed: ' + (e && e.message ? e.message : e));
   } finally {
     if (timerInterval) clearInterval(timerInterval);
     isGenerating = false;
+    currentImagenThreadEntryId = null;
     if (autoRefs.attached.length) detachStyle03AutoPicks();
     const restLabel = genButtonLabel();
     if (btn) { btn.classList.remove('stopping'); btn.title = restLabel; btn.setAttribute('aria-label', restLabel); }
@@ -11826,6 +13771,8 @@ async function showImage(idx, imageData, pendingId) {
   imageSrcCache.set(item.id, src);
   saveToHistory(item);
 
+  if (currentImagenThreadEntryId) imagenThreadResolveEntry(currentImagenThreadEntryId, src);
+
   // Shared studio gallery (Imagen + Vehiclegen)
   if (pendingId) finishVehicleGalleryPending(pendingId);
   else renderVehicleGallery();
@@ -12061,7 +14008,7 @@ async function removeBackgroundForItem(item, opts = {}) {
 function showError(idx, msg) {
   const ph = document.getElementById(`ph_${idx}`);
   if (!ph) return;
-  ph.innerHTML = `<div style="text-align:center;padding:16px;color:#DC2626;font-size:11px">
+  ph.innerHTML = `<div style="text-align:center;padding:16px;color:var(--color-error);font-size:11px">
     <div style="font-size:20px;margin-bottom:6px">✗</div>${esc(msg.slice(0,80))}</div>`;
 }
 
@@ -12573,6 +14520,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Default landing: Imagen with shared Vehiclegen studio shell + Imagen controls
   applyGenMode('generate');
   checkSession();
+  initGoogleSignIn();
 });
 </script>
 </body>
