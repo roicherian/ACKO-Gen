@@ -2794,6 +2794,10 @@ body.imagen-home.imagen-thread-active .imagen-thread {
   display: flex; align-items: center; justify-content: center;
 }
 .imagen-thread-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imagen-thread-tile-actions {
+  position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s;
+}
+.imagen-thread-tile:hover .imagen-thread-tile-actions { opacity: 1; }
 .imagen-thread-tile.is-error {
   background: var(--grey-650); flex-direction: column; gap: 8px; padding: 14px; text-align: center;
   color: var(--color-text-error, #f87171); font: 600 12px/1.4 var(--font-family);
@@ -2814,7 +2818,7 @@ body.imagen-home.imagen-thread-active .imagen-thread {
 }
 .imagen-thread-progress-label { font: 600 11px/1 var(--font-family); color: var(--purple-200); }
 .imagen-thread-caption-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
 }
 .imagen-thread-caption { font: 600 11.5px/1 var(--font-family); color: var(--vg-muted); }
 .imagen-thread-result-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2829,6 +2833,7 @@ body.imagen-home.imagen-thread-active .imagen-thread {
 }
 .imagen-pill-btn:hover { border-color: var(--purple-400); background: var(--color-surface-ghost-hover); }
 .imagen-pill-btn-back { padding: 10px 16px; font-size: 13px; }
+.imagen-pill-btn-back svg { width: 14px; height: 14px; flex-shrink: 0; }
 
 /* ═══ Imagen edit workspace / comparison — replace the thread+composer in
    place when editing a single result (see openImagenEditWorkspace()). Scoped
@@ -3409,8 +3414,14 @@ html.pg .imagen-edit-picker-count { font: 500 12px/18px var(--font-family); colo
   flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 0;
   border: 0; background: none; cursor: pointer; text-align: left;
 }
-.imagen-edit-pick-thumb { width: 100%; height: 77px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
+.imagen-edit-pick-thumb { position: relative; width: 100%; height: 77px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
 .imagen-edit-pick-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imagen-edit-pick-actions {
+  position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s;
+}
+.imagen-edit-pick-thumb:hover .imagen-edit-pick-actions { opacity: 1; }
+.imagen-edit-pick-gact { width: 20px; height: 20px; border-radius: 6px; }
+.imagen-edit-pick-gact svg { width: 11px; height: 11px; }
 html.pg .imagen-edit-pick-label { font: 500 12px/18px var(--font-family); color: var(--pg-meta-muted); white-space: nowrap; }
 html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-thumb { border-color: var(--pg-select-ring); }
 html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-label { color: var(--pg-select-text); }
@@ -3726,7 +3737,6 @@ html.pg .login-input-wrap {
       <span class="pg-thread-title" id="pgThreadTitle"></span>
       <div class="pg-thread-actions">
         <button type="button" class="imagen-pill-btn" onclick="openImagenHistory()">Generation history</button>
-        <span class="pg-thread-badge">Image generation</span>
       </div>
     </div>
     <div class="imagen-thread" id="imagenThread" aria-live="polite" hidden></div>
@@ -3752,7 +3762,9 @@ html.pg .login-input-wrap {
     <!-- Imagen edit workspace — replaces the thread+composer in place while
          editing one result image (see openImagenEditWorkspace()). -->
     <div class="imagen-edit-view" id="imagenEditWorkspace">
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">Back to results</button>
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg> Back to results
+      </button>
       <div class="imagen-edit-intro">
         <div class="imagen-edit-intro-title" id="imagenEditTitle">Edit selected image</div>
         <div class="imagen-edit-intro-sub" id="imagenEditSub">Describe the changes you want to make to this image.</div>
@@ -3782,7 +3794,7 @@ html.pg .login-input-wrap {
         <div class="imagen-edit-controls-col">
           <div>
             <div class="imagen-edit-guidance-title">What should change?</div>
-            <div class="imagen-edit-guidance-sub">Be specific about what to change and what to keep.</div>
+            <div class="imagen-edit-guidance-sub">Be specific about what you want to change in the image and what you want to keep.</div>
           </div>
           <div class="imagen-edit-textarea-field">
             <label class="imagen-edit-textarea-label" for="imagenEditInstructions">Edit prompt</label>
@@ -3799,7 +3811,9 @@ html.pg .login-input-wrap {
 
     <!-- Imagen edit comparison — shown after a successful edit (see applyImagenEdit()). -->
     <div class="imagen-edit-view" id="imagenEditComparison">
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="backToImagenEditor()">Back to editor</button>
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="backToImagenEditor()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg> Back to editor
+      </button>
       <div class="imagen-edit-intro">
         <div class="imagen-edit-intro-title">Compare your edit</div>
         <div class="imagen-edit-intro-sub" id="imagenCompareSub"></div>
@@ -3822,7 +3836,9 @@ html.pg .login-input-wrap {
       </div>
       <div class="imagen-compare-footer">
         <span class="imagen-compare-footer-note">The original is unchanged.</span>
-        <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">Back to results</button>
+        <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg> Back to results
+        </button>
       </div>
     </div>
 
@@ -12563,18 +12579,72 @@ function imagenThreadBeginRequest(promptText, num, resLabel) {
   const size = pgSizeInfo(ratioLabel, document.getElementById('resSelect')?.value || resLabel);
   imagenThreadEntries.push({
     id, prompt: promptText || '', num: num || 1, resLabel: resLabel || '', size,
-    results: [], status: 'generating', error: '',
+    results: [], resultIds: [], status: 'generating', error: '',
   });
   document.body.classList.add('imagen-thread-active');
   renderImagenThread();
   return id;
 }
 
-function imagenThreadResolveEntry(entryId, src) {
+function imagenThreadResolveEntry(entryId, src, historyId) {
   const entry = imagenThreadEntries.find(e => e.id === entryId);
   if (!entry) return;
   entry.results.push(src);
+  (entry.resultIds || (entry.resultIds = [])).push(historyId || null);
   renderImagenThread();
+}
+
+/** Single-image download for a thread tile's hover action. */
+function imagenThreadDownloadOne(entryId, idx) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  const src = entry && entry.results[idx];
+  if (src) downloadImg({ url: src }, idx + 1);
+}
+
+/** Deletes one image from a thread entry — same shared-library delete as a
+    gallery card (see deleteGalleryHistoryItem) — then re-renders the thread,
+    the one source of truth both the thread tiles and the edit-picker read
+    from. Returns true on success so a caller (e.g. the picker) can also
+    update its own local copy of the entry's results. */
+async function imagenDeleteResultFromEntry(entryId, idx) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  if (!entry || !entry.results[idx]) return false;
+  if (!confirm('Delete this image? This removes it from the shared library for everyone.')) return false;
+  const id = entry.resultIds && entry.resultIds[idx];
+  try {
+    if (id) await deleteHistoryItem(id);
+  } catch (err) {
+    alert('Delete failed: ' + (err.message || err));
+    return false;
+  }
+  entry.results.splice(idx, 1);
+  if (entry.resultIds) entry.resultIds.splice(idx, 1);
+  if (entry.successes) entry.successes = Math.max(0, entry.successes - 1);
+  renderImagenThread();
+  return true;
+}
+
+function imagenThreadDeleteResult(entryId, idx) {
+  return imagenDeleteResultFromEntry(entryId, idx);
+}
+
+/** Download/delete for a thumbnail in the "pick an image to edit" picker
+    (Figma 113:4193) — delete reuses the same thread-entry mutation so the
+    thread stays in sync once you go back to results. */
+function imagenEditPickerDownload(idx) {
+  const src = imagenEditState.sources && imagenEditState.sources[idx];
+  if (src) downloadImg({ url: src }, idx + 1);
+}
+
+async function imagenEditPickerDelete(idx) {
+  const entryId = imagenEditState.entryId;
+  if (!entryId) return;
+  const ok = await imagenDeleteResultFromEntry(entryId, idx);
+  if (!ok) return;
+  imagenEditState.sources.splice(idx, 1);
+  if (imagenEditState.sourceIds) imagenEditState.sourceIds.splice(idx, 1);
+  if (!imagenEditState.sources.length) { closeImagenEditWorkspace(); return; }
+  selectImagenEditImage(Math.min(idx, imagenEditState.sources.length - 1));
 }
 
 function imagenThreadFinalizeEntry(entryId, successes, total) {
@@ -12681,6 +12751,25 @@ function buildImagenThreadEntry(entry) {
         tile.classList.add('is-pickable');
         tile.title = 'Edit this image';
         tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
+
+        const tileActions = document.createElement('div');
+        tileActions.className = 'imagen-thread-tile-actions';
+        tileActions.onclick = (e) => e.stopPropagation();
+        const dlOne = document.createElement('button');
+        dlOne.type = 'button';
+        dlOne.className = 'gact';
+        dlOne.title = 'Download this image';
+        dlOne.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        dlOne.onclick = () => imagenThreadDownloadOne(entry.id, idx);
+        const delOne = document.createElement('button');
+        delOne.type = 'button';
+        delOne.className = 'gact danger';
+        delOne.title = 'Delete this image';
+        delOne.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+        delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
+        tileActions.appendChild(dlOne);
+        tileActions.appendChild(delOne);
+        tile.appendChild(tileActions);
       }
       tiles.appendChild(tile);
     });
@@ -12758,7 +12847,7 @@ function renderImagenThread() {
    parallel edit API — same approach as this app's existing Icon Gen
    "Iterate" dialog, just without that dialog's icon-specific prompt rules,
    which don't apply to a general Imagen edit. ═══ */
-let imagenEditState = { originalSrc: '', resLabel: '', editedSrc: '', sources: [], index: 0, ar: 1 };
+let imagenEditState = { entryId: '', originalSrc: '', resLabel: '', editedSrc: '', sources: [], sourceIds: [], index: 0, ar: 1 };
 
 const PG_NUM_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
 function pgImagePhrase(n, size) {
@@ -12774,8 +12863,8 @@ function openImagenEditWorkspace(entryId, index) {
   if (!entry || !entry.results.length) return;
   const size = entry.size || pgSizeInfo('', '');
   imagenEditState = {
-    originalSrc: '', resLabel: size.caption, editedSrc: '',
-    sources: entry.results.slice(), index: 0, ar: size.ar || 1,
+    entryId: entry.id, originalSrc: '', resLabel: size.caption, editedSrc: '',
+    sources: entry.results.slice(), sourceIds: (entry.resultIds || []).slice(), index: 0, ar: size.ar || 1,
   };
   const multi = entry.results.length > 1;
   document.getElementById('imagenEditTitle').textContent = multi ? 'Pick an image to edit' : 'Edit selected image';
@@ -12830,6 +12919,24 @@ function selectImagenEditImage(index) {
     const img = document.createElement('img');
     img.src = src; img.alt = '';
     thumb.appendChild(img);
+    const thumbActions = document.createElement('div');
+    thumbActions.className = 'imagen-edit-pick-actions';
+    thumbActions.onclick = (e) => e.stopPropagation();
+    const dlOne = document.createElement('button');
+    dlOne.type = 'button';
+    dlOne.className = 'gact imagen-edit-pick-gact';
+    dlOne.title = 'Download this image';
+    dlOne.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    dlOne.onclick = () => imagenEditPickerDownload(i);
+    const delOne = document.createElement('button');
+    delOne.type = 'button';
+    delOne.className = 'gact danger imagen-edit-pick-gact';
+    delOne.title = 'Delete this image';
+    delOne.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+    delOne.onclick = () => imagenEditPickerDelete(i);
+    thumbActions.appendChild(dlOne);
+    thumbActions.appendChild(delOne);
+    thumb.appendChild(thumbActions);
     const label = document.createElement('span');
     label.className = 'imagen-edit-pick-label';
     label.textContent = (i === index ? '✓ ' : '') + `Image ${i + 1}`;
@@ -13771,7 +13878,7 @@ async function showImage(idx, imageData, pendingId) {
   imageSrcCache.set(item.id, src);
   saveToHistory(item);
 
-  if (currentImagenThreadEntryId) imagenThreadResolveEntry(currentImagenThreadEntryId, src);
+  if (currentImagenThreadEntryId) imagenThreadResolveEntry(currentImagenThreadEntryId, src, item.id);
 
   // Shared studio gallery (Imagen + Vehiclegen)
   if (pendingId) finishVehicleGalleryPending(pendingId);
