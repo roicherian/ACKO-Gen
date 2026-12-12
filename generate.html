@@ -6,7 +6,7 @@
 <title>ACKO Gen</title>
 <link rel="stylesheet" href="/Skills/font-euclid.css">
 <link rel="stylesheet" href="/Skills/acko-tokens.css">
-<link rel="stylesheet" href="/node_modules/@coreui/icons/css/free.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/icons@3.0.1/css/free.min.css">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* App shell vars come from Skills/acko-tokens.css (dark semantics + aliases). */
@@ -3488,6 +3488,38 @@ html.pg .imagen-compare-footer { width: 100%; max-width: 920px; }
 html.pg .imagen-compare-footer-note { font: 400 16px/22px var(--font-family); color: var(--pg-body-soft); }
 html.pg .imagen-compare-footer .imagen-pill-btn-back { height: 40px; }
 
+/* ── Flow fixes: enhanced-view chip, history back, thread retry, lightbox nav ── */
+.pg-enhanced-chip { display: none !important; }
+html.pg body.imagen-home.pg-enhanced-view .pg-enhanced-chip { display: inline-flex !important; }
+html.pg body.imagen-home .pg-enhanced-chip .pg-ico { width: 12px; height: 12px; }
+.imagen-history-back { align-self: flex-start; }
+.imagen-thread-retry-row { display: flex; gap: 8px; }
+.lb-nav {
+  position: absolute; top: 50%; z-index: 3; transform: translateY(-50%);
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--lb-stage-chip); border: 1px solid var(--lb-stage-chip-border); color: var(--lb-stage-fg);
+  backdrop-filter: blur(8px);
+}
+.lb-nav svg { width: 18px; height: 18px; }
+.lb-nav-prev { left: 12px; }
+.lb-nav-next { right: 12px; }
+.lb-nav:hover { background: var(--grey-750); color: var(--grey-white); }
+.lb-nav[hidden] { display: none; }
+html.pg .apill.on {
+  background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border);
+  color: var(--pg-text); box-shadow: none;
+}
+html.pg .lb-theme-toggle button.on,
+html.pg .lb-stage-tools .lb-tool.on { background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border); color: var(--pg-text); }
+html.pg .lb-stage.lb-theme-light .lb-theme-toggle button.on,
+html.pg .lb-stage.lb-theme-light .lb-stage-tools .lb-tool.on { background: var(--grey-750); border-color: var(--grey-750); color: var(--grey-white); }
+html.pg .lb-dl-formats label:has(input:checked) { border-color: var(--pg-nav-active-border); background: var(--pg-nav-active-bg); color: var(--pg-text); }
+html.pg .lb-dl-formats input { accent-color: var(--pg-accent-soft); }
+html.pg .lb-btn.primary { background: var(--pg-primary-bg); color: var(--pg-primary-ink); }
+html.pg .lb-btn.primary:hover { background: var(--pg-accent-soft); color: var(--pg-primary-ink); filter: none; }
+html.pg .lb-btn.primary svg { fill: none; }
+
 /* ── Generation history (105:2939) — replaces the Imagen canvas content ─── */
 .imagen-history-view { display: none; }
 html.pg body.imagen-home.imagen-history-active .imagen-hero,
@@ -3607,7 +3639,7 @@ html.pg .login-input-wrap {
   html.pg body.imagen-home .app { grid-template-columns: 1fr !important; grid-template-rows: auto minmax(0, 1fr) !important; }
   html.pg body.imagen-home .center { grid-column: 1; grid-row: 2; height: auto; min-height: 0; padding-top: 48px; }
   html.pg body.imagen-home.imagen-thread-active .center,
-  html.pg body.imagen-home.imagen-edit-active .center { height: calc(100vh - 120px); }
+  html.pg body.imagen-home.imagen-edit-active .center { height: auto; min-height: 0; align-self: stretch; }
   html.pg .app .sidebar {
     width: 100%; flex-basis: auto; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center;
     gap: 6px; padding: 10px 12px; overflow: visible;
@@ -3753,7 +3785,6 @@ html.pg .login-input-wrap {
       <div class="imagen-hero-badge">
         <span class="imagen-hero-badge-new">New</span>
         <span>Faster image generation</span>
-        <svg class="pg-ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M2.91667 7H11.0833" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7 2.91667L11.0833 7L7 11.0833" stroke-width="1.16667" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
       </div>
       <div class="imagen-hero-title" id="imagenHeroTitle">What should we create today?</div>
       <div class="imagen-hero-sub">Describe the image — Imagen keeps every result on-brand, automatically.</div>
@@ -3767,6 +3798,7 @@ html.pg .login-input-wrap {
       <span class="pg-thread-title" id="pgThreadTitle"></span>
       <div class="pg-thread-actions">
         <button type="button" class="imagen-pill-btn" onclick="openImagenHistory()">Generation history</button>
+        <button type="button" class="imagen-pill-btn" onclick="startNewImagenGeneration()">+ New generation</button>
       </div>
     </div>
     <div class="imagen-thread" id="imagenThread" aria-live="polite" hidden></div>
@@ -3779,6 +3811,9 @@ html.pg .login-input-wrap {
 
     <!-- Generation history (Figma 105:2939) — your past Imagen generations. -->
     <div class="imagen-history-view" id="imagenHistoryView">
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back imagen-history-back" onclick="closeImagenHistory()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg> <span id="imagenHistoryBackLabel">Back</span>
+      </button>
       <div class="imagen-history-head">
         <div class="imagen-history-intro">
           <div class="imagen-history-title">Generation history</div>
@@ -3916,6 +3951,11 @@ html.pg .login-input-wrap {
                 onclick="pgOpenImagenAdvanced()" title="Advanced settings" aria-haspopup="dialog" aria-expanded="false">
           <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M8.14667 1.33333H7.85333C7.49971 1.33333 7.16057 1.47381 6.91052 1.72386C6.66048 1.97391 6.52 2.31304 6.52 2.66667V2.78667C6.51976 3.02048 6.45804 3.25013 6.34103 3.45256C6.22401 3.65499 6.05582 3.82309 5.85333 3.94L5.56667 4.10667C5.36397 4.22369 5.13405 4.2853 4.9 4.2853C4.66595 4.2853 4.43603 4.22369 4.23333 4.10667L4.13333 4.05333C3.82738 3.87684 3.46389 3.82896 3.12267 3.92021C2.78144 4.01145 2.49037 4.23436 2.31333 4.54L2.16667 4.79333C1.99018 5.09929 1.9423 5.46278 2.03354 5.804C2.12478 6.14522 2.34769 6.4363 2.65333 6.61333L2.75333 6.68C2.95485 6.79634 3.12241 6.96339 3.23937 7.16455C3.35632 7.36572 3.4186 7.59398 3.42 7.82667V8.16667C3.42093 8.40161 3.35977 8.63264 3.2427 8.83634C3.12562 9.04004 2.95681 9.20919 2.75333 9.32667L2.65333 9.38667C2.34769 9.5637 2.12478 9.85478 2.03354 10.196C1.9423 10.5372 1.99018 10.9007 2.16667 11.2067L2.31333 11.46C2.49037 11.7656 2.78144 11.9886 3.12267 12.0798C3.46389 12.171 3.82738 12.1232 4.13333 11.9467L4.23333 11.8933C4.43603 11.7763 4.66595 11.7147 4.9 11.7147C5.13405 11.7147 5.36397 11.7763 5.56667 11.8933L5.85333 12.06C6.05582 12.1769 6.22401 12.345 6.34103 12.5474C6.45804 12.7499 6.51976 12.9795 6.52 13.2133V13.3333C6.52 13.687 6.66048 14.0261 6.91052 14.2761C7.16057 14.5262 7.49971 14.6667 7.85333 14.6667H8.14667C8.50029 14.6667 8.83943 14.5262 9.08948 14.2761C9.33952 14.0261 9.48 13.687 9.48 13.3333V13.2133C9.48024 12.9795 9.54196 12.7499 9.65897 12.5474C9.77599 12.345 9.94418 12.1769 10.1467 12.06L10.4333 11.8933C10.636 11.7763 10.866 11.7147 11.1 11.7147C11.334 11.7147 11.564 11.7763 11.7667 11.8933L11.8667 11.9467C12.1726 12.1232 12.5361 12.171 12.8773 12.0798C13.2186 11.9886 13.5096 11.7656 13.6867 11.46L13.8333 11.2067C14.0098 10.9007 14.0577 10.5372 13.9665 10.196C13.8752 9.85478 13.6523 9.5637 13.3467 9.38667L13.2467 9.32C13.0452 9.20366 12.8776 9.03661 12.7606 8.83545C12.6437 8.63428 12.5814 8.40602 12.58 8.17333V7.83333C12.5791 7.59839 12.6402 7.36736 12.7573 7.16366C12.8744 6.95996 13.0432 6.79081 13.2467 6.67333L13.3467 6.61333C13.6523 6.4363 13.8752 6.14522 13.9665 5.804C14.0577 5.46278 14.0098 5.09929 13.8333 4.79333L13.6867 4.54C13.5096 4.23436 13.2186 4.01145 12.8773 3.92021C12.5361 3.82896 12.1726 3.87684 11.8667 4.05333L11.7667 4.10667C11.564 4.22369 11.334 4.2853 11.1 4.2853C10.866 4.2853 10.636 4.22369 10.4333 4.10667L10.1467 3.94C9.94418 3.82309 9.77599 3.65499 9.65897 3.45256C9.54196 3.25013 9.48024 3.02048 9.48 2.78667V2.66667C9.48 2.31304 9.33952 1.97391 9.08948 1.72386C8.83943 1.47381 8.50029 1.33333 8.14667 1.33333Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10 8C10 9.10457 9.10457 10 8 10C6.89543 10 6 9.10457 6 8C6 6.89543 6.89543 6 8 6C9.10457 6 10 6.89543 10 8Z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
           <span id="imagenSettingsTriggerLabel" class="sr-only">Advanced settings</span>
+        </button>
+        <button type="button" class="imagen-chip pg-enhanced-chip" id="pgEnhancedChip" onclick="setPromptTab('prompt')" title="Back to your own prompt">
+          <svg class="pg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Enhanced prompt</span>
+          <svg class="pg-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
         <span class="pg-submit-slot" id="pgSubmitSlot"></span>
         <div class="pg-option-menu" id="pgOptionMenu" role="listbox"></div>
@@ -4392,7 +4432,7 @@ html.pg .login-input-wrap {
     <!-- History Filter Tabs -->
     <div class="history-tabs">
       <button class="history-tab active" data-filter="all" onclick="setHistoryFilter('all')">Imagen</button>
-      <button class="history-tab" data-filter="motor" onclick="setHistoryFilter('motor')">Vechilegen</button>
+      <button class="history-tab" data-filter="motor" onclick="setHistoryFilter('motor')">Vehiclegen</button>
     </div>
     <div class="gallery-search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -4447,7 +4487,7 @@ html.pg .login-input-wrap {
     </div>
 
     <div class="admin-add-row">
-      <input class="admin-text-input" id="newTokenLabel" type="text" placeholder="Label (e.g. \"My laptop\")" autocomplete="off" onkeydown="if(event.key==='Enter')createApiToken()">
+      <input class="admin-text-input" id="newTokenLabel" type="text" placeholder="Label (e.g. &quot;My laptop&quot;)" autocomplete="off" onkeydown="if(event.key==='Enter')createApiToken()">
       <button class="admin-grant-btn" id="createTokenBtn" onclick="createApiToken()">Generate token</button>
     </div>
 
@@ -4527,6 +4567,12 @@ html.pg .login-input-wrap {
             <span>Light</span>
           </button>
         </div>
+        <button type="button" class="lb-nav lb-nav-prev lb-ui" id="lbPrevBtn" title="Previous image" aria-label="Previous image" onclick="event.stopPropagation(); lbStep(-1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button type="button" class="lb-nav lb-nav-next lb-ui" id="lbNextBtn" title="Next image" aria-label="Next image" onclick="event.stopPropagation(); lbStep(1)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
         <img id="lbImg" src="" alt="Generated image" draggable="false">
         <video id="lbVideo" class="hidden" src="" controls loop playsinline></video>
         <div class="lb-stage-tools lb-ui" aria-label="Image tools" onclick="event.stopPropagation()">
@@ -5055,7 +5101,7 @@ const GEN_MODES = {
     placeholder: 'Select make, model, color, and year to build the prompt…',
   },
   icon: {
-    title: 'Icongen',
+    title: 'Icon Gen',
     sub: 'Generate brand-consistent icons from a short description',
     placeholder: 'Describe the icon you want — e.g. "car crash with a shield"…',
   },
@@ -5633,11 +5679,35 @@ document.addEventListener('click', (e) => {
   if (e.target.closest && e.target.closest('#imagenResolutionChip, #imagenResChip')) return;
   pgCloseOptionMenu();
 });
+// Esc closes whatever is on top: a modal/viewer (via its own backdrop handler,
+// so each keeps its own close rules), then a pill menu, the settings popover,
+// and finally the sidebar profile menu.
+function pgCloseTopOverlay() {
+  const open = Array.from(document.querySelectorAll('.edit-overlay.open, .char-overlay.open, .adv-overlay.open, .lightbox.open'));
+  if (!open.length) return false;
+  const top = open.reduce((a, b) => ((parseInt(getComputedStyle(b).zIndex, 10) || 0) >= (parseInt(getComputedStyle(a).zIndex, 10) || 0) ? b : a));
+  top.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  return true;
+}
 document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (pgCloseTopOverlay()) return;
   if (pgOpenMenuKind) { pgCloseOptionMenu(); return; }
   const panel = document.getElementById('imagenConfigPanel');
-  if (panel && panel.classList.contains('settings-open')) toggleImagenSettingsPanel(false);
+  if (panel && panel.classList.contains('settings-open')) { toggleImagenSettingsPanel(false); return; }
+  const userMenu = document.getElementById('sidebarUserMenu');
+  if (userMenu && !userMenu.classList.contains('hidden')) userMenu.classList.add('hidden');
+});
+
+// Enter sends from the Imagen composer (Shift+Enter for a new line), like any chat box.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
+  const t = e.target;
+  if (!t || (t.id !== 'sceneInput' && t.id !== 'enhancedBody')) return;
+  if (!isTrueImagenHome() || isGenerating) return;
+  e.preventDefault();
+  const text = t.id === 'sceneInput' ? t.value : t.textContent;
+  if (text.trim()) handleGenBtnClick();
 });
 
 // section: 'refs' (the + button — references only) or 'settings' (count /
@@ -6270,6 +6340,7 @@ function renderVehicleGallery() {
   const activeKind = genMode === 'vehicle' ? 'vehicle' : isIconMode() ? 'icon' : 'generate';
   const modePendingGens = vehiclePendingGens.filter(p => p.kind === activeKind);
   const items = filteredVehicleGalleryItems();
+  LB_SEQUENCES.studio = items.map(it => it.id);
   grid.innerHTML = '';
   grid.classList.toggle('is-folders', !imagen && vehicleGalleryMode === 'collections' && !vehicleCollectionOpenMake);
 
@@ -7973,8 +8044,16 @@ function clearVehicleGalleryFilters() {
   renderVehicleGallery();
 }
 
-function navigateTo(view) {
+const NAV_VIEWS = ['generate', 'icon', 'collections', 'history', 'favourites', 'tokens', 'admin'];
+window.addEventListener('popstate', () => {
+  const v = (location.hash || '').slice(1);
+  navigateTo(NAV_VIEWS.includes(v) ? v : 'generate', { fromHistory: true });
+});
+
+function navigateTo(view, opts) {
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
+  currentNavView = view;
+  if (!(opts && opts.fromHistory) && location.hash !== '#' + view) history.pushState({ view }, '', '#' + view);
   try { closeImagenHistory(); } catch (e) { /* defined later */ }
   const showGenerate = view === 'generate' || view === 'vehicle' || view === 'icon';
   VIEWS.forEach(v => {
@@ -8381,9 +8460,10 @@ function renderGallery(kind) {
   }
 
   const items = query ? allItems.filter(it => itemMatchesQuery(it, query)) : allItems;
+  LB_SEQUENCES[kind] = items.filter(it => !it.removed).map(it => it.id);
 
   countEl.textContent = allItems.length ? `${items.length} of ${allItems.length} image${allItems.length !== 1 ? 's' : ''}` : '';
-  clearBtn.style.display = allItems.length ? '' : 'none';
+  clearBtn.style.display = (allItems.length && kind !== 'history') ? '' : 'none';
 
   if (!allItems.length) {
     const e = EMPTY_STATES[kind];
@@ -8562,6 +8642,7 @@ let feedbackCategory = 'bug';
 
 function openFeedbackModal() {
   document.getElementById('feedbackOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('feedbackMessage')?.focus(), 50);
   document.getElementById('feedbackNote').textContent = '';
   document.getElementById('feedbackFormView').classList.remove('hidden');
   document.getElementById('feedbackSuccessView').classList.add('hidden');
@@ -8902,6 +8983,47 @@ function clearAllLibrary() {
 // ─── LIGHTBOX ─────────────────────────────────────────────────────────────────
 let lbItem = null;
 let lbFromView = 'generate';
+const LB_SEQUENCES = { history: [], favourites: [], collections: [], studio: [] };
+let currentNavView = 'generate';
+
+function lbSequenceFor(item) {
+  if (!item) return null;
+  const pools = [];
+  if (LB_SEQUENCES[currentNavView]) pools.push(LB_SEQUENCES[currentNavView]);
+  pools.push(LB_SEQUENCES.studio);
+  const root = getLbRootItem(item);
+  for (const seq of pools) {
+    if (seq.includes(item.id)) return { seq, id: item.id };
+    if (root && seq.includes(root.id)) return { seq, id: root.id };
+  }
+  return null;
+}
+
+function lbSyncNav() {
+  const hit = lbSequenceFor(lbItem);
+  const idx = hit ? hit.seq.indexOf(hit.id) : -1;
+  const prev = document.getElementById('lbPrevBtn');
+  const next = document.getElementById('lbNextBtn');
+  if (prev) prev.hidden = !hit || idx <= 0;
+  if (next) next.hidden = !hit || idx < 0 || idx >= hit.seq.length - 1;
+}
+
+function lbStep(delta) {
+  const hit = lbSequenceFor(lbItem);
+  if (!hit) return;
+  const target = hit.seq[hit.seq.indexOf(hit.id) + delta];
+  if (target) openLightbox(target, lbFromView);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (document.querySelector('.edit-overlay.open, .adv-overlay.open, .char-overlay.open')) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  e.preventDefault();
+  lbStep(e.key === 'ArrowLeft' ? -1 : 1);
+});
 let lbPromptExpanded = false;
 
 function buildLbPill(label, value) {
@@ -9042,6 +9164,7 @@ function openLightbox(id, fromView) {
     wireLbPanZoom();
     resetLbZoom();
   }
+  lbSyncNav();
   document.getElementById('lightbox').classList.add('open');
 }
 function closeLightbox() {
@@ -10697,7 +10820,8 @@ async function checkSession() {
       refreshHistoryCache();
       refreshCollectionsCache({ rerender: false });
       refreshDailyUsage();
-      if (location.hash === '#admin') navigateTo('admin'); // no-op if not an Admin
+      const startView = (location.hash || '').slice(1);
+      if (NAV_VIEWS.includes(startView) && startView !== 'generate') navigateTo(startView, { fromHistory: true }); // admin no-ops if not an Admin
     } else {
       clearSession();
       showLoginGate();
@@ -12405,6 +12529,7 @@ function setPromptTab(tab) {
   }
   promptPanel.style.display = isEnhanced ? 'none' : '';
   enhancedPanel.style.display = isEnhanced ? '' : 'none';
+  document.body.classList.toggle('pg-enhanced-view', isEnhanced);
   if (promptBtn) { promptBtn.classList.toggle('active', !isEnhanced); promptBtn.setAttribute('aria-selected', String(!isEnhanced)); }
   if (enhancedBtn) { enhancedBtn.classList.toggle('active', isEnhanced); enhancedBtn.setAttribute('aria-selected', String(isEnhanced)); }
 }
@@ -12610,8 +12735,15 @@ function imagenThreadBeginRequest(promptText, num, resLabel) {
   imagenThreadEntries.push({
     id, prompt: promptText || '', num: num || 1, resLabel: resLabel || '', size,
     results: [], resultIds: [], status: 'generating', error: '',
+    refGenerated: imagenReferences.generated || null,
   });
   document.body.classList.add('imagen-thread-active');
+  const sceneEl = document.getElementById('sceneInput');
+  const enhancedEl = document.getElementById('enhancedBody');
+  if (sceneEl) { sceneEl.value = ''; sceneEl.style.height = ''; }
+  if (enhancedEl) enhancedEl.textContent = '';
+  enhancedUserEdited = false;
+  try { onSceneInput(); } catch (e) { /* composer not ready */ }
   renderImagenThread();
   return id;
 }
@@ -12695,8 +12827,27 @@ function imagenThreadFailEntry(entryId, message) {
   const entry = imagenThreadEntries.find(e => e.id === entryId);
   if (!entry) return;
   entry.status = 'error';
+  entry.cancelled = message === 'Cancelled.';
   entry.error = message || 'Generation failed.';
   renderImagenThread();
+}
+
+// Retries with the same prompt and, for an edit, the same source image.
+async function imagenThreadRetry(entryId) {
+  if (isGenerating) return;
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  const sceneEl = document.getElementById('sceneInput');
+  if (!entry || !sceneEl) return;
+  const prevRef = imagenReferences.generated;
+  if (entry.refGenerated) { imagenReferences.generated = entry.refGenerated; renderRefUI(); }
+  setPromptTab('prompt');
+  sceneEl.value = entry.prompt || '';
+  onSceneInput();
+  try {
+    await generate();
+  } finally {
+    if (entry.refGenerated) { imagenReferences.generated = prevRef; renderRefUI(); }
+  }
 }
 
 function imagenThreadEscape(s) {
@@ -12754,6 +12905,9 @@ function buildImagenThreadEntry(entry) {
       : `${entry.successes} of ${entry.total} completed`;
     const readyCount = entry.results.length || 1;
     introSub.textContent = `${readyCount > 1 ? 'Here are' : 'Here’s'} ${pgImagePhrase(readyCount, size)} from your prompt.`;
+  } else if (entry.cancelled) {
+    introTitle.textContent = 'Generation stopped';
+    introSub.textContent = 'You stopped this generation.';
   } else {
     introTitle.textContent = 'Generation failed';
     introSub.textContent = entry.error || 'Something went wrong — try again.';
@@ -12762,14 +12916,15 @@ function buildImagenThreadEntry(entry) {
   body.appendChild(introSub);
 
   if (entry.status === 'error' && !entry.results.length) {
-    const tile = document.createElement('div');
-    tile.className = 'imagen-thread-tile is-error';
-    tile.style.width = '160px'; tile.style.height = '160px';
-    tile.textContent = entry.error || 'Generation failed.';
-    const tiles = document.createElement('div');
-    tiles.className = 'imagen-thread-tiles';
-    tiles.appendChild(tile);
-    body.appendChild(tiles);
+    const retryRow = document.createElement('div');
+    retryRow.className = 'imagen-thread-retry-row';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'imagen-pill-btn';
+    retry.textContent = 'Try again';
+    retry.onclick = () => imagenThreadRetry(entry.id);
+    retryRow.appendChild(retry);
+    body.appendChild(retryRow);
   } else {
     const tiles = document.createElement('div');
     tiles.className = 'imagen-thread-tiles';
@@ -13107,6 +13262,11 @@ function renderImagenHistory() {
 
 function openImagenHistory() {
   if (!isTrueImagenHome()) return;
+  const backLabel = document.getElementById('imagenHistoryBackLabel');
+  if (backLabel) {
+    backLabel.textContent = document.body.classList.contains('imagen-edit-active') ? 'Back to edit'
+      : imagenThreadEntries.length ? 'Back to chat' : 'Back';
+  }
   pgCloseOptionMenu();
   toggleImagenSettingsPanel(false);
   renderImagenHistory();
@@ -13175,6 +13335,7 @@ async function applyImagenEdit() {
   btn.textContent = 'Applying edit…';
   const sceneEl = document.getElementById('sceneInput');
   const prevScene = sceneEl.value;
+  const prevGeneratedRef = imagenReferences.generated;
   try {
     imagenReferences.generated = { id: null, src: imagenEditState.originalSrc, label: 'Selected image' };
     renderRefUI();
@@ -13202,6 +13363,8 @@ async function applyImagenEdit() {
   } catch (e) {
     alert('Could not apply the edit: ' + (e && e.message ? e.message : e));
   } finally {
+    imagenReferences.generated = prevGeneratedRef;
+    renderRefUI();
     sceneEl.value = prevScene;
     onSceneInput();
     btn.disabled = false;
@@ -13392,14 +13555,14 @@ async function generate() {
         : 'Generation failed — check status and try again';
       setStatus('err', detail.slice(0, 120));
       console.error('Generation failed:', firstErr && firstErr.reason);
-      alert('Generation failed:\n' + detail);
+      if (!currentImagenThreadEntryId) alert('Generation failed:\n' + detail);
     }
   } catch (e) {
     console.error('generate() error:', e);
     pendingIds.forEach(finishVehicleGalleryPending);
     setStatus('err', (e && e.message ? e.message : String(e)).slice(0, 120));
     if (currentImagenThreadEntryId) imagenThreadFailEntry(currentImagenThreadEntryId, e && e.message ? e.message : String(e));
-    alert('Generation failed: ' + (e && e.message ? e.message : e));
+    else alert('Generation failed: ' + (e && e.message ? e.message : e));
   } finally {
     if (timerInterval) clearInterval(timerInterval);
     isGenerating = false;
