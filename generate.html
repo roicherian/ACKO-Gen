@@ -3846,24 +3846,23 @@ html.pg .login-input-wrap {
               <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('original')">Download original</button>
             </div>
           </div>
+          <!-- Multi-image batches (Figma 113:4193): pick which result to edit. -->
+          <div class="imagen-edit-picker" id="imagenEditPicker" hidden>
+            <div class="imagen-edit-picker-head">
+              <span class="imagen-edit-picker-title">Generated images</span>
+              <span class="imagen-edit-picker-count" id="imagenEditPickerCount"></span>
+            </div>
+            <div class="imagen-edit-picker-options" id="imagenEditPickerOptions" role="radiogroup" aria-label="Generated images"></div>
+          </div>
         </div>
         <div class="imagen-edit-side">
-        <!-- Multi-image batches (Figma 113:4193): pick which result to edit. -->
-        <div class="imagen-edit-picker" id="imagenEditPicker" hidden>
-          <div class="imagen-edit-picker-head">
-            <span class="imagen-edit-picker-title">Generated images</span>
-            <span class="imagen-edit-picker-count" id="imagenEditPickerCount"></span>
-          </div>
-          <div class="imagen-edit-picker-options" id="imagenEditPickerOptions" role="radiogroup" aria-label="Generated images"></div>
-        </div>
         <div class="imagen-edit-controls-col">
           <div>
             <div class="imagen-edit-guidance-title">What should change?</div>
             <div class="imagen-edit-guidance-sub">Be specific about what you want to change in the image and what you want to keep.</div>
           </div>
           <div class="imagen-edit-textarea-field">
-            <label class="imagen-edit-textarea-label" for="imagenEditInstructions">Edit prompt</label>
-            <textarea class="imagen-edit-textarea" id="imagenEditInstructions" maxlength="500"
+            <textarea class="imagen-edit-textarea" id="imagenEditInstructions" maxlength="500" aria-label="Edit prompt"
                       placeholder="e.g. Make the sunset warmer, but keep the subject and framing the same."
                       oninput="syncImagenEditCount()"></textarea>
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
