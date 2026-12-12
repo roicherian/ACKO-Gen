@@ -4675,7 +4675,10 @@ function buildImagenGridCard(item) {
 
   const isVideo = isVideoItem(item);
   const media = document.createElement(isVideo ? 'video' : 'img');
-  media.src = src;
+  // Icongen only: show the 400px thumbnail; the original loads in the preview.
+  const useIconThumb = !isVideo && item.kind === 'icon' && iconThumbUrl(src) !== src;
+  media.src = useIconThumb ? iconThumbUrl(src) : src;
+  if (!isVideo) media.loading = 'lazy';
   if (isVideo) {
     media.muted = true;
     media.loop = true;
@@ -4690,7 +4693,11 @@ function buildImagenGridCard(item) {
   // /generated/ rows), each rebuild recreated fresh <img> tags for the ones
   // that hadn't errored yet, which could re-trigger more rebuilds — enough of
   // that can peg the tab's JS thread and make the whole page look frozen.
-  media.onerror = () => { removeHistoryItemById(item.id); if (card.parentNode) card.remove(); };
+  media.onerror = () => {
+    // A missing Icongen thumbnail falls back to the original once, not removal.
+    if (useIconThumb && media.getAttribute('src') !== src) { media.src = src; return; }
+    removeHistoryItemById(item.id); if (card.parentNode) card.remove();
+  };
   card.appendChild(media);
 
   const overlay = document.createElement('div');
