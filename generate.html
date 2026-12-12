@@ -2798,6 +2798,12 @@ body.imagen-home.imagen-thread-active .imagen-thread {
   position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s;
 }
 .imagen-thread-tile:hover .imagen-thread-tile-actions { opacity: 1; }
+.imagen-thread-tile-actions .gact,
+.imagen-edit-pick-actions .gact { color: var(--grey-500); }
+.imagen-thread-tile-actions .gact:hover,
+.imagen-edit-pick-actions .gact:hover { color: var(--grey-750); }
+.imagen-thread-tile-actions .gact.danger:hover,
+.imagen-edit-pick-actions .gact.danger:hover { color: var(--red-600); }
 .imagen-thread-tile.is-error {
   background: var(--grey-650); flex-direction: column; gap: 8px; padding: 14px; text-align: center;
   color: var(--color-text-error, #f87171); font: 600 12px/1.4 var(--font-family);
