@@ -2798,12 +2798,30 @@ body.imagen-home.imagen-thread-active .imagen-thread {
   position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s;
 }
 .imagen-thread-tile:hover .imagen-thread-tile-actions { opacity: 1; }
+/* Hover actions on result images: solid white, dark icons, strong shadow, and a
+   top fade on the image so they read on bright photos too. */
+.imagen-thread-tile.is-pickable::after,
+.imagen-edit-pick-thumb::after {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 64px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .45), transparent);
+  opacity: 0; transition: opacity .15s;
+}
+.imagen-edit-pick-thumb::after { height: 34px; }
+.imagen-thread-tile.is-pickable:hover::after,
+.imagen-edit-pick-thumb:hover::after { opacity: 1; }
+.imagen-thread-tile-actions,
+.imagen-edit-pick-actions { z-index: 1; }
 .imagen-thread-tile-actions .gact,
-.imagen-edit-pick-actions .gact { color: var(--grey-500); }
+.imagen-edit-pick-actions .gact {
+  background: var(--grey-white); color: var(--grey-750);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+.imagen-thread-tile-actions .gact { width: 36px; height: 36px; border-radius: 10px; }
+.imagen-thread-tile-actions .gact svg { width: 18px; height: 18px; stroke-width: 2.2; }
 .imagen-thread-tile-actions .gact:hover,
-.imagen-edit-pick-actions .gact:hover { color: var(--grey-750); }
+.imagen-edit-pick-actions .gact:hover { background: var(--grey-100); color: var(--grey-black); }
 .imagen-thread-tile-actions .gact.danger:hover,
-.imagen-edit-pick-actions .gact.danger:hover { color: var(--red-600); }
+.imagen-edit-pick-actions .gact.danger:hover { background: var(--grey-white); color: var(--red-600); }
 .imagen-thread-tile.is-error {
   background: var(--grey-650); flex-direction: column; gap: 8px; padding: 14px; text-align: center;
   color: var(--color-text-error, #f87171); font: 600 12px/1.4 var(--font-family);
@@ -3426,8 +3444,8 @@ html.pg .imagen-edit-picker-count { font: 500 12px/18px var(--font-family); colo
   position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s;
 }
 .imagen-edit-pick-thumb:hover .imagen-edit-pick-actions { opacity: 1; }
-.imagen-edit-pick-gact { width: 20px; height: 20px; border-radius: 6px; }
-.imagen-edit-pick-gact svg { width: 11px; height: 11px; }
+.imagen-edit-pick-gact { width: 24px; height: 24px; border-radius: 7px; }
+.imagen-edit-pick-gact svg { width: 13px; height: 13px; stroke-width: 2.2; }
 html.pg .imagen-edit-pick-label { font: 500 12px/18px var(--font-family); color: var(--pg-meta-muted); white-space: nowrap; }
 html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-thumb { border-color: var(--pg-select-ring); }
 html.pg .imagen-edit-pick.is-selected .imagen-edit-pick-label { color: var(--pg-select-text); }
