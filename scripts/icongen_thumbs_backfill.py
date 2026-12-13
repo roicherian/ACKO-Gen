@@ -1,6 +1,7 @@
 """
 One-off (safe to re-run): give every existing Icongen image a 400px WebP
-thumbnail and long-lived browser caching.
+thumbnail and the right browser caching (1 year for the library and
+approved visuals, 30 days for drafts).
 
 New generations already get both on upload (blob_store.upload_icongen); this
 covers everything uploaded before that. Only touches the Icongen bucket's
@@ -20,7 +21,9 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
 def keys_in_use():
-    keys = set()
+    """key -> the cache header it should have: one year for the library and
+    approved visuals, 30 days for drafts (they're deleted after 30 days)."""
+    keys = {}
     manifest = json.load(open(os.path.join(ROOT, "style03_asset_manifest.json")))
     for group, entries in manifest.items():
         if group.startswith("_") or not isinstance(entries, dict):
@@ -28,11 +31,12 @@ def keys_in_use():
         for v in entries.values():
             k = blob_store.key_from_url((v or {}).get("ref", ""))
             if k:
-                keys.add(k)
-    for row in db.get_conn().execute("SELECT image_url FROM history WHERE kind = 'icon'").fetchall():
+                keys[k] = blob_store.ICONGEN_CACHE_CONTROL
+    for row in db.get_conn().execute("SELECT image_url, approved FROM history WHERE kind = 'icon'").fetchall():
         k = blob_store.key_from_url(row["image_url"])
-        if k:
-            keys.add(k)
+        if k and k not in keys:
+            keys[k] = (blob_store.ICONGEN_CACHE_CONTROL if row["approved"]
+                       else blob_store.ICONGEN_DRAFT_CACHE_CONTROL)
     return keys
 
 
@@ -52,14 +56,15 @@ def existing_keys(client, bucket):
 def main(dry_run):
     client, bucket = blob_store._get_client(), blob_store.SUPABASE_BUCKET
     present = existing_keys(client, bucket)
-    todo = sorted(k for k in keys_in_use() if k in present)
+    want = keys_in_use()
+    todo = sorted(k for k in want if k in present)
     made = cached = failed = 0
     for i, key in enumerate(todo, 1):
         try:
             head = client.head_object(Bucket=bucket, Key=key)
-            mime = head.get("ContentType") or "image/png"
             need_thumb = blob_store.thumb_key(key) not in present
-            need_cache = head.get("CacheControl") != blob_store.ICONGEN_CACHE_CONTROL
+            cache = want[key]
+            need_cache = head.get("CacheControl") != cache
             if dry_run:
                 print(f"[{i}/{len(todo)}] {key}: thumb={'make' if need_thumb else 'ok'} cache={'set' if need_cache else 'ok'}")
                 continue
@@ -67,13 +72,12 @@ def main(dry_run):
                 data = client.get_object(Bucket=bucket, Key=key)["Body"].read()
                 client.put_object(Bucket=bucket, Key=blob_store.thumb_key(key),
                                   Body=blob_store.make_thumbnail(data), ContentType="image/webp",
-                                  CacheControl=blob_store.ICONGEN_CACHE_CONTROL)
+                                  CacheControl=cache)
                 made += 1
+            # Fixes the header on the image and on an existing thumbnail (an
+            # earlier run gave some draft thumbnails the one-year header).
+            blob_store.set_icongen_cache(key, cache)
             if need_cache:
-                # Copy onto itself to change the header; the bytes and URL stay the same.
-                client.copy_object(Bucket=bucket, Key=key, CopySource={"Bucket": bucket, "Key": key},
-                                   MetadataDirective="REPLACE", ContentType=mime,
-                                   CacheControl=blob_store.ICONGEN_CACHE_CONTROL)
                 cached += 1
             print(f"[{i}/{len(todo)}] {key} done")
         except Exception as e:

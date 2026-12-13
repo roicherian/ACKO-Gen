@@ -100,6 +100,11 @@ def delete_urls(urls):
 # ~1 MB original; the original is still what downloads and generation use.
 # ---------------------------------------------------------------------------
 ICONGEN_CACHE_CONTROL = "public, max-age=31536000, immutable"
+# Generations nobody has approved are deleted after ICONGEN_DRAFT_DAYS (see
+# icongen_cleanup.py), so browsers shouldn't hold them longer than that.
+# Approving one switches it to the one-year header.
+ICONGEN_DRAFT_DAYS = 30
+ICONGEN_DRAFT_CACHE_CONTROL = f"public, max-age={ICONGEN_DRAFT_DAYS * 86400}"
 ICONGEN_THUMB_PX = 400
 
 
@@ -129,25 +134,56 @@ def make_thumbnail(data, px=ICONGEN_THUMB_PX):
     return out.getvalue()
 
 
-def put_icongen_object(key, data, mime="image/png", with_thumb=True):
-    """Upload one Icongen object with long-lived caching and, for images,
+def put_icongen_object(key, data, mime="image/png", with_thumb=True,
+                       cache_control=ICONGEN_CACHE_CONTROL):
+    """Upload one Icongen object with browser caching and, for images,
     its thumbnail. The thumbnail is best-effort: a failure there must never
     lose the image itself. Returns the original's public URL."""
     client = _get_client()
     client.put_object(Bucket=SUPABASE_BUCKET, Key=key, Body=data,
                       ContentType=mime or "image/png",
-                      CacheControl=ICONGEN_CACHE_CONTROL)
+                      CacheControl=cache_control)
     if with_thumb and (mime or "").startswith("image/"):
         try:
             client.put_object(Bucket=SUPABASE_BUCKET, Key=thumb_key(key),
                               Body=make_thumbnail(data), ContentType="image/webp",
-                              CacheControl=ICONGEN_CACHE_CONTROL)
+                              CacheControl=cache_control)
         except Exception as e:
             print(f"[icongen] thumbnail failed for {key}: {e}")
     return public_url(key)
 
 
 def upload_icongen(data, mime, path_hint):
-    """upload_bytes() for Icongen: same unique-key scheme, plus caching and
-    a thumbnail."""
-    return put_icongen_object(f"{path_hint}-{uuid.uuid4().hex[:12]}", data, mime)
+    """upload_bytes() for Icongen generations: same unique-key scheme, plus a
+    thumbnail. Starts as a draft, so it gets the short cache header."""
+    return put_icongen_object(f"{path_hint}-{uuid.uuid4().hex[:12]}", data, mime,
+                              cache_control=ICONGEN_DRAFT_CACHE_CONTROL)
+
+
+def set_icongen_cache(key, cache_control):
+    """Change the cache header on an image and its thumbnail without changing
+    the bytes or the URL (S3 copy onto itself). Missing thumbnail is fine."""
+    client = _get_client()
+    for k in (key, thumb_key(key)):
+        try:
+            head = client.head_object(Bucket=SUPABASE_BUCKET, Key=k)
+        except Exception:
+            continue
+        if head.get("CacheControl") == cache_control:
+            continue
+        client.copy_object(Bucket=SUPABASE_BUCKET, Key=k,
+                           CopySource={"Bucket": SUPABASE_BUCKET, "Key": k},
+                           MetadataDirective="REPLACE",
+                           ContentType=head.get("ContentType") or "application/octet-stream",
+                           CacheControl=cache_control)
+
+
+def delete_icongen_key(key):
+    """Delete an Icongen image and its thumbnail. Raises if the image itself
+    can't be deleted, so the caller keeps its database row and retries."""
+    client = _get_client()
+    client.delete_object(Bucket=SUPABASE_BUCKET, Key=key)
+    try:
+        client.delete_object(Bucket=SUPABASE_BUCKET, Key=thumb_key(key))
+    except Exception:
+        pass

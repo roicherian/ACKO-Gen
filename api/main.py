@@ -69,6 +69,7 @@ import character_store
 import history_store
 import collection_store
 import feedback_store
+import icongen_cleanup
 
 PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
@@ -857,6 +858,19 @@ class handler(BaseHTTPRequestHandler):
             except FileNotFoundError:
                 self.send_response(404)
                 self.end_headers()
+            return
+
+        # Icongen only: daily cleanup of generations nobody approved within
+        # 30 days. Called by Vercel cron, which sends "Bearer $CRON_SECRET";
+        # without CRON_SECRET set, the route refuses everyone.
+        if path_no_query == "/api/icongen/cleanup":
+            secret = os.environ.get("CRON_SECRET", "")
+            given = self.headers.get("Authorization", "")
+            if not secret or not hmac.compare_digest(given, f"Bearer {secret}"):
+                self.send_json(401, {"error": "Unauthorized."})
+                return
+            dry = "dry_run=1" in self.path
+            self.send_json(200, icongen_cleanup.run(dry_run=dry))
             return
 
         # Vehicle catalog + exportable prompt lists.
@@ -1721,6 +1735,17 @@ class handler(BaseHTTPRequestHandler):
             if not found:
                 self.send_json(404, {"error": "No such history item."})
                 return
+            # Icongen: approved visuals are kept, so browsers may cache them for
+            # a year; un-approving puts them back on the 30-day draft header.
+            try:
+                row = history_store.get_history_row(history_id)
+                key = blob_store.key_from_url((row or {}).get("imageUrl") or "")
+                if row and row.get("kind") == "icon" and key:
+                    blob_store.set_icongen_cache(
+                        key, blob_store.ICONGEN_CACHE_CONTROL if approved
+                        else blob_store.ICONGEN_DRAFT_CACHE_CONTROL)
+            except Exception as e:
+                print(f"[icongen] could not update cache header for {history_id}: {e}")
             self.send_json(200, {"ok": True, "id": history_id, "approved": approved})
             return
 

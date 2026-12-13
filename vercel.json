@@ -3,5 +3,8 @@
     "api/main.py": {
       "maxDuration": 10
     }
-  }
+  },
+  "crons": [
+    { "path": "/api/icongen/cleanup", "schedule": "0 3 * * *" }
+  ]
 }

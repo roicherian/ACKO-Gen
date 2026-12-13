@@ -60,7 +60,7 @@ git-ignored — never commit it.
 1. Check transparency (real alpha, transparent corners — reject baked checkerboards).
 2. Pad to square if needed.
 3. Upload with `blob_store.put_icongen_object(key, data, mime)` so it gets a
-   thumbnail and long-lived caching.
+   thumbnail and one-year caching.
 4. **Replacements always use a new key** (`@1k-v2.png`, `-v3`) — browsers cache
    images for a year, so an overwrite would show the old image. Delete the old object.
 5. Add/update the manifest entry and, for canonical subjects, its `canonical_meta`
@@ -69,15 +69,21 @@ git-ignored — never commit it.
 
 ## Open items
 
-- **Supabase is blocked** (free-plan cached egress 14.3 GB / 5 GB). Resets
-  **12 Dec 2026**, or upgrade to Pro. Until then library images and references fail;
-  generation falls back to rules only.
-- **After Supabase is back:** run `scripts/icongen_thumbs_backfill.py` once
-  (`--dry-run` first) to thumbnail and cache the ~411 existing images.
-- **Storage cleanup (agreed, not built):** make gallery delete also remove the
-  file + thumbnail, add Delete next to Approve, and auto-delete unapproved
-  generations after 30 days (never approved or collection-saved items). Delete the
-  3 orphaned files (incl. old Shield tick/close images).
+- **Supabase restored 12 Dec 2026** (free plan). The thumbnail backfill has run:
+  every in-use image has a 400px thumbnail.
+- **Cache headers:** the library and approved visuals are cached for 1 year;
+  unapproved generations for 30 days (`ICONGEN_DRAFT_CACHE_CONTROL`). Approving
+  or un-approving switches the header (`/admin/history/approve`).
+- **30-day draft cleanup (built, not deployed):** `api/icongen_cleanup.py`
+  deletes unapproved generations older than 30 days (image, thumbnail, history
+  row). Never deletes approved, collection-saved or `style03/` items. Runs daily
+  from Vercel cron (`/api/icongen/cleanup`, 03:00 UTC, 40 per run) once this
+  branch is deployed **and `CRON_SECRET` is set in Vercel**. By hand:
+  `scripts/icongen_cleanup.py --dry-run`. On 12 Dec 2026, 123 drafts were already
+  past 30 days, so the first runs will delete those.
+- **Still to do:** make gallery delete also remove the file + thumbnail, add
+  Delete next to Approve, and delete the 3 orphaned files (incl. old Shield
+  tick/close images).
 - **Figma library idea:** keep Supabase as storage; publish approved visuals as
   components in a Figma team library so replacements update every screen. Needs a
   small "Sync from Icongen" plugin.
