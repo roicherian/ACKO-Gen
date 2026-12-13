@@ -10,6 +10,29 @@ approved assets.
   **5700**; `Documents/Icongen v2` is v2 on port **5800**. Each has its own
   git-ignored `.env`; both share the same database, storage and library.
 
+## Before going live — checklist
+
+Keys never go to GitHub (`.env` is git-ignored), so a hosted copy has none until
+they are entered in the host's settings (Vercel: **Settings → Environment
+Variables**), then redeployed. Teammates only need the link, never the keys.
+
+- [ ] **Agree hosting with Roy** — the repo and the hosting are his.
+- [ ] `OPENAI_API_KEY` — every Icongen generation. Missing → the tool asks for an OpenAI key.
+- [ ] Supabase storage — `SUPABASE_PROJECT_URL`, `SUPABASE_S3_ENDPOINT`,
+      `SUPABASE_S3_REGION`, `SUPABASE_ACCESS_KEY_ID`, `SUPABASE_SECRET_ACCESS_KEY`,
+      `SUPABASE_BUCKET_NAME` (`Icongen`). Missing → no library images, nothing saves.
+- [ ] `DATABASE_URL` — the shared Postgres (history, approvals, collections).
+- [ ] `SESSION_SECRET` — a fixed random value (`openssl rand -hex 32`); keeps sign-ins valid.
+- [ ] `ADMIN_EMAILS` — your email, so you can approve icons.
+- [ ] `CRON_SECRET` (**v2 only**) — random value (`openssl rand -hex 32`); lets the
+      daily 30-day draft cleanup run. Missing → cleanup never runs (safe, nothing deleted).
+- [ ] **Time limit** — `vercel.json` sets `maxDuration: 10` seconds; an icon takes
+      longer, so raise it (e.g. 60+) or host on Render.
+- [ ] After deploy: sign in, generate one icon, check the library and gallery show images.
+
+Other modes' keys (`MAGNIFIC_KEY`, `REMOVE_BG_API_KEY`) belong to the shared app,
+not Icongen — leave them to Roy.
+
 ## Ownership — read first
 
 Only **Icongen** is ours. Do not change Imagen, Vehiclegen or shared behaviour.
