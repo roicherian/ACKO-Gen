@@ -29,7 +29,7 @@ POLL_MAX          = 60       # max polls (~2 min)
 MOOD_MAP = {
     "pre-purchase":   "calm and quietly focused, slightly weighing something — natural, unforced expression",
     "active-life":    "easy and self-sufficient, going about their day — a small natural smile",
-    "care":           "composed and engaged, attentive to the person across from them — warm and trusting",
+    "care":           "composed, warm and trusting — natural and at ease",
     "reassurance":    "settled and gently relieved — composed look of someone whose problem is already sorted",
     "internal-brand": "warm and professionally confident, at ease in their environment",
 }
@@ -142,6 +142,30 @@ BACKGROUND_RULE = (
     "elements the context genuinely needs. No crowds, no rush, no busy scenery, no extra "
     "people, props or activity competing for attention."
 )
+# Global scene-composition and human-behaviour rules — mirror generate.html's
+# FIDELITY_RULE / COMPOSITION_RULE / HUMAN_BEHAVIOUR_RULE so API/MCP images
+# follow the same rules as the web app, whatever the product category.
+FIDELITY_RULE = (
+    "Show exactly what the scene describes — subject, action, location, weather, time of day, "
+    "objects; never swap the setting, change who does what, or add main characters it does not "
+    "mention. Fill anything left open with the most natural fit."
+)
+COMPOSITION_RULE = (
+    "The subject the scene names is the clear focal point — sharpest focus, best light, strongest "
+    "position. Add background people only where the place would really have them: a few in public "
+    "or busy places (streets, hospitals, airports, malls, cafes, offices, parks), going about their "
+    "own business at varied depths, smaller and softly blurred, never competing with the subject; "
+    "one or two in semi-public places; none in private or isolated places or product shots. No "
+    "crowds unless asked, no filler people, no busy place left oddly empty."
+)
+HUMAN_BEHAVIOUR_RULE = (
+    "Everyone looks like a real person caught mid-moment, not posing: relaxed, "
+    "situation-appropriate expressions, no forced smiles or blank stares. Gaze follows the "
+    "activity — the person they talk to, the road ahead, the task in hand — never the camera "
+    "unless the scene is a portrait or asks for it, and background people never look at it. "
+    "Relaxed, believable posture and hands; every background person different and doing something "
+    "plausible, no repeated faces or poses."
+)
 PROPS_RULE = (
     "Only include props, accessories or objects that the scene description explicitly calls "
     "for. Do not add a phone, bag, tablet, or any other item by default — empty hands are "
@@ -153,21 +177,18 @@ PROPS_RULE = (
 # the qualities (skin pores, catchlights, natural bokeh) the tool's output was
 # missing.
 PHOTO_REALISM_RULE = (
-    "This must read as a genuine unretouched photograph captured on a real camera, not CGI or "
-    "a digital render — natural optical bokeh with soft round highlights, a faint natural "
-    "vignette, a genuine catchlight in each eye, visible skin pores and a subtle natural oil "
-    "sheen on forehead and nose, natural asymmetry in pose and expression, real fabric texture "
-    "and wrinkles. Not airbrushed, not waxy, not uncannily smooth or symmetrical."
+    "A genuine unretouched camera photograph, not CGI: natural optical bokeh, faint vignette, "
+    "real catchlights in the eyes, visible skin pores, natural asymmetry, real fabric texture and "
+    "creases; not airbrushed, waxy or doll-like."
 )
 
 # Added after a real generation produced a third leg on a cross-legged seated
 # child — overlapping/bent-limb poses (sitting cross-legged, kneeling, one
 # knee drawn up) are exactly where models most often add a spare limb.
 ANATOMY_RULE = (
-    "Anatomically correct human body: exactly two arms and two legs, five fingers per hand, "
-    "no extra, duplicated or fused limbs. Pay particular attention to seated, cross-legged, "
-    "kneeling or overlapping-limb poses — they must still resolve to a normal human body with "
-    "no spare arm or leg."
+    "Correct anatomy for every person: two arms, two legs, five fingers per hand, no extra, "
+    "duplicated or fused limbs even in seated, cross-legged, kneeling or overlapping poses; no "
+    "distorted faces or melted features."
 )
 
 # Mirrors generate.html's PHOTO_REALISM_RULE_OBJECT — same anti-"AI-generated"
@@ -231,7 +252,9 @@ def pick_scene(s, scene_text):
     for entry in scenes:
         if any(k in text for k in entry["match"]):
             return entry["text"]
-    return random.choice(scenes)["text"]
+    # No random backdrop: it used to override the user's own setting (a
+    # rainy-road scene landing in a showroom). The scene decides.
+    return ""
 
 
 def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_stage="",
@@ -241,11 +264,12 @@ def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_s
     cam = CAMERA_ANGLES.get(camera_angle, CAMERA_ANGLES[""])
 
     if no_characters:
-        return " ".join([
+        return " ".join(p for p in [
             f"Cinematic photorealistic still-life photograph, 16:9 widescreen, {cam}, "
             "shot on 50mm lens at f/2.8, shallow depth of field.",
-            f"{scene}." if scene else "An object, product or environment relevant to the ACKO brand context.",
-            f"Setting: {scene_pick}.",
+            f"The scene, depicted exactly as written: {scene}." if scene else "An object, product or environment relevant to the ACKO brand context.",
+            f"Setting: {scene_pick}." if scene_pick else "",
+            FIDELITY_RULE,
             BACKGROUND_RULE,
             PROPS_RULE + (f" ({s['props']}.)" if s["props"] else ""),
             f"{s['light']}. Clean neutral whites, natural honest tones — bright modern commercial "
@@ -256,7 +280,7 @@ def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_s
             "20-30% touch of warmth — not golden hour, not amber or orange, no heavy color "
             "cast, gentle film grain.",
             PHOTO_REALISM_RULE_OBJECT,
-        ])
+        ] if p)
 
     mood = MOOD_MAP.get(moment, MOOD_MAP["care"])
     subject = " ".join(filter(None, [
@@ -266,22 +290,25 @@ def build_prompt(scene, moment, product, skin_tone="", region="", age="", life_s
         f", {age}" if age else "",
         f", {life_stage}" if life_stage else "",
     ]))
-    return " ".join([
+    return " ".join(p for p in [
         f"Cinematic photorealistic lifestyle photograph, 16:9 widescreen, {cam}, "
         "shot on 50mm prime lens at f/2.8 to f/4, shallow depth of field.",
-        f"A {subject} — {scene}.",
-        f"Setting: {scene_pick}.",
-        BACKGROUND_RULE,
+        (f"The scene, depicted exactly as written: {scene}. People shown are {region or 'Indian'}"
+         + (f", {skin_tone}" if skin_tone else "")
+         + (f"; the main subject is {', '.join(x for x in [age, life_stage] if x)}" if (age or life_stage) else "")
+         + "."
+         if scene else f"A {subject} in an authentic, contemporary Indian setting."),
+        f"Setting: {scene_pick}." if scene_pick else "",
+        FIDELITY_RULE,
+        COMPOSITION_RULE,
+        HUMAN_BEHAVIOUR_RULE,
         PROPS_RULE + (f" ({s['props']}.)" if s["props"] else ""),
-        f"{s['light']}. Warm whites, natural skin tones with a clear, healthy complexion "
-        "— premium Indian commercial photography style, NOT dark or moody.",
-        f"Expression: {mood}. One clear subject with room to breathe.",
-        "Candid documentary feel, not posed. Realistic skin texture, no heavy makeup. "
-        "Middle-class Indian aesthetic, modern but understated. "
-        "Slight warm colour grade, gently desaturated, subtle film grain.",
+        f"Main subject's mood, where it fits the scene: {mood}.",
+        f"{s['light']}. Natural, healthy skin tones, slight warm grade, subtle film grain — "
+        "never dark or moody. Middle-class Indian aesthetic, modern and understated, no heavy makeup.",
         PHOTO_REALISM_RULE,
         ANATOMY_RULE,
-    ])
+    ] if p)
 
 
 # ── HTTP HELPERS ──────────────────────────────────────────────────────────────
