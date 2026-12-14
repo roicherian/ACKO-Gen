@@ -70,6 +70,7 @@ import character_store
 import history_store
 import collection_store
 import feedback_store
+import chat_style_store
 
 PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
@@ -494,6 +495,7 @@ def _ensure_initialized():
     history_store.init_db()
     collection_store.init_db()
     feedback_store.init_db()
+    chat_style_store.init_db()
     init_mcp_rate_table()
     if not SESSION_SECRET:
         # Same import-time-safety reasoning as above: this must not raise until
@@ -1191,6 +1193,25 @@ class handler(BaseHTTPRequestHandler):
         # Shared generation history — every user's generations, most-recent-first.
         # Cursor-paginated via before_ts (epoch ms, exclusive) so a growing shared
         # library never forces one giant response.
+        # Chat-level visual consistency: one Imagen chat's style profile and
+        # reference collection, keyed by the chat's session id.
+        if path_no_query == "/api/chat-style":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            session_id = (qs.get("session_id") or [""])[0]
+            if not session_id:
+                self.send_json(400, {"error": "session_id is required."})
+                return
+            self.send_json(200, {"style": chat_style_store.get(session_id)})
+            return
+
         if path_no_query == "/api/history":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             if not ok:
@@ -1957,6 +1978,34 @@ class handler(BaseHTTPRequestHandler):
             return
 
         # Persist any generation / edit / cutout to ./generated (local disk; S3 later).
+        if self.path == "/api/chat-style":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            perm_ok, perm_err = require_permission(email, user_store.IMAGE_GEN_ALLOWED)
+            if not perm_ok:
+                self.send_json(403, perm_err)
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            try:
+                updated_at = chat_style_store.save(
+                    str(data.get("session_id") or ""), email,
+                    enabled=data.get("enabled", True) is not False,
+                    profile=data.get("profile") if isinstance(data.get("profile"), dict) else None,
+                    refs=data.get("refs") if isinstance(data.get("refs"), list) else [],
+                )
+            except ValueError as ex:
+                self.send_json(400, {"error": str(ex)})
+                return
+            self.send_json(200, {"ok": True, "updatedAt": updated_at})
+            return
+
         if self.path == "/api/generated/save":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             if not ok:
