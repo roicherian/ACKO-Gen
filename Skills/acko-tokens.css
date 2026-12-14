@@ -200,6 +200,134 @@
   --r: var(--radius-4xl);
 }
 
+/* ── Light semantic theme (Umbrella DS 2.0) ── */
+/* :root above still defaults everything dark; this block only wins once
+   [data-theme="light"] is set on <html>, since it comes later in the cascade
+   at equal (attribute-selector) specificity. Mirrors every property name the
+   dark block defines — anything left out here would silently fall back to
+   :root's dark value. Real Umbrella values confirmed via Figma (fileKey
+   43PNFozqSuzG5R4XXDxOyj): white cards, textPrimary #0f0f10, textSecondary
+   #7a787d, primary button fill #491BA5, toggle/accent purple #6841E6 (= our
+   own --purple-600). Everything else here is a reasonable light-theme
+   mapping of the same primitive ramp used by the dark theme. */
+[data-theme="light"] {
+  --color-primary: var(--purple-600);
+  --color-primary-hover: var(--purple-700);
+  --color-primary-active: var(--purple-800);
+  --color-primary-muted: var(--purple-400);
+  --color-primary-subtle: var(--purple-50);
+  --color-primary-ring: var(--purple-300);
+  --color-on-primary: var(--grey-white);
+
+  --color-surface: var(--grey-50);
+  --color-surface-raised: var(--grey-white);
+  --color-surface-raised-hover: var(--grey-100);
+  --color-surface-raised-active: var(--grey-150);
+  --color-surface-overlay: rgba(10, 10, 13, 0.45);
+  --color-surface-ghost-hover: rgba(0, 0, 0, 0.04);
+
+  --color-text-primary: #0f0f10;
+  --color-text-default: var(--grey-600);
+  --color-text-supporting: var(--grey-500);
+  --color-text-secondary: #7a787d;
+  --color-text-disabled: var(--grey-300);
+  --color-text-invert: var(--grey-white);
+  --color-text-brand: var(--purple-600);
+  --color-text-error: var(--red-600);
+  --color-text-success: var(--green-600);
+  --color-text-static: var(--grey-white);
+
+  --color-border: var(--grey-200);
+  --color-border-strong: var(--grey-300);
+  --color-border-subtle: var(--grey-150);
+
+  --color-disabled-bg: var(--grey-100);
+  --color-disabled-text: var(--grey-300);
+  --color-disabled-border: var(--grey-150);
+
+  --color-error: var(--red-600);
+  --color-error-text: var(--red-600);
+  --color-success: var(--green-600);
+  --color-success-text: var(--green-600);
+  --color-warning: var(--orange-600);
+  --color-warning-text: var(--orange-600);
+
+  --color-card-bg: var(--grey-white);
+  --color-card-border: var(--grey-150);
+  --color-card-elevated-bg: var(--grey-white);
+  --color-card-demoted-bg: var(--grey-50);
+
+  --color-input-bg: var(--grey-white);
+  --color-input-border: var(--grey-200);
+  --color-input-hover-border: var(--grey-300);
+  --color-input-filled-border: var(--grey-300);
+  --color-input-focus-border: var(--purple-500);
+  --color-input-disabled-bg: var(--grey-100);
+  --color-input-disabled-border: var(--grey-150);
+  --color-input-option-hover: var(--grey-100);
+  --color-input-option-selected-bg: var(--purple-50);
+  --color-input-option-selected-text: var(--purple-700);
+
+  --color-table-header-bg: var(--grey-50);
+  --color-table-header-text: var(--grey-500);
+  --color-table-border: var(--grey-150);
+  --color-table-row-hover: var(--grey-50);
+  --color-table-stripe: rgba(0, 0, 0, 0.02);
+
+  --color-btn-secondary-bg: var(--grey-white);
+  --color-btn-secondary-border: var(--purple-600);
+  --color-btn-secondary-text: var(--purple-700);
+  --color-btn-ghost-color: var(--purple-600);
+  --color-btn-ghost-hover-bg: var(--grey-100);
+  --color-btn-disabled-bg: var(--grey-150);
+  --color-btn-disabled-text: var(--grey-350);
+
+  --shadow-card: var(--shadow-md);
+  --shadow-dropdown: var(--shadow-lg);
+  --shadow-modal: var(--shadow-xl);
+  --shadow-subtle: var(--shadow-sm);
+  --shadow-btn-inner: inset 0 1px 2px rgba(255, 255, 255, 0.15);
+  --shadow-btn-hover: 0 4px 8px rgba(0, 0, 0, 0.12);
+  --shadow-focus-ring: 0 0 0 3px var(--color-primary-ring);
+
+  /* App compatibility aliases (legacy generate.html vars → light semantics) */
+  --purple: var(--color-primary);
+  --purple-d: var(--color-primary-hover);
+  --purple-l: var(--color-primary-subtle);
+  --purple-pale: var(--color-primary-subtle);
+  --purple-2: var(--purple-400);
+  --ink: var(--color-text-primary);
+  --text: var(--color-text-default);
+  --sub: var(--color-text-supporting);
+  --muted: var(--color-text-secondary);
+  --border: var(--color-border-subtle);
+  --border-s: var(--color-border);
+  --bg: var(--color-surface);
+  --white: var(--color-surface-raised);
+  --green: var(--color-success);
+  --red: var(--color-error);
+  --orange: var(--color-warning);
+  --grad: linear-gradient(135deg, var(--purple-500) 0%, var(--purple-400) 100%);
+  --r-sm: var(--radius-xl);
+  --r-md: var(--radius-2xl);
+  --r-lg: var(--radius-4xl);
+  --r: var(--radius-4xl);
+}
+
+/* Light scrollbar */
+[data-theme="light"] {
+  color-scheme: light;
+  scrollbar-color: var(--grey-300) var(--grey-50);
+}
+[data-theme="light"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+[data-theme="light"] ::-webkit-scrollbar-track { background: var(--grey-50); }
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: var(--grey-300);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--grey-50);
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: var(--grey-400); }
+
 /* Dark scrollbar (acko-dark.mdc) */
 [data-theme="dark"] {
   color-scheme: dark;

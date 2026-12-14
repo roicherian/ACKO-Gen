@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="pg">
+<html lang="en" data-theme="light" class="pg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ACKO Gen</title>
+<script>
+// Applied before any CSS loads so a saved dark-mode choice doesn't flash light first.
+(function () {
+  try {
+    var saved = localStorage.getItem('acko_theme');
+    if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) { /* localStorage unavailable — keep the light default already on <html> */ }
+})();
+</script>
 <link rel="stylesheet" href="/Skills/font-euclid.css">
 <link rel="stylesheet" href="/Skills/acko-tokens.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@coreui/icons@3.0.1/css/free.min.css">
@@ -22,9 +31,11 @@ body {
   display: flex; flex-direction: column; overflow: hidden;
 }
 
-/* Dark-theme logo — colors matched to the official ACKO_Logo.svg brand file
-   (wordmark stays white here since the file's navy #28205f is meant for a light bg). */
-.acko-wordmark, .login-wordmark { fill: var(--grey-50) !important; }
+/* Logo — the hex mark's two-tone purple (official ACKO_Logo.svg) reads fine
+   on both light and dark; only the wordmark needs to flip (navy on light,
+   near-white on dark, matching the original dark theme's value). */
+[data-theme="light"] .acko-wordmark, [data-theme="light"] .login-wordmark { fill: #28205f !important; }
+[data-theme="dark"] .acko-wordmark, [data-theme="dark"] .login-wordmark { fill: var(--grey-50) !important; }
 .acko-lens, .login-lens { fill: #b59cf5 !important; }
 .acko-hex-light, .login-hex-light { fill: #926ff3 !important; }
 .acko-hex-dark, .login-hex-dark { fill: #4e29bb !important; }
@@ -145,22 +156,21 @@ body.studio-ui .app {
 }
 body.studio-ui .sidebar {
   grid-row: 1 / -1;
-  background: rgba(12,12,16,.92);
+  background: var(--pg-sidebar-bg, var(--white));
   border-right: 1px solid var(--vg-line);
   box-shadow: none;
 }
 body.studio-ui .sidebar-logo { border-bottom-color: var(--vg-line); }
 body.studio-ui .logo-sub { color: var(--vg-muted); }
-body.studio-ui .acko-wordmark { fill: var(--grey-100) !important; }
-body.studio-ui .nav-item { color: var(--grey-300); }
-body.studio-ui .nav-item:hover { background: var(--color-surface-ghost-hover); color: var(--grey-white); }
+body.studio-ui .nav-item { color: var(--sub); }
+body.studio-ui .nav-item:hover { background: var(--color-surface-ghost-hover); color: var(--text); }
 body.studio-ui .nav-item.active {
   background: var(--grad);
   color: var(--grey-white);
 }
 body.studio-ui .sidebar-user { border-top-color: var(--vg-line); }
 body.studio-ui .sidebar-user-email { color: var(--vg-muted); }
-body.studio-ui .sidebar-signout:hover { background: rgba(255,255,255,.06); }
+body.studio-ui .sidebar-signout:hover { background: var(--color-surface-ghost-hover); }
 
 body.studio-ui #view-generate { display: contents; }
 #view-admin { display: none; }
@@ -2438,9 +2448,8 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red
   font-weight: 700; color: var(--color-text-primary, #fbfbfb); letter-spacing: -.02em;
   font-family: inherit;
 }
-.login-title { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; }
+.login-title { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; margin-bottom: 20px; }
 .login-wave { font-size: 22px; }
-.login-sub { font-size: var(--font-14-size, 14px); color: var(--color-text-secondary, #8f8e92); margin-bottom: 22px; line-height: 1.5; font-family: inherit; }
 .login-field-label {
   width: 100%; text-align: left; font-size: 12.5px; font-weight: 600;
   color: var(--color-text-secondary, #8f8e92); margin-bottom: 7px; font-family: inherit;
@@ -2922,22 +2931,122 @@ body.imagen-home.imagen-edit-active .imagen-edit-view.is-active { display: flex;
    ═══════════════════════════════════════════════════════════════════════ */
 html.pg {
   --sidebar-w: 246px;
-  --pg-canvas: var(--grey-700);              /* #141414 */
+
+  /* Re-point the shared semantic tokens so every view inherits the same
+     surfaces — identical in both themes, since these just reference the
+     --pg-* names defined per-theme below. */
+  --color-surface: var(--pg-canvas);
+  --color-surface-raised: var(--pg-sidebar-bg);
+  --color-surface-ghost-hover: var(--pg-hover);
+  --color-card-bg: var(--pg-card);
+  --color-card-border: var(--pg-card-border);
+  --color-border: var(--pg-pill-border);
+  --color-border-strong: var(--pg-card-border);
+  --color-border-subtle: var(--pg-border-subtle);
+  --color-text-primary: var(--pg-text);
+  --color-text-default: var(--pg-text);
+  --color-text-secondary: var(--pg-text-2);
+  --color-input-bg: var(--pg-pill-muted);
+  --color-input-border: var(--pg-pill-border);
+  --color-input-hover-border: var(--pg-card-border);
+  --color-table-header-bg: var(--pg-sidebar-bg);
+  --color-table-border: var(--pg-pill-border);
+  --color-table-row-hover: var(--pg-hover);
+}
+
+/* Light theme (Umbrella DS 2.0, fileKey 43PNFozqSuzG5R4XXDxOyj). Real
+   confirmed values: cardFillDefault=white, textPrimary=#0f0f10,
+   textSecondary=#7a787d, buttonFillPrimaryDefault=#491ba5,
+   toggleFillOn=#6841e6 (= --purple-600). Everything else below is a
+   light-theme mapping onto the same primitive ramp. */
+html.pg[data-theme="light"] {
+  --pg-canvas: var(--grey-50);                /* #FBFBFB — page bg, a hair off white */
+  --pg-sidebar-bg: var(--grey-white);
+  --pg-sidebar-line: var(--grey-200);
+  --pg-sep: var(--grey-150);
+  --pg-card: var(--grey-white);               /* confirmed cardFillDefault */
+  --pg-card-border: rgba(0, 0, 0, .10);
+  --pg-pill-bg: rgba(0, 0, 0, .04);
+  --pg-pill-border: rgba(0, 0, 0, .12);
+  --pg-pill-muted: rgba(0, 0, 0, .035);
+  --pg-outline: rgba(0, 0, 0, .35);           /* secondary border, dark-on-light */
+  --pg-hover: rgba(0, 0, 0, .045);
+  --pg-border-subtle: rgba(0, 0, 0, .05);
+  --pg-text: #0f0f10;                         /* confirmed textPrimary */
+  --pg-text-2: #7a787d;                       /* confirmed textSecondary */
+  --pg-text-3: var(--grey-300);
+  --pg-nav-active-bg: var(--purple-100);
+  --pg-nav-active-border: rgba(104, 65, 230, .35); /* purple-600 @35% */
+  --pg-accent-soft: var(--purple-900);        /* hover-darken for the purple-filled primary */
+  --pg-accent-soft-hover: var(--purple-950);
+  --pg-accent-ink: var(--grey-white);
+  --pg-primary-bg: #491ba5;                   /* confirmed buttonFillPrimaryDefault — solid fill, not the onDark white-fill variant the dark theme uses */
+  --pg-primary-ink: var(--grey-white);
+  --pg-chip-new-bg: var(--purple-100);
+  --pg-chip-new-text: var(--purple-700);
+  --pg-bubble: var(--purple-50);
+  --pg-mark-bg: var(--purple-100);
+  --pg-mark-fg: var(--purple-700);
+  --pg-badge-bg: var(--purple-50);
+  --pg-badge-text: var(--purple-700);
+  --pg-select-bg: var(--purple-100);
+  --pg-select-text: var(--purple-700);
+  --pg-select-ring: var(--purple-600);        /* confirmed toggleFillOn */
+  --pg-panel-bg: var(--grey-white);
+  --pg-panel-border: var(--grey-150);
+  --pg-field-bg: var(--grey-white);
+  --pg-field-border: var(--grey-250);
+  --pg-heading: #0f0f10;
+  --pg-body-soft: var(--grey-400);
+  --pg-edited-text: var(--purple-700);
+  --pg-tile-border: var(--purple-200);
+  --pg-tile-bg: linear-gradient(135deg, var(--purple-50) 14%, var(--purple-100) 57%, var(--purple-50) 85%);
+  --pg-progress: linear-gradient(90deg, var(--purple-500), var(--purple-600));
+  --pg-progress-label: var(--purple-700);
+  --pg-brand-grad: linear-gradient(135deg, #6d4fff 0%, #ff6f61 100%);
+  --pg-halo: radial-gradient(closest-side, rgba(122, 98, 240, .16) 0%, rgba(122, 98, 240, .10) 32%,
+             rgba(122, 98, 240, .05) 63%, rgba(122, 98, 240, .02) 88%, rgba(122, 98, 240, 0) 100%);
+  /* v3 (frames 113:3891, 112:971, 105:2988, 113:4250) */
+  --pg-composer-border: rgba(0, 0, 0, .10);
+  --pg-composer-text: #0f0f10;
+  --pg-pill-text: var(--grey-600);
+  --pg-submit-bg: var(--pg-primary-bg);
+  --pg-submit-bg-hover: var(--purple-900);
+  --pg-menu-bg: var(--grey-white);
+  --pg-menu-border: rgba(0, 0, 0, .10);
+  --pg-menu-selected: var(--purple-100);
+  --pg-lib-card: var(--grey-white);
+  --pg-lib-heading: #0f0f10;
+  --pg-lib-sub: var(--grey-400);
+  --pg-lib-meta: var(--grey-400);
+  --pg-lib-meta-edited: var(--purple-700);
+  --pg-meta-muted: var(--grey-350);
+  --pg-toggle-off: var(--grey-250);           /* theme-switch track, off state */
+}
+
+/* Dark theme — the original PixaGen skin. Button/pill text correctly uses
+   Umbrella's "Primary-onDark"/"Secondary-onDark" variants (white fill +
+   purple ink, white text) — per Figma's own component docs these are the
+   right variants specifically for dark/brand backgrounds; only wrong on
+   light ones, which the light theme above fixes. */
+html.pg[data-theme="dark"] {
+  --pg-canvas: var(--grey-700);
   --pg-sidebar-bg: #202020;
   --pg-sidebar-line: #343438;
   --pg-sep: #38383d;
   --pg-card: #242424;
-  --pg-card-border: rgba(255, 255, 255, .14); /* #ffffff24 */
-  --pg-pill-bg: rgba(255, 255, 255, .07);     /* #ffffff12 */
-  --pg-pill-border: rgba(255, 255, 255, .10); /* #ffffff1a */
-  --pg-pill-muted: rgba(255, 255, 255, .05);  /* #ffffff0d */
-  --pg-outline: rgba(255, 255, 255, .60);     /* #ffffff99 secondary-onDark border */
+  --pg-card-border: rgba(255, 255, 255, .14);
+  --pg-pill-bg: rgba(255, 255, 255, .07);
+  --pg-pill-border: rgba(255, 255, 255, .10);
+  --pg-pill-muted: rgba(255, 255, 255, .05);
+  --pg-outline: rgba(255, 255, 255, .60);
   --pg-hover: rgba(255, 255, 255, .05);
-  --pg-text: var(--grey-100);                 /* #F5F5F5 */
-  --pg-text-2: var(--grey-250);               /* #CCCCCD */
+  --pg-border-subtle: rgba(255, 255, 255, .07);
+  --pg-text: var(--grey-100);
+  --pg-text-2: var(--grey-250);
   --pg-text-3: var(--grey-350);
   --pg-nav-active-bg: #34313b;
-  --pg-nav-active-border: rgba(174, 157, 208, .63); /* #ae9dd0a1 */
+  --pg-nav-active-border: rgba(174, 157, 208, .63);
   --pg-accent-soft: #e1d6ff;
   --pg-accent-soft-hover: #ece5ff;
   --pg-accent-ink: #0a0a0d;
@@ -2967,8 +3076,7 @@ html.pg {
   --pg-brand-grad: linear-gradient(135deg, #6d4fff 0%, #ff6f61 100%);
   --pg-halo: radial-gradient(closest-side, rgba(38, 60, 157, .93) 0%, rgba(29, 46, 127, .78) 32%,
              rgba(22, 34, 80, .42) 63%, rgba(20, 22, 46, .12) 88%, rgba(19, 19, 21, 0) 100%);
-  /* v3 (frames 113:3891, 112:971, 105:2988, 113:4250) */
-  --pg-composer-border: rgba(255, 255, 255, .08); /* #ffffff14 */
+  --pg-composer-border: rgba(255, 255, 255, .08);
   --pg-composer-text: #f2f2f3;
   --pg-pill-text: #d6d6d9;
   --pg-submit-bg: #f2f2f3;
@@ -2982,25 +3090,7 @@ html.pg {
   --pg-lib-meta: #c5bece;
   --pg-lib-meta-edited: #d9c4f7;
   --pg-meta-muted: #bdb7c9;
-
-  /* Re-point the shared semantic tokens so every view inherits the same surfaces. */
-  --color-surface: var(--pg-canvas);
-  --color-surface-raised: var(--pg-sidebar-bg);
-  --color-surface-ghost-hover: var(--pg-hover);
-  --color-card-bg: var(--pg-card);
-  --color-card-border: var(--pg-card-border);
-  --color-border: var(--pg-pill-border);
-  --color-border-strong: var(--pg-card-border);
-  --color-border-subtle: rgba(255, 255, 255, .07);
-  --color-text-primary: var(--pg-text);
-  --color-text-default: var(--pg-text);
-  --color-text-secondary: var(--pg-text-2);
-  --color-input-bg: var(--pg-pill-muted);
-  --color-input-border: var(--pg-pill-border);
-  --color-input-hover-border: var(--pg-card-border);
-  --color-table-header-bg: var(--pg-sidebar-bg);
-  --color-table-border: var(--pg-pill-border);
-  --color-table-row-hover: var(--pg-hover);
+  --pg-toggle-off: var(--grey-500);           /* theme-switch track, off state */
 }
 html.pg body { background: var(--pg-canvas); color: var(--pg-text); }
 html.pg .app { background: var(--pg-canvas) !important; }
@@ -3017,8 +3107,13 @@ html.pg .app .sidebar .sidebar-logo.pg-brand {
   display: flex; flex-direction: row; align-items: center; gap: 10px;
   padding: 22px 19px 0; margin: 0 0 32px; border: 0;
 }
-.pg-brand-mark { width: 22px; height: 22px; border-radius: 6px; background: var(--pg-brand-grad); flex-shrink: 0; }
-.pg-brand-name { font: 600 14px/20px var(--font-family); color: var(--pg-text); white-space: nowrap; }
+.pg-brand-icon { width: 22px; height: 22px; flex-shrink: 0; }
+.pg-brand-text { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+.pg-brand-acko { font: 800 13.5px/1 var(--font-family); letter-spacing: .02em; color: var(--pg-text); white-space: nowrap; }
+.pg-brand-pixagen { font: 600 10.5px/1 var(--font-family); letter-spacing: .01em; margin-top: 3px; white-space: nowrap; }
+.pg-brand-pixa { color: var(--pg-text-2); }
+.pg-brand-gen { color: var(--purple-600); }
+[data-theme="dark"] .pg-brand-gen { color: var(--purple-300); }
 html.pg .app .sidebar nav { display: flex; flex-direction: column; gap: 4px; padding: 0 14px; }
 html.pg .app .sidebar .nav-item {
   height: 40px; margin: 0; padding: 7px 12px; gap: 12px;
@@ -3049,6 +3144,31 @@ html.pg .app .sidebar .sidebar-user-name { font: 600 13px/16px var(--font-family
 html.pg .sidebar-user-menu {
   background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 14px; box-shadow: var(--shadow-xl);
 }
+
+/* Theme switch (Umbrella DS 2.0 Toggle, MD size — confirmed toggleFillOn
+   #6841e6 = --purple-600, toggleThumb #ffffff, full-pill track), in the
+   account menu next to Sign out. */
+html.pg .sidebar-theme-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 8px; margin-bottom: 2px;
+}
+html.pg .sidebar-theme-label { display: flex; align-items: center; gap: 8px; font: 500 12.5px/16px var(--font-family); color: var(--pg-text); }
+html.pg .sidebar-theme-label svg { width: 15px; height: 15px; color: var(--pg-text-2); flex-shrink: 0; }
+html.pg .sidebar-theme-icon-moon { display: none; }
+html.pg[data-theme="dark"] .sidebar-theme-icon-sun { display: none; }
+html.pg[data-theme="dark"] .sidebar-theme-icon-moon { display: block; }
+html.pg .pg-toggle {
+  position: relative; width: 38px; height: 22px; flex-shrink: 0;
+  border: 0; border-radius: 9999px; padding: 0; cursor: pointer;
+  background: var(--pg-toggle-off); transition: background .18s ease;
+}
+html.pg .pg-toggle[aria-checked="true"] { background: var(--purple-600); }
+html.pg .pg-toggle-thumb {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .18s ease;
+}
+html.pg .pg-toggle[aria-checked="true"] .pg-toggle-thumb { transform: translateX(16px); }
 
 /* ── Imagen canvas (true Imagen only: body.imagen-home) ──────────────────── */
 html.pg body.imagen-home .app {
@@ -3133,11 +3253,11 @@ html.pg body.imagen-home .imagen-settings-trigger {
   background: var(--pg-pill-bg); border: 1px solid var(--pg-pill-border); border-radius: var(--radius-full);
   font: 600 12.5px/16px var(--font-family); color: var(--pg-pill-text);
 }
-html.pg body.imagen-home .imagen-settings-trigger { font: 500 12px/16px var(--font-family); color: var(--grey-white); }
-html.pg body.imagen-home .imagen-chip[aria-expanded="true"] { border-color: var(--pg-card-border); background: rgba(255, 255, 255, .1); }
+html.pg body.imagen-home .imagen-settings-trigger { font: 500 12px/16px var(--font-family); color: var(--pg-pill-text); }
+html.pg body.imagen-home .imagen-chip[aria-expanded="true"] { border-color: var(--pg-card-border); background: var(--pg-hover); }
 html.pg body.imagen-home .imagen-chip[aria-expanded="true"] .ic-settings-caret { transform: rotate(180deg); }
 html.pg body.imagen-home .imagen-chip:hover,
-html.pg body.imagen-home .imagen-settings-trigger:hover { border-color: var(--pg-card-border); background: rgba(255, 255, 255, .1); }
+html.pg body.imagen-home .imagen-settings-trigger:hover { border-color: var(--pg-card-border); background: var(--pg-hover); }
 html.pg body.imagen-home .imagen-chip-attach { width: 34px; padding: 0; justify-content: center; border-radius: 50%; }
 html.pg body.imagen-home .imagen-chip .pg-ico:first-child { width: 14px; height: 14px; opacity: 1; }
 html.pg body.imagen-home .imagen-chip-attach .pg-ico:first-child { width: 16px; height: 16px; }
@@ -3150,7 +3270,7 @@ html.pg body.imagen-home .imagen-stepper-btn {
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; color: inherit; cursor: pointer;
 }
-html.pg body.imagen-home .imagen-stepper-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+html.pg body.imagen-home .imagen-stepper-btn:hover:not(:disabled) { background: var(--pg-hover); }
 html.pg body.imagen-home .imagen-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
 html.pg body.imagen-home .imagen-stepper-btn .pg-ico { width: 10px; height: 10px; opacity: 1; }
 html.pg body.imagen-home .imagen-stepper #imagenCountChipLabel { min-width: 14px; text-align: center; padding: 0 2px; }
@@ -3352,13 +3472,14 @@ html.pg body.imagen-home.imagen-thread-active #imagenConfigPanel.visible.setting
 }
 
 /* ── Buttons (Figma Button component) ────────────────────────────────────── */
-/* Secondary-onDark: transparent, white 60% hairline, white label. */
+/* Secondary: transparent, dark hairline, dark label (the onDark variant used
+   for the dark theme is explicitly documented as invisible on a light surface). */
 html.pg .imagen-pill-btn {
   height: 32px; padding: 0 16px; gap: 6px; border-radius: var(--radius-full);
-  background: transparent; border: 1px solid var(--pg-outline); color: var(--grey-white);
+  background: transparent; border: 1px solid var(--pg-outline); color: var(--pg-text);
   font: 500 12px/16px var(--font-family);
 }
-html.pg .imagen-pill-btn:hover { background: rgba(255, 255, 255, .08); border-color: var(--grey-white); }
+html.pg .imagen-pill-btn:hover { background: var(--pg-hover); border-color: var(--pg-text); }
 html.pg .imagen-pill-btn-back { height: 40px; padding: 0 16px; font: 500 14px/20px var(--font-family); }
 /* Primary-onDark: white fill, brand-ink label. */
 html.pg .adv-save,
@@ -3394,7 +3515,7 @@ html.pg .btn-action:hover,
 html.pg .admin-tab:hover,
 html.pg .ref-pill:hover:not(:disabled),
 html.pg .btn-adv:hover,
-html.pg .char-tab:hover { border-color: var(--pg-card-border) !important; background: rgba(255, 255, 255, .1) !important; }
+html.pg .char-tab:hover { border-color: var(--pg-card-border) !important; background: var(--pg-hover) !important; }
 html.pg .admin-tab.active,
 html.pg .char-tab.active {
   background: var(--pg-nav-active-bg) !important; border-color: var(--pg-nav-active-border) !important; font-weight: 600;
@@ -3685,7 +3806,6 @@ html.pg .login-input-wrap {
     </svg>
     <div id="loginFormView">
       <div class="login-title">Welcome back <span class="login-wave">👋</span></div>
-      <div class="login-sub">Sign in to continue to ACKO Gen</div>
       <div id="googleSignInWrap" class="google-signin-wrap hidden">
         <div id="googleSignInBtn"></div>
         <div class="login-divider"><span>or</span></div>
@@ -3709,18 +3829,29 @@ html.pg .login-input-wrap {
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-logo pg-brand">
-      <span class="pg-brand-mark" aria-hidden="true"></span>
-      <span class="pg-brand-name">Imagen Studio</span>
+      <svg class="pg-brand-icon" viewBox="0 0 169 126.62" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <path class="acko-hex-dark" d="M168.83,44.06v38.35c0,2.94-1.37,5.49-4.14,7.25-34.68,22-60.94,31.24-70.12,33.81-12.67,3.55-19.38,3.18-20.48,3.1-23.13-1.62-62.1-32.45-62.1-32.45,0,0,31.79,7.52,105.26-26.34,13.77-6.35,29.15-13.2,47.02-21.22,0,0,3.9-1.63,4.56-2.5Z"/>
+        <path class="acko-hex-light" d="M166.79,42.99c.44-.27,1.03-.64,1.23-1.37.18-.66.1-1.48-.27-2.07-.68-1.08-1.81-1.8-3.06-2.59C130.01,14.97,103.75,5.72,94.56,3.15,81.89-.4,75.18-.03,74.09.05,50.96,1.67,11.99,32.5,11.99,32.5c0,0,31.79-7.52,105.26,26.34,2.36,1.09,4.78,2.19,7.24,3.32l40.13-18.02s1.48-.71,2.17-1.14Z"/>
+        <path class="acko-lens" d="M49.22,63.28c.04-8.18,1.1-16.37,3.04-24.46,0,0,.26-1.01.26-1.01-14.47-3.3-25.13-3.99-31.54-3.99-5.29,0-8.09.46-9.05.66-1.72.37-2.94,1.69-3.81,2.81C2.96,43.94,0,53.41,0,63.28H0c0,9.87,2.96,19.34,8.13,25.98.87,1.11,2.08,2.44,3.81,2.81.96.2,3.76.66,9.05.66,6.4,0,17.07-.69,31.54-3.99,0,0-.26-1.01-.26-1.01-1.94-8.09-3-16.28-3.04-24.46Z"/>
+      </svg>
+      <span class="pg-brand-text">
+        <span class="pg-brand-acko">ACKO</span>
+        <span class="pg-brand-pixagen"><span class="pg-brand-pixa">Pixa</span><span class="pg-brand-gen">Gen</span></span>
+      </span>
     </div>
 
     <nav>
       <a class="nav-item active" href="#" data-view="generate" onclick="navigateTo('generate');return false">
         <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M4.66667 2H11.3333C12.8061 2 14 3.19391 14 4.66667V11.3333C14 12.8061 12.8061 14 11.3333 14H4.66667C3.19391 14 2 12.8061 2 11.3333V4.66667C2 3.19391 3.19391 2 4.66667 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M7.2 6.66667C7.2 7.32941 6.66274 7.86667 6 7.86667C5.33726 7.86667 4.8 7.32941 4.8 6.66667C4.8 6.00393 5.33726 5.46667 6 5.46667C6.66274 5.46667 7.2 6.00393 7.2 6.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M14 10L10.6667 6.66667L3.33333 14" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
-        Imagen
+        Image
+      </a>
+      <a class="nav-item" href="#" data-view="vehicle" onclick="navigateTo('vehicle');return false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H4a1 1 0 0 1-1-1v-2.5a2 2 0 0 1 .4-1.2l1.7-2.3A3 3 0 0 1 7.5 9h9a3 3 0 0 1 2.4 1.2l1.7 2.3a2 2 0 0 1 .4 1.2V16a1 1 0 0 1-1 1h-1"/><path d="M9 17h6M3 13h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+        Vehicle
       </a>
       <a class="nav-item" href="#" data-view="icon" onclick="navigateTo('icon');return false">
         <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_0_68)"><path d="M8 1.33333L1.33333 4.66667L8 8L14.6667 4.66667L8 1.33333Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 11.3333L8 14.6667L14.6667 11.3333" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 8L8 11.3333L14.6667 8" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g><defs><clipPath><rect width="16" height="16" fill="white"/></clipPath></defs></svg>
-        Icon Gen
+        Icon
       </a>
       <a class="nav-item" href="#" data-view="collections" onclick="navigateTo('collections');return false">
         <svg class="pg-ico" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><g><path d="M3 2H6.33333C6.88562 2 7.33333 2.44772 7.33333 3V6.33333C7.33333 6.88562 6.88562 7.33333 6.33333 7.33333H3C2.44772 7.33333 2 6.88562 2 6.33333V3C2 2.44772 2.44772 2 3 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M9.66667 2H13C13.5523 2 14 2.44772 14 3V6.33333C14 6.88562 13.5523 7.33333 13 7.33333H9.66667C9.11438 7.33333 8.66667 6.88562 8.66667 6.33333V3C8.66667 2.44772 9.11438 2 9.66667 2Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M3 8.66667H6.33333C6.88562 8.66667 7.33333 9.11438 7.33333 9.66667V13C7.33333 13.5523 6.88562 14 6.33333 14H3C2.44772 14 2 13.5523 2 13V9.66667C2 9.11438 2.44772 8.66667 3 8.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M9.66667 8.66667H13C13.5523 8.66667 14 9.11438 14 9.66667V13C14 13.5523 13.5523 14 13 14H9.66667C9.11438 14 8.66667 13.5523 8.66667 13V9.66667C8.66667 9.11438 9.11438 8.66667 9.66667 8.66667Z" stroke-width="1.275" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g></svg>
@@ -3760,6 +3891,16 @@ html.pg .login-input-wrap {
         <svg class="sidebar-user-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
       </button>
       <div class="sidebar-user-menu hidden" id="sidebarUserMenu">
+        <div class="sidebar-theme-row">
+          <span class="sidebar-theme-label">
+            <svg class="sidebar-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg class="sidebar-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+            <span id="sidebarThemeLabelText">Light mode</span>
+          </span>
+          <button type="button" class="pg-toggle" id="pgThemeToggle" role="switch" aria-checked="false" aria-label="Switch to dark mode" onclick="event.stopPropagation(); togglePgTheme()">
+            <span class="pg-toggle-thumb"></span>
+          </button>
+        </div>
         <button type="button" class="sidebar-signout" onclick="signOut()">Sign out</button>
       </div>
     </div>
@@ -3772,7 +3913,7 @@ html.pg .login-input-wrap {
   <main class="center">
     <div class="center-head">
       <div>
-        <div class="center-title" id="genTitle">Imagen</div>
+        <div class="center-title" id="genTitle">Image</div>
         <div class="center-sub" id="genSub">Create brand-compliant images with AI</div>
       </div>
     </div>
@@ -3803,7 +3944,7 @@ html.pg .login-input-wrap {
 
     <!-- "New generation" top bar (Figma 105:3030) — idle hero once you have history. -->
     <div class="pg-fresh-nav" id="pgFreshNav">
-      <span class="pg-fresh-title">Imagen</span>
+      <span class="pg-fresh-title">Image</span>
       <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="openImagenHistory()">Generation history</button>
     </div>
 
@@ -4428,8 +4569,8 @@ html.pg .login-input-wrap {
     </div>
     <!-- History Filter Tabs -->
     <div class="history-tabs">
-      <button class="history-tab active" data-filter="all" onclick="setHistoryFilter('all')">Imagen</button>
-      <button class="history-tab" data-filter="motor" onclick="setHistoryFilter('motor')">Vehiclegen</button>
+      <button class="history-tab active" data-filter="all" onclick="setHistoryFilter('all')">Image</button>
+      <button class="history-tab" data-filter="motor" onclick="setHistoryFilter('motor')">Vehicle</button>
     </div>
     <div class="gallery-search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -5088,17 +5229,17 @@ html.pg .login-input-wrap {
 const VIEWS = ['generate', 'vehicle', 'icon', 'history', 'collections', 'favourites', 'tokens', 'admin'];
 const GEN_MODES = {
   generate: {
-    title: 'Imagen',
+    title: 'Image',
     sub: 'Create brand-compliant images with AI',
     placeholder: 'Describe the image you want to generate…',
   },
   vehicle: {
-    title: 'Vehiclegen',
+    title: 'Vehicle',
     sub: 'Pick a car, tune the frame, generate a studio cutout',
     placeholder: 'Select make, model, color, and year to build the prompt…',
   },
   icon: {
-    title: 'Icon Gen',
+    title: 'Icon',
     sub: 'Generate brand-consistent icons from a short description',
     placeholder: 'Describe the icon you want — e.g. "car crash with a shield"…',
   },
@@ -10699,6 +10840,31 @@ document.addEventListener('click', (e) => {
   if (wrap && menu && !wrap.contains(e.target)) menu.classList.add('hidden');
 });
 
+// Dark/light theme switch (account menu). The actual attribute is already
+// set as early as possible by a tiny inline script in <head> (before any CSS
+// loads, to avoid a flash) — this just keeps the switch control itself and
+// its label in sync, and persists further changes.
+function pgSyncThemeToggleUI(theme) {
+  const isDark = theme === 'dark';
+  const btn = document.getElementById('pgThemeToggle');
+  const label = document.getElementById('sidebarThemeLabelText');
+  if (btn) {
+    btn.setAttribute('aria-checked', String(isDark));
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  if (label) label.textContent = isDark ? 'Dark mode' : 'Light mode';
+}
+function applyPgTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  try { localStorage.setItem('acko_theme', theme); } catch (e) { /* noop */ }
+  pgSyncThemeToggleUI(theme);
+}
+function togglePgTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  applyPgTheme(isDark ? 'light' : 'dark');
+}
+pgSyncThemeToggleUI(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
 function applyPermission(permission) {
   currentPermission = permission;
   document.getElementById('adminNavItem').classList.toggle('hidden', permission !== 'Admin');
@@ -12719,6 +12885,14 @@ function handleGenBtnClick() {
 // of (or rather, above) the classic progress-ring + gallery-grid view.
 let imagenThreadEntries = [];
 let currentImagenThreadEntryId = null;
+// Ties every generation made in one sitting (plus any edits applied within it)
+// to the same Generation-history card. Reset on "+ New generation"; reused as
+// long as the thread already has entries, so a follow-up prompt or an edit
+// stays in the same chat instead of starting a new history card.
+let imagenChatSessionId = null;
+// Set around the generate() call inside applyImagenEdit() so the resulting
+// history item is correctly badged "Edited" instead of "Original".
+let imagenEditApplyInFlight = false;
 
 function isTrueImagenHome() {
   return genMode === 'generate' && !isIconMode() && document.body.classList.contains('imagen-home');
@@ -13145,17 +13319,22 @@ function pgSyncHistoryFlag() {
   document.body.classList.toggle('pg-has-history', pgMyImagenHistory().length > 0);
 }
 
-// One history card = one generation (all images that shared a batchId), newest
-// image first as the cover. Opening it shows that generation as a chat thread.
+// One history card = one chat (every image generated or edited in the same
+// sitting, tied together by sessionId — older items without one fall back to
+// batchId, so a single generate() call is still its own card). Newest image
+// is the cover; the card's title is the chat's original prompt, not whatever
+// the most recent follow-up/edit instruction was. Opening it rebuilds the
+// whole conversation, one thread entry per turn.
 function pgHistoryGroups(items) {
   const byKey = new Map();
   items.forEach(it => {
-    const key = String(it.batchId || it.id);
+    const key = String(it.sessionId || it.batchId || it.id);
     if (!byKey.has(key)) byKey.set(key, { key, items: [] });
     byKey.get(key).items.push(it);
   });
   return Array.from(byKey.values()).map(g => {
     g.items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    g.first = g.items[0];
     g.head = g.items[g.items.length - 1];
     g.ts = Math.max(...g.items.map(x => x.ts || 0));
     return g;
@@ -13163,7 +13342,8 @@ function pgHistoryGroups(items) {
 }
 
 function pgHistoryCard(group) {
-  const it = group.head;
+  const cover = group.head;
+  const first = group.first;
   const n = group.items.length;
   const card = document.createElement('button');
   card.type = 'button';
@@ -13173,7 +13353,7 @@ function pgHistoryCard(group) {
   media.className = 'imagen-history-card-media';
   const img = document.createElement('img');
   img.className = 'imagen-history-card-img';
-  img.src = it.src; img.alt = ''; img.loading = 'lazy';
+  img.src = cover.src; img.alt = ''; img.loading = 'lazy';
   media.appendChild(img);
   if (n > 1) {
     const count = document.createElement('span');
@@ -13185,11 +13365,11 @@ function pgHistoryCard(group) {
   cap.className = 'imagen-history-card-cap';
   const title = document.createElement('div');
   title.className = 'imagen-history-card-title';
-  title.textContent = it.title || it.prompt || 'Untitled image';
-  title.title = it.prompt || '';
+  title.textContent = first.title || first.prompt || 'Untitled image';
+  title.title = first.prompt || '';
   const meta = document.createElement('div');
-  meta.className = 'imagen-history-card-meta' + (it.isEdit ? ' is-edited' : '');
-  meta.textContent = [it.isEdit ? (it.badge || 'Edited') : '', pgSizeInfo(it.ratio, it.res).caption].filter(Boolean).join(' · ');
+  meta.className = 'imagen-history-card-meta' + (cover.isEdit ? ' is-edited' : '');
+  meta.textContent = [cover.isEdit ? (cover.badge || 'Edited') : '', pgSizeInfo(cover.ratio, cover.res).caption].filter(Boolean).join(' · ');
   cap.appendChild(title);
   cap.appendChild(meta);
   card.appendChild(media);
@@ -13197,25 +13377,37 @@ function pgHistoryCard(group) {
   return card;
 }
 
-// Rebuilds a past generation as a thread entry (prompt bubble + its images) and
-// shows it in the conversation view — same view, Edit/Download actions and
-// follow-up composer as a generation made this session.
+// Rebuilds a past chat as the conversation it actually was: one thread entry
+// per turn (the original generation, then any edits/follow-ups made within
+// it), sub-grouping the chat's items by their own batchId and ordering by
+// time — not every image flattened into one response. Continuing the chat
+// (a new prompt or edit) keeps writing to the same sessionId/history card.
 function openImagenHistoryChat(key) {
   const group = pgHistoryGroups(pgMyImagenHistory()).find(g => g.key === String(key));
   if (!group) return;
-  const head = group.head;
-  const entry = {
-    id: 'hist_' + group.key,
-    prompt: head.prompt || head.title || '',
-    num: group.items.length, resLabel: head.res || '',
-    size: pgSizeInfo(head.ratio, head.res),
-    results: group.items.map(x => x.src),
-    resultIds: group.items.map(x => x.id),
-    status: 'ready', successes: group.items.length, total: group.items.length, error: '',
-  };
+  const byBatch = new Map();
+  group.items.forEach(it => {
+    const bKey = String(it.batchId || it.id);
+    if (!byBatch.has(bKey)) byBatch.set(bKey, []);
+    byBatch.get(bKey).push(it);
+  });
+  const turns = Array.from(byBatch.values()).sort((a, b) => (a[0].ts || 0) - (b[0].ts || 0));
+  const entries = turns.map((turnItems, i) => {
+    const t = turnItems[turnItems.length - 1];
+    return {
+      id: 'hist_' + group.key + '_' + i,
+      prompt: t.prompt || t.title || '',
+      num: turnItems.length, resLabel: t.res || '',
+      size: pgSizeInfo(t.ratio, t.res),
+      results: turnItems.map(x => x.src),
+      resultIds: turnItems.map(x => x.id),
+      status: 'ready', successes: turnItems.length, total: turnItems.length, error: '',
+    };
+  });
+  imagenChatSessionId = group.key;
   // Keep any generation still running in this session at the end of the thread.
   const running = imagenThreadEntries.filter(e => e.status === 'generating');
-  imagenThreadEntries = [entry, ...running];
+  imagenThreadEntries = [...entries, ...running];
   closeImagenHistory();
   closeImagenEditWorkspace();
   document.body.classList.add('imagen-thread-active');
@@ -13286,6 +13478,7 @@ function startNewImagenGeneration() {
   closeImagenEditWorkspace();
   imagenThreadEntries = [];
   currentImagenThreadEntryId = null;
+  imagenChatSessionId = null;
   document.body.classList.remove('imagen-thread-active');
   const sceneEl = document.getElementById('sceneInput');
   if (sceneEl && !isGenerating) { sceneEl.value = ''; try { onSceneInput(); } catch (e) { /* noop */ } }
@@ -13340,6 +13533,7 @@ async function applyImagenEdit() {
     onSceneInput();
 
     const entriesBefore = imagenThreadEntries.length;
+    imagenEditApplyInFlight = true;
     await generate();
     const newEntry = imagenThreadEntries[imagenThreadEntries.length - 1];
     const succeeded = newEntry && imagenThreadEntries.length > entriesBefore
@@ -13360,6 +13554,7 @@ async function applyImagenEdit() {
   } catch (e) {
     alert('Could not apply the edit: ' + (e && e.message ? e.message : e));
   } finally {
+    imagenEditApplyInFlight = false;
     imagenReferences.generated = prevGeneratedRef;
     renderRefUI();
     sceneEl.value = prevScene;
@@ -13481,6 +13676,13 @@ async function generate() {
     const vehicleMeta = genMode === 'vehicle' ? snapshotVehicleConfig() : null;
     const resOpt = document.getElementById('resSelect').selectedOptions[0];
     const resLabel = iconCfg ? `${iconCfg.size}px` : (resOpt ? resOpt.textContent.trim() : '');
+    // A blank thread means this is the first prompt of a new chat — start a
+    // fresh session id; otherwise reuse the current one so this turn (or an
+    // edit applied within it) lands in the same Generation-history card.
+    if (isTrueImagenHome() && !imagenThreadEntries.length) imagenChatSessionId = null;
+    if (isTrueImagenHome() && !imagenChatSessionId) {
+      imagenChatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
     lastGenMeta = {
       prompt: displayPrompt || prompt,
       fullPrompt: prompt,
@@ -13493,6 +13695,7 @@ async function generate() {
       style03: isIconMode() ? snapshotStyle03Meta() : undefined,
       vehicle: vehicleMeta,
       batchId: Date.now(),
+      sessionId: isTrueImagenHome() ? imagenChatSessionId : null,
     };
 
     if (isTrueImagenHome()) {
@@ -14119,9 +14322,11 @@ async function showImage(idx, imageData, pendingId) {
     vehicle: lastGenMeta.vehicle || null,
     product: state.product || 'general',
     batchId: lastGenMeta.batchId || null,
+    sessionId: lastGenMeta.sessionId || null,
     ts: Date.now(),
     bgRemoved: false,
-    badge: 'Original',
+    badge: imagenEditApplyInFlight ? 'Edited' : 'Original',
+    isEdit: !!imagenEditApplyInFlight,
   };
   imageSrcCache.set(item.id, src);
   saveToHistory(item);
