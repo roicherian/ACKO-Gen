@@ -4498,6 +4498,140 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
+/* ── Image studio layout (wide screens) ──────────────────────────────────────
+   Wireframe: controls column on the left (prompt card → option rows → Generate),
+   results canvas on the right. History / edit / compare screens keep their own
+   full-width layouts, and narrow screens keep the single-column composer above. */
+.pg-row-label, .pg-row-value, .pg-row-caret { display: none; }
+.pg-studio-empty, .pg-studio-coll { display: none; }
+@media (min-width: 1100px) {
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center {
+    display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr; grid-template-areas: "hero head" "panels thread" "panels coll";
+    column-gap: 32px; align-items: start; align-content: start; justify-content: stretch;
+    height: 100vh; padding: 32px 40px 40px; overflow-x: hidden; overflow-y: auto;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center::before { display: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center > * { min-width: 0; }
+
+  /* left column */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero {
+    grid-area: hero; align-self: end; text-align: left; margin: 0 0 20px;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-badge { margin: 0; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-title {
+    margin: 12px 0 0; font: 600 26px/32px var(--font-family); letter-spacing: -.3px; text-wrap: balance;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels {
+    grid-area: panels; position: sticky; top: 0; align-self: start; width: 100%; margin: 0;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap {
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0;
+    background: transparent !important; border: 0 !important; border-radius: 0;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .prompt-scroll-area {
+    order: 1; flex: none; padding: 16px 18px; min-height: 176px; cursor: text;
+    background: var(--pg-card); border: 1px solid var(--pg-composer-border); border-radius: 20px;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #promptTabPrompt textarea#sceneInput {
+    min-height: 128px; font: 400 15px/22px var(--font-family);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .pg-enhanced-chip { order: 2; align-self: flex-start; }
+
+  /* option rows (restyled chips) */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip),
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger {
+    order: 3; width: 100%; height: 52px; padding: 0 16px; gap: 12px; justify-content: flex-start;
+    background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 14px;
+    font: 500 14px/20px var(--font-family); color: var(--pg-text); text-align: left;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip):hover,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger:hover {
+    background: var(--pg-hover); border-color: var(--pg-card-border);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip) .pg-ico:first-child,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger .pg-ico:first-child {
+    width: 18px; height: 18px; color: var(--pg-text-2);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-label {
+    display: inline; flex: 1 1 auto; min-width: 0; font: 500 14px/20px var(--font-family); color: var(--pg-text);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-value,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenCountChipLabel,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenResolutionChipLabel,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenResChipLabel {
+    font: 500 14px/20px var(--font-family); color: var(--pg-text-2); white-space: nowrap;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-value { display: inline; flex: 0 0 auto !important; overflow: visible !important; text-overflow: clip !important; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-caret { display: block; width: 14px; height: 14px; color: var(--pg-text-2); flex-shrink: 0; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-chip .ic-settings-caret { width: 14px; height: 14px; color: var(--pg-text-2); transform: rotate(-90deg); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-chip[aria-expanded="true"] .ic-settings-caret { transform: rotate(90deg); }
+
+  /* Generate */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .pg-submit-slot { order: 4; width: 100%; margin: 6px 0 0; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot .btn-gen {
+    width: 100% !important; height: 52px !important; border-radius: var(--u-radius-full, 9999px) !important; gap: 10px; flex-direction: row-reverse;
+    font: 600 15px/20px var(--font-family);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot #genBtnLabel {
+    position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap;
+  }
+
+  /* pop-overs hang from the row that opened them */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-option-menu.is-open {
+    left: 0 !important; right: 0; bottom: auto; width: 100%; min-width: 0;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenConfigPanel.visible.settings-open {
+    top: calc(100% + 10px); bottom: auto;
+  }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { width: 100%; margin: 0; }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels .prompt-wrap { max-width: none; }
+
+  /* right column: header, results, empty state, collections */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-fresh-nav,
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .pg-thread-header {
+    grid-area: head; position: static; width: 100%; padding: 0 0 16px; align-self: end;
+  }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread {
+    grid-area: thread; width: 100%; flex: none; min-height: auto; height: auto; overflow: visible; padding: 0; gap: 20px;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry {
+    padding: 20px; gap: 16px; background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 16px/22px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-sub { margin-top: -6px; font: 400 14px/20px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 12px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile { width: min(100%, calc(560px * var(--pg-ar, 1))); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles.is-multi .imagen-thread-tile { width: calc(50% - 6px); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-caption-row { width: 100%; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile.is-error { width: 100% !important; }
+
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active):not(.imagen-thread-active) .pg-studio-empty {
+    grid-area: thread; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    min-height: min(480px, 56vh); padding: 32px; text-align: center;
+    border: 1px dashed var(--pg-card-border); border-radius: 20px; background: var(--pg-pill-bg);
+  }
+  html.pg .pg-studio-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 16px; background: var(--pg-card); border: 1px solid var(--pg-card-border); color: var(--pg-text-2); }
+  html.pg .pg-studio-empty-icon .ni { width: 26px; height: 26px; }
+  html.pg .pg-studio-empty-title { font: 600 16px/22px var(--font-family); color: var(--pg-text); }
+  html.pg .pg-studio-empty-sub { font: 400 14px/20px var(--font-family); color: var(--pg-text-2); max-width: 320px; }
+
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-studio-coll {
+    grid-area: coll; display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 16px 18px;
+    background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 16px;
+    color: var(--pg-text); text-decoration: none; cursor: pointer;
+  }
+  html.pg .pg-studio-coll:hover { background: var(--pg-hover); }
+  html.pg .pg-studio-coll-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--pg-pill-bg); color: var(--pg-text); }
+  html.pg .pg-studio-coll-icon .ni { width: 20px; height: 20px; }
+  html.pg .pg-studio-coll-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+  html.pg .pg-studio-coll-title { font: 600 14px/20px var(--font-family); }
+  html.pg .pg-studio-coll-sub { font: 400 12px/16px var(--font-family); color: var(--pg-text-2); }
+  html.pg .pg-studio-coll-go { width: 16px; height: 16px; color: var(--pg-text-2); }
+}
+
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   html.pg body:not(.studio-ui) .app { flex-direction: column; }
@@ -4741,6 +4875,21 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
     </div>
     <div class="imagen-thread" id="imagenThread" aria-live="polite" hidden></div>
 
+    <!-- Studio layout (wide screens): empty canvas + Collections shortcut sit beside the controls. -->
+    <div class="pg-studio-empty" id="pgStudioEmpty">
+      <div class="pg-studio-empty-icon"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-image-mountain"/></svg></div>
+      <div class="pg-studio-empty-title">Your images will appear here</div>
+      <div class="pg-studio-empty-sub">Describe what you need, pick a size, and press Generate.</div>
+    </div>
+    <a class="pg-studio-coll" id="pgStudioColl" href="#" onclick="navigateTo('collections');return false">
+      <span class="pg-studio-coll-icon"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg></span>
+      <span class="pg-studio-coll-text">
+        <span class="pg-studio-coll-title">Collections</span>
+        <span class="pg-studio-coll-sub">Browse saved images and reference sets</span>
+      </span>
+      <svg class="ni pg-studio-coll-go" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-right"/></svg>
+    </a>
+
     <!-- "New generation" top bar (Figma 105:3030) — idle hero once you have history. -->
     <div class="pg-fresh-nav" id="pgFreshNav">
       <span class="pg-fresh-title">Image</span>
@@ -4862,22 +5011,28 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
         <button type="button" class="imagen-chip imagen-chip-attach" id="imagenAttachBtn"
                 onclick="toggleImagenSettingsPanel(undefined, 'refs')" title="Attach a reference" aria-haspopup="true">
           <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-plus"/></svg>
+          <span class="pg-row-label" aria-hidden="true">Reference images</span>
+          <span class="pg-row-value" aria-hidden="true">Optional</span>
+          <svg class="pg-ico ni pg-row-caret" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-right"/></svg>
         </button>
         <button type="button" class="imagen-chip" id="imagenCountChip"
                 onclick="pgToggleOptionMenu('count', this)" title="Number of images" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pg-ico ni" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><use href="#ni-images-2"/></svg>
+          <span class="pg-row-label" aria-hidden="true">Number of images</span>
           <span id="imagenCountChipLabel">1</span>
           <svg class="pg-ico ic-settings-caret ni" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24"><use href="#ni-chevron-down"/></svg>
         </button>
         <button type="button" class="imagen-chip" id="imagenResolutionChip"
                 onclick="pgToggleOptionMenu('resolution', this)" title="Resolution" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>
+          <span class="pg-row-label" aria-hidden="true">Resolution</span>
           <span id="imagenResolutionChipLabel">1K</span>
           <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
         </button>
         <button type="button" class="imagen-chip" id="imagenResChip"
                 onclick="pgToggleOptionMenu('ratio', this)" title="Aspect ratio" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-aspect-ratio"/></svg>
+          <span class="pg-row-label" aria-hidden="true">Aspect ratio</span>
           <span id="imagenResChipLabel">16:9</span>
           <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
         </button>
@@ -4885,6 +5040,9 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
                 onclick="pgOpenImagenAdvanced()" title="Advanced settings" aria-haspopup="dialog" aria-expanded="false">
           <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-settings"/></svg>
           <span id="imagenSettingsTriggerLabel" class="sr-only">Advanced settings</span>
+          <span class="pg-row-label" aria-hidden="true">Model &amp; advanced</span>
+          <span class="pg-row-value" id="pgStudioModelLabel" aria-hidden="true"></span>
+          <svg class="pg-ico ni pg-row-caret" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-right"/></svg>
         </button>
         <button type="button" class="imagen-chip pg-enhanced-chip" id="pgEnhancedChip" onclick="setPromptTab('prompt')" title="Back to your own prompt">
           <svg class="pg-ico ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bolt"/></svg>
@@ -6459,6 +6617,8 @@ function syncImagenConfigMeta() {
   if (countChip) countChip.textContent = num || '1';
   const resolutionChip = document.getElementById('imagenResolutionChipLabel');
   if (resolutionChip) resolutionChip.textContent = res || '1K';
+  const studioModel = document.getElementById('pgStudioModelLabel');
+  if (studioModel) studioModel.textContent = modelLabel;
   const resChip = document.getElementById('imagenResChipLabel');
   if (resChip) resChip.textContent = (ratioOpt && (ratioOpt.dataset.label || ratioOpt.textContent.split('—')[0].trim())) || '16:9';
 }
@@ -6560,6 +6720,19 @@ function pgCloseOptionMenu() {
   });
 }
 
+// Clicking anywhere on the prompt card focuses the prompt (the card is taller than the text line).
+document.addEventListener('click', (e) => {
+  const area = e.target.closest && e.target.closest('body.imagen-home .prompt-scroll-area');
+  if (!area || e.target.closest('textarea, button, a, [contenteditable]')) return;
+  const ta = document.getElementById('sceneInput');
+  if (ta && ta.offsetParent) ta.focus();
+});
+// Wide-screen studio layout (controls left, results right) — see "Image studio layout" CSS.
+function pgIsStudioLayout() {
+  const b = document.body;
+  return b.classList.contains('imagen-home') && !b.classList.contains('imagen-history-active')
+    && !b.classList.contains('imagen-edit-active') && window.matchMedia('(min-width: 1100px)').matches;
+}
 function pgToggleOptionMenu(kind, anchor) {
   if (!document.body.classList.contains('imagen-home')) return;
   const menu = document.getElementById('pgOptionMenu');
@@ -6569,7 +6742,9 @@ function pgToggleOptionMenu(kind, anchor) {
   pgBuildOptionMenu(kind);
   pgCloseOptionMenu();
   pgOpenMenuKind = kind;
+  const studio = pgIsStudioLayout();
   menu.style.left = anchor.offsetLeft + 'px';
+  menu.style.top = studio ? (anchor.offsetTop + anchor.offsetHeight + 6) + 'px' : '';
   menu.style.maxHeight = '';
   menu.classList.add('is-open');
   anchor.setAttribute('aria-expanded', 'true');
@@ -6580,9 +6755,11 @@ function pgToggleOptionMenu(kind, anchor) {
   }
   // Opens below the card on the idle hero and above it in a thread; keep it on screen.
   const card = menu.offsetParent ? menu.offsetParent.getBoundingClientRect() : anchor.getBoundingClientRect();
-  const room = document.body.classList.contains('imagen-thread-active')
-    ? card.top - 9 - 16
-    : window.innerHeight - card.bottom - 9 - 16;
+  const room = studio
+    ? window.innerHeight - anchor.getBoundingClientRect().bottom - 6 - 16
+    : document.body.classList.contains('imagen-thread-active')
+      ? card.top - 9 - 16
+      : window.innerHeight - card.bottom - 9 - 16;
   if (menu.scrollHeight > room) menu.style.maxHeight = Math.max(room, 160) + 'px';
   const first = menu.querySelector('.pg-menu-option.is-selected') || menu.querySelector('.pg-menu-option');
   if (first) first.focus({ preventScroll: true });
