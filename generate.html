@@ -3467,6 +3467,7 @@ html.pg body.imagen-home.imagen-edit-active .pg-thread-header {
 }
 .pg-thread-back { display: none; }
 html.pg body.imagen-home.imagen-thread-active:not(.imagen-edit-active) .pg-thread-back { display: inline-flex; align-items: center; }
+html.pg body.imagen-home.imagen-thread-active:not(.imagen-edit-active) .pg-thread-header { align-items: flex-start; }
 .pg-thread-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 /* The first prompt is no longer repeated in the header — each result shows its own prompt. */
 html.pg body.imagen-home .pg-thread-title { display: none; }
@@ -4836,9 +4837,9 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
          Sits between the hero and the composer so the composer naturally reads
          as a pinned follow-up bar once the thread has entries. -->
     <div class="pg-thread-header" id="pgThreadHeader">
-      <button type="button" class="imagen-pill-btn pg-thread-back" id="pgThreadBack" onclick="startNewImagenGeneration()"
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back pg-thread-back" id="pgThreadBack" onclick="startNewImagenGeneration()"
               title="Back to the home screen — this chat stays in My Generations">
-        <svg class="ni" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back
+        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back
       </button>
       <span class="pg-thread-title" id="pgThreadTitle"></span>
       <div class="pg-thread-actions">
