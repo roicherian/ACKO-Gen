@@ -4502,6 +4502,16 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
+/* Result thumbnails: compact (longest side ≈ 200px); click one to open it full size with the edit tools. */
+html.pg body.imagen-home .imagen-thread-tiles { gap: 12px; }
+html.pg body.imagen-home .imagen-thread-tile,
+html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-tile {
+  width: min(200px, calc(200px * var(--pg-ar, 1)), 100%);
+}
+html.pg body.imagen-home .imagen-thread-tile.is-pickable:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+html.pg body.imagen-home .imagen-thread-tile-actions .gact { width: 30px; height: 30px; border-radius: 9px; }
+html.pg body.imagen-home .imagen-thread-tile-actions .gact svg { width: 16px; height: 16px; }
+
 /* Starter prompts (idle screen) and "Start a new set" (once a thread exists). */
 .pg-starters { display: none; }
 html.pg body.imagen-home:not(.imagen-thread-active) .pg-starters {
@@ -4567,8 +4577,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 18px/26px var(--font-family); overflow-wrap: anywhere; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-sub { margin-top: -6px; font: 400 14px/20px var(--font-family); }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 12px; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile { width: min(100%, calc(520px * var(--pg-ar, 1))); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles.is-multi .imagen-thread-tile { width: calc(50% - 6px); }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-caption-row { width: 100%; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile.is-error { width: 100% !important; }
 
@@ -14550,7 +14558,7 @@ function buildImagenThreadEntry(entry) {
       tile.appendChild(img);
       if (entry.status === 'ready') {
         tile.classList.add('is-pickable');
-        tile.title = 'Edit this image';
+        tile.title = 'Click to view full size and edit';
         tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
 
         const tileActions = document.createElement('div');
