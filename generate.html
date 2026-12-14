@@ -15433,12 +15433,35 @@ async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx
   // Polling does not need the heavy create-only headers
   delete hdrs['Content-Type'];
 
+  // A status check that is slow or drops (a cold server, a flaky network) says
+  // nothing about the image — it is already being made. Skip that check and ask
+  // again; only give up if several in a row fail.
+  let pollFailures = 0;
+  let lastPollError = null;
   for (let i = 0; i < 90; i++) {
     if (state.cancelRequested) throw new Error('Cancelled.');
     await sleep(2000);
-    const pr = await fetchWithTimeout(pollUrl, { headers: hdrs }, 20000);
-    if (!pr.ok) continue;
-    const result = await pr.json();
+    let result;
+    try {
+      const pr = await fetchWithTimeout(pollUrl, { headers: hdrs }, 45000);
+      if (!pr.ok) {
+        // Only a sign-in or permission problem will not get better by waiting;
+        // anything else (a 404 just after the task was created, a 5xx) may.
+        if (pr.status === 401 || pr.status === 403) {
+          const fatal = new Error(parseApiError(pr.status, await pr.text()));
+          fatal.fatal = true;
+          throw fatal;
+        }
+        throw new Error('Status check returned ' + pr.status);
+      }
+      result = await pr.json();
+      pollFailures = 0;
+    } catch (e) {
+      if (e && e.fatal) throw e;
+      lastPollError = e;
+      if (++pollFailures >= 6) throw lastPollError;
+      continue;
+    }
     const status = (result.data || {}).status;
     if (status === 'COMPLETED') {
       const generated = (result.data || {}).generated || [];
