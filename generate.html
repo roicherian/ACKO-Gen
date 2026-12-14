@@ -4498,128 +4498,35 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
-/* ── Image studio layout (wide screens) ──────────────────────────────────────
-   Wireframe: controls column on the left (prompt card → option rows → Generate),
-   results canvas on the right. History / edit / compare screens keep their own
-   full-width layouts, and narrow screens keep the single-column composer above. */
+/* ── Image studio layout (wide screens): results canvas on top, prompt docked at
+   the bottom with its buttons in a row underneath. History / edit / compare keep
+   their own full-width layouts; narrow screens keep the single-column composer. */
 .pg-row-label, .pg-row-value, .pg-row-caret { display: none; }
 .pg-studio-empty, .pg-studio-coll { display: none; }
 @media (min-width: 1100px) {
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center {
-    display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr; grid-template-areas: "hero head" "panels thread" "panels coll";
-    column-gap: 32px; align-items: start; align-content: start; justify-content: stretch;
-    height: 100vh; padding: 32px 40px 40px; overflow-x: hidden; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+    height: 100vh; padding: 0; overflow: hidden;
   }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center::before { display: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center::before { opacity: .35; top: 40%; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .center > * { min-width: 0; }
 
-  /* left column */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero {
-    grid-area: hero; align-self: end; text-align: left; margin: 0 0 20px;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-badge { margin: 0; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-title {
-    margin: 12px 0 0; font: 600 26px/32px var(--font-family); letter-spacing: -.3px; text-wrap: balance;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels {
-    grid-area: panels; position: sticky; top: 0; align-self: start; width: 100%; margin: 0;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap {
-    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0;
-    background: transparent !important; border: 0 !important; border-radius: 0;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .prompt-scroll-area {
-    order: 1; flex: none; padding: 16px 18px; min-height: 176px; cursor: text;
-    background: var(--pg-card); border: 1px solid var(--pg-composer-border); border-radius: 20px;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #promptTabPrompt textarea#sceneInput {
-    min-height: 128px; font: 400 15px/22px var(--font-family);
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .pg-enhanced-chip { order: 2; align-self: flex-start; }
-
-  /* option rows (restyled chips) */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip),
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger {
-    order: 3; width: 100%; height: 52px; padding: 0 16px; gap: 12px; justify-content: flex-start;
-    background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 14px;
-    font: 500 14px/20px var(--font-family); color: var(--pg-text); text-align: left;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip):hover,
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger:hover {
-    background: var(--pg-hover); border-color: var(--pg-card-border);
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip:not(.pg-enhanced-chip) .pg-ico:first-child,
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger .pg-ico:first-child {
-    width: 18px; height: 18px; color: var(--pg-text-2);
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-label {
-    display: inline; flex: 1 1 auto; min-width: 0; font: 500 14px/20px var(--font-family); color: var(--pg-text);
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-value,
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenCountChipLabel,
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenResolutionChipLabel,
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenResChipLabel {
-    font: 500 14px/20px var(--font-family); color: var(--pg-text-2); white-space: nowrap;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-value { display: inline; flex: 0 0 auto !important; overflow: visible !important; text-overflow: clip !important; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-row-caret { display: block; width: 14px; height: 14px; color: var(--pg-text-2); flex-shrink: 0; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-chip .ic-settings-caret { width: 14px; height: 14px; color: var(--pg-text-2); transform: rotate(-90deg); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-chip[aria-expanded="true"] .ic-settings-caret { transform: rotate(90deg); }
-
-  /* Generate */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .pg-submit-slot { order: 4; width: 100%; margin: 6px 0 0; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot .btn-gen {
-    width: 100% !important; height: 52px !important; border-radius: var(--u-radius-full, 9999px) !important; gap: 10px; flex-direction: row-reverse;
-    font: 600 15px/20px var(--font-family);
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot #genBtnLabel {
-    position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap;
-  }
-
-  /* pop-overs hang from the row that opened them */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-option-menu.is-open {
-    left: 0 !important; right: 0; bottom: auto; width: 100%; min-width: 0;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenConfigPanel.visible.settings-open {
-    top: calc(100% + 10px); bottom: auto;
-  }
-  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { width: 100%; margin: 0; }
-  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels .prompt-wrap { max-width: none; }
-
-  /* right column: header, results, empty state, collections */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-fresh-nav,
-  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .pg-thread-header {
-    grid-area: head; position: static; width: 100%; padding: 0 0 16px; align-self: end;
+  /* top: hero (idle) or thread header; middle: scrolling canvas */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active).imagen-thread-active .imagen-hero { display: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active):not(.imagen-thread-active) .imagen-hero { order: 1; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; margin: 0; padding: 0 24px 28px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-title { margin: 14px 0 0; font: 600 34px/40px var(--font-family); letter-spacing: -.5px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active).pg-has-history:not(.imagen-thread-active) .pg-fresh-nav,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active).imagen-thread-active .pg-thread-header {
+    order: 0; position: static; display: flex; width: 100%; padding: 24px 40px 0; flex: 0 0 auto;
   }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread {
-    grid-area: thread; width: 100%; flex: none; min-height: auto; height: auto; overflow: visible; padding: 0; gap: 20px;
+    order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%;
+    padding: 24px max(24px, calc((100% - 860px) / 2)) 24px; gap: 20px;
   }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry {
-    padding: 20px; gap: 16px; background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px;
-  }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 16px/22px var(--font-family); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-sub { margin-top: -6px; font: 400 14px/20px var(--font-family); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 12px; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile { width: min(100%, calc(560px * var(--pg-ar, 1))); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles.is-multi .imagen-thread-tile { width: calc(50% - 6px); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-caption-row { width: 100%; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile.is-error { width: 100% !important; }
-
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active):not(.imagen-thread-active) .pg-studio-empty {
-    grid-area: thread; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    min-height: min(480px, 56vh); padding: 32px; text-align: center;
-    border: 1px dashed var(--pg-card-border); border-radius: 20px; background: var(--pg-pill-bg);
-  }
-  html.pg .pg-studio-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 6px; border-radius: 16px; background: var(--pg-card); border: 1px solid var(--pg-card-border); color: var(--pg-text-2); }
-  html.pg .pg-studio-empty-icon .ni { width: 26px; height: 26px; }
-  html.pg .pg-studio-empty-title { font: 600 16px/22px var(--font-family); color: var(--pg-text); }
-  html.pg .pg-studio-empty-sub { font: 400 14px/20px var(--font-family); color: var(--pg-text-2); max-width: 320px; }
-
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-studio-coll {
-    grid-area: coll; display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 16px 18px;
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-studio-empty { display: none !important; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active):not(.imagen-thread-active) .pg-studio-coll {
+    order: 2; display: flex; align-items: center; gap: 14px; flex: 0 0 auto;
+    width: min(420px, calc(100% - 48px)); margin: 0 auto 28px; padding: 14px 16px;
     background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 16px;
     color: var(--pg-text); text-decoration: none; cursor: pointer;
   }
@@ -4630,6 +4537,43 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
   html.pg .pg-studio-coll-title { font: 600 14px/20px var(--font-family); }
   html.pg .pg-studio-coll-sub { font: 400 12px/16px var(--font-family); color: var(--pg-text-2); }
   html.pg .pg-studio-coll-go { width: 16px; height: 16px; color: var(--pg-text-2); }
+
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry { padding: 20px; gap: 16px; background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 16px/22px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-sub { margin-top: -6px; font: 400 14px/20px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 12px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile { width: min(100%, calc(520px * var(--pg-ar, 1))); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles.is-multi .imagen-thread-tile { width: calc(50% - 6px); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-caption-row { width: 100%; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile.is-error { width: 100% !important; }
+
+  /* bottom dock: prompt card, then the buttons underneath */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { order: 3; flex: 0 0 auto; width: min(860px, calc(100% - 48px)); margin: 0 auto 28px; }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels .prompt-wrap { max-width: none; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap {
+    display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 10px; padding: 0;
+    background: transparent !important; border: 0 !important; border-radius: 0;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .prompt-scroll-area {
+    order: 1; flex: 1 1 100%; padding: 18px 20px; min-height: 104px; cursor: text;
+    background: var(--pg-card); border: 1px solid var(--pg-composer-border); border-radius: 20px;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #promptTabPrompt textarea#sceneInput { min-height: 64px; font: 400 15px/22px var(--font-family); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-chip,
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .imagen-settings-trigger { order: 2; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap > .pg-submit-slot { order: 3; margin-left: auto; width: auto; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot .btn-gen {
+    width: auto !important; min-width: 168px; height: 40px !important; padding: 0 20px !important;
+    border-radius: var(--u-radius-full, 9999px) !important; gap: 8px; flex-direction: row-reverse;
+    font: 600 14px/20px var(--font-family);
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-submit-slot #genBtnLabel { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap; }
+
+  /* pop-overs open upward from the dock */
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .pg-option-menu.is-open { top: auto; bottom: calc(100% + 9px); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) #imagenConfigPanel.visible.settings-open { top: auto; bottom: calc(100% + 10px); }
 }
 
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
@@ -6727,7 +6671,7 @@ document.addEventListener('click', (e) => {
   const ta = document.getElementById('sceneInput');
   if (ta && ta.offsetParent) ta.focus();
 });
-// Wide-screen studio layout (controls left, results right) — see "Image studio layout" CSS.
+// Wide-screen studio layout (results on top, prompt docked at the bottom) — see "Image studio layout" CSS.
 function pgIsStudioLayout() {
   const b = document.body;
   return b.classList.contains('imagen-home') && !b.classList.contains('imagen-history-active')
@@ -6744,7 +6688,7 @@ function pgToggleOptionMenu(kind, anchor) {
   pgOpenMenuKind = kind;
   const studio = pgIsStudioLayout();
   menu.style.left = anchor.offsetLeft + 'px';
-  menu.style.top = studio ? (anchor.offsetTop + anchor.offsetHeight + 6) + 'px' : '';
+  menu.style.top = '';
   menu.style.maxHeight = '';
   menu.classList.add('is-open');
   anchor.setAttribute('aria-expanded', 'true');
@@ -6755,9 +6699,7 @@ function pgToggleOptionMenu(kind, anchor) {
   }
   // Opens below the card on the idle hero and above it in a thread; keep it on screen.
   const card = menu.offsetParent ? menu.offsetParent.getBoundingClientRect() : anchor.getBoundingClientRect();
-  const room = studio
-    ? window.innerHeight - anchor.getBoundingClientRect().bottom - 6 - 16
-    : document.body.classList.contains('imagen-thread-active')
+  const room = (studio || document.body.classList.contains('imagen-thread-active'))
       ? card.top - 9 - 16
       : window.innerHeight - card.bottom - 9 - 16;
   if (menu.scrollHeight > room) menu.style.maxHeight = Math.max(room, 160) + 'px';
