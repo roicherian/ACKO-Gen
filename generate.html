@@ -3422,62 +3422,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-option-menu.is-open { top: aut
 .pg-menu-seg .pg-menu-option span { flex: 0 0 auto; }
 .pg-menu-sep { height: 1px; margin: 4px 0; background: var(--pg-pill-border); }
 
-/* Chat style (chat-level visual consistency) — chip + its panel in the pill menu. */
-html.pg body.imagen-home .imagen-chip.pg-hide { display: none !important; }
-html.pg body.imagen-home .pg-style-chip.is-set { border-color: var(--pg-nav-active-border); background: var(--pg-nav-active-bg); }
-html.pg body.imagen-home .pg-style-chip.is-off { opacity: .7; }
-html.pg body.imagen-home .pg-option-menu.pg-style-menu.is-open { width: 340px; max-width: calc(100vw - 32px); gap: 12px; }
-.pg-style-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.pg-style-title { font: 600 14px/20px var(--font-family); color: var(--pg-text); }
-.pg-style-sub { margin-top: 2px; font: 400 12px/16px var(--font-family); color: var(--pg-text-2); }
-.pg-style-switch {
-  position: relative; flex: 0 0 auto; width: 36px; height: 20px; margin-top: 2px; padding: 0;
-  border: 1px solid var(--pg-pill-border); border-radius: 999px; background: var(--pg-hover); cursor: pointer;
-}
-.pg-style-switch span {
-  position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--pg-text-2); transition: transform .15s ease, background .15s ease;
-}
-.pg-style-switch[aria-checked="true"] { background: var(--pg-nav-active-bg); border-color: var(--pg-nav-active-border); }
-.pg-style-switch[aria-checked="true"] span { transform: translateX(16px); background: var(--pg-text); }
-.pg-style-switch:focus-visible, .pg-style-action:focus-visible, .pg-style-del:focus-visible, button.pg-style-ref:focus-visible {
-  outline: 2px solid var(--pg-nav-active-border); outline-offset: 2px;
-}
-.pg-style-profile { padding: 10px 12px; border-radius: 12px; background: var(--pg-hover); }
-.pg-style-profile p { margin: 6px 0 0; font: 400 12px/17px var(--font-family); color: var(--pg-text-2); }
-.pg-style-swatches { display: flex; gap: 4px; }
-.pg-style-swatches span { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--pg-pill-border); }
-.pg-style-refs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.pg-style-ref {
-  position: relative; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: 10px;
-  border: 1px solid var(--pg-pill-border); background: var(--pg-hover);
-}
-button.pg-style-ref { cursor: pointer; }
-button.pg-style-ref:hover { border-color: var(--pg-nav-active-border); }
-.pg-style-ref.is-anchor { border-color: var(--pg-nav-active-border); box-shadow: 0 0 0 1px var(--pg-nav-active-border); }
-.pg-style-ref img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pg-style-badge {
-  position: absolute; left: 4px; bottom: 4px; padding: 1px 5px; border-radius: 6px;
-  font: 500 10px/14px var(--font-family); color: #fff; background: rgba(0, 0, 0, .6);
-}
-.pg-style-badge:empty { display: none; }
-.pg-style-del {
-  position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0;
-  border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer;
-}
-.pg-style-del svg { width: 12px; height: 12px; }
-.pg-style-empty { grid-column: 1 / -1; font: 400 12px/16px var(--font-family); color: var(--pg-text-2); }
-.pg-style-note { font: 400 12px/16px var(--font-family); color: var(--pg-text-2); }
-.pg-style-actions { display: flex; gap: 6px; }
-.pg-style-action {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; height: 34px; padding: 0 10px;
-  border: 1px solid var(--pg-pill-border); border-radius: 999px; background: transparent; cursor: pointer;
-  font: 500 12px/16px var(--font-family); color: var(--pg-text); white-space: nowrap;
-}
-.pg-style-action:hover:not(:disabled) { background: var(--pg-hover); }
-.pg-style-action:disabled { opacity: .45; cursor: default; }
-.pg-style-action svg { width: 14px; height: 14px; }
-
 /* Advanced settings modal — Model, prompt view and quota sit on top while Imagen is open. */
 .pg-adv-top { display: none; }
 html.pg body.imagen-home .pg-adv-top { display: flex; flex-direction: column; gap: 14px; }
@@ -4929,12 +4873,6 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
                 onclick="pgToggleOptionMenu('ratio', this)" title="Aspect ratio" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-aspect-ratio"/></svg>
           <span id="imagenResChipLabel">16:9</span>
-          <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
-        </button>
-        <button type="button" class="imagen-chip pg-style-chip" id="imagenStyleChip"
-                onclick="pgToggleOptionMenu('style', this)" title="The first image in this chat sets its look" aria-haspopup="dialog" aria-expanded="false">
-          <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-layers"/></svg>
-          <span id="imagenStyleChipLabel">Style</span>
           <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
         </button>
         <button type="button" class="imagen-settings-trigger" id="imagenSettingsTrigger"
@@ -6575,8 +6513,6 @@ function pgBuildOptionMenu(kind) {
   const menu = document.getElementById('pgOptionMenu');
   if (!menu) return;
   menu.innerHTML = '';
-  menu.classList.remove('pg-style-menu');
-  if (kind === 'style') { chatStyleBuildMenu(menu); return; }
   if (kind === 'count') {
     menu.setAttribute('aria-label', 'Number of images');
     const numSel = document.getElementById('numSelect');
@@ -6611,8 +6547,7 @@ function pgCloseOptionMenu() {
   const menu = document.getElementById('pgOptionMenu');
   if (menu) menu.classList.remove('is-open');
   pgOpenMenuKind = '';
-  chatStylePickerOpen = false;
-  ['imagenCountChip', 'imagenResolutionChip', 'imagenResChip', 'imagenStyleChip'].forEach(id => {
+  ['imagenCountChip', 'imagenResolutionChip', 'imagenResChip'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.setAttribute('aria-expanded', 'false');
   });
@@ -6658,7 +6593,7 @@ document.addEventListener('click', (e) => {
   if (!pgOpenMenuKind) return;
   const menu = document.getElementById('pgOptionMenu');
   if (menu && menu.contains(e.target)) return;
-  if (e.target.closest && e.target.closest('#imagenCountChip, #imagenResolutionChip, #imagenResChip, #imagenStyleChip')) return;
+  if (e.target.closest && e.target.closest('#imagenCountChip, #imagenResolutionChip, #imagenResChip')) return;
   pgCloseOptionMenu();
 });
 // Esc closes whatever is on top: a modal/viewer (via its own backdrop handler,
@@ -8265,10 +8200,10 @@ async function getImagenReferenceImages() {
 //  that best matches it travel to the model as real `reference_images`, with
 //  a per-image note to copy only the photographic treatment, never the people,
 //  place or objects. Only models that take reference images get them — the
-//  rest get Layer A alone, and the panel says so.
+//  rest get Layer A alone (logged in the console, never faked).
 //
-// Drift control: the anchor stays the primary reference until the user resets
-// or removes it. Later images only nudge the profile (15%, clamped to a narrow
+// It all runs in the background — there is no UI for it. Drift control: the
+// anchor stays the primary reference for the whole chat. Later images only nudge the profile (15%, clamped to a narrow
 // band around the anchor) and only when they already match it; images that
 // stray are never picked as references.
 //
@@ -8279,7 +8214,6 @@ async function getImagenReferenceImages() {
 const CHAT_STYLE_MODEL_REF_CAP = 3;      // Nano Banana Flash: up to 3 reference images per request
 const CHAT_STYLE_MAX_CHAT_REFS = 2;      // anchor + one supporting image at most
 const CHAT_STYLE_MAX_AUTO = 6;           // candidates remembered per chat
-const CHAT_STYLE_MAX_MANUAL = 3;
 const CHAT_STYLE_DRIFT_LIMIT = 0.35;     // distance from the anchor beyond which an image is "off-style"
 const CHAT_STYLE_NUDGE = 0.15;           // how far one consistent image moves the running profile
 const CHAT_STYLE_BAND = { lum: 0.06, contrast: 0.04, sat: 0.05, warmth: 0.025, tint: 0.02 };
@@ -8288,9 +8222,6 @@ let chatStyleCache = {};                 // sessionId -> style object (see chatS
 let chatStyleLoading = {};               // sessionId -> Promise
 let chatStyleQueue = {};                 // sessionId -> Promise chain, serialises ingests
 let chatStyleLastUse = null;             // what the latest generation actually sent
-// A chat id created early (the user opened the style panel before the first
-// generation) must survive generate()'s "blank thread = new chat" reset.
-let imagenChatSessionReserved = false;
 
 function chatStyleBlank(sessionId) {
   return { sessionId, enabled: true, profile: null, refs: [], updatedAt: 0 };
@@ -8300,7 +8231,7 @@ function chatStyleBlank(sessionId) {
 function chatStyleSessionKey() {
   if (!isTrueImagenHome()) return null;
   if (!imagenChatSessionId) return null;
-  if (!imagenThreadEntries.length && !imagenChatSessionReserved) return null;
+  if (!imagenThreadEntries.length) return null;
   return imagenChatSessionId;
 }
 
@@ -8635,6 +8566,7 @@ async function chatStyleReferenceImages(alreadyAttached) {
   const model = chatStyleCurrentModel();
   if (!chatStyleModelTakesImages(model)) {
     chatStyleLastUse = { sessionId: style.sessionId, refIds: [], textOnly: true, reason: 'model' };
+    console.info('Chat style: this model takes no reference images — applying the style profile text only');
     return [];
   }
   const slots = Math.max(0, CHAT_STYLE_MODEL_REF_CAP - alreadyAttached);
@@ -8679,258 +8611,10 @@ function chatStyleIngest(item) {
     } catch (e) {
       console.warn('Chat style: could not analyse the new image — the chat look is unchanged', e);
     }
-    chatStyleRenderMenuIfOpen();
   };
   chatStyleQueue[sessionId] = (chatStyleQueue[sessionId] || Promise.resolve()).then(run, run);
 }
 
-// ── User controls ────────────────────────────────────────────────────────────
-/** A chat id for the controls — reserves one if this chat has no image yet. */
-function chatStyleEnsureSession() {
-  if (!isTrueImagenHome()) return null;
-  if (!imagenChatSessionId || (!imagenThreadEntries.length && !imagenChatSessionReserved)) {
-    imagenChatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-    imagenChatSessionReserved = true;
-  }
-  if (!chatStyleCache[imagenChatSessionId] && !imagenThreadEntries.length) {
-    chatStyleCache[imagenChatSessionId] = chatStyleBlank(imagenChatSessionId);
-  }
-  return imagenChatSessionId;
-}
-
-async function chatStyleToggleEnabled() {
-  const key = chatStyleEnsureSession();
-  if (!key) return;
-  const style = await chatStyleLoad(key);
-  style.enabled = !style.enabled;
-  chatStyleRenderMenuIfOpen();
-  chatStyleSyncChip();
-  updatePrompt();
-  await chatStyleSave(style);
-}
-
-async function chatStyleRemoveRef(id) {
-  const key = chatStyleSessionKey() || chatStyleEnsureSession();
-  const style = key && await chatStyleLoad(key);
-  if (!style) return;
-  const removed = style.refs.find(r => r.id === id);
-  style.refs = style.refs.filter(r => r.id !== id);
-  if (removed && removed.role === 'anchor') {
-    // Promote the closest remaining image; with none left the next image anchors.
-    const next = [...style.refs.filter(r => r.role === 'manual'), ...style.refs.filter(r => r.role === 'auto').sort((a, b) => (a.distance ?? 1) - (b.distance ?? 1))][0];
-    if (next) {
-      next.role = 'anchor';
-      style.profile = chatStyleBuildProfile(next.stats, style.profile && style.profile.meta);
-      style.refs.forEach(r => { if (r !== next && r.stats) r.distance = Math.round(chatStyleDistance(r.stats, next.stats) * 1000) / 1000; });
-    } else {
-      style.profile = null;
-    }
-  }
-  chatStyleRenderMenuIfOpen();
-  chatStyleSyncChip();
-  updatePrompt();
-  await chatStyleSave(style);
-}
-
-async function chatStyleReset() {
-  const key = chatStyleSessionKey() || chatStyleEnsureSession();
-  if (!key) return;
-  if (!confirm('Reset this chat\'s visual style? The next image you generate (or the next image you add) sets a new look.')) return;
-  const style = await chatStyleLoad(key);
-  style.profile = null;
-  style.refs = [];
-  chatStyleRenderMenuIfOpen();
-  chatStyleSyncChip();
-  updatePrompt();
-  await chatStyleSave(style);
-}
-
-async function chatStyleAddManual(img) {
-  const key = chatStyleEnsureSession();
-  if (!key) return;
-  const style = await chatStyleLoad(key);
-  if (style.refs.filter(r => r.role === 'manual').length >= CHAT_STYLE_MAX_MANUAL) {
-    alert(`You can add up to ${CHAT_STYLE_MAX_MANUAL} images by hand. Remove one first.`);
-    return;
-  }
-  setStatus('working', 'Reading the image\'s style…');
-  try {
-    await chatStyleAddImage(style, img, { role: 'manual' });
-    setStatus('done', chatStyleAnchor(style) && chatStyleAnchor(style).id === img.id ? 'Image set as this chat\'s style anchor' : 'Image added to this chat\'s style references');
-  } catch (e) {
-    console.warn('Chat style: add failed', e);
-    setStatus('err', 'Could not read that image — try another.');
-  }
-  chatStyleRenderMenuIfOpen();
-  chatStyleSyncChip();
-  updatePrompt();
-}
-
-function chatStylePickUpload() {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/png,image/jpeg,image/webp';
-  input.onchange = async () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    if (file.size > 12 * 1024 * 1024) { alert('Image is too large (max 12 MB).'); return; }
-    const raw = await new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(String(fr.result || ''));
-      fr.onerror = reject;
-      fr.readAsDataURL(file);
-    });
-    const small = await compressDataUriForReference(raw, 250 * 1024);
-    chatStyleAddManual({ id: 'upload_' + Date.now(), src: small, ts: Date.now() });
-  };
-  input.click();
-}
-
-function chatStyleChatImages() {
-  const ids = new Set();
-  const out = [];
-  imagenThreadEntries.forEach(e => (e.results || []).forEach((src, i) => {
-    const id = (e.resultIds || [])[i];
-    if (src && id && !ids.has(id)) { ids.add(id); out.push({ id, src, ts: Date.now() }); }
-  }));
-  return out;
-}
-
-let chatStylePickerOpen = false;
-
-function chatStyleSyncChip() {
-  const chip = document.getElementById('imagenStyleChip');
-  if (!chip) return;
-  chip.classList.toggle('pg-hide', !isTrueImagenHome());
-  const key = chatStyleSessionKey();
-  const s = key && chatStyleCache[key];
-  const on = !s || s.enabled;
-  chip.classList.toggle('is-off', !on);
-  chip.classList.toggle('is-set', !!(s && s.enabled && s.profile));
-  const label = document.getElementById('imagenStyleChipLabel');
-  if (label) label.textContent = !on ? 'Style off' : (s && s.profile ? 'Style locked' : 'Style');
-  chip.title = !on ? 'Chat style consistency is off'
-    : s && s.profile ? 'This chat\'s look is locked — images keep the same photographic style'
-    : 'The first image in this chat sets its look';
-}
-
-function chatStyleRenderMenuIfOpen() {
-  if (pgOpenMenuKind === 'style') {
-    const menu = document.getElementById('pgOptionMenu');
-    if (menu) chatStyleBuildMenu(menu);
-  }
-  chatStyleSyncChip();
-}
-
-function chatStyleBuildMenu(menu) {
-  menu.innerHTML = '';
-  menu.classList.add('pg-style-menu');
-  menu.setAttribute('aria-label', 'Chat style');
-  const key = chatStyleSessionKey();
-  const style = (key && chatStyleCache[key]) || chatStyleBlank(key || '');
-  if (key && !chatStyleCache[key]) chatStyleLoad(key).then(chatStyleRenderMenuIfOpen);
-
-  const head = document.createElement('div');
-  head.className = 'pg-style-head';
-  head.innerHTML = '<div><div class="pg-style-title">Keep this chat\'s look</div><div class="pg-style-sub"></div></div>'
-    + `<button type="button" class="pg-style-switch" role="switch" aria-checked="${style.enabled}" aria-label="Automatic visual consistency"><span></span></button>`;
-  head.querySelector('.pg-style-sub').textContent = !style.enabled
-    ? 'Off — each image is styled on its own.'
-    : style.profile
-      ? 'Every new image follows the anchor\'s lighting, colour and lens look.'
-      : 'The first image you generate here sets the look.';
-  head.querySelector('.pg-style-switch').onclick = (e) => { e.stopPropagation(); chatStyleToggleEnabled(); };
-  menu.appendChild(head);
-
-  if (style.profile) {
-    const w = style.profile.words;
-    const prof = document.createElement('div');
-    prof.className = 'pg-style-profile';
-    const sw = (style.profile.anchorStats.palette || []).slice(0, 5).map(h => `<span style="background:${h}"></span>`).join('');
-    prof.innerHTML = `<div class="pg-style-swatches">${sw}</div><p></p>`;
-    prof.querySelector('p').textContent = `${w.exposure} exposure · ${w.lighting} · ${w.grading} · ${w.contrast} contrast · ${w.saturation} saturation · ${w.depthOfField} depth of field`;
-    menu.appendChild(prof);
-  }
-
-  const lbl = document.createElement('div');
-  lbl.className = 'pg-menu-label';
-  lbl.textContent = 'References';
-  menu.appendChild(lbl);
-  const grid = document.createElement('div');
-  grid.className = 'pg-style-refs';
-  const shown = [chatStyleAnchor(style), ...style.refs.filter(r => r.role === 'manual'), ...chatStyleSelectRefs(style, 9).filter(r => r.role === 'auto')]
-    .filter(Boolean).filter((r, i, a) => a.indexOf(r) === i);
-  if (!shown.length) {
-    const empty = document.createElement('div');
-    empty.className = 'pg-style-empty';
-    empty.textContent = 'No references yet.';
-    grid.appendChild(empty);
-  }
-  shown.forEach(r => {
-    const cell = document.createElement('div');
-    cell.className = 'pg-style-ref' + (r.role === 'anchor' ? ' is-anchor' : '');
-    cell.innerHTML = '<img alt=""><span class="pg-style-badge"></span><button type="button" class="pg-style-del" aria-label="Remove reference"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>';
-    cell.querySelector('img').src = r.src;
-    cell.querySelector('.pg-style-badge').textContent = r.role === 'anchor' ? 'Anchor' : r.role === 'manual' ? 'Added' : 'From chat';
-    cell.querySelector('.pg-style-del').onclick = (e) => { e.stopPropagation(); chatStyleRemoveRef(r.id); };
-    grid.appendChild(cell);
-  });
-  menu.appendChild(grid);
-
-  const model = chatStyleCurrentModel();
-  if (style.enabled && !chatStyleModelTakesImages(model)) {
-    const note = document.createElement('div');
-    note.className = 'pg-style-note';
-    note.textContent = 'This model can\'t take reference images, so only the style description is applied.';
-    menu.appendChild(note);
-  } else if (chatStyleLastUse && chatStyleLastUse.sessionId === key && chatStyleLastUse.refIds.length) {
-    const note = document.createElement('div');
-    note.className = 'pg-style-note';
-    note.textContent = `Last image used ${chatStyleLastUse.refIds.length} reference image${chatStyleLastUse.refIds.length > 1 ? 's' : ''} + the style profile.`;
-    menu.appendChild(note);
-  }
-
-  if (chatStylePickerOpen) {
-    const pick = document.createElement('div');
-    pick.className = 'pg-style-refs pg-style-pick';
-    const have = new Set(style.refs.map(r => r.id));
-    const options = chatStyleChatImages().filter(it => !have.has(it.id));
-    if (!options.length) {
-      const empty = document.createElement('div');
-      empty.className = 'pg-style-empty';
-      empty.textContent = 'Every image in this chat is already a reference.';
-      pick.appendChild(empty);
-    }
-    options.forEach(it => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pg-style-ref';
-      b.setAttribute('aria-label', 'Add as reference');
-      b.innerHTML = '<img alt="">';
-      b.querySelector('img').src = it.src;
-      b.onclick = (e) => { e.stopPropagation(); chatStylePickerOpen = false; chatStyleAddManual(it); };
-      pick.appendChild(b);
-    });
-    menu.appendChild(pick);
-  }
-
-  const actions = document.createElement('div');
-  actions.className = 'pg-style-actions';
-  const mk = (label, icon, fn, disabled) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'pg-style-action';
-    b.disabled = !!disabled;
-    b.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg><span></span>`;
-    b.querySelector('span').textContent = label;
-    b.onclick = (e) => { e.stopPropagation(); fn(); };
-    return b;
-  };
-  actions.appendChild(mk(chatStylePickerOpen ? 'Close' : 'From this chat', 'ni-images-2', () => { chatStylePickerOpen = !chatStylePickerOpen; chatStyleRenderMenuIfOpen(); }, !chatStyleChatImages().length));
-  actions.appendChild(mk('Upload', 'ni-plus', chatStylePickUpload));
-  actions.appendChild(mk('Reset', 'ni-refresh', chatStyleReset, !style.profile && !style.refs.length));
-  menu.appendChild(actions);
-}
 
 async function getVehicleModelReferenceImages() {
   if (!vehicleModelRef || !vehicleModelRef.dataUri) return [];
@@ -14770,7 +14454,6 @@ function renderImagenThread() {
   if (!container) return;
   container.innerHTML = '';
   container.hidden = imagenThreadEntries.length === 0;
-  try { chatStyleSyncChip(); } catch (e) { /* chat style not ready */ }
   imagenThreadEntries.forEach(entry => container.appendChild(buildImagenThreadEntry(entry)));
   container.scrollTop = container.scrollHeight;
   const titleEl = document.getElementById('pgThreadTitle');
@@ -14987,9 +14670,8 @@ function openImagenHistoryChat(key) {
     };
   });
   imagenChatSessionId = group.key;
-  imagenChatSessionReserved = false;
-  // Load the reopened chat's look in the background so its chip is current.
-  chatStyleLoad(group.key).then(chatStyleSyncChip).catch(() => {});
+  // Load the reopened chat's look in the background, ready for its next image.
+  chatStyleLoad(group.key).catch(() => {});
   // Keep any generation still running in this session at the end of the thread.
   const running = imagenThreadEntries.filter(e => e.status === 'generating');
   imagenThreadEntries = [...entries, ...running];
@@ -15064,7 +14746,6 @@ function startNewImagenGeneration() {
   imagenThreadEntries = [];
   currentImagenThreadEntryId = null;
   imagenChatSessionId = null;
-  imagenChatSessionReserved = false;
   chatStyleLastUse = null;
   document.body.classList.remove('imagen-thread-active');
   const sceneEl = document.getElementById('sceneInput');
@@ -15275,8 +14956,7 @@ async function generate() {
     // A blank thread means this is the first prompt of a new chat — start a
     // fresh session id; otherwise reuse the current one so this turn (or an
     // edit applied within it) lands in the same Generation-history card.
-    if (isTrueImagenHome() && !imagenThreadEntries.length && !imagenChatSessionReserved) imagenChatSessionId = null;
-    imagenChatSessionReserved = false;
+    if (isTrueImagenHome() && !imagenThreadEntries.length) imagenChatSessionId = null;
     if (isTrueImagenHome() && !imagenChatSessionId) {
       imagenChatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     }
