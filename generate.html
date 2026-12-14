@@ -2438,24 +2438,21 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red
   background: var(--color-surface-raised, #19191a);
   border: 1px solid var(--color-border, #333);
   border-radius: var(--radius-4xl, 20px);
-  box-shadow: var(--shadow-modal, 0 4px 24px rgba(0,0,0,.45)); padding: 36px 32px 32px; display: flex; flex-direction: column;
-  align-items: center; text-align: center; gap: 6px;
+  box-shadow: var(--shadow-modal, 0 4px 24px rgba(0,0,0,.45)); padding: 40px 36px; display: flex; flex-direction: column;
+  align-items: center; text-align: center; gap: 0;
   font-family: inherit;
 }
-.login-logo { width: 130px; height: auto; margin-bottom: 14px; }
+.login-logo { width: 130px; height: auto; margin-bottom: 24px; }
+#loginFormView { width: 100%; }
 .login-title {
   font-size: var(--font-18-size, 18px); line-height: var(--font-18-line, 24px);
   font-weight: 700; color: var(--color-text-primary, #fbfbfb); letter-spacing: -.02em;
   font-family: inherit;
 }
-.login-title { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; margin-bottom: 20px; }
+.login-title { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 22px; margin-bottom: 28px; }
 .login-wave { font-size: 22px; }
-.login-field-label {
-  width: 100%; text-align: left; font-size: 12.5px; font-weight: 600;
-  color: var(--color-text-secondary, #8f8e92); margin-bottom: 7px; font-family: inherit;
-}
 .login-input-wrap {
-  width: 100%; position: relative; margin-bottom: 6px;
+  width: 100%; position: relative; margin: 0;
   display: flex; align-items: center;
 }
 .login-input-icon {
@@ -2474,9 +2471,10 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red
   box-shadow: var(--shadow-focus-ring, 0 0 0 3px rgba(122,98,240,.35));
 }
 .login-error {
-  min-height: 16px; font-size: var(--font-12-size, 12px); color: var(--color-text-error, #f87171); margin-bottom: 8px; text-align: left;
+  font-size: var(--font-12-size, 12px); color: var(--color-text-error, #f87171); margin: 12px 0 0; text-align: left;
   width: 100%; font-family: inherit;
 }
+.login-error:empty { display: none; }
 .login-btn {
   width: 100%; padding: 12px; border-radius: var(--radius-lg, 10px); border: none;
   background: var(--grad, linear-gradient(135deg, var(--purple) 0%, var(--purple-400) 100%)); font: 600 14px/1 inherit; color: var(--color-on-primary, #fff);
@@ -2484,6 +2482,7 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red
   box-shadow: var(--shadow-btn-inner, none), var(--shadow-subtle, 0 1px 4px rgba(0,0,0,.28));
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
+.login-btn { margin-top: 20px; }
 .login-btn svg { width: 17px; height: 17px; }
 .login-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover, 0 4px 8px rgba(0,0,0,.3)); }
 .login-btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -2946,6 +2945,8 @@ html.pg {
   --u-body-lg: 400 16px/22px var(--font-family);
   --u-helper-sm: 400 12px/16px var(--font-family);
   --u-heading-lg: 600 20px/26px var(--font-family);
+  --u-heading-md: 600 18px/24px var(--font-family);
+  --u-heading-sm: 600 16px/22px var(--font-family);
   --u-heading-xl: 600 24px/32px var(--font-family);
 
   /* Re-point the shared semantic tokens so every view inherits the same
@@ -3069,6 +3070,12 @@ html.pg[data-theme="light"] {
   --u-modal-bg: #ffffff;  --u-modal-border: rgba(0, 0, 0, .05);  --u-separator: rgba(0, 0, 0, .05);
   --u-modal-shadow: 0 24px 64px rgba(0, 0, 0, .16);
   --u-nav-active-bg: #f2ebff;  --u-nav-active-border: rgba(153, 116, 249, .56);  --u-nav-active-text: #491ba5;
+  /* Vehicle / Icon pages: cards, tiles, media wells, on-image buttons (Umbrella Choice card + card surface). */
+  --u-card-brand: #7f5dee;  --u-card-hover-border: rgba(153, 116, 249, .56);
+  --u-tile-bg: #ffffff;  --u-tile-hover-bg: #faf8ff;
+  --u-media-bg: #f5f5f5;  --u-media-checker-a: #efeff0;  --u-media-checker-b: #ffffff;
+  --u-onimage-bg: #ffffff;  --u-onimage-text: #0f0f10;  --u-onimage-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  --u-onimage-on-bg: #491ba5;  --u-onimage-on-text: #ffffff;
 }
 
 /* Dark theme — the original PixaGen skin. Button/pill text correctly uses
@@ -3172,6 +3179,11 @@ html.pg[data-theme="dark"] {
   --u-modal-bg: #242424;  --u-modal-border: rgba(255, 255, 255, .10);  --u-separator: rgba(255, 255, 255, .08);
   --u-modal-shadow: 0 24px 64px rgba(0, 0, 0, .55);
   --u-nav-active-bg: #34313b;  --u-nav-active-border: rgba(174, 157, 208, .63);  --u-nav-active-text: #f5f5f5;
+  --u-card-brand: #bdb8fa;  --u-card-hover-border: rgba(189, 184, 250, .45);
+  --u-tile-bg: transparent;  --u-tile-hover-bg: rgba(255, 255, 255, .04);
+  --u-media-bg: #1a1a1b;  --u-media-checker-a: #1f1f20;  --u-media-checker-b: #2a2a2c;
+  --u-onimage-bg: #ffffff;  --u-onimage-text: #0f0f10;  --u-onimage-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  --u-onimage-on-bg: #6841e6;  --u-onimage-on-text: #ffffff;
 }
 html.pg body { background: var(--pg-canvas); color: var(--pg-text); }
 html.pg .app { background: var(--pg-canvas) !important; }
@@ -4073,7 +4085,6 @@ html.pg[data-theme] .imagen-edit-textarea:focus { border-color: var(--u-field-bo
 
 /* Field labels / helper — Label MD, Helper SM. */
 html.pg[data-theme] .adv-label,
-html.pg[data-theme] .login-field-label,
 html.pg[data-theme] .imagen-edit-textarea-label { font: var(--u-label-md); color: var(--u-field-label); letter-spacing: 0; }
 html.pg[data-theme] .form-label { font: var(--u-label-md); color: var(--u-field-label); letter-spacing: 0; }
 html.pg[data-theme] .imagen-edit-textarea-count,
@@ -4260,6 +4271,272 @@ html.pg[data-theme] .imagen-history-sub,
 html.pg[data-theme] .tokens-intro { font: var(--u-body-md); color: var(--pg-text-2); }
 
 
+/* ═══ Umbrella DS 2.0 — Vehicle & Icon pages ═══════════════════════════════
+   The two generator pages share the studio shell with Image but keep their own
+   markup (selection card, reference tiles, result galleries). Everything here
+   re-skins them with the same Umbrella components + --u-* tokens as above, so
+   both themes follow the token blocks and nothing is hardcoded dark. */
+
+/* Page header — Heading XL / Body MD */
+html.pg[data-theme] body.vehicle-mode .center-head,
+html.pg[data-theme] body.icon-mode .center-head { margin-bottom: 20px; }
+html.pg[data-theme] body.vehicle-mode .center-title,
+html.pg[data-theme] body.icon-mode .center-title { font: var(--u-heading-xl); letter-spacing: -.12px; color: var(--pg-text); }
+html.pg[data-theme] body.vehicle-mode .center-sub,
+html.pg[data-theme] body.icon-mode .center-sub { font: var(--u-body-md); color: var(--pg-text-2); margin-top: 4px; }
+
+/* The sticky Generate dock sits on the page itself below 1200px — no white band. */
+html.pg[data-theme] body.vehicle-mode .gen-dock,
+html.pg[data-theme] body.icon-mode .gen-dock { background: transparent; }
+
+/* Form column — one Umbrella card that hugs its content (no dead space, no shadow bands). */
+@media (min-width: 1200px) {
+  html.pg[data-theme] body.vehicle-mode .center,
+  html.pg[data-theme] body.icon-mode .center {
+    background: var(--pg-card) !important; border: 1px solid var(--pg-card-border) !important;
+    border-radius: 20px !important; box-shadow: none; padding: 24px;
+    height: auto !important; max-height: calc(100vh - 44px); align-self: start;
+  }
+  /* Vehicle's Make/Model dropdown panels open below the fields — don't clip them. */
+  html.pg[data-theme] body.vehicle-mode .center,
+  html.pg[data-theme] body.vehicle-mode .gen-panels { overflow: visible; }
+  html.pg[data-theme] body.vehicle-mode .gen-dock,
+  html.pg[data-theme] body.icon-mode .gen-dock { background: transparent; margin: 0; padding: 16px 0 0; }
+}
+
+/* The inner prompt card dissolves into the page card; sections sit directly on it. */
+html.pg[data-theme] body.vehicle-mode .prompt-wrap,
+html.pg[data-theme] body.icon-mode .prompt-wrap,
+html.pg[data-theme] body.vehicle-mode .prompt-wrap:focus-within,
+html.pg[data-theme] body.icon-mode .prompt-wrap:focus-within {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; overflow: visible;
+}
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel,
+html.pg[data-theme] body.icon-mode .vehicle-car-panel {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 0 !important; margin: 0;
+}
+/* The Make/Model panels overhang the card now that it hugs its content — keep them above the Generate dock (z 5). */
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel { z-index: 20; }
+
+/* Section title + helper */
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel-head,
+html.pg[data-theme] body.icon-mode .vehicle-car-panel-head { margin-bottom: 16px; gap: 2px; }
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel-label,
+html.pg[data-theme] body.icon-mode .vehicle-car-panel-label {
+  font: var(--u-heading-sm) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--pg-text) !important;
+}
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel-label.vcpl-icon svg,
+html.pg[data-theme] body.icon-mode .vehicle-car-panel-label.vcpl-icon svg { width: 18px; height: 18px; color: var(--u-option-check); }
+html.pg[data-theme] body.vehicle-mode .vehicle-car-panel-meta,
+html.pg[data-theme] body.icon-mode .vehicle-car-panel-meta { font: var(--u-helper-sm); color: var(--u-field-helper); }
+
+/* Make / Model / Color / Year and Model / Number — Umbrella Dropdown (label above, SM 40 pill) */
+html.pg[data-theme] body.vehicle-mode .prompt-wrap .vehicle-select-row,
+html.pg[data-theme] body.icon-mode .prompt-wrap .vehicle-select-row { gap: 16px; }
+html.pg[data-theme] body.vehicle-mode .prompt-wrap .vehicle-select-row .form-label,
+html.pg[data-theme] body.icon-mode .prompt-wrap .vehicle-select-row .form-label {
+  font: var(--u-label-md) !important; letter-spacing: 0 !important; color: var(--u-field-label) !important; margin-bottom: 8px;
+}
+html.pg[data-theme] body.vehicle-mode .prompt-wrap .vehicle-select-row .vg-combo-trigger { max-width: none; }
+html.pg[data-theme] .vg-combo-label { font: var(--u-body-md); color: var(--u-field-text); }
+html.pg[data-theme] .vg-combo-label.is-placeholder { color: var(--u-field-placeholder); font-weight: 400; }
+html.pg[data-theme] .vg-combo-caret {
+  color: var(--u-field-helper); font-size: 0; width: 18px; height: 18px; flex-shrink: 0; background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html.pg[data-theme] .vg-combo-caret::before { content: none; }
+html.pg[data-theme] .vg-combo-trigger:disabled {
+  opacity: 1; background: var(--u-btn-disabled-bg) !important; border-color: transparent !important;
+  color: var(--u-btn-disabled-text) !important;
+}
+html.pg[data-theme] .vg-combo-trigger:disabled .vg-combo-label,
+html.pg[data-theme] .vg-combo-trigger:disabled .vg-combo-caret { color: var(--u-btn-disabled-text); }
+html.pg[data-theme] body.vehicle-mode .vg-year-ref-locked { opacity: 1; }
+html.pg[data-theme] body.vehicle-mode .vg-year-ref-locked .sel-wrap {
+  border-style: solid; background: var(--u-btn-disabled-bg) !important; border-color: transparent !important;
+}
+/* Dropdown panel contents: group headers, A–Z letters, empty state */
+html.pg[data-theme] .vg-combo-group {
+  padding: 8px 16px 4px; font: var(--u-label-sm); letter-spacing: 0; text-transform: none; color: var(--u-field-helper);
+}
+html.pg[data-theme] .vg-combo-letter {
+  padding: 8px 16px 2px; font: var(--u-label-sm); letter-spacing: 0; color: var(--u-option-selected-text); background: var(--u-menu-bg);
+}
+html.pg[data-theme] .vg-combo-search i[class^="cil-"] { color: var(--u-field-helper); }
+html.pg[data-theme] .vg-combo-empty { font: var(--u-body-md); color: var(--u-field-helper); }
+
+/* Vehicle model reference — Secondary XS button, and the attached state as a chip */
+html.pg[data-theme] body.vehicle-mode .vg-model-ref { margin-top: 16px; gap: 8px; }
+html.pg[data-theme] .vg-ref-add {
+  height: var(--u-h-xs); padding: 0 12px; gap: 6px; border-radius: var(--u-radius-full);
+  background: transparent; border: 1px solid var(--u-btn-sec-border); color: var(--u-btn-sec-text); font: var(--u-label-sm);
+}
+html.pg[data-theme] .vg-ref-add:hover { background: var(--u-btn-sec-hover); border-color: var(--u-btn-sec-border); color: var(--u-btn-sec-text); }
+html.pg[data-theme] .vg-ref-preview { background: var(--u-field-bg); border: 1px solid var(--u-field-border); border-radius: var(--u-radius-full); }
+html.pg[data-theme] .vg-ref-preview img { background: var(--u-media-bg); }
+html.pg[data-theme] .vg-ref-name { font: var(--u-label-sm); color: var(--u-field-text); }
+html.pg[data-theme] .vg-ref-note { font: var(--u-helper-sm); color: var(--u-field-helper); }
+html.pg[data-theme] .vg-ref-clear { background: transparent; border: 1px solid var(--u-btn-white-border); color: var(--u-field-helper); }
+html.pg[data-theme] .vg-ref-clear:hover { background: var(--u-btn-danger-low-bg); border-color: var(--u-btn-danger-low-border); color: var(--u-btn-danger-low-text); }
+
+/* Icon: references (Choice-card tiles + XS chips) */
+html.pg[data-theme] body.icon-mode .ref-row { padding: 20px 0 0; }
+html.pg[data-theme] .ref-row-head { font: var(--u-label-md); color: var(--u-field-label); margin-bottom: 12px; align-items: center; }
+html.pg[data-theme] .ref-row-head .ref-count { font: var(--u-helper-sm); color: var(--u-field-helper); }
+html.pg[data-theme] body.icon-mode .ref-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html.pg[data-theme] body.icon-mode .ref-pill {
+  min-width: 0; padding: 16px 4px 12px !important; gap: 8px;
+  border: 1px solid var(--pg-card-border) !important; border-style: solid !important; border-radius: 16px !important;
+  background: var(--u-tile-bg) !important; color: var(--u-chip-text) !important; box-shadow: none !important;
+  font: var(--u-label-sm); text-align: center;
+}
+html.pg[data-theme] body.icon-mode .ref-pill svg { width: 24px; height: 24px; }
+html.pg[data-theme] body.icon-mode .ref-pill:hover:not(:disabled) {
+  border-color: var(--u-chip-hover-border) !important; background: var(--u-tile-hover-bg) !important; color: var(--u-chip-hover-text) !important;
+}
+html.pg[data-theme] body.icon-mode .ref-pill.has-ref {
+  border-color: var(--u-card-brand) !important; box-shadow: inset 0 0 0 1px var(--u-card-brand) !important;
+  background: var(--u-chip-sel-bg) !important; color: var(--u-chip-sel-text) !important;
+}
+html.pg[data-theme] body.icon-mode .ref-pill:disabled,
+html.pg[data-theme] body.icon-mode .ref-pill.disabled {
+  opacity: 1; background: var(--u-btn-disabled-bg) !important; border-color: transparent !important; color: var(--u-btn-disabled-text) !important;
+}
+html.pg[data-theme] .ref-chips { margin-top: 12px; }
+html.pg[data-theme] .ref-chip {
+  height: var(--u-h-xs); padding: 0 8px 0 4px; gap: 6px;
+  background: var(--u-chip-bg); border: 1px solid var(--u-chip-border); border-radius: var(--u-radius-full);
+  font: var(--u-body-sm); color: var(--u-chip-text);
+}
+html.pg[data-theme] .ref-chip-clear { background: var(--u-btn-ghost-hover); color: var(--u-chip-text); }
+html.pg[data-theme] .ref-chip-clear:hover { background: var(--u-btn-danger-low-bg); color: var(--u-btn-danger-low-text); }
+
+/* Icon: Advanced Settings row — a dropdown-style row, not a CTA */
+html.pg[data-theme] body.icon-mode #imagenAdvBtn {
+  width: 100%; height: var(--u-h-sm) !important; margin-top: 16px; padding: 0 12px 0 16px !important;
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  background: var(--u-field-bg) !important; border: 1px solid var(--u-field-border) !important; color: var(--u-field-text) !important;
+  font: var(--u-body-md) !important;
+}
+html.pg[data-theme] body.icon-mode #imagenAdvBtn:hover {
+  background: var(--u-field-bg) !important; border-color: var(--u-field-border-hover) !important; color: var(--u-field-text) !important;
+}
+html.pg[data-theme] body.icon-mode #imagenAdvBtn svg { color: var(--u-field-helper); }
+
+/* Icon: prompt — Prompt/Enhanced segmented control above an Umbrella Text area */
+html.pg[data-theme] body.icon-mode .prompt-scroll-area { margin-top: 20px; min-height: 0; overflow: visible; }
+html.pg[data-theme] body.icon-mode .prompt-tab-toggle { margin: 0 0 12px; }
+html.pg[data-theme] body.icon-mode .prompt-tab-panel {
+  border: 1px solid var(--u-field-border); border-radius: var(--u-radius-area); background: var(--u-field-bg); overflow: hidden;
+}
+html.pg[data-theme] body.icon-mode .prompt-tab-panel:hover { border-color: var(--u-field-border-hover); }
+html.pg[data-theme] body.icon-mode .prompt-tab-panel:focus-within { border-color: var(--u-field-border-focus); }
+html.pg[data-theme] body.icon-mode .prompt-wrap textarea {
+  min-height: 112px; padding: 12px 16px 0; background: transparent; border: 0; box-shadow: none;
+  font: var(--u-body-md); color: var(--u-field-text);
+}
+html.pg[data-theme] body.icon-mode .prompt-wrap textarea::placeholder { color: var(--u-field-placeholder); }
+html.pg[data-theme] body.icon-mode .prompt-footer { padding: 4px 8px 8px 16px; }
+html.pg[data-theme] body.icon-mode .char-count { font: var(--u-helper-sm); color: var(--u-field-helper); }
+html.pg[data-theme] .btn-icon-sq {
+  width: var(--u-h-xs); height: var(--u-h-xs); border-radius: var(--u-radius-full);
+  background: transparent; border: 1px solid var(--u-btn-white-border); color: var(--u-field-helper);
+}
+html.pg[data-theme] .btn-icon-sq:hover { background: var(--u-btn-ghost-hover); border-color: var(--u-btn-white-border); color: var(--u-btn-ghost-text); }
+
+/* Generate dock — helper text under the primary button */
+html.pg[data-theme] body.vehicle-mode .daily-usage-note,
+html.pg[data-theme] body.icon-mode .daily-usage-note { font: var(--u-helper-sm); color: var(--u-field-helper); margin: 8px 0 0; text-align: center; }
+html.pg[data-theme] body.vehicle-mode .daily-usage-note.near-limit,
+html.pg[data-theme] body.icon-mode .daily-usage-note.near-limit { color: var(--u-badge-red-text); }
+
+/* Gallery card (right column) */
+html.pg[data-theme] .vehicle-gallery-section.gallery-card {
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px; box-shadow: none; padding: 24px;
+}
+html.pg[data-theme] .vg-gallery-head { margin-bottom: 16px; }
+html.pg[data-theme] #vgGalleryTitle { font: var(--u-heading-md); color: var(--pg-text); }
+html.pg[data-theme] #vgGalleryMeta { font: var(--u-helper-sm); color: var(--u-field-helper); }
+html.pg[data-theme] .vg-toolbar { margin-bottom: 20px; }
+html.pg[data-theme] .vg-filter { min-width: 0; max-width: none; }
+html.pg[data-theme] .vg-empty {
+  border: 1px dashed var(--u-field-border-hover); border-radius: var(--u-radius-area);
+  font: var(--u-body-md); color: var(--u-field-helper); padding: 40px 20px;
+}
+
+/* Vehicle result cards */
+html.pg[data-theme] .vg-card {
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 20px; box-shadow: none; transition: border-color .15s;
+}
+html.pg[data-theme] .vg-card:hover { border-color: var(--u-card-hover-border); transform: none; }
+html.pg[data-theme] .vg-card.is-pending { border-style: dashed; }
+html.pg[data-theme] .vg-thumb { background: var(--u-media-bg); }
+html.pg[data-theme] .vg-thumb.has-alpha,
+html.pg[data-theme] .gen-card.has-alpha {
+  background: repeating-conic-gradient(var(--u-media-checker-a) 0% 25%, var(--u-media-checker-b) 0% 50%) 50% / 16px 16px;
+}
+html.pg[data-theme] .vg-pending-inner,
+html.pg[data-theme] .gen-pending-inner { background: var(--u-media-bg); color: var(--u-field-helper); }
+html.pg[data-theme] .vg-pending-inner .ph-spinner,
+html.pg[data-theme] .gen-pending-inner .ph-spinner { border-color: var(--u-progress-track); border-top-color: var(--u-toggle-on); }
+html.pg[data-theme] .vg-pending-label { font: var(--u-label-lg); color: var(--u-option-selected-text); }
+html.pg[data-theme] .gen-pending-label { font: var(--u-label-md); color: var(--u-option-selected-text); }
+html.pg[data-theme] .vg-pending-time,
+html.pg[data-theme] .gen-pending-time { font: var(--u-helper-sm); color: var(--u-field-helper); }
+html.pg[data-theme] .vg-card-body { padding: 16px 20px 20px; }
+html.pg[data-theme] .vg-card-title { font: var(--u-heading-sm); color: var(--pg-text); margin-bottom: 4px; }
+html.pg[data-theme] .vg-card-line,
+html.pg[data-theme] .vg-card-line.muted { font: var(--u-body-md); color: var(--u-field-helper); margin-top: 0; }
+html.pg[data-theme] .vg-card-actions { margin-top: 16px; gap: 8px; }
+
+/* Vehicle Collections — breadcrumb + make folders */
+html.pg[data-theme] .vg-crumb-current { font: var(--u-label-md); color: var(--pg-text); }
+html.pg[data-theme] .vg-crumb-sep { color: var(--u-field-placeholder); }
+html.pg[data-theme] .vg-folder {
+  background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 16px; box-shadow: none; transition: border-color .15s;
+}
+html.pg[data-theme] .vg-folder:hover { border-color: var(--u-card-hover-border); transform: none; }
+html.pg[data-theme] .vg-folder-stack { background: var(--u-media-bg); }
+html.pg[data-theme] .vg-folder-icon { background: var(--pg-card); border: 1px solid var(--pg-card-border); color: var(--u-option-check); }
+html.pg[data-theme] .vg-folder-name { font: var(--u-label-md); color: var(--pg-text); }
+html.pg[data-theme] .vg-folder-count { font: var(--u-helper-sm); color: var(--u-field-helper); }
+
+/* Icon / image result tiles — on-image buttons are Umbrella StaticWhite circles */
+html.pg[data-theme] .gen-card { background: var(--u-media-bg); border: 1px solid var(--pg-card-border); border-radius: 16px; transition: border-color .15s; }
+html.pg[data-theme] .gen-card:hover { border-color: var(--u-card-hover-border); }
+html.pg[data-theme] .gen-icon-btn {
+  width: var(--u-h-xs); height: var(--u-h-xs); background: var(--u-onimage-bg); color: var(--u-onimage-text);
+  border: 0; box-shadow: var(--u-onimage-shadow); backdrop-filter: none;
+}
+html.pg[data-theme] .gen-icon-btn:hover { background: var(--u-onimage-bg); color: var(--u-onimage-on-bg); }
+html.pg[data-theme] .gen-icon-btn.on { background: var(--u-onimage-on-bg); color: var(--u-onimage-on-text); border: 0; }
+html.pg[data-theme] .gen-icon-btn.danger:hover { background: var(--u-btn-danger-bg); color: var(--u-btn-danger-text); }
+html.pg[data-theme] .gen-batch-prompt { font: var(--u-label-md); color: var(--pg-text); }
+
+/* Style 03 library + matches — Choice-card style tiles */
+html.pg[data-theme] .s3m,
+html.pg[data-theme] .s3lib-item {
+  background: var(--u-tile-bg); border: 1px solid var(--pg-card-border); border-radius: 12px; color: var(--pg-text);
+}
+html.pg[data-theme] .s3m:hover,
+html.pg[data-theme] .s3lib-item:hover { border-color: var(--u-card-hover-border); background: var(--u-tile-hover-bg); }
+html.pg[data-theme] .s3m.is-on,
+html.pg[data-theme] .s3lib-item.is-on { border-color: var(--u-card-brand); box-shadow: inset 0 0 0 1px var(--u-card-brand); }
+html.pg[data-theme] .s3m .s3m-name,
+html.pg[data-theme] .s3lib-item span { font: var(--u-label-xs); color: var(--u-field-helper); }
+html.pg[data-theme] .s3m-tick { background: var(--u-toggle-on); color: var(--u-toggle-thumb); }
+html.pg[data-theme] .s3m-dl,
+html.pg[data-theme] .s3lib-dl,
+html.pg[data-theme] .s3lib-rn { background: var(--u-onimage-bg); color: var(--u-onimage-text); box-shadow: var(--u-onimage-shadow); }
+html.pg[data-theme] .s3match-head { font: var(--u-label-sm); color: var(--u-field-helper); }
+html.pg[data-theme] .s3match-browse { font: var(--u-label-sm); color: var(--u-btn-ghost-text); }
+html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-field-helper); opacity: 1; }
+html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
+html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
+
 /* ── Narrow screens ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   html.pg body:not(.studio-ui) .app { flex-direction: column; }
@@ -4319,10 +4596,9 @@ html.pg[data-theme] .tokens-intro { font: var(--u-body-md); color: var(--pg-text
         <div id="googleSignInBtn"></div>
         <div class="login-divider"><span>or</span></div>
       </div>
-      <div class="login-field-label">Work email</div>
       <div class="login-input-wrap">
         <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        <input class="login-input" id="loginEmail" type="email" placeholder="you@acko.tech" autocomplete="email" onkeydown="if(event.key==='Enter')submitLogin()">
+        <input class="login-input" id="loginEmail" type="email" placeholder="you@acko.tech" aria-label="Work email" autocomplete="email" onkeydown="if(event.key==='Enter')submitLogin()">
       </div>
       <div class="login-error" id="loginError"></div>
       <button class="login-btn" id="loginBtn" onclick="submitLogin()">
@@ -8754,7 +9030,7 @@ let HISTORY_CACHE = [];
 
 function mapServerHistoryItem(row) {
   const isMirror = row.kind === 'mirror';
-  const isEdit = row.kind === 'edit';
+  const isEdit = row.kind === 'edit' || !!row.isEdit; // isEdit: applied from the Imagen chat's edit screen
   const isCutout = row.kind === 'no-bg';
   const isAnimate = row.kind === 'animate';
   const isUpscale = row.kind === 'upscale';
@@ -8779,6 +9055,7 @@ function mapServerHistoryItem(row) {
     approved: !!row.approved,
     approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
+    sessionId: row.sessionId || null,
     ts: row.ts,
     email: row.email || '',
     badge,
@@ -14786,6 +15063,7 @@ async function showImage(idx, imageData, pendingId) {
       model: lastGenMeta.model, model_id: lastGenMeta.modelId,
       ratio: lastGenMeta.ratio, resolution: lastGenMeta.res || '',
       batch_id: lastGenMeta.batchId || null, product: state.product || 'general',
+      session_id: lastGenMeta.sessionId || null, is_edit: !!imagenEditApplyInFlight,
       vehicle: lastGenMeta.vehicle || null,
     },
   });

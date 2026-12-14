@@ -54,6 +54,12 @@ def init_db():
         # for; `title` is what the library shows and matches on, because a
         # whole sentence makes a poor label and a noisy match.
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS title TEXT",
+        # Ties every image made in one Imagen chat (plus any edits applied
+        # within it) together so Generation history can show them as one chat,
+        # and flags images that came from an in-chat edit. Older rows have
+        # neither, so they keep showing as one card per generation.
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS session_id TEXT",
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS is_edit BOOLEAN NOT NULL DEFAULT FALSE",
     ):
         conn.execute(ddl)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
@@ -76,6 +82,8 @@ def _row_to_dict(row):
         "res": row["resolution"],
         "kind": row["kind"],
         "batchId": row["batch_id"],
+        "sessionId": (row["session_id"] if "session_id" in row else None) or None,
+        "isEdit": bool(row["is_edit"]) if "is_edit" in row else False,
         "variantOf": row["variant_of"],
         "product": row["product"],
         "vehicle": json.loads(row["vehicle_json"]) if row["vehicle_json"] else None,
@@ -101,7 +109,7 @@ def set_title(row_id, title):
 
 def add_history_row(email, image_url, mime, kind="generate", prompt="", full_prompt="",
                      model="", model_id="", ratio="", resolution="", batch_id=None,
-                     variant_of=None, product="", vehicle=None):
+                     variant_of=None, product="", vehicle=None, session_id=None, is_edit=False):
     """Indexes one generation. Always succeeds for valid input — the caller
     (main.py) wraps this in a best-effort try/except since a metadata-indexing
     hiccup must never break the actual image save that already happened."""
@@ -111,11 +119,13 @@ def add_history_row(email, image_url, mime, kind="generate", prompt="", full_pro
     conn = db.get_conn()
     conn.execute(
         "INSERT INTO history (id, email, prompt, full_prompt, model, model_id, ratio, "
-        "resolution, kind, batch_id, variant_of, product, vehicle_json, image_url, mime, created_at) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+        "resolution, kind, batch_id, variant_of, product, vehicle_json, image_url, mime, created_at, "
+        "session_id, is_edit) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
         (row_id, email or "", prompt or "", full_prompt or "", model or "", model_id or "",
          ratio or "", resolution or "", kind or "generate", batch_id, variant_of, product or "",
-         vehicle_json, image_url, mime or "image/png", created_at),
+         vehicle_json, image_url, mime or "image/png", created_at,
+         (str(session_id)[:80] if session_id else None), bool(is_edit)),
     )
     conn.commit()
     return row_id

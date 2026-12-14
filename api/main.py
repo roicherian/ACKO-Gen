@@ -1983,6 +1983,8 @@ class handler(BaseHTTPRequestHandler):
             hist_ratio = str(data.get("ratio") or "")
             hist_resolution = str(data.get("resolution") or "")
             hist_batch_id = data.get("batch_id") or None
+            hist_session_id = data.get("session_id") or None
+            hist_is_edit = bool(data.get("is_edit"))
             hist_variant_of = data.get("variant_of") or None
             hist_product = str(data.get("product") or "")
             hist_vehicle = data.get("vehicle") if isinstance(data.get("vehicle"), dict) else None
@@ -2033,6 +2035,7 @@ class handler(BaseHTTPRequestHandler):
                     ratio=hist_ratio, resolution=hist_resolution,
                     batch_id=hist_batch_id, variant_of=hist_variant_of,
                     product=hist_product, vehicle=hist_vehicle,
+                    session_id=hist_session_id, is_edit=hist_is_edit,
                 )
             except Exception as ex:
                 _log_gen_debug(f"history row insert failed: {ex}")
