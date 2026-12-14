@@ -4498,6 +4498,25 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
+/* Starter prompts (idle screen) and "Start a new set" (once a thread exists). */
+.pg-starters { display: none; }
+html.pg body.imagen-home:not(.imagen-thread-active) .pg-starters {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px auto 0; max-width: 760px;
+}
+html.pg .pg-starter {
+  max-width: 100%; padding: 9px 16px; border-radius: var(--radius-full, 9999px); cursor: pointer;
+  background: var(--pg-pill-bg); border: 1px solid var(--pg-pill-border); color: var(--pg-text);
+  font: 500 13px/18px var(--font-family); text-align: left;
+}
+html.pg .pg-starter:hover { background: var(--pg-hover); border-color: var(--pg-card-border); }
+.pg-newset-btn { display: none; }
+html.pg body.imagen-home.imagen-thread-active .pg-newset-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; order: 2; height: 34px; padding: 0 12px;
+  background: transparent; border: 0; border-radius: var(--radius-full, 9999px); cursor: pointer;
+  color: var(--pg-text-2); font: 500 12.5px/16px var(--font-family);
+}
+html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background: var(--pg-hover); color: var(--pg-text); }
+
 /* ── Image studio layout (wide screens): results canvas on top, prompt docked at
    the bottom with its buttons in a row underneath. History / edit / compare keep
    their own full-width layouts; narrow screens keep the single-column composer. */
@@ -4796,7 +4815,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
     </div>
 
     <!-- Imagen home hero — generate-mode only (see .imagen-hero CSS, scoped to body.imagen-home) -->
-    <div class="imagen-hero" id="imagenHero" aria-hidden="true">
+    <div class="imagen-hero" id="imagenHero">
       <div class="imagen-hero-glow"></div>
       <div class="imagen-hero-badge">
         <span class="imagen-hero-badge-new">New</span>
@@ -4804,6 +4823,12 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
       </div>
       <div class="imagen-hero-title" id="imagenHeroTitle">What should we create today?</div>
       <div class="imagen-hero-sub">Describe the image — Imagen keeps every result on-brand, automatically.</div>
+      <div class="pg-starters" id="pgStarters" role="group" aria-label="Try an example">
+        <button type="button" class="pg-starter" onclick="pgUseStarter(this)">A family at a hospital reception, warm natural light</button>
+        <button type="button" class="pg-starter" onclick="pgUseStarter(this)">A man checking his car insurance policy on his phone</button>
+        <button type="button" class="pg-starter" onclick="pgUseStarter(this)">A woman handing her car keys to a mechanic at a service centre</button>
+        <button type="button" class="pg-starter" onclick="pgUseStarter(this)">A young couple relaxing at the airport before a trip</button>
+      </div>
     </div>
 
     <!-- Imagen conversation thread — generate-mode only, populated once a
@@ -4813,8 +4838,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
     <div class="pg-thread-header" id="pgThreadHeader">
       <span class="pg-thread-title" id="pgThreadTitle"></span>
       <div class="pg-thread-actions">
-        <button type="button" class="imagen-pill-btn" onclick="openImagenHistory()">Generation history</button>
-        <button type="button" class="imagen-pill-btn" onclick="startNewImagenGeneration()">+ New generation</button>
+        <button type="button" class="imagen-pill-btn" onclick="openImagenHistory()">My Generations</button>
       </div>
     </div>
     <div class="imagen-thread" id="imagenThread" aria-live="polite" hidden></div>
@@ -4837,7 +4861,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
     <!-- "New generation" top bar (Figma 105:3030) — idle hero once you have history. -->
     <div class="pg-fresh-nav" id="pgFreshNav">
       <span class="pg-fresh-title">Image</span>
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="openImagenHistory()">Generation history</button>
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="openImagenHistory()">My Generations</button>
     </div>
 
     <!-- Generation history (Figma 105:2939) — your past Imagen generations. -->
@@ -4847,7 +4871,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
       </button>
       <div class="imagen-history-head">
         <div class="imagen-history-intro">
-          <div class="imagen-history-title">Generation history</div>
+          <div class="imagen-history-title">My Generations</div>
           <div class="imagen-history-sub">Find past images and edited versions, or start a new generation.</div>
         </div>
         <button type="button" class="pg-primary-btn" onclick="startNewImagenGeneration()">+ New generation</button>
@@ -4992,6 +5016,11 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
           <svg class="pg-ico ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bolt"/></svg>
           <span>Enhanced prompt</span>
           <svg class="pg-ico ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg>
+        </button>
+        <button type="button" class="pg-newset-btn" id="pgNewSetBtn" onclick="startNewImagenGeneration()"
+                title="Clear this screen and start a fresh set — new images won't try to match the look of the ones above">
+          <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-refresh"/></svg>
+          <span>Start a new set</span>
         </button>
         <span class="pg-submit-slot" id="pgSubmitSlot"></span>
         <div class="pg-option-menu" id="pgOptionMenu" role="listbox"></div>
@@ -14268,6 +14297,18 @@ function getAspectCls() {
 let isGenerating = false;
 let lastGenMeta = { prompt: '', fullPrompt: '', model: '', modelId: '', provider: '', ratio: '' };
 
+// Starter chips and "Use this prompt" drop text into the prompt box.
+function pgReusePrompt(text) {
+  const sceneEl = document.getElementById('sceneInput');
+  if (!sceneEl) return;
+  if (typeof setPromptTab === 'function') setPromptTab('prompt');
+  sceneEl.value = text || '';
+  try { onSceneInput(); } catch (e) { /* composer not ready */ }
+  sceneEl.focus({ preventScroll: true });
+  sceneEl.setSelectionRange(sceneEl.value.length, sceneEl.value.length);
+}
+function pgUseStarter(btn) { pgReusePrompt(btn.textContent.trim()); }
+
 function handleGenBtnClick() {
   if (isGenerating) { cancelGeneration(); return; }
   generate();
@@ -14568,7 +14609,21 @@ function buildImagenThreadEntry(entry) {
       dlBtn.className = 'imagen-pill-btn';
       dlBtn.textContent = entry.results.length > 1 ? 'Download all' : 'Download';
       dlBtn.onclick = () => entry.results.forEach((src, i) => downloadImg({ url: src }, i + 1));
+      const varBtn = document.createElement('button');
+      varBtn.type = 'button';
+      varBtn.className = 'imagen-pill-btn';
+      varBtn.textContent = 'Make variations';
+      varBtn.title = 'Generate again with the same prompt';
+      varBtn.onclick = () => imagenThreadRetry(entry.id);
+      const reuseBtn = document.createElement('button');
+      reuseBtn.type = 'button';
+      reuseBtn.className = 'imagen-pill-btn';
+      reuseBtn.textContent = 'Use this prompt';
+      reuseBtn.title = 'Put this prompt back in the box so you can tweak it';
+      reuseBtn.onclick = () => pgReusePrompt(entry.prompt);
       actions.appendChild(editBtn);
+      actions.appendChild(varBtn);
+      actions.appendChild(reuseBtn);
       actions.appendChild(dlBtn);
       captionRow.appendChild(actions);
     }
