@@ -3649,9 +3649,15 @@ html.pg .imagen-edit-textarea-count {
   font: 400 12px/16px var(--font-family); color: #e0d6eb;
 }
 html.pg #imagenEditApplyBtn { height: 48px; margin: 0; font: 500 16px/22px var(--font-family); }
-html.pg .imagen-compare-cols { gap: 24px; flex-wrap: wrap; width: 100%; }
+/* Original and Edited always sit side by side, shrinking together; they only
+   stack on phone-width screens where two columns would be too small to judge. */
+html.pg .imagen-compare-cols { gap: 24px; flex-wrap: nowrap; width: 100%; }
 html.pg .imagen-edit-cols { width: 100%; }
-html.pg .imagen-compare-col { flex: 0 1 448px; max-width: 448px; gap: 10px; }
+html.pg .imagen-compare-col { flex: 1 1 0; min-width: 0; max-width: 448px; gap: 10px; }
+@media (max-width: 640px) {
+  html.pg .imagen-compare-cols { flex-wrap: wrap; gap: 16px; }
+  html.pg .imagen-compare-col { flex: 1 1 100%; max-width: none; }
+}
 html.pg .imagen-compare-col-title { font: 600 14px/20px var(--font-family); color: var(--pg-heading); }
 html.pg .imagen-compare-col-title.is-edited { color: var(--pg-edited-text); }
 html.pg .imagen-compare-img-wrap {
@@ -4902,7 +4908,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
               <div class="sel-wrap has-icon">
                 <svg class="sel-icon ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-products"/></svg>
                 <select id="modelSelect" onchange="onModelChange()">
-                  <option value="nano-banana" selected>Nano Banana 2</option>
+                  <option value="nano-banana-2-1" selected>Nano Banana 2.1</option>
                 </select>
                 <div class="sel-caret"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></div>
               </div>
@@ -6086,6 +6092,7 @@ const MAGNIFIC_PROMPT_MAX = 3000;
 // negative clauses off the end — all of them HARD RULES.
 const OPENAI_PROMPT_MAX = 32000;
 function promptMaxFor(model) {
+  if (model && model.promptMax) return model.promptMax;
   return model && (model.openai || model.gptImage) ? OPENAI_PROMPT_MAX : MAGNIFIC_PROMPT_MAX;
 }
 let vehicleCatalog = null; // { makes: [{ name, models: [{ name, colors: [] }] }] }
@@ -8569,7 +8576,7 @@ async function chatStyleReferenceImages(alreadyAttached) {
     console.info('Chat style: this model takes no reference images — applying the style profile text only');
     return [];
   }
-  const slots = Math.max(0, CHAT_STYLE_MODEL_REF_CAP - alreadyAttached);
+  const slots = Math.max(0, (model.maxRefs || CHAT_STYLE_MODEL_REF_CAP) - alreadyAttached);
   const picks = chatStyleSelectRefs(style, slots);
   const out = [];
   for (const ref of picks) {
@@ -12234,7 +12241,12 @@ async function refreshDailyUsage() {
 
 // ─── MODEL CATALOGUE ─────────────────────────────────────────────────────────
 const MODELS = {
-  // Google Nano Banana 2 via Magnific (async, colon aspect ratios; supports reference_images)
+  // Google Nano Banana 2.1 via Magnific — the Image page's model. One endpoint for
+  // generation and editing: up to 14 reference_images, 12,000-char prompts,
+  // 1K/2K/4K. Its aspect list has no 2:1, so that option is sent as 21:9.
+  'nano-banana-2-1': { provider: 'magnific', path: '/v1/ai/text-to-image/nano-banana-2-1', async: true, supportsRes: true, supportsSubModel: false, colRatio: true, supportsRefs: true, maxRefs: 14, promptMax: 12000, ratioMap: { '2:1': '21:9' } },
+  // Google Nano Banana 2 (Pro Flash) via Magnific (async, colon aspect ratios; supports reference_images).
+  // Vehicle mode stays on this: its server-attached base reference is tuned to it.
   'nano-banana': { provider: 'magnific', path: '/v1/ai/text-to-image/nano-banana-pro-flash', async: true, supportsRes: true, supportsSubModel: false, colRatio: true, supportsRefs: true },
   // Flux 2 Pro via Magnific (async; takes fixed width/height, not aspect_ratio —
   // the ratio/resolution controls are ignored server-side)
@@ -15352,6 +15364,7 @@ async function doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx
   if (model.path.indexOf('nano-banana') >= 0 && RATIO_COLON[aspectRatio]) {
     aspectRatio = RATIO_COLON[aspectRatio];
   }
+  if (model.ratioMap && model.ratioMap[aspectRatio]) aspectRatio = model.ratioMap[aspectRatio];
   const body = { prompt, aspect_ratio: aspectRatio };
   if (model.supportsRes) body.resolution = res;
   if (model.gptImage) {
