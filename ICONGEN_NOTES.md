@@ -102,8 +102,13 @@ git-ignored — never commit it.
   row). Never deletes approved, collection-saved or `style03/` items. Runs daily
   from Vercel cron (`/api/icongen/cleanup`, 03:00 UTC, 40 per run) once this
   branch is deployed **and `CRON_SECRET` is set in Vercel**. By hand:
-  `scripts/icongen_cleanup.py --dry-run`. On 12 Dec 2026, 123 drafts were already
-  past 30 days, so the first runs will delete those.
+  `scripts/icongen_cleanup.py --dry-run`.
+  **The 30 days count from launch** (decided 14 Dec 2026): the first live run
+  records its time in the `icongen_cleanup_state` table and deletes nothing
+  until 30 days later, so drafts made before launch (about 126 already past
+  30 days) get the full 30 days too. Dry runs never start the clock. **Don't
+  run the script without `--dry-run` locally**: that would start the clock
+  early, because v1, v2 and Vercel share one database.
 - **Still to do:** make gallery delete also remove the file + thumbnail, add
   Delete next to Approve, and delete the 3 orphaned files (incl. old Shield
   tick/close images).

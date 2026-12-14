@@ -1,7 +1,9 @@
 """
 Run the Icongen 30-day draft cleanup by hand (the same code Vercel cron
 runs daily). Deletes generations nobody approved that are older than 30
-days: image, thumbnail, history row. Never touches approved visuals, collection-saved
+days: image, thumbnail, history row. The 30 days count from launch (the
+first live run), so a live run here starts the clock; nothing is deleted
+until 30 days after it. Never touches approved visuals, collection-saved
 visuals or the style03/ library. Always try --dry-run first.
 
     set -a && . ./.env && set +a && /usr/bin/python3 scripts/icongen_cleanup.py [--dry-run]
@@ -16,7 +18,8 @@ if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
     if dry:
         r = icongen_cleanup.run(dry_run=True, limit=100000)
-        print(f"{r['would_delete']} drafts are older than 30 days and would be deleted.")
+        print(f"Deleting starts: {r['deletes_from']}")
+        print(f"{r['would_delete']} drafts would be deleted now.")
         for k in r["keys"]:
             print("  ", k)
     else:
