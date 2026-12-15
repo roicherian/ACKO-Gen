@@ -4581,6 +4581,9 @@ html.pg .imagen-edit-size-card .imagen-edit-guidance-sub { margin-top:4px; font:
 html.pg .imagen-edit-controls-col > .imagen-edit-intro-title { font:600 20px/26px var(--font-family); }
 /* Edits under their original in the chat. */
 html.pg body.imagen-home .imagen-thread-tiles { align-items:flex-start; }
+html.pg body.imagen-home .imagen-thread-tile.is-edited-tile { position:relative; }
+html.pg body.imagen-home .imagen-thread-edited-tag { position:absolute; left:8px; bottom:8px; padding:3px 9px; border-radius:999px;
+  font:600 11px/16px var(--font-family); color:#fff; background:rgba(20,12,40,.62); backdrop-filter:blur(4px); pointer-events:none; }
 html.pg body.imagen-home .imagen-thread-tilecol { display:flex; flex-direction:column; gap:10px; flex:0 1 auto; min-width:72px; }
 html.pg body.imagen-home .imagen-thread-editbox { display:flex; flex-direction:column; gap:6px; }
 html.pg body.imagen-home .imagen-thread-edit-label { font:500 12px/16px var(--font-family); color:var(--pg-edited-text, var(--pg-text-2)); max-width:min(280px, calc(280px * var(--pg-ar, 1))); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -14989,28 +14992,19 @@ function buildImagenThreadEntry(entry) {
     const pendingCount = entry.status === 'generating' ? Math.max(entry.num - entry.results.length, 0) : 0;
     if (entry.results.length + pendingCount > 1) tiles.classList.add('is-multi');
     entry.results.forEach((src, idx) => {
-      const tile = buildImagenResultTile(entry, idx, false);
-      if (entry.status !== 'ready') { tiles.appendChild(tile); return; }
-      // Edits made from this image sit right under it, in the same column.
-      const edits = pgEditEntriesFor(entry, idx);
-      if (!edits.length) { tiles.appendChild(tile); return; }
-      const col = document.createElement('div');
-      col.className = 'imagen-thread-tilecol';
-      col.appendChild(tile);
-      let editN = 0;
-      edits.forEach(ed => {
-        const box = document.createElement('div');
-        box.className = 'imagen-thread-editbox';
-        const lab = document.createElement('div');
-        lab.className = 'imagen-thread-edit-label';
-        const derived = pgDerivedLabel(ed);
-        lab.textContent = derived || (`Edit ${++editN}` + (ed.prompt ? ` · ${ed.prompt.slice(0, 80)}` : ''));
-        lab.title = ed.prompt || '';
-        box.appendChild(lab);
-        box.appendChild(buildImagenResultTile(ed, 0, true));
-        col.appendChild(box);
-      });
-      tiles.appendChild(col);
+      // If this image has been edited, the chat shows only its latest version in its place — the whole
+      // chain (original + every edit) lives on the edit screen, which opens when you click the image.
+      const edits = entry.status === 'ready' ? pgEditEntriesFor(entry, idx) : [];
+      if (!edits.length) { tiles.appendChild(buildImagenResultTile(entry, idx, false)); return; }
+      const latest = edits[edits.length - 1];
+      const tile = buildImagenResultTile(latest, 0, true);
+      tile.classList.add('is-edited-tile');
+      tile.dataset.versions = String(edits.length + 1);
+      const tag = document.createElement('span');
+      tag.className = 'imagen-thread-edited-tag';
+      tag.textContent = pgDerivedLabel(latest) || 'Edited';
+      tile.appendChild(tag);
+      tiles.appendChild(tile);
     });
     for (let i = 0; i < pendingCount; i++) {
       const tile = document.createElement('div');
