@@ -45,6 +45,7 @@ additive, Icongen-only paths. For v2, prefer building Icongen as its own page.
 | What | Where |
 |---|---|
 | UI (all modes, single file) | `generate.html` |
+| **Icongen v2 page** | `icongen.html` + `icongen/` (see below) |
 | Server (Python, port 5700) | `api/main.py` |
 | Style 03 rules as data | `style03_icon_settings.json` (invariants, derived clauses, controls, `canonical_meta` locks, `badge_suggestions`) |
 | Library index | `style03_asset_manifest.json` (groups: core, semantic, reference, logo) |
@@ -78,6 +79,32 @@ git-ignored — never commit it.
   prompt asks for most of them, badges only when the symbol is named. A
   "Don't use library" switch sits under the Generate button.
 
+## Icongen v2 (`/icongen.html`)
+
+The new Icongen is its own page, so `generate.html` (shared) is untouched. It is
+React 18 + `htm` from a CDN with no build step, on the ACKO design system.
+
+| File | What it is |
+|---|---|
+| `icongen/app.js` | The screens: Library, Create (Combine / Generate / Refine), My work, Review |
+| `icongen/copy.js` | **Every word the page shows.** The copywriter's text goes here only |
+| `icongen/api.js` | Server calls (same session token as `generate.html`) |
+| `icongen/app.css` | Layout, using DS tokens only |
+| `icongen/library.json` | Category and search words for each library visual |
+| `icongen/engine.js` | **Generated** — the Style 03 prompt code copied from `generate.html` by `scripts/icongen_extract_engine.py`. Don't edit it; re-run the script after prompt changes in `generate.html`. De-duplicate once v1 is retired |
+| `icongen/ds/` | Vendored ACKO DS (tokens, components, Euclid Circular B) |
+| `api/icongen_state.py` | Two new tables: `icongen_state` (used / rejected, drives the Review queue) and `icongen_library` (curator edits to names, categories, search words) |
+
+Server routes (additive, Icongen-only): `GET /icongen.html`, `/icongen/*`
+(whitelisted file types), `GET /api/icongen/state` (admin), `GET
+/api/icongen/library`, `POST /api/icongen/used`, `POST /admin/icongen/reject`,
+`POST /admin/icongen/library`.
+
+Rules the page follows: Review only shows visuals a designer downloaded or
+saved to a collection; an approved later version takes the earlier ones out of
+Pending; "Improved and added" shows only when someone else approved a version
+of your visual. Curators are users with `Admin` permission.
+
 ## Adding or replacing a library asset
 
 1. Check transparency (real alpha, transparent corners — reject baked checkerboards).
@@ -92,6 +119,11 @@ git-ignored — never commit it.
 
 ## Open items
 
+- **Icongen v2, not yet checked (15 Dec 2026):** "Improved and added" and
+  Swap in My work need a second account (a maker plus a curator); Generate with
+  no library matches uses the plain generations endpoint, which wasn't run.
+  Users with the "Icongen access" permission are blocked by
+  `require_permission` (shared code: ask Roy).
 - **Supabase restored 12 Dec 2026** (free plan). The thumbnail backfill has run:
   every in-use image has a 400px thumbnail.
 - **Cache headers:** the library and approved visuals are cached for 1 year;

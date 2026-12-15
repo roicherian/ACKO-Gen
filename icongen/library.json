@@ -1,0 +1,711 @@
+{
+ "_note": "Icongen v2 library names, categories and extra search words, keyed by asset name in style03_asset_manifest.json. The curator edits this (later: from Manage library).",
+ "categories": [
+  "People",
+  "Vehicles",
+  "Health",
+  "Money",
+  "Travel",
+  "Home",
+  "Objects",
+  "Badges",
+  "Logos"
+ ],
+ "assets": {
+  "Canonical_Car_hatchback": {
+   "name": "Car",
+   "category": "Vehicles",
+   "words": "hatchback vehicle motor"
+  },
+  "Canonical_Scooter": {
+   "name": "Scooter",
+   "category": "Vehicles",
+   "words": "two wheeler bike vehicle"
+  },
+  "Canonical_Hospital": {
+   "name": "Hospital",
+   "category": "Health",
+   "words": "clinic"
+  },
+  "Canonical_Woman": {
+   "name": "Woman",
+   "category": "People",
+   "words": "person female"
+  },
+  "Canonical_Man": {
+   "name": "Man",
+   "category": "People",
+   "words": "person male"
+  },
+  "Canonical_Abstract_Family": {
+   "name": "Family",
+   "category": "People",
+   "words": "people"
+  },
+  "Canonical_Pap_smear": {
+   "name": "Pap smear",
+   "category": "Health",
+   "words": "test"
+  },
+  "Canonical_X_ray": {
+   "name": "X-ray",
+   "category": "Health",
+   "words": "scan"
+  },
+  "Canonical_Blood_test": {
+   "name": "Blood test",
+   "category": "Health",
+   "words": "lab"
+  },
+  "Canonical_Scooter_green_badge": {
+   "name": "Scooter with green badge",
+   "category": "Vehicles",
+   "words": "two wheeler bike ev vehicle"
+  },
+  "Canonical_Gift_box_opened": {
+   "name": "Gift box, open",
+   "category": "Objects",
+   "words": "present"
+  },
+  "Canonical_Traffic_light": {
+   "name": "Traffic light",
+   "category": "Vehicles",
+   "words": "signal road"
+  },
+  "Canonical_Globe": {
+   "name": "Globe",
+   "category": "Travel",
+   "words": "world"
+  },
+  "Canonical_Ambulance": {
+   "name": "Ambulance",
+   "category": "Vehicles",
+   "words": "emergency vehicle"
+  },
+  "Canonical_Clock": {
+   "name": "Clock",
+   "category": "Objects",
+   "words": "time"
+  },
+  "Canonical_Dash_camera": {
+   "name": "Dash camera",
+   "category": "Vehicles",
+   "words": "dashcam"
+  },
+  "Canonical_Emergency_siren": {
+   "name": "Emergency siren",
+   "category": "Health",
+   "words": "alarm"
+  },
+  "Canonical_Gift_box_closed": {
+   "name": "Gift box, closed",
+   "category": "Objects",
+   "words": "present"
+  },
+  "Canonical_Kids": {
+   "name": "Kids",
+   "category": "People",
+   "words": "children child"
+  },
+  "Canonical_Medical_guide": {
+   "name": "Medical guide",
+   "category": "Health",
+   "words": "book"
+  },
+  "Canonical_Missed_call": {
+   "name": "Missed call",
+   "category": "Objects",
+   "words": "phone"
+  },
+  "Canonical_Parents": {
+   "name": "Parents",
+   "category": "People",
+   "words": "family"
+  },
+  "Canonical_Spouse": {
+   "name": "Spouse",
+   "category": "People",
+   "words": "partner"
+  },
+  "Canonical_Subscriptions": {
+   "name": "Subscriptions",
+   "category": "Objects",
+   "words": "plan"
+  },
+  "Canonical_User": {
+   "name": "User",
+   "category": "People",
+   "words": "person profile"
+  },
+  "Canonical_Phone": {
+   "name": "Phone",
+   "category": "Objects",
+   "words": "mobile app"
+  },
+  "Canonical_Calendar": {
+   "name": "Calendar",
+   "category": "Objects",
+   "words": "date"
+  },
+  "Canonical_Umbrella": {
+   "name": "Umbrella",
+   "category": "Objects",
+   "words": "cover rain"
+  },
+  "Canonical_Shield_Outlined": {
+   "name": "Shield, outlined",
+   "category": "Objects",
+   "words": "protection cover"
+  },
+  "Canonical_Shield_Layered_2": {
+   "name": "Shield, two layers",
+   "category": "Objects",
+   "words": "protection cover"
+  },
+  "Canonical_Shield_Layered_3_Grey": {
+   "name": "Shield, three layers grey",
+   "category": "Objects",
+   "words": "protection cover"
+  },
+  "Canonical_Shield_Layered_3_White": {
+   "name": "Shield, three layers white",
+   "category": "Objects",
+   "words": "protection cover"
+  },
+  "Canonical_Document": {
+   "name": "Document",
+   "category": "Objects",
+   "words": "policy paper"
+  },
+  "Canonical_Clipboard_Pen_Lined": {
+   "name": "Clipboard with form",
+   "category": "Objects",
+   "words": "pen write fill"
+  },
+  "Canonical_Clipboard_Pen_Blank": {
+   "name": "Clipboard, blank",
+   "category": "Objects",
+   "words": "pen write form"
+  },
+  "Canonical_House_Home": {
+   "name": "House",
+   "category": "Home",
+   "words": "home"
+  },
+  "Canonical_Bank_Institution": {
+   "name": "Bank",
+   "category": "Money",
+   "words": "institution"
+  },
+  "Canonical_Minimal_Hospital_Building_1": {
+   "name": "Hospital building 1",
+   "category": "Health",
+   "words": "clinic"
+  },
+  "Canonical_Minimal_Hospital_Building_2": {
+   "name": "Hospital building 2",
+   "category": "Health",
+   "words": "clinic"
+  },
+  "Canonical_Office_building": {
+   "name": "Office building",
+   "category": "Home",
+   "words": "work"
+  },
+  "Canonical_Calendar_blank": {
+   "name": "Calendar, blank",
+   "category": "Objects",
+   "words": "date"
+  },
+  "Canonical_Flight": {
+   "name": "Flight",
+   "category": "Travel",
+   "words": "plane aeroplane airplane"
+  },
+  "Canonical_Hospital_Glass": {
+   "name": "Hospital, glass front",
+   "category": "Health",
+   "words": "clinic"
+  },
+  "Canonical_Tyre": {
+   "name": "Tyre",
+   "category": "Vehicles",
+   "words": "tire wheel"
+  },
+  "Canonical_Minimal_Hospital_Building_3": {
+   "name": "Hospital building 3",
+   "category": "Health",
+   "words": "clinic"
+  },
+  "Canonical_Cancer_cell": {
+   "name": "Cancer cell",
+   "category": "Health",
+   "words": "tumour oncology"
+  },
+  "Canonical_Heart": {
+   "name": "Heart",
+   "category": "Health",
+   "words": "cardiac"
+  },
+  "Canonical_Heart_surgery": {
+   "name": "Heart surgery",
+   "category": "Health",
+   "words": "cardiac"
+  },
+  "Canonical_Knee_implant": {
+   "name": "Knee implant",
+   "category": "Health",
+   "words": "replacement"
+  },
+  "Canonical_Hospital_bed": {
+   "name": "Hospital bed",
+   "category": "Health",
+   "words": "inpatient"
+  },
+  "Canonical_Traveller": {
+   "name": "Traveller",
+   "category": "People",
+   "words": "backpacker tourist trip person"
+  },
+  "Canonical_Rupee_coin": {
+   "name": "Rupee coin",
+   "category": "Money",
+   "words": "money cash payment"
+  },
+  "Canonical_Folder_empty": {
+   "name": "Folder",
+   "category": "Objects",
+   "words": "empty file"
+  },
+  "Canonical_Folder_files": {
+   "name": "Folder with files",
+   "category": "Objects",
+   "words": "paper documents"
+  },
+  "Canonical_EV_car": {
+   "name": "Electric car",
+   "category": "Vehicles",
+   "words": "ev vehicle"
+  },
+  "Canonical_Award_badge": {
+   "name": "Award badge",
+   "category": "Objects",
+   "words": "medal reward achievement"
+  },
+  "Canonical_Lavender_Rupee_Bundle_with_Silver_Coins": {
+   "name": "Cash and coins",
+   "category": "Money",
+   "words": "money rupee bundle"
+  },
+  "Canonical_Search_Magnifier_Lens": {
+   "name": "Magnifier",
+   "category": "Objects",
+   "words": "search lens find"
+  },
+  "Canonical_Process_Gear_Settings": {
+   "name": "Gear",
+   "category": "Objects",
+   "words": "process settings"
+  },
+  "Canonical_Shield_Plain": {
+   "name": "Shield",
+   "category": "Objects",
+   "words": "plain protection cover"
+  },
+  "Canonical_Money_coins": {
+   "name": "Coins",
+   "category": "Money",
+   "words": "money rupee"
+  },
+  "Canonical_Sand_Clock": {
+   "name": "Sand clock",
+   "category": "Objects",
+   "words": "hourglass time wait"
+  },
+  "Reference_Family": {
+   "name": "Family scene",
+   "category": "People",
+   "words": "people"
+  },
+  "Reference_Maternity": {
+   "name": "Maternity",
+   "category": "People",
+   "words": "pregnancy mother"
+  },
+  "Reference_Baggage": {
+   "name": "Baggage",
+   "category": "Travel",
+   "words": "luggage suitcase travel"
+  },
+  "Reference_Money_coins": {
+   "name": "Coins stack",
+   "category": "Money",
+   "words": "money rupee"
+  },
+  "Reference_Cash_wallet": {
+   "name": "Wallet with cash",
+   "category": "Money",
+   "words": "money"
+  },
+  "Reference_Insurance_policies": {
+   "name": "Insurance policies",
+   "category": "Objects",
+   "words": "documents"
+  },
+  "Reference_Premium_increase": {
+   "name": "Premium increase",
+   "category": "Money",
+   "words": "price up"
+  },
+  "Reference_Car_Rupee_coin": {
+   "name": "Car with rupee coin",
+   "category": "Vehicles",
+   "words": "money vehicle"
+  },
+  "Reference_Hospitalised_bed_calendar": {
+   "name": "Hospital bed with calendar",
+   "category": "Health",
+   "words": "inpatient days"
+  },
+  "Reference_User_hospital_visit": {
+   "name": "Hospital visit",
+   "category": "People",
+   "words": "opd consultation doctor"
+  },
+  "Reference_Hospital_pre_post_hospitalisation": {
+   "name": "Pre and post hospitalisation",
+   "category": "Health",
+   "words": "before after"
+  },
+  "Reference_Cash_Money_Coins_Tick": {
+   "name": "Cash with tick",
+   "category": "Money",
+   "words": "money paid"
+  },
+  "Add_plus": {
+   "name": "Add plus",
+   "category": "Badges",
+   "words": ""
+  },
+  "Ask_Question_QnA_1": {
+   "name": "Ask Question QnA",
+   "category": "Badges",
+   "words": ""
+  },
+  "Ask_Question_QnA_2": {
+   "name": "Ask Question QnA",
+   "category": "Badges",
+   "words": ""
+  },
+  "Clock_Time_Waiting": {
+   "name": "Clock Time Waiting",
+   "category": "Badges",
+   "words": ""
+  },
+  "Close_cross": {
+   "name": "Close Cross Cancel",
+   "category": "Badges",
+   "words": ""
+  },
+  "Completed__Approved_Done_1": {
+   "name": "Completed Approved Done",
+   "category": "Badges",
+   "words": ""
+  },
+  "Completed__Approved_Done_2": {
+   "name": "Completed Approved Done",
+   "category": "Badges",
+   "words": ""
+  },
+  "Continue": {
+   "name": "Continue",
+   "category": "Badges",
+   "words": ""
+  },
+  "Cover_Shield": {
+   "name": "Cover Shield",
+   "category": "Badges",
+   "words": ""
+  },
+  "Delay_On_hold": {
+   "name": "Delay On hold",
+   "category": "Badges",
+   "words": ""
+  },
+  "Details_Data": {
+   "name": "Details Data Info",
+   "category": "Badges",
+   "words": ""
+  },
+  "Details_Data_minimal": {
+   "name": "Details Data Info minimal",
+   "category": "Badges",
+   "words": ""
+  },
+  "Discount_Offer_1": {
+   "name": "Discount Offer",
+   "category": "Badges",
+   "words": ""
+  },
+  "Discount_Offer_2": {
+   "name": "Discount Offer",
+   "category": "Badges",
+   "words": ""
+  },
+  "Edit_write": {
+   "name": "Edit write",
+   "category": "Badges",
+   "words": ""
+  },
+  "Flight": {
+   "name": "Flight",
+   "category": "Badges",
+   "words": ""
+  },
+  "Fuel_Blood_liquid": {
+   "name": "Fuel Blood liquid",
+   "category": "Badges",
+   "words": ""
+  },
+  "Gift_box": {
+   "name": "Gift box",
+   "category": "Badges",
+   "words": ""
+  },
+  "Health_Hospital_1": {
+   "name": "Health Hospital Plus",
+   "category": "Badges",
+   "words": ""
+  },
+  "Health_Hospital_2": {
+   "name": "Health Hospital Plus",
+   "category": "Badges",
+   "words": ""
+  },
+  "Heart_Life_Like": {
+   "name": "Heart Life Like",
+   "category": "Badges",
+   "words": ""
+  },
+  "Idea_bulb": {
+   "name": "Idea bulb",
+   "category": "Badges",
+   "words": ""
+  },
+  "Location_grey": {
+   "name": "Location grey",
+   "category": "Badges",
+   "words": ""
+  },
+  "Location_in_circle": {
+   "name": "Location in circle",
+   "category": "Badges",
+   "words": ""
+  },
+  "Lock": {
+   "name": "Lock",
+   "category": "Badges",
+   "words": ""
+  },
+  "New_Premium_Fresh": {
+   "name": "New Premium Fresh",
+   "category": "Badges",
+   "words": ""
+  },
+  "No_Close_Disapproved": {
+   "name": "No Close Disapproved",
+   "category": "Badges",
+   "words": ""
+  },
+  "Open_Gift_box": {
+   "name": "Open Gift box",
+   "category": "Badges",
+   "words": ""
+  },
+  "Processing_Gear_settings_colour": {
+   "name": "Processing Gear settings colour",
+   "category": "Badges",
+   "words": ""
+  },
+  "Processing_Gear_settings_grey": {
+   "name": "Processing Gear settings grey",
+   "category": "Badges",
+   "words": ""
+  },
+  "Recomended_Star_1": {
+   "name": "Recomended Star",
+   "category": "Badges",
+   "words": ""
+  },
+  "Recomended_Star_2": {
+   "name": "Recomended Star",
+   "category": "Badges",
+   "words": ""
+  },
+  "Rupee_Money_Cash": {
+   "name": "Rupee Money Cash",
+   "category": "Badges",
+   "words": ""
+  },
+  "Rupee_Money_Cash_minimal": {
+   "name": "Rupee Money Cash minimal",
+   "category": "Badges",
+   "words": ""
+  },
+  "Search_Find_1": {
+   "name": "Search Find",
+   "category": "Badges",
+   "words": ""
+  },
+  "Search_Find_2": {
+   "name": "Search Find",
+   "category": "Badges",
+   "words": ""
+  },
+  "Sorry": {
+   "name": "Sorry",
+   "category": "Badges",
+   "words": ""
+  },
+  "Spanner_Service": {
+   "name": "Spanner Service",
+   "category": "Badges",
+   "words": ""
+  },
+  "Spanner_Service_minimal": {
+   "name": "Spanner Service minimal",
+   "category": "Badges",
+   "words": ""
+  },
+  "Switch_Renew_1": {
+   "name": "Switch Renew Change",
+   "category": "Badges",
+   "words": ""
+  },
+  "Switch_Renew_2": {
+   "name": "Switch Renew Change",
+   "category": "Badges",
+   "words": ""
+  },
+  "Theft": {
+   "name": "Theft",
+   "category": "Badges",
+   "words": ""
+  },
+  "Unlock": {
+   "name": "Unlock",
+   "category": "Badges",
+   "words": ""
+  },
+  "User_Profile_member": {
+   "name": "User Profile member",
+   "category": "Badges",
+   "words": ""
+  },
+  "Withdrawn_return_1": {
+   "name": "Withdrawn return",
+   "category": "Badges",
+   "words": ""
+  },
+  "Withdrawn_return_2": {
+   "name": "Withdrawn return",
+   "category": "Badges",
+   "words": ""
+  },
+  "caution_exclamation_alert_1": {
+   "name": "Caution exclamation alert",
+   "category": "Badges",
+   "words": ""
+  },
+  "caution_exclamation_error_2": {
+   "name": "Caution exclamation error",
+   "category": "Badges",
+   "words": ""
+  },
+  "caution_exclamation_error_3": {
+   "name": "Caution exclamation error",
+   "category": "Badges",
+   "words": ""
+  },
+  "Complete_Success_Tick": {
+   "name": "Complete Success Tick",
+   "category": "Badges",
+   "words": ""
+  },
+  "Complete_Success_Tick_2": {
+   "name": "Complete Success Tick",
+   "category": "Badges",
+   "words": ""
+  },
+  "Upload_Up_arrow": {
+   "name": "Upload Up arrow",
+   "category": "Badges",
+   "words": ""
+  },
+  "Switch_Renew_3": {
+   "name": "Switch Renew Change",
+   "category": "Badges",
+   "words": ""
+  },
+  "Clock_Time_Waiting_2": {
+   "name": "Clock Time Waiting",
+   "category": "Badges",
+   "words": ""
+  },
+  "Pre_Post": {
+   "name": "Pre Post",
+   "category": "Badges",
+   "words": ""
+  },
+  "No_Close_Disapproved_Red": {
+   "name": "No Close Disapproved Red",
+   "category": "Badges",
+   "words": ""
+  },
+  "Tick_Sunburst": {
+   "name": "Tick Sunburst",
+   "category": "Badges",
+   "words": ""
+  },
+  "Logo_Stacked_Colour": {
+   "name": "Logo — stacked, colour",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Stacked_Black": {
+   "name": "Logo — stacked, black",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Stacked_White": {
+   "name": "Logo — stacked, white",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Stacked_Colour_White_Type": {
+   "name": "Logo — stacked, colour mark, white type",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Horizontal_Colour": {
+   "name": "Logo — horizontal, colour",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Horizontal_Black": {
+   "name": "Logo — horizontal, black",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Horizontal_White": {
+   "name": "Logo — horizontal, white",
+   "category": "Logos",
+   "words": "acko brand"
+  },
+  "Logo_Horizontal_Colour_White_Type": {
+   "name": "Logo — horizontal, colour mark, white type",
+   "category": "Logos",
+   "words": "acko brand"
+  }
+ }
+}

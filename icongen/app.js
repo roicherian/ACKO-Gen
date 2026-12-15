@@ -1,0 +1,734 @@
+/* Icongen v2: the whole app. React 18 + htm (no build step) on the ACKO DS
+   components. Screens: Sign in · Library (home) · Create · My work · Review. */
+(function () {
+  'use strict';
+  var R = React, h = R.createElement, html = htm.bind(h);
+  var useState = R.useState, useEffect = R.useEffect, useMemo = R.useMemo, useRef = R.useRef, useCallback = R.useCallback;
+  var DS = window.ACKODesignSystem_cdd7cc;
+  var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
+      Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton;
+  var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
+
+  /* ---------- small helpers ---------- */
+  function fill(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; }); }
+  function ago(ts) {
+    var m = Math.round((Date.now() - ts) / 60000);
+    if (m < 1) return 'Just now';
+    if (m < 60) return m + ' min ago';
+    var hr = Math.round(m / 60);
+    if (hr < 24) return hr + 'h ago';
+    var d = Math.round(hr / 24);
+    return d === 1 ? 'Yesterday' : d + ' days ago';
+  }
+  function person(email) { var n = String(email || '').split('@')[0].split(/[._]/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : 'Someone'; }
+  function route() { var r = location.hash.replace(/^#\/?/, '').split('?')[0]; return ['create', 'mywork', 'review'].indexOf(r) >= 0 ? r : 'home'; }
+  function go(r) { location.hash = r === 'home' ? '#/' : '#/' + r; window.scrollTo(0, 0); }
+
+  /* An image that tries the 400px thumbnail first and falls back to the original. */
+  function Img(p) {
+    var thumb = p.thumb || (p.full ? E.thumbUrl(p.src) : p.src);
+    var _s = useState(thumb), src = _s[0], setSrc = _s[1];
+    useEffect(function () {
+      setSrc(thumb);
+      if (!p.full || thumb === p.src) return;
+      // Large preview: show the thumbnail now, swap in the original once it's here.
+      var big = new Image(), live = true;
+      big.onload = function () { if (live) setSrc(p.src); };
+      big.src = p.src;
+      return function () { live = false; };
+    }, [thumb, p.src, p.full]);
+    return html`<img src=${src} alt=${p.alt || ''} loading="lazy" decoding="async"
+      onError=${function () { if (src !== p.src) setSrc(p.src); }} />`;
+  }
+
+  /* ---------- search ---------- */
+  var FORMAT_WORDS = ['icon', 'icons', 'illustration', 'illustrations', 'visual', 'visuals', 'image', 'images',
+    '3d', 'style', 'style3', 'style03', 's3', '03', '3', 'acko', 'picture', 'graphic'];
+  var STOP = new Set(['a', 'an', 'the', 'with', 'and', 'for', 'of', 'on', 'in', 'to', 'my', 'some', 'me', 'i', 'need', 'want', 'please', 'show'].concat(FORMAT_WORDS));
+  function queryWords(q) {
+    return String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w && !STOP.has(w); });
+  }
+  function stem(w) { return w.length > 3 ? w.replace(/(es|s)$/, '') : w; }
+  function itemTerms(it) {
+    var t = (it.name + ' ' + it.words + ' ' + it.category + ' ' + (it.label || '')).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+    return t.map(stem);
+  }
+  function hits(it, w) {
+    var s = stem(w);
+    return it.terms.some(function (t) { return t === s || (s.length >= 4 && t.indexOf(s) === 0); });
+  }
+  function classify(q, items) {
+    var ws = queryWords(q);
+    if (!ws.length) return null;
+    var exact = items.filter(function (it) { return ws.every(function (w) { return hits(it, w); }); });
+    if (exact.length) return { type: 'exact', items: exact, ws: ws };
+    var per = ws.map(function (w) {
+      // The best part for a word: its name says the word outright, then a core
+      // library subject, then the plainest (shortest) name.
+      var s = stem(w);
+      function named(it) { return it.name.toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(s) >= 0 ? 0 : 1; }
+      return items.filter(function (it) { return hits(it, w); }).sort(function (a, b) {
+        return named(a) - named(b) || a.rank - b.rank || a.name.length - b.name.length;
+      });
+    });
+    var found = [];
+    per.forEach(function (a) { a.forEach(function (it) { if (found.indexOf(it) < 0) found.push(it); }); });
+    if (per.every(function (a) { return a.length; })) {
+      var parts = [];
+      per.forEach(function (a) { if (parts.indexOf(a[0]) < 0) parts.push(a[0]); });
+      return { type: 'partial', parts: parts, found: found, ws: ws };
+    }
+    return { type: 'none', found: found, ws: ws, missing: ws.filter(function (w, i) { return !per[i].length; }) };
+  }
+  function listParts(parts) {
+    var a = parts.map(function (p) { return 'a ' + p.name.toLowerCase(); });
+    return a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  }
+
+  /* ---------- data ---------- */
+  var GROUP_RANK = { core: 0, reference: 1, approved: 2, semantic: 3, logo: 4 };
+  function buildLibrary(manifest, libFile, edits, approvedRows) {
+    var assets = (libFile && libFile.assets) || {};
+    var out = [];
+    ['core', 'reference', 'semantic', 'logo'].forEach(function (g) {
+      Object.keys(manifest[g] || {}).forEach(function (key) {
+        var v = manifest[g][key], url = v.ref || v.original;
+        if (!url) return;
+        var base = assets[key] || {}, ed = edits[key] || {};
+        var it = { id: 'lib:' + key, key: key, group: g, kind: 'library', url: url, thumb: E.thumbUrl(url),
+          label: E.libLabel(key),
+          name: ed.name || base.name || E.libLabel(key),
+          category: ed.category || base.category || 'Objects',
+          words: [base.words, ed.words].filter(Boolean).join(' '), rank: GROUP_RANK[g] };
+        it.terms = itemTerms(it);
+        out.push(it);
+      });
+    });
+    approvedRows.forEach(function (row) {
+      var key = 'h:' + row.id, ed = edits[key] || {};
+      var it = { id: row.id, key: key, group: 'approved', kind: 'approved', url: row.imageUrl, thumb: E.thumbUrl(row.imageUrl),
+        label: '', name: ed.name || E.displayName(row) || E.keywordName(row.prompt) || 'Visual',
+        category: ed.category || 'Objects', words: ed.words || '', rank: GROUP_RANK.approved, row: row };
+      if (it.name.length > 40) it.name = E.keywordName(row.prompt) || it.name.slice(0, 40);
+      it.terms = itemTerms(it);
+      out.push(it);
+    });
+    return out;
+  }
+  /* Every earlier version a row was made from (its variant_of chain). */
+  function ancestorsOf(row, byId) {
+    var out = [], seen = {}, cur = row;
+    while (cur && cur.variantOf && byId[cur.variantOf] && !seen[cur.id]) { seen[cur.id] = 1; cur = byId[cur.variantOf]; out.push(cur); }
+    return out;
+  }
+
+  /* ---------- toasts ---------- */
+  function Toasts(p) {
+    return html`<div class="ig-toasts" aria-live="polite">${p.items.map(function (t) {
+      return html`<${Toast} key=${t.id} variant=${t.variant || 'neutral'} title=${t.title} duration=${0}
+        onDismiss=${function () { p.onDismiss(t.id); }} />`;
+    })}</div>`;
+  }
+
+  /* ---------- sign in ---------- */
+  function SignIn(p) {
+    var _e = useState(''), email = _e[0], setEmail = _e[1];
+    var _b = useState(false), busy = _b[0], setBusy = _b[1];
+    var _er = useState(''), err = _er[0], setErr = _er[1];
+    function submit(ev) {
+      ev.preventDefault();
+      var v = email.trim().toLowerCase();
+      if (!/^[^@\s]{2,}@acko\.tech$/.test(v)) { setErr(C.signIn.bad); return; }
+      setBusy(true); setErr('');
+      API.login(v).then(function () { return API.session(); }).then(p.onDone)
+        .catch(function (e) { setErr(e.message); setBusy(false); });
+    }
+    return html`<div class="ig-signin"><${Card} variant="primary"><form class="ig-stack" style=${{ padding: 'var(--spacing24)' }} onSubmit=${submit}>
+      <div class="ig-brand"><span class="ig-brand-mark"></span><span class="heading-sm">${C.brand}</span></div>
+      <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${C.signIn.body}</p></div>
+      <${TextInput} inputType="email" label=${C.signIn.label} placeholder=${C.signIn.placeholder} value=${email}
+        onChange=${function (e) { setEmail(e.target.value); }} error=${!!err} errorText=${err} autoFocus />
+      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
+    </form><//></div>`;
+  }
+
+  /* ---------- top bar ---------- */
+  function TopBar(p) {
+    var r = p.route;
+    function nav(key, label, extra) {
+      var on = r === key || (key === 'home' && r === 'create');
+      return html`<${Button} key=${key} size="sm" variant=${on ? 'secondary' : 'ghost'} onClick=${function () { go(key); }}
+        aria-current=${on ? 'page' : undefined}>${label}${extra || ''}<//>`;
+    }
+    return html`<header class="ig-top"><div class="ig-wrap">
+      <a class="ig-brand" href="#/"><span class="ig-brand-mark" aria-hidden="true"></span><span class="heading-xs">${C.brand}</span></a>
+      <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
+        <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
+          value=${p.q} onChange=${function (e) { p.setQ(e.target.value); if (r !== 'home') go('home'); }} />
+      </form>
+      <nav class="ig-nav" aria-label="Main">
+        ${nav('home', C.nav.library)}
+        ${nav('mywork', C.nav.mywork, p.dot ? html`<span class="ig-dot" aria-label="Updated"></span>` : null)}
+        ${p.isCurator ? nav('review', C.nav.review, p.pending ? ' · ' + p.pending : '') : null}
+      </nav>
+      <div class="ig-user"><span class="body-sm-regular">${person(p.email)}</span>
+        <${Button} size="sm" variant="link" onClick=${p.onSignOut}>${C.nav.signOut}<//></div>
+    </div></header>`;
+  }
+
+  /* ---------- library home ---------- */
+  function Tile(p) {
+    var it = p.item, on = p.selected;
+    return html`<div class=${'ig-tile' + (on ? ' is-on' : '')}>
+      <button class="ig-tile-open" onClick=${function () { p.onOpen(it); }} aria-label=${fill(C.tile.open, { name: it.name })}>
+        <${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></button>
+      <button class="ig-tick" aria-pressed=${on} aria-label=${fill(on ? C.tile.unselect : C.tile.select, { name: it.name })}
+        onClick=${function () { p.onToggle(it); }}>✓</button>
+      <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function () { p.onDownload(it); }}>↓</button>
+      <span class="ig-cap label-sm-regular">${it.name}</span></div>`;
+  }
+
+  function Home(p) {
+    var items = p.items, cat = p.cat, sel = p.sel;
+    var inCat = function (it) { return cat === 'All' || it.category === cat; };
+    var r = useMemo(function () { return classify(p.q, items); }, [p.q, items]);
+    var autoQ = useRef(null), autoSel = useRef(null);
+    useEffect(function () {
+      // A parts match ticks its parts once per search; the user's own ticks win after that.
+      if (r && r.type === 'partial') {
+        if (autoQ.current === p.q) return;
+        var ids = r.parts.map(function (x) { return x.id; });
+        // Replace our own earlier ticks, but never ticks the user made.
+        if (!sel.length || sel.join() === autoSel.current) { autoQ.current = p.q; autoSel.current = ids.join(); p.setSel(ids); }
+      } else if (autoSel.current && sel.join() === autoSel.current) {
+        // The search moved on: take back the ticks we added, if untouched.
+        autoQ.current = null; autoSel.current = null; p.setSel([]);
+      }
+    }, [r, p.q]);
+    if (p.loading) {
+      return html`<div class="ig-grid">${Array.from({ length: 18 }).map(function (_, i) {
+        return html`<${Skeleton} key=${i} variant="rounded" width="100%" height=${150} />`; })}</div>`;
+    }
+    if (p.error) {
+      return html`<div class="ig-empty"><b class="body-lg-medium">${C.home.offline}</b><${Button} variant="secondary" onClick=${p.onRetry}>${C.home.retry}<//></div>`;
+    }
+    var head = null, shown;
+    if (!r) {
+      shown = items.filter(inCat);
+      head = html`<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
+    } else if (r.type === 'exact') {
+      shown = r.items.filter(inCat);
+      head = html`<div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
+        ${!shown.length ? html`<p class="body-md-regular ig-muted">${fill(C.search.foundNoneInCat, { cat: cat })}</p>` : null}</div>`;
+    } else if (r.type === 'partial') {
+      shown = r.found.filter(inCat);
+      head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
+          <div class="ig-offer-parts">${r.parts.map(function (x, i) {
+            return html`<${R.Fragment} key=${x.id}>${i ? html`<span class="heading-sm ig-muted">+</span>` : null}<div class="ig-thumb"><${Img} src=${x.url} thumb=${x.thumb} alt=${x.name} /></div><//>`; })}</div>
+          <div class="ig-offer-text"><b class="heading-xs">${fill(C.search.partsTitle, { parts: listParts(r.parts) })}</b>
+            <span class="body-md-regular ig-muted">${C.search.partsBody}</span></div></div><//>
+        <div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2><span class="body-sm-regular ig-muted">${C.search.tickOwn}</span></div></div>`;
+    } else {
+      shown = r.found.filter(inCat);
+      head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
+          <div class="ig-thumb is-new" aria-hidden="true">+</div>
+          <div class="ig-offer-text"><b class="heading-xs">${C.search.noneTitle}</b>
+            <span class="body-md-regular ig-muted">${fill(r.found.length ? C.search.noneBodyMatches : C.search.noneBody, { words: r.missing.join(', ') })}</span></div>
+          <${Button} variant="primary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div><//>
+        ${shown.length ? html`<h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2>` : null}</div>`;
+    }
+    return html`<div class=${'ig-stack' + (sel.length ? ' ig-selecting' : '')}>
+      ${!r ? html`<div><h1 class="heading-lg ig-h1">${C.home.title}</h1>
+        <p class="body-md-regular ig-muted">${fill(C.home.sub, { n: items.length })}</p></div>` : null}
+      <div class="ig-chips" role="tablist" aria-label="Categories">${['All'].concat(p.categories).map(function (c) {
+        return html`<${Chip} key=${c} label=${c === 'All' ? C.home.all : c} selected=${cat === c} role="tab" aria-selected=${cat === c}
+          onClick=${function () { p.setCat(c); }} />`; })}</div>
+      ${head}
+      ${shown.length ? html`<div class="ig-grid">${shown.map(function (it) {
+        return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} onOpen=${p.onOpen}
+          onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
+    </div>`;
+  }
+
+  function Tray(p) {
+    if (!p.items.length) return null;
+    var n = p.items.length;
+    return html`<div class="ig-tray" role="region" aria-label="Selected visuals">
+      <div class="ig-row">${p.items.slice(0, 5).map(function (it) { return html`<div key=${it.id} class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div>`; })}</div>
+      <span class="label-md-medium">${fill(C.tray.selected, { n: n })}</span>
+      <${Button} variant="primary" size="sm" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//>
+      <${Button} variant="ghost" size="sm" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
+  }
+
+  function DetailDrawer(p) {
+    var it = p.item;
+    if (!it) return html`<${Drawer} open=${false} onClose=${p.onClose} side="right" size="md"><div></div><//>`;
+    var like = p.items.filter(function (x) { return x.category === it.category && x.id !== it.id; }).slice(0, 6);
+    var on = p.selected;
+    return html`<${Drawer} open=${true} onClose=${p.onClose} side="right" size="md" title=${it.name} description=${it.category} scrollable>
+      <div class="ig-stack">
+        <div class="ig-preview"><${Img} src=${it.url} alt=${it.name} full /></div>
+        <div><${Badge} color="green" size="md">${C.drawer.approved}<//></div>
+        <div class="ig-row">
+          <${Button} variant="primary" onClick=${function () { p.onDownload(it); }}>${C.drawer.download}<//>
+          <${Button} variant="secondary" onClick=${function () { p.onCollect(it); }} disabled=${p.saved}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div>
+        <div class="ig-row">
+          <${Button} variant="secondary" onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
+          <${Button} variant="ghost" onClick=${function () { p.onVariation(it); }}>${C.drawer.variation}<//></div>
+        ${like.length ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h3 class="heading-xs ig-h1">${C.drawer.moreLike}</h3>
+          <div class="ig-mini-grid">${like.map(function (x) {
+            return html`<div key=${x.id} class="ig-tile"><button class="ig-tile-open" onClick=${function () { p.onOpen(x); }} aria-label=${fill(C.tile.open, { name: x.name })}>
+              <${Img} src=${x.url} thumb=${x.thumb} alt=${x.name} /></button><span class="ig-cap label-sm-regular" style=${{ opacity: 1 }}>${x.name}</span></div>`; })}</div></div>` : null}
+      </div><//>`;
+  }
+
+  /* ---------- library picker (Create: add / swap a part) ---------- */
+  function Picker(p) {
+    var _q = useState(''), q = _q[0], setQ = _q[1];
+    var list = useMemo(function () {
+      var ws = queryWords(q);
+      return p.items.filter(function (it) { return !ws.length || ws.every(function (w) { return hits(it, w); }); }).slice(0, 120);
+    }, [q, p.items]);
+    return html`<${Dialog} open=${p.open} onClose=${p.onClose} size="lg" title=${p.title}>
+      <${TextInput} placeholder=${C.create.pickerFilter} aria-label=${C.create.pickerFilter} value=${q} onChange=${function (e) { setQ(e.target.value); }} autoFocus />
+      <div class="ig-pick-grid">${list.map(function (it) {
+        return html`<button key=${it.id} class="ig-pick" onClick=${function () { p.onChoose(it); }}>
+          <${Img} src=${it.url} thumb=${it.thumb} alt="" /><span class="helper-sm-regular">${it.name}</span></button>`; })}</div><//>`;
+  }
+
+  /* ---------- create (Combine / Generate / Refine) ---------- */
+  function roleOf(ref, i) {
+    if (ref.group === 'semantic') return C.create.roles.badge;
+    return i === 0 ? C.create.roles.subject : C.create.roles.extra;
+  }
+  function Create(p) {
+    var w = p.ws, cur = w.versions[w.cur];
+    var _c = useState(''), change = _c[0], setChange = _c[1];
+    var _pk = useState(null), picker = _pk[0], setPicker = _pk[1];
+    var refine = w.mode === 'refine';
+    var title = refine ? C.create.refineTitle : w.mode === 'combine' ? C.create.combineTitle : C.create.generateTitle;
+    var sub = refine ? C.create.refineSub : w.mode === 'combine' ? C.create.combineSub : C.create.generateSub;
+    function setRefs(refs) { p.setWs(Object.assign({}, w, { refs: refs })); }
+    return html`<div class="ig-stack">
+      <div class="ig-between"><div><h1 class="heading-lg ig-h1">${title}</h1><p class="body-md-regular ig-muted">${sub}</p></div>
+        <${Button} variant="ghost" onClick=${function () { go(refine ? 'review' : 'home'); }}>${refine ? C.create.backReview : C.create.back}<//></div>
+      <div class=${'ig-ws' + (refine ? ' is-solo' : '')}>
+        ${refine ? null : html`<${Card} variant="primary"><div class="ig-panel" style=${{ padding: 'var(--spacing20)' }}>
+          <div class="ig-between"><span class="label-md-semibold">${w.mode === 'combine' ? C.create.parts : C.create.references}</span>
+            <${Button} size="sm" variant="secondary" onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
+          <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}>${w.refs.length ? w.refs.map(function (r, i) {
+            return html`<div key=${r.id + i} class="ig-ref"><div class="ig-thumb"><${Img} src=${r.url} thumb=${r.thumb} alt="" /></div>
+              <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i)} · ${r.category}</span></div>
+              <${Button} size="xs" variant="ghost" onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>
+              <${Button} size="xs" variant="ghost" aria-label=${fill(C.create.remove, { name: r.name })}
+                onClick=${function () { setRefs(w.refs.filter(function (_, j) { return j !== i; })); }}>✕<//></div>`; })
+            : html`<p class="body-sm-regular ig-muted">${w.useLib ? C.create.noRefsAuto : C.create.noRefsOff}</p>`}</div>
+          <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} value=${w.text}
+            onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />
+          <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
+            <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
+              <label class="ig-check body-sm-regular"><input type="checkbox" checked=${!w.useLib}
+                onChange=${function (e) { p.setWs(Object.assign({}, w, { useLib: !e.target.checked })); }} /> ${C.create.noLibrary}</label>
+              <span class="helper-sm-regular ig-muted">${C.create.fixed}</span></div></details>
+          <${Button} variant="primary" size="lg" fullWidth loading=${w.status === 'working'} onClick=${p.onGenerate}>
+            ${w.versions.length ? C.create.again : C.create.generate}<//>
+        </div><//>`}
+        <div class="ig-stack">
+          <${Card} variant="primary"><div class="ig-stage">${
+            w.status === 'working' ? html`<div class="ig-empty"><div class="ig-spin" aria-hidden="true"></div><b class="body-lg-medium">${C.create.working}</b><span class="body-sm-regular">${C.create.workingBody}</span></div>`
+            : cur ? html`<${Img} src=${cur.url} alt=${cur.prompt} full />`
+            : html`<div class="ig-empty"><b class="body-lg-medium">${C.create.emptyTitle}</b><span class="body-sm-regular">${C.create.emptyBody}</span></div>`}</div><//>
+          ${cur ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
+            <div class="ig-row"><span class="label-sm-semibold ig-muted">${C.create.versions}</span>
+              <div class="ig-versions">${w.versions.map(function (v, i) {
+                return html`<button key=${v.id} class=${'ig-ver' + (i === w.cur ? ' is-on' : '')} aria-label=${'v' + (i + 1)} title=${v.change || ''}
+                  onClick=${function () { p.setWs(Object.assign({}, w, { cur: i })); }}><${Img} src=${v.url} thumb=${E.thumbUrl(v.url)} alt="" /></button>`; })}</div></div>
+            <p class="body-md-medium" style=${{ margin: 0 }}>${C.create.result}</p>
+            <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); if (change.trim()) { p.onChange(change.trim()); setChange(''); } }}>
+              <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
+                onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
+              <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim()}>${C.create.change}<//></form>
+            <div class="ig-row">${refine
+              ? html`<${Button} variant="primary" onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
+              : html`<${R.Fragment}><${Button} variant="primary" onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//>
+                  <${Button} variant="secondary" onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
+                  ${w.used ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}<//>`}</div>
+          </div>` : null}
+        </div>
+      </div>
+      <${Picker} open=${!!picker} items=${p.items} title=${picker && picker.index >= 0 ? C.create.pickerSwap : C.create.pickerAdd}
+        onClose=${function () { setPicker(null); }}
+        onChoose=${function (it) {
+          var refs = w.refs.slice();
+          if (picker.index >= 0) refs[picker.index] = it; else refs.push(it);
+          setRefs(refs); setPicker(null); }} />
+    </div>`;
+  }
+
+  /* ---------- My work ---------- */
+  function WorkCard(p) {
+    return html`<div class="ig-card">
+      <div class="ig-card-img"><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />
+        <span class="ig-card-tag"><${Badge} variant="outline" color=${p.tagColor || 'grey'} size="sm">${p.tag}<//></span></div>
+      <div class="ig-card-meta"><span class="ig-card-name label-md-medium" title=${p.name}>${p.name}</span>
+        <${Badge} color=${p.statusColor} size="sm">${p.status}<//></div>
+      <div class="ig-row">${p.actions}</div></div>`;
+  }
+  function MyWork(p) {
+    var me = p.email, byId = p.byId;
+    var mine = p.history.filter(function (r) { return r.email === me; }).sort(function (a, b) { return b.ts - a.ts; });
+    var _n = useState(48), shown = _n[0], setShown = _n[1];
+    function improvedFor(row) { return p.improvedOf[row.id] || null; }
+    var nudge = mine.map(function (r) { return { row: r, imp: improvedFor(r) }; }).filter(function (x) { return x.imp && !x.row.approved; })[0];
+    function statusOf(row) {
+      if (row.approved) return { label: C.mywork.status.library, color: 'green' };
+      if (improvedFor(row)) return { label: C.mywork.status.improved, color: 'green' };
+      return { label: C.mywork.status.draft, color: 'grey' };
+    }
+    var col = p.collection.map(function (c) {
+      if (String(c.id).indexOf('lib:') === 0) {
+        var it = p.libById[c.id];
+        return it ? { id: c.id, url: it.url, name: it.name, tag: C.mywork.label.library, status: C.mywork.status.library, color: 'green', item: it } : null;
+      }
+      var row = byId[c.id];
+      if (!row) return null;
+      var imp = improvedFor(row);
+      var st = row.approved ? { label: C.mywork.status.library, color: 'green' }
+        : imp ? { label: C.mywork.status.improved, color: 'green' } : { label: C.mywork.status.kept, color: 'grey' };
+      return { id: c.id, url: row.imageUrl, name: E.displayName(row) && E.keywordName(E.displayName(row)) || 'Visual',
+        tag: imp ? C.mywork.label.improved : row.approved && row.email !== me ? C.mywork.label.library : C.mywork.label.mine,
+        status: st.label, color: st.color, row: row, imp: imp };
+    }).filter(Boolean);
+    return html`<div class="ig-stack">
+      <div><h1 class="heading-lg ig-h1">${C.mywork.title}</h1><p class="body-md-regular ig-muted">${C.mywork.sub}</p></div>
+      ${nudge ? html`<${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
+          <div class="ig-thumb"><${Img} src=${nudge.imp.imageUrl} thumb=${E.thumbUrl(nudge.imp.imageUrl)} alt="" /></div>
+          <div class="ig-offer-text"><b class="heading-xs">${fill(C.mywork.improvedTitle, { name: E.keywordName(nudge.row.prompt) || 'your visual' })}</b>
+            <span class="body-md-regular ig-muted">${C.mywork.improvedBody}</span></div>
+          <${Button} variant="secondary" onClick=${function () { p.onOpenRow(nudge.imp); }}>${C.mywork.seeIt}<//></div><//>` : null}
+      <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.generations}</h2>
+        ${mine.length ? html`<div class="ig-cards">${mine.slice(0, shown).map(function (r) {
+          var st = statusOf(r);
+          return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=${C.mywork.label.mine}
+            tagColor="purple" status=${st.label} statusColor=${st.color}
+            actions=${html`<${Button} size="xs" variant="secondary" onClick=${function () { p.onDownloadRow(r); }}>${C.mywork.download}<//>`} />`; })}</div>`
+          : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
+        ${mine.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
+          ${fill(C.mywork.showMore, { n: mine.length - shown })}<//></div>` : null}</section>
+      <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.collection}</h2>
+        ${col.length ? html`<div class="ig-cards">${col.map(function (x) {
+          return html`<${WorkCard} key=${x.id} url=${x.url} name=${x.name} tag=${x.tag} tagColor=${x.imp ? 'purple' : 'grey'}
+            status=${x.status} statusColor=${x.color}
+            actions=${html`<${R.Fragment}>
+              <${Button} size="xs" variant="secondary" onClick=${function () { x.item ? p.onDownloadItem(x.item) : p.onDownloadRow(x.row); }}>${C.mywork.download}<//>
+              ${x.imp ? html`<${Button} size="xs" variant="primary" onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
+              <${Button} size="xs" variant="ghost" aria-label=${C.mywork.remove} onClick=${function () { p.onUncollect(x.id); }}>✕<//><//>`} />`; })}</div>`
+          : html`<p class="body-md-regular ig-muted">${C.mywork.noCollection}</p>`}</section>
+    </div>`;
+  }
+
+  /* ---------- Review (curator) ---------- */
+  function ApproveDialog(p) {
+    var d = p.data;
+    var _n = useState(''), name = _n[0], setName = _n[1];
+    var _c = useState('Objects'), cat = _c[0], setCat = _c[1];
+    var _w = useState(''), words = _w[0], setWords = _w[1];
+    var _b = useState(false), busy = _b[0], setBusy = _b[1];
+    useEffect(function () { if (d) { setName(d.name || ''); setCat(d.category || 'Objects'); setWords(d.words || ''); setBusy(false); } }, [d]);
+    return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="md" title=${d ? d.title : ''}
+      footer=${html`<div class="ig-row" style=${{ justifyContent: 'flex-end' }}>
+        <${Button} variant="ghost" onClick=${p.onClose}>${C.review.cancel}<//>
+        <${Button} variant="primary" loading=${busy} disabled=${!name.trim()}
+          onClick=${function () { setBusy(true); p.onSave(name.trim(), cat, words.trim()).finally(function () { setBusy(false); }); }}>${d ? d.button : ''}<//></div>`}>
+      ${d ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing16)' }}>
+        <${TextInput} label=${C.review.name} value=${name} onChange=${function (e) { setName(e.target.value); }} />
+        <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}><span class="label-md-medium">${C.review.category}</span>
+          <div class="ig-chips">${p.categories.map(function (c) {
+            return html`<${Chip} key=${c} label=${c} selected=${cat === c} onClick=${function () { setCat(c); }} />`; })}</div></div>
+        <${TextInput} label=${C.review.words} helperText=${C.review.wordsHelp} value=${words} onChange=${function (e) { setWords(e.target.value); }} />
+      </div>` : null}<//>`;
+  }
+
+  function Review(p) {
+    var _t = useState('pending'), tab = _t[0], setTab = _t[1];
+    var _d = useState(null), del = _d[0], setDel = _d[1];
+    if (!p.isCurator) return html`<div class="ig-empty"><b class="body-lg-medium">${C.review.notCurator}</b></div>`;
+    var lists = p.lists;
+    var counts = { pending: lists.pending.length, approved: lists.approved.length, rejected: lists.rejected.length };
+    var tabs = ['pending', 'approved', 'rejected', 'library'].map(function (k) {
+      return { value: k, label: C.review.tabs[k] + (k === 'library' ? '' : ' (' + counts[k] + ')') }; });
+    var list = lists[tab] || [];
+    function similar(row) {
+      var picks = E.autoPicks(row.prompt || '');
+      var s = picks.filter(function (x) { return x.group === 'approved' || x.group === 'reference'; })[0];
+      return s && (!s.item || s.item.id !== row.id) ? s.label : '';
+    }
+    return html`<div class="ig-stack">
+      <div><h1 class="heading-lg ig-h1">${C.review.title}</h1><p class="body-md-regular ig-muted">${C.review.sub}</p></div>
+      <${Tabs} items=${tabs} value=${tab} onChange=${setTab} variant="underline" />
+      ${tab === 'library' ? html`<div class="ig-cards">${p.items.map(function (it) {
+          return html`<${WorkCard} key=${it.id} url=${it.url} name=${it.name} tag=${it.category}
+            status=${it.kind === 'approved' ? C.review.fromMaker : C.review.libraryAsset} statusColor=${it.kind === 'approved' ? 'purple' : 'grey'}
+            actions=${html`<${Button} size="xs" variant="secondary" onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`
+      : list.length ? html`<div class="ig-queue">${list.map(function (row) {
+          var st = p.state[row.id] || {}, sim = tab === 'pending' ? similar(row) : '';
+          return html`<${Card} key=${row.id} variant="primary"><div class="ig-qi" style=${{ padding: 'var(--spacing16)' }}>
+            <div class="ig-card-img"><${Img} src=${row.imageUrl} thumb=${E.thumbUrl(row.imageUrl)} alt="" /></div>
+            <div class="ig-qi-info">
+              <div class="ig-between"><b class="body-lg-medium">${E.displayName(row) || row.prompt}</b>
+                <${Badge} color=${tab === 'approved' ? 'green' : tab === 'rejected' ? 'red' : 'orange'} size="sm">${C.review.tabs[tab]}<//></div>
+              <span class="body-sm-regular ig-muted">${person(row.email)} · ${ago(row.ts)}${st.usedHow ? ' · ' + C.review.how[st.usedHow] : ''}</span>
+              ${sim ? html`<div class="ig-row"><${Badge} color="orange" variant="outline" size="sm">${C.review.similar}<//>
+                <span class="body-sm-regular ig-muted">${fill(C.review.similarBody, { name: sim })}</span></div>` : null}
+              <div class="ig-row">
+                ${tab !== 'approved' ? html`<${R.Fragment}><${Button} size="sm" variant="primary" onClick=${function () { p.onApprove(row); }}>${C.review.approve}<//>
+                  <${Button} size="sm" variant="secondary" onClick=${function () { p.onRefine(row); }}>${C.review.refine}<//><//>` : null}
+                ${tab === 'pending' ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onReject(row, true); }}>${C.review.reject}<//>` : null}
+                ${tab === 'rejected' ? html`<${Button} size="sm" variant="ghost" onClick=${function () { p.onReject(row, false); }}>${C.review.unreject}<//>` : null}
+                ${tab === 'approved' ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onUnapprove(row); }}>${C.review.unapprove}<//>` : null}
+                <${Button} size="sm" variant="destructive-low" onClick=${function () { setDel(row); }}>${C.review.delete}<//></div>
+            </div></div><//>`; })}</div>`
+      : html`<div class="ig-empty"><b class="body-lg-medium">${tab === 'pending' ? C.review.allCaught : C.review.nothing}</b>
+          ${tab === 'pending' ? html`<span class="body-sm-regular">${C.review.allCaughtBody}</span>` : null}</div>`}
+      <${Dialog} open=${!!del} onClose=${function () { setDel(null); }} size="sm" title=${C.review.deleteTitle} description=${C.review.deleteBody}
+        footer=${html`<div class="ig-row" style=${{ justifyContent: 'flex-end' }}>
+          <${Button} variant="ghost" onClick=${function () { setDel(null); }}>${C.review.cancel}<//>
+          <${Button} variant="destructive-high" onClick=${function () { var r = del; setDel(null); p.onDelete(r); }}>${C.review.delete}<//></div>`}><div></div><//>
+    </div>`;
+  }
+
+  /* ---------- app ---------- */
+  var EMPTY_WS = { mode: 'generate', refs: [], text: '', useLib: true, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
+
+  function App() {
+    var _s = useState(undefined), sess = _s[0], setSess = _s[1];
+    var _r = useState(route()), r = _r[0], setR = _r[1];
+    var _q = useState(''), q = _q[0], setQ = _q[1];
+    var _cat = useState('All'), cat = _cat[0], setCat = _cat[1];
+    var _sel = useState([]), sel = _sel[0], setSel = _sel[1];
+    var _det = useState(null), detail = _det[0], setDetail = _det[1];
+    var _data = useState({ loading: true, error: false, items: [], categories: [], history: [], collection: [], state: {} }), data = _data[0], setData = _data[1];
+    var _ws = useState(EMPTY_WS), ws = _ws[0], setWs = _ws[1];
+    var _ap = useState(null), approveData = _ap[0], setApproveData = _ap[1];
+    var _toasts = useState([]), toasts = _toasts[0], setToasts = _toasts[1];
+    var _seen = useState(function () { try { return +localStorage.getItem('icongen.seenImproved') || 0; } catch (e) { return 0; } }), seen = _seen[0], setSeen = _seen[1];
+    var isCurator = !!(sess && sess.permission === 'Admin');
+
+    var toast = useCallback(function (title, variant) {
+      var id = Date.now() + Math.random();
+      setToasts(function (t) { return t.concat([{ id: id, title: title, variant: variant }]); });
+      setTimeout(function () { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }, 3600);
+    }, []);
+    function fail(e) {
+      console.warn(e);
+      toast(e && e.status === 403 ? C.errors.noAccess : fill(C.errors.generic, { error: e && e.message || e }), 'error');
+    }
+
+    useEffect(function () { API.session().then(setSess); }, []);
+    useEffect(function () { function on() { setR(route()); } window.addEventListener('hashchange', on); return function () { window.removeEventListener('hashchange', on); }; }, []);
+
+    var load = useCallback(function () {
+      setData(function (d) { return Object.assign({}, d, { loading: true, error: false }); });
+      var admin = sess && sess.permission === 'Admin';
+      Promise.all([E.load(), API.manifest(), API.libraryFile(), API.libraryEdits().catch(function () { return {}; }),
+        API.iconHistory(), API.collections().catch(function () { return []; }),
+        admin ? API.reviewState().catch(function () { return {}; }) : Promise.resolve({})])
+        .then(function (res) {
+          var manifest = res[1], libFile = res[2], edits = res[3], history = res[4], collection = res[5], state = res[6];
+          var approvedRows = history.filter(function (x) { return x.approved; });
+          E.setApproved(approvedRows.map(function (x) { return Object.assign({ src: x.imageUrl }, x); }));
+          setData({ loading: false, error: false, items: buildLibrary(manifest, libFile, edits, approvedRows),
+            categories: (libFile && libFile.categories) || [], history: history, collection: collection, state: state, edits: edits });
+        })
+        .catch(function (e) { console.warn(e); setData(function (d) { return Object.assign({}, d, { loading: false, error: e.status === 403 ? 'access' : true }); }); });
+    }, [sess]);
+    useEffect(function () { if (sess) load(); }, [sess]);
+
+    /* derived */
+    var byId = useMemo(function () { var m = {}; data.history.forEach(function (x) { m[x.id] = x; }); return m; }, [data.history]);
+    var libById = useMemo(function () { var m = {}; data.items.forEach(function (x) { m[x.id] = x; }); return m; }, [data.items]);
+    // For each root generation, the approved version someone else made from it.
+    // For each earlier version, the newest approved version made from it.
+    // betterOf: any author, so the earlier version leaves the Pending queue.
+    // improvedOf: someone else improved the maker's visual, so they get the nudge.
+    var chains = useMemo(function () {
+      var better = {}, improved = {};
+      data.history.forEach(function (x) {
+        if (!x.approved || !x.variantOf) return;
+        ancestorsOf(x, byId).forEach(function (old) {
+          if (!better[old.id] || better[old.id].ts < x.ts) better[old.id] = x;
+          if (old.email !== x.email && (!improved[old.id] || improved[old.id].ts < x.ts)) improved[old.id] = x;
+        });
+      });
+      return { better: better, improved: improved };
+    }, [data.history, byId]);
+    var betterOf = chains.better, improvedOf = chains.improved;
+    var lists = useMemo(function () {
+      var st = data.state || {};
+      var rows = data.history.slice().sort(function (a, b) { return b.ts - a.ts; });
+      return {
+        pending: rows.filter(function (x) { var s = st[x.id] || {}; return s.usedAt && !x.approved && !s.rejectedAt && !betterOf[x.id]; }),
+        approved: rows.filter(function (x) { return x.approved; }),
+        rejected: rows.filter(function (x) { return (st[x.id] || {}).rejectedAt && !x.approved; }),
+      };
+    }, [data.history, data.state, betterOf]);
+    var savedIds = useMemo(function () { var s = {}; data.collection.forEach(function (c) { s[c.id] = 1; }); return s; }, [data.collection]);
+    var mine = sess ? data.history.filter(function (x) { return x.email === sess.email; }) : [];
+    var latestImproved = 0;
+    mine.forEach(function (x) { var imp = improvedOf[x.id]; if (imp && imp.ts > latestImproved) latestImproved = imp.ts; });
+    var dot = latestImproved > seen;
+    useEffect(function () {
+      if (r === 'mywork' && dot) { setSeen(latestImproved); try { localStorage.setItem('icongen.seenImproved', String(latestImproved)); } catch (e) { /* ok */ } }
+    }, [r, dot, latestImproved]);
+
+    /* actions */
+    function toggleSel(it) { setSel(function (s) { return s.indexOf(it.id) >= 0 ? s.filter(function (x) { return x !== it.id; }) : s.concat([it.id]); }); }
+    function markUsed(id, how) {
+      if (!id || String(id).indexOf('lib:') === 0) return;
+      var row = byId[id];
+      if (row && row.approved) return;
+      API.markUsed(id, how).then(function () {
+        setData(function (d) { var st = Object.assign({}, d.state); st[id] = Object.assign({ usedAt: Date.now(), usedHow: how }, st[id]); return Object.assign({}, d, { state: st }); });
+      }).catch(function (e) { console.warn('mark used', e); });
+    }
+    function downloadItem(it) { API.download(it.url, it.name).catch(fail); if (it.kind !== 'library') markUsed(it.id, 'download'); }
+    function downloadRow(row) { API.download(row.imageUrl, E.keywordName(row.prompt) || 'icongen').catch(fail); markUsed(row.id, 'download'); }
+    function setSaved(id, saved, title) {
+      return API.setSaved(id, saved, title).then(function () {
+        setData(function (d) {
+          var col = d.collection.filter(function (c) { return c.id !== id; });
+          if (saved) col = [{ id: id, cachedTitle: title, cachedTs: Date.now() }].concat(col);
+          return Object.assign({}, d, { collection: col });
+        });
+      });
+    }
+    function collect(id, title) {
+      return setSaved(id, true, title).then(function () { markUsed(id, 'collection'); toast(fill(C.mywork.added, { name: title })); }).catch(fail);
+    }
+    function startCreate(mode, refs, text, extra) {
+      setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: refs, text: text }, extra || {}));
+      setDetail(null); setSel([]); go('create');
+    }
+    function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }
+
+    async function runGenerate() {
+      var w = ws;
+      setWs(Object.assign({}, w, { status: 'working' }));
+      try {
+        var refs = w.refs.slice();
+        if (!refs.length && w.useLib) {
+          refs = E.autoPicks(w.text).map(function (pk) { return { url: pk.url, name: pk.label, label: pk.label, group: pk.group }; });
+        }
+        E.setRefs(refs.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
+        var text = w.text.trim() || refs.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
+        var full = E.buildPrompt(text);
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }));
+        var saved = await API.saveIcon(b64, { prompt: text, fullPrompt: full });
+        var row = { id: saved.history_id, email: sess.email, prompt: text, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: '' };
+        addHistoryRow(row);
+        setWs(function (cur) { var v = cur.versions.concat([{ id: row.id, url: row.imageUrl, prompt: text, change: '' }]);
+          return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1, text: cur.text || text }); });
+      } catch (e) {
+        setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
+        fail(e);
+      }
+    }
+    async function runChange(change) {
+      var w = ws, base = w.versions[w.cur];
+      setWs(Object.assign({}, w, { status: 'working' }));
+      try {
+        var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
+        var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
+        var b64 = await API.generateImage(full, [{ image: base.url, text: '' }]);
+        var prompt = basePrompt + ' — ' + change;
+        var saved = await API.saveIcon(b64, { prompt: prompt, fullPrompt: full, variantOf: base.id });
+        var row = { id: saved.history_id, email: sess.email, prompt: prompt, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: base.id };
+        addHistoryRow(row);
+        setWs(function (cur) { var v = cur.versions.concat([{ id: row.id, url: row.imageUrl, prompt: prompt, change: change }]);
+          return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1 }); });
+      } catch (e) {
+        setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
+        fail(e);
+      }
+    }
+
+    /* curator */
+    function openApprove(row, opts) {
+      var ed = (data.edits || {})['h:' + row.id] || {};
+      setApproveData({ kind: 'approve', row: row, title: C.review.approveTitle, button: C.review.addToLibrary,
+        name: ed.name || E.keywordName((opts && opts.namePrompt) || row.prompt) || '', category: ed.category || 'Objects', words: ed.words || '',
+        improvedFrom: opts && opts.improvedFrom });
+    }
+    function saveApprove(name, category, words) {
+      var d = approveData, row = d.row;
+      if (d.kind === 'edit') {
+        return API.saveLibraryEdit(d.item.key, name, category, words).then(function () {
+          setApproveData(null); toast(fill(C.review.savedEdit, { name: name }), 'success'); load(); }).catch(fail);
+      }
+      return API.approve(row.id, true, name)
+        .then(function () { return API.saveLibraryEdit('h:' + row.id, name, category, words); })
+        .then(function () {
+          setApproveData(null);
+          if (d.improvedFrom) { toast(fill(C.review.improved, { who: person(d.improvedFrom.email) }), 'success'); go('review'); }
+          else toast(fill(C.review.approved, { name: name }), 'success');
+          load();
+        }).catch(fail);
+    }
+
+    if (sess === undefined) return html`<div class="ig-empty" style=${{ marginTop: '20vh' }}><div class="ig-spin"></div></div>`;
+    if (!sess) return html`<${SignIn} onDone=${setSess} />`;
+
+    var selItems = sel.map(function (id) { return libById[id]; }).filter(Boolean);
+    var main;
+    if (data.error === 'access') main = html`<div class="ig-empty"><b class="body-lg-medium">${C.errors.noAccess}</b></div>`;
+    else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} items=${data.items} onGenerate=${runGenerate} onChange=${runChange}
+      onDownloadVersion=${function (v) { API.download(v.url, E.keywordName(v.prompt) || 'icongen').catch(fail); markUsed(v.id, 'download'); setWs(Object.assign({}, ws, { used: true })); }}
+      onCollectVersion=${function (v) { collect(v.id, E.keywordName(v.prompt) || 'Visual'); setWs(Object.assign({}, ws, { used: true })); }}
+      onApproveVersion=${function (v) {
+        var orig = ws.reviewRow, row = byId[v.id] || { id: v.id, prompt: v.prompt };
+        openApprove(row, { namePrompt: orig && orig.prompt, improvedFrom: v.id !== (orig && orig.id) ? orig : null }); }} />`;
+    else if (r === 'mywork') main = html`<${MyWork} email=${sess.email} history=${data.history} byId=${byId} libById=${libById} collection=${data.collection}
+      improvedOf=${improvedOf} onDownloadRow=${downloadRow} onDownloadItem=${downloadItem}
+      onOpenRow=${function (row) { var it = libById[row.id]; if (it) setDetail(it); }}
+      onUncollect=${function (id) { setSaved(id, false).catch(fail); }}
+      onSwap=${function (oldId, imp) {
+        setSaved(oldId, false).then(function () { return setSaved(imp.id, true, E.keywordName(imp.title || imp.prompt)); })
+          .then(function () { toast(C.mywork.swapped, 'success'); }).catch(fail); }} />`;
+    else if (r === 'review') main = html`<${Review} isCurator=${isCurator} lists=${lists} state=${data.state || {}} items=${data.items}
+      onApprove=${function (row) { openApprove(row); }}
+      onRefine=${function (row) {
+        startCreate('refine', [], row.prompt, { reviewRow: row, versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt,
+          change: fill(C.create.designerVersion, { name: E.keywordName(row.prompt) }) }], cur: 0 }); }}
+      onReject=${function (row, yes) {
+        API.reject(row.id, yes).then(function () {
+          setData(function (d) { var st = Object.assign({}, d.state); st[row.id] = Object.assign({}, st[row.id], { rejectedAt: yes ? Date.now() : null }); return Object.assign({}, d, { state: st }); });
+          if (yes) toast(C.review.rejected); }).catch(fail); }}
+      onUnapprove=${function (row) { API.approve(row.id, false).then(load).catch(fail); }}
+      onDelete=${function (row) { API.remove(row.id).then(function () { toast(C.review.deleted); load(); }).catch(fail); }}
+      onEditItem=${function (it) { setApproveData({ kind: 'edit', item: it, title: C.review.editTitle, button: C.review.save,
+        name: it.name, category: it.category, words: ((data.edits || {})[it.key] || {}).words || '' }); }} />`;
+    else main = html`<${Home} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
+      sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
+      onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
+      onMakeNew=${function (text) { startCreate('generate', [], text); }} />`;
+
+    return html`<${R.Fragment}>
+      <${TopBar} route=${r} q=${q} setQ=${setQ} email=${sess.email} isCurator=${isCurator} dot=${dot}
+        pending=${isCurator ? lists.pending.length : 0}
+        onSignOut=${function () { API.logout(); setSess(null); }} />
+      <main class="ig-main"><div class="ig-wrap">${main}</div></main>
+      ${r === 'home' ? html`<${Tray} items=${selItems} onClear=${function () { setSel([]); }}
+        onGo=${function () {
+          if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
+          else startCreate('generate', selItems, selItems[0].name); }} />` : null}
+      <${DetailDrawer} item=${detail} items=${data.items} selected=${detail && sel.indexOf(detail.id) >= 0} saved=${detail && !!savedIds[detail.id]}
+        onClose=${function () { setDetail(null); }} onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
+        onCollect=${function (it) { collect(it.id, it.name); }}
+        onVariation=${function (it) { startCreate('generate', [it], it.name); }} />
+      <${ApproveDialog} data=${approveData} categories=${data.categories} onClose=${function () { setApproveData(null); }} onSave=${saveApprove} />
+      <${Toasts} items=${toasts} onDismiss=${function (id) { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }} />
+    <//>`;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
