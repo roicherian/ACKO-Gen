@@ -4538,6 +4538,15 @@ html.pg .imagen-compare-actions .gact { width:30px; height:30px; border-radius:9
 html.pg .imagen-compare-actions .gact svg { width:16px; height:16px; }
 html.pg .imagen-compare-actions .gact.on { background:#fff !important; color:#e5384f !important; }
 html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#e5384f !important; }
+/* Edit screen: earlier stages stack above the image being edited; the page scrolls. */
+.imagen-edit-prev { display:flex; flex-direction:column; gap:28px; }
+.imagen-edit-prev:empty { display:none; }
+.imagen-edit-prev-block { display:flex; flex-direction:column; gap:8px; }
+.imagen-edit-prev-prompt { font:400 13px/18px var(--font-family); color:var(--pg-muted, var(--color-text-secondary)); overflow-wrap:anywhere; }
+.imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
+html.pg .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
+html.pg .imagen-edit-preview-col { gap:14px; }
+html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; }
 .imagen-edit-variants-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .imagen-edit-variants-row .imagen-pill-btn { min-width:40px; justify-content:center; }
 .imagen-compare-variants { display:flex; gap:8px; flex-wrap:nowrap; }
@@ -4961,10 +4970,12 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       </button>
       <div class="imagen-edit-intro">
         <div class="imagen-edit-intro-title" id="imagenEditTitle">Edit selected image</div>
-        <div class="imagen-edit-intro-sub" id="imagenEditSub">Describe the changes you want to make to this image.</div>
       </div>
       <div class="imagen-edit-cols">
         <div class="imagen-edit-preview-col">
+          <!-- Earlier stages (Original, Edit 1, …) stack above the image being edited; the page scrolls. -->
+          <div class="imagen-edit-prev" id="imagenEditPrev"></div>
+          <div class="imagen-compare-col-title" id="imagenEditActiveLabel" hidden></div>
           <div class="imagen-edit-stage" id="imagenEditStage">
             <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"><canvas id="imagenEditMaskCanvas" aria-label="Paint over the area to change"></canvas><div class="edit-brush-cursor" id="imagenEditBrushCursor"></div></div>
           </div>
@@ -4979,7 +4990,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
             <span class="imagen-edit-selected-badge"><svg class="ni" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg> Selected image</span>
             <div class="imagen-edit-meta-actions">
               <span class="imagen-edit-meta-label" id="imagenEditResLabel"></span>
-              <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('original')">Download original</button>
+              <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage()">Download</button>
             </div>
           </div>
           <!-- Multi-image batches (Figma 113:4193): pick which result to edit. -->
@@ -5003,56 +5014,9 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
                       oninput="syncImagenEditCount()"></textarea>
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
           </div>
-          <div class="imagen-edit-variants-row">
-            <span class="imagen-edit-guidance-title">Variations</span>
-            <div class="imagen-brush-bar" id="imagenVariantBar" role="radiogroup" aria-label="Number of variations">
-              <button type="button" class="imagen-pill-btn is-on" role="radio" aria-checked="true" data-n="1" onclick="ieSetVariants(1)">1</button>
-              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="2" onclick="ieSetVariants(2)">2</button>
-              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="3" onclick="ieSetVariants(3)">3</button>
-              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="4" onclick="ieSetVariants(4)">4</button>
-            </div>
-          </div>
           <button type="button" class="adv-save" id="imagenEditApplyBtn" onclick="applyImagenEdit()">Apply edit</button>
         </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Imagen edit comparison — shown after a successful edit (see applyImagenEdit()). -->
-    <div class="imagen-edit-view" id="imagenEditComparison">
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
-        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back to results
-      </button>
-      <div class="imagen-edit-intro">
-        <div class="imagen-edit-intro-title">Compare your edit</div>
-        <div class="imagen-edit-intro-sub" id="imagenCompareSub"></div>
-      </div>
-      <div class="imagen-compare-cols">
-        <div class="imagen-compare-col">
-          <div class="imagen-compare-col-head">
-            <span class="imagen-compare-col-title">Original</span>
-          </div>
-          <div class="imagen-compare-img-wrap"><img id="imagenCompareOriginalImg" alt="Original image"><div class="imagen-thread-tile-actions imagen-compare-actions">
-              <button type="button" class="gact" id="imagenCmpOriginalFav" title="Add to Favourites" aria-pressed="false" onclick="ieCompareFav('original', this)"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg></button>
-              <button type="button" class="gact" title="Download this image" onclick="downloadImagenEditImage('original')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg></button>
-              <button type="button" class="gact danger" title="Delete this image" onclick="ieCompareDelete('original')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg></button>
-            </div></div>
-        </div>
-        <div class="imagen-compare-col">
-          <div class="imagen-compare-col-head">
-            <span class="imagen-compare-col-title is-edited">Edited</span>
-          </div>
-          <div class="imagen-compare-img-wrap is-edited"><img id="imagenCompareEditedImg" alt="Edited image"><div class="imagen-thread-tile-actions imagen-compare-actions">
-              <button type="button" class="gact" id="imagenCmpEditedFav" title="Add to Favourites" aria-pressed="false" onclick="ieCompareFav('edited', this)"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg></button>
-              <button type="button" class="gact" title="Download this image" onclick="downloadImagenEditImage('edited')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg></button>
-              <button type="button" class="gact danger" title="Delete this image" onclick="ieCompareDelete('edited')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg></button>
-            </div></div>
-          <div class="imagen-compare-variants" id="imagenCompareVariants" role="radiogroup" aria-label="Edited variations" hidden></div>
-        </div>
-      </div>
-      <div class="imagen-compare-footer">
-        <span class="imagen-compare-footer-note">The original is unchanged.</span>
-        <button type="button" class="imagen-pill-btn" id="imagenContinueEditBtn" onclick="continueImagenEdit()"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-wand"/></svg> Edit this image further</button>
       </div>
     </div>
 
@@ -14832,21 +14796,16 @@ function openImagenEditWorkspace(entryId, index) {
   imagenEditState = {
     entryId: entry.id, originalSrc: '', resLabel: size.caption, editedSrc: '',
     sources: entry.results.slice(), sourceIds: (entry.resultIds || []).slice(), index: 0, ar: size.ar || 1,
+    chain: [],            // earlier stages shown above the image being edited
+    activeLabel: 'Original', activePrompt: '', editCount: 0,
   };
   const multi = entry.results.length > 1;
   document.getElementById('imagenEditTitle').textContent = multi ? 'Pick an image to edit' : 'Edit selected image';
-  document.getElementById('imagenEditSub').textContent = multi
-    ? `Choose one of the ${PG_NUM_WORDS[entry.results.length] || entry.results.length} generated images, then describe what you’d like to change.`
-    : 'Describe the changes you want to make to this image.';
   const stage = document.getElementById('imagenEditStage');
   if (stage) {
     stage.style.setProperty('--pg-ar', String(imagenEditState.ar));
     stage.classList.toggle('is-letterbox', imagenEditState.ar < 1);
   }
-  ['imagenCompareOriginalImg', 'imagenCompareEditedImg'].forEach(id => {
-    const wrap = document.getElementById(id)?.parentElement;
-    if (wrap) wrap.style.setProperty('--pg-ar', String(imagenEditState.ar));
-  });
   const resEl = document.getElementById('imagenEditResLabel');
   if (resEl) resEl.textContent = size.caption || '';
   const picker = document.getElementById('imagenEditPicker');
@@ -14855,11 +14814,11 @@ function openImagenEditWorkspace(entryId, index) {
   const ta = document.getElementById('imagenEditInstructions');
   if (ta) ta.value = '';
   syncImagenEditCount();
+  ieRenderChain();
   const workspace = document.getElementById('imagenEditWorkspace');
-  const compare = document.getElementById('imagenEditComparison');
-  if (compare) compare.classList.remove('is-active');
   if (workspace) workspace.classList.add('is-active');
   document.body.classList.add('imagen-edit-active');
+  if (workspace) workspace.scrollTop = 0;
 }
 
 function selectImagenEditImage(index) {
@@ -15145,16 +15104,7 @@ function startNewImagenGeneration() {
 function closeImagenEditWorkspace() {
   document.body.classList.remove('imagen-edit-active');
   const workspace = document.getElementById('imagenEditWorkspace');
-  const compare = document.getElementById('imagenEditComparison');
   if (workspace) workspace.classList.remove('is-active');
-  if (compare) compare.classList.remove('is-active');
-}
-
-function backToImagenEditor() {
-  const workspace = document.getElementById('imagenEditWorkspace');
-  const compare = document.getElementById('imagenEditComparison');
-  if (compare) compare.classList.remove('is-active');
-  if (workspace) workspace.classList.add('is-active');
 }
 
 // ── Brush mark-up for the Image edit workspace ──────────────────────────────
@@ -15257,95 +15207,92 @@ async function ieBuildMarkupRef() {
   return { dataUri, mime: normalizeMagnificRefMime(mimeFromDataUri(dataUri)) || 'image/png' };
 }
 
-let ieVariants = 1;
-function ieSetVariants(n) {
-  ieVariants = Math.min(4, Math.max(1, Number(n) || 1));
-  document.querySelectorAll('#imagenVariantBar .imagen-pill-btn').forEach(b => {
-    const on = Number(b.dataset.n) === ieVariants;
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-checked', String(on));
-  });
-}
-/** Compare screen: show the edited versions as a strip; the chosen one is the big "Edited" image and the one carried forward. */
-function ieRenderVariants() {
-  const box = document.getElementById('imagenCompareVariants');
-  const entry = imagenThreadEntries.find(e => e.id === imagenEditState.editedEntryId);
-  if (!box || !entry) return;
-  const list = entry.results || [];
-  box.hidden = list.length < 2;
-  box.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
-  box.innerHTML = '';
-  list.forEach((src, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'imagen-compare-variant' + (i === imagenEditState.editedIndex ? ' is-selected' : '');
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(i === imagenEditState.editedIndex));
-    b.title = `Edit ${i + 1} of ${list.length}`;
-    const im = document.createElement('img'); im.src = src; im.alt = `Edited version ${i + 1}`;
-    b.appendChild(im);
-    b.onclick = () => ieSelectVariant(i);
-    box.appendChild(b);
-  });
-}
-function ieSelectVariant(i) {
-  const entry = imagenThreadEntries.find(e => e.id === imagenEditState.editedEntryId);
-  if (!entry || !entry.results[i]) return;
-  imagenEditState.editedIndex = i;
-  imagenEditState.editedSrc = entry.results[i];
-  document.getElementById('imagenCompareEditedImg').src = entry.results[i];
-  ieRenderVariants();
-  ieRefreshCompareActions();
-}
-
-/** Which thread entry/slot each side of the comparison came from. */
-function ieCompareTarget(which) {
-  return which === 'edited'
-    ? { entryId: imagenEditState.editedEntryId, idx: imagenEditState.editedIndex || 0 }
-    : { entryId: imagenEditState.entryId, idx: imagenEditState.index };
-}
-function ieRefreshCompareActions() {
-  ['original', 'edited'].forEach(which => {
-    const btn = document.getElementById(which === 'edited' ? 'imagenCmpEditedFav' : 'imagenCmpOriginalFav');
-    if (!btn) return;
-    const t = ieCompareTarget(which);
-    const entry = imagenThreadEntries.find(e => e.id === t.entryId);
-    const hid = entry && entry.resultIds && entry.resultIds[t.idx];
-    const on = !!hid && inStore('favourites', hid);
-    btn.classList.toggle('on', on);
-    btn.title = on ? 'Remove from Favourites' : 'Add to Favourites';
-    btn.setAttribute('aria-pressed', String(on));
-  });
-}
-function ieCompareFav(which, btn) {
-  const t = ieCompareTarget(which);
-  imagenThreadToggleFavourite(t.entryId, t.idx, btn);
-}
-async function ieCompareDelete(which) {
-  const t = ieCompareTarget(which);
-  const ok = await imagenDeleteResultFromEntry(t.entryId, t.idx);
-  if (ok) closeImagenEditWorkspace();
-}
-
-/** After an edit: keep going from the edited result (it is already in the thread as its own image). */
-function continueImagenEdit() {
-  const id = imagenEditState.editedEntryId;
-  if (!id) return;
-  openImagenEditWorkspace(id, imagenEditState.editedIndex || 0);
-  const ta = document.getElementById('imagenEditInstructions');
-  if (ta) ta.focus();
-}
-
 function syncImagenEditCount() {
   const ta = document.getElementById('imagenEditInstructions');
   const count = document.getElementById('imagenEditCount');
   if (ta && count) count.textContent = `${ta.value.length}/500`;
 }
 
-function downloadImagenEditImage(which) {
-  const src = which === 'edited' ? imagenEditState.editedSrc : imagenEditState.originalSrc;
+function downloadImagenEditImage() {
+  const src = imagenEditState.originalSrc;   // the image currently being edited (the latest stage)
   if (!src) return;
-  downloadImg({ url: src }, which === 'edited' ? 2 : 1);
+  downloadImg({ url: src }, (imagenEditState.chain || []).length + 1);
+}
+
+/* Stack of stages on the edit screen: Original first, each edit below it, the latest one is the image
+   you are editing (brush + instruction). Everything above it is a finished stage with heart / download / delete. */
+function ieBlockTarget(i) {
+  const b = (imagenEditState.chain || [])[i];
+  if (!b) return null;
+  const entry = imagenThreadEntries.find(e => e.id === b.entryId);
+  if (!entry) return { b, entry: null, idx: -1 };
+  let idx = b.hid && entry.resultIds ? entry.resultIds.indexOf(b.hid) : -1;
+  if (idx < 0) idx = entry.results.indexOf(b.src);
+  return { b, entry, idx };
+}
+function ieRenderChain() {
+  const prev = document.getElementById('imagenEditPrev');
+  const label = document.getElementById('imagenEditActiveLabel');
+  if (!prev || !label) return;
+  const chain = imagenEditState.chain || [];
+  prev.innerHTML = '';
+  prev.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
+  chain.forEach((b, i) => {
+    const block = document.createElement('div');
+    block.className = 'imagen-edit-prev-block';
+    const t = document.createElement('div');
+    t.className = 'imagen-compare-col-title' + (i > 0 ? ' is-edited' : '');
+    t.textContent = b.label;
+    const wrap = document.createElement('div');
+    wrap.className = 'imagen-compare-img-wrap' + (i > 0 ? ' is-edited' : '');
+    wrap.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
+    const img = document.createElement('img'); img.src = b.src; img.alt = b.label;
+    wrap.appendChild(img);
+    const acts = document.createElement('div');
+    acts.className = 'imagen-thread-tile-actions imagen-compare-actions';
+    const on = !!b.hid && inStore('favourites', b.hid);
+    const mkBtn = (cls, title, icon, fn) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = cls; x.title = title;
+      x.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg>`;
+      x.onclick = fn; return x;
+    };
+    const fav = mkBtn('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => ieBlockFav(i, fav));
+    fav.setAttribute('aria-pressed', String(on));
+    acts.appendChild(fav);
+    acts.appendChild(mkBtn('gact', 'Download this image', 'ni-download', () => downloadImg({ url: b.src }, i + 1)));
+    acts.appendChild(mkBtn('gact danger', 'Delete this image', 'ni-delete', () => ieBlockDelete(i)));
+    wrap.appendChild(acts);
+    block.appendChild(t);
+    if (i > 0 && b.prompt) {
+      const p = document.createElement('div');
+      p.className = 'imagen-edit-prev-prompt'; p.textContent = b.prompt;
+      block.appendChild(p);
+    }
+    block.appendChild(wrap);
+    prev.appendChild(block);
+  });
+  // The label above the image being edited only matters once there is something above it.
+  label.hidden = chain.length === 0;
+  label.textContent = imagenEditState.activeLabel || '';
+  label.classList.toggle('is-edited', chain.length > 0);
+  const title = document.getElementById('imagenEditTitle');
+  if (title && chain.length) title.textContent = 'Edit selected image';
+}
+function ieBlockFav(i, btn) {
+  const t = ieBlockTarget(i);
+  if (!t || !t.entry || t.idx < 0) return;
+  imagenThreadToggleFavourite(t.entry.id, t.idx, btn);
+}
+async function ieBlockDelete(i) {
+  const t = ieBlockTarget(i);
+  if (!t) return;
+  if (t.entry && t.idx >= 0) {
+    const ok = await imagenDeleteResultFromEntry(t.entry.id, t.idx);
+    if (!ok) return;
+  }
+  imagenEditState.chain.splice(i, 1);
+  ieRenderChain();
 }
 
 async function applyImagenEdit() {
@@ -15369,23 +15316,37 @@ async function applyImagenEdit() {
 
     const entriesBefore = imagenThreadEntries.length;
     imagenEditApplyInFlight = true;
-    imagenEditNumOverride = ieVariants;
+    imagenEditNumOverride = 1;   // one edited image per Apply
     await generate();
     const newEntry = imagenThreadEntries[imagenThreadEntries.length - 1];
     const succeeded = newEntry && imagenThreadEntries.length > entriesBefore
       && newEntry.status === 'ready' && newEntry.results.length;
 
     if (succeeded) {
-      imagenEditState.editedSrc = newEntry.results[0];
-      imagenEditState.editedEntryId = newEntry.id;
-      imagenEditState.editedIndex = 0;
-      document.getElementById('imagenCompareOriginalImg').src = imagenEditState.originalSrc;
-      document.getElementById('imagenCompareEditedImg').src = imagenEditState.editedSrc;
-      document.getElementById('imagenCompareSub').textContent = instructions + (newEntry.results.length > 1 ? ` · ${newEntry.results.length} variations — pick one` : '');
-      ieRenderVariants();
-      ieRefreshCompareActions();
-      document.getElementById('imagenEditWorkspace').classList.remove('is-active');
-      document.getElementById('imagenEditComparison').classList.add('is-active');
+      // Move what we just edited up into the stack and make the new result the image being edited.
+      const st = imagenEditState;
+      st.chain.push({
+        src: st.originalSrc, label: st.activeLabel, prompt: st.activePrompt,
+        entryId: st.entryId, hid: (st.sourceIds && st.sourceIds[st.index]) || null,
+      });
+      st.editCount += 1;
+      st.originalSrc = newEntry.results[0];
+      st.sources = [newEntry.results[0]];
+      st.sourceIds = [(newEntry.resultIds && newEntry.resultIds[0]) || null];
+      st.entryId = newEntry.id;
+      st.index = 0;
+      st.activeLabel = `Edit ${st.editCount}`;
+      st.activePrompt = instructions;
+      const picker = document.getElementById('imagenEditPicker');
+      if (picker) picker.hidden = true;
+      const previewImg = document.getElementById('imagenEditPreviewImg');
+      ieResetCanvas();
+      if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = st.originalSrc; }
+      document.getElementById('imagenEditInstructions').value = '';
+      syncImagenEditCount();
+      ieRenderChain();
+      const lbl = document.getElementById('imagenEditActiveLabel');
+      if (lbl && lbl.scrollIntoView) lbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       // Generation failed (e.g. no API key configured) — the error already
       // renders inline in the thread itself, so just return to it.
