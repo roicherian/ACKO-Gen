@@ -8864,10 +8864,18 @@ function chatStyleRefNote(ref) {
 }
 
 /** Real reference_images entries for the chat look, within the model's cap. */
+// Earlier images of the chat are NOT sent as reference images for a new generation — a new prompt starts
+// from the prompt alone. Previous images are only used as the reference when you edit one (the edit flow
+// attaches the image being edited). The chat's measured look still goes in as text.
+const CHAT_STYLE_SEND_IMAGES = false;
 async function chatStyleReferenceImages(alreadyAttached) {
   chatStyleLastUse = null;
   const style = chatStyleActive();
   if (!style) return [];
+  if (!CHAT_STYLE_SEND_IMAGES) {
+    chatStyleLastUse = { sessionId: style.sessionId, refIds: [], textOnly: true, reason: 'off' };
+    return [];
+  }
   const model = chatStyleCurrentModel();
   if (!chatStyleModelTakesImages(model)) {
     chatStyleLastUse = { sessionId: style.sessionId, refIds: [], textOnly: true, reason: 'model' };
