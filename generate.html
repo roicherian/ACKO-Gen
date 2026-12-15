@@ -4547,6 +4547,21 @@ html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#
 html.pg .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
 html.pg .imagen-edit-preview-col { gap:14px; }
 html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; }
+.imagen-edit-prev-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.imagen-edit-prev-block .imagen-edit-pick-btn { padding:4px 12px; font-size:12px; line-height:18px; }
+.imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable { cursor:pointer; }
+.imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable:hover { box-shadow:0 6px 20px rgba(0,0,0,.18); }
+.imagen-edit-next { margin-top:14px; }
+.imagen-edit-next:empty { display:none; }
+/* The title now heads the "What should change?" card. */
+html.pg .imagen-edit-controls-col > .imagen-edit-intro-title { font:600 20px/26px var(--font-family); }
+/* Edits under their original in the chat. */
+html.pg body.imagen-home .imagen-thread-tiles { align-items:flex-start; }
+html.pg body.imagen-home .imagen-thread-tilecol { display:flex; flex-direction:column; gap:10px; flex:0 1 auto; min-width:72px; }
+html.pg body.imagen-home .imagen-thread-editbox { display:flex; flex-direction:column; gap:6px; }
+html.pg body.imagen-home .imagen-thread-edit-label { font:500 12px/16px var(--font-family); color:var(--pg-edited-text, var(--pg-text-2)); max-width:min(280px, calc(280px * var(--pg-ar, 1))); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* Back button gets breathing room above the scrolling edit screen. */
+html.pg body.imagen-home.imagen-edit-active:not(.imagen-history-active) .pg-thread-header { padding-bottom:16px; position:relative; z-index:2; }
 .imagen-edit-variants-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .imagen-edit-variants-row .imagen-pill-btn { min-width:40px; justify-content:center; }
 .imagen-compare-variants { display:flex; gap:8px; flex-wrap:nowrap; }
@@ -4968,9 +4983,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back to results
       </button>
-      <div class="imagen-edit-intro">
-        <div class="imagen-edit-intro-title" id="imagenEditTitle">Edit selected image</div>
-      </div>
       <div class="imagen-edit-cols">
         <div class="imagen-edit-preview-col">
           <!-- Earlier stages (Original, Edit 1, …) stack above the image being edited; the page scrolls. -->
@@ -4993,6 +5005,8 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
               <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage()">Download</button>
             </div>
           </div>
+          <!-- Versions made after the one being edited (e.g. when you go back to edit an earlier one). -->
+          <div class="imagen-edit-prev imagen-edit-next" id="imagenEditNext"></div>
           <!-- Multi-image batches (Figma 113:4193): pick which result to edit. -->
           <div class="imagen-edit-picker" id="imagenEditPicker" hidden>
             <div class="imagen-edit-picker-head">
@@ -5004,6 +5018,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         </div>
         <div class="imagen-edit-side">
         <div class="imagen-edit-controls-col">
+          <div class="imagen-edit-intro-title" id="imagenEditTitle">Edit selected image</div>
           <div>
             <div class="imagen-edit-guidance-title">What should change?</div>
             <div class="imagen-edit-guidance-sub">Be specific about what you want to change in the image and what you want to keep.</div>
@@ -14410,6 +14425,7 @@ let imagenChatSessionId = null;
 // Set around the generate() call inside applyImagenEdit() so the resulting
 // history item is correctly badged "Edited" instead of "Original".
 let imagenEditApplyInFlight = false;
+let imagenEditSource = { entryId: null, idx: 0, hid: null };   // the version an in-flight edit is made from
 let imagenEditNumOverride = 0;   // 1–4 variations for one edit (the main composer stays capped at 3)
 
 function isTrueImagenHome() {
@@ -14485,6 +14501,12 @@ async function imagenDeleteResultFromEntry(entryId, idx) {
   entry.results.splice(idx, 1);
   if (entry.resultIds) entry.resultIds.splice(idx, 1);
   if (entry.successes) entry.successes = Math.max(0, entry.successes - 1);
+  // Edits made from this entry: their source index shifts (or the source is gone, so they stand alone).
+  imagenThreadEntries.forEach(e => {
+    if (!e.editOf || e.editOf.entryId !== entry.id) return;
+    if (e.editOf.idx === idx) e.editOf = null;
+    else if (e.editOf.idx > idx) e.editOf.idx -= 1;
+  });
   if (!entry.results.length) {
     imagenThreadEntries = imagenThreadEntries.filter(e => e !== entry);
     if (!imagenThreadEntries.length) document.body.classList.remove('imagen-thread-active');
@@ -14507,14 +14529,13 @@ function imagenEditPickerDownload(idx) {
 }
 
 async function imagenEditPickerDelete(idx) {
-  const entryId = imagenEditState.entryId;
-  if (!entryId) return;
-  const ok = await imagenDeleteResultFromEntry(entryId, idx);
+  const rootId = imagenEditState.rootEntryId;
+  if (!rootId) return;
+  const ok = await imagenDeleteResultFromEntry(rootId, idx);
   if (!ok) return;
-  imagenEditState.sources.splice(idx, 1);
-  if (imagenEditState.sourceIds) imagenEditState.sourceIds.splice(idx, 1);
-  if (!imagenEditState.sources.length) { closeImagenEditWorkspace(); return; }
-  selectImagenEditImage(Math.min(idx, imagenEditState.sources.length - 1));
+  const root = imagenThreadEntries.find(e => e.id === rootId);
+  if (!root || !root.results.length) { closeImagenEditWorkspace(); return; }
+  ieLoadLineage(root, Math.min(idx, root.results.length - 1), 'original');
 }
 
 function imagenThreadFinalizeEntry(entryId, successes, total) {
@@ -14557,6 +14578,86 @@ function imagenThreadEscape(s) {
   const d = document.createElement('div');
   d.textContent = String(s == null ? '' : s);
   return d.innerHTML;
+}
+
+// One result image with its hover actions (heart / download / delete). Clicking it opens the edit screen.
+function buildImagenResultTile(entry, idx, isEditTile) {
+  const src = entry.results[idx];
+    const tile = document.createElement('div');
+    tile.className = 'imagen-thread-tile';
+    const img = document.createElement('img');
+    img.src = src; img.alt = isEditTile ? 'Edited image' : `Generated image ${idx + 1}`;
+    tile.appendChild(img);
+    if (entry.status === 'ready') {
+      tile.classList.add('is-pickable');
+      tile.title = 'Click to view full size and edit';
+      tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
+
+      const tileActions = document.createElement('div');
+      tileActions.className = 'imagen-thread-tile-actions';
+      tileActions.onclick = (e) => e.stopPropagation();
+      const favOne = document.createElement('button');
+      favOne.type = 'button';
+      const favId = entry.resultIds && entry.resultIds[idx];
+      const isFav = !!favId && inStore('favourites', favId);
+      favOne.className = 'gact' + (isFav ? ' on' : '');
+      favOne.title = isFav ? 'Remove from Favourites' : 'Add to Favourites';
+      favOne.setAttribute('aria-pressed', String(isFav));
+      favOne.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"${isFav ? ' fill="currentColor"' : ''}><use href="#ni-heart"/></svg>`;
+      favOne.onclick = () => imagenThreadToggleFavourite(entry.id, idx, favOne);
+      const dlOne = document.createElement('button');
+      dlOne.type = 'button';
+      dlOne.className = 'gact';
+      dlOne.title = 'Download this image';
+      dlOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg>';
+      dlOne.onclick = () => imagenThreadDownloadOne(entry.id, idx);
+      const delOne = document.createElement('button');
+      delOne.type = 'button';
+      delOne.className = 'gact danger';
+      delOne.title = 'Delete this image';
+      delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
+      delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
+      tileActions.appendChild(favOne);
+      tileActions.appendChild(dlOne);
+      tileActions.appendChild(delOne);
+      tile.appendChild(tileActions);
+    }
+
+  return tile;
+}
+
+/* ── Edit lineage ────────────────────────────────────────────────────────
+   An edit entry carries editOf = { entryId, idx } — the entry/image it was made from. Edits are shown under the
+   original image they descend from, and the edit screen shows the whole chain. */
+function pgEditRoot(entry) {
+  if (!entry || !entry.editOf) return null;
+  let cur = entry, lastIdx = 0, guard = 0;
+  while (cur && cur.editOf && guard++ < 60) {
+    const parent = imagenThreadEntries.find(e => e.id === cur.editOf.entryId);
+    if (!parent) return null;
+    lastIdx = cur.editOf.idx || 0;
+    cur = parent;
+  }
+  return cur && !cur.editOf ? { root: cur, rootIdx: lastIdx } : null;
+}
+function pgEditEntriesFor(root, rootIdx) {
+  return imagenThreadEntries.filter(e => {
+    if (e === root || !e.editOf || e.status !== 'ready' || !e.results.length) return false;
+    const r = pgEditRoot(e);
+    return r && r.root === root && r.rootIdx === rootIdx;
+  });
+}
+// Edits that are grouped under an original aren't drawn as their own chat turn.
+function pgIsGroupedEdit(entry) {
+  return !!(entry.editOf && entry.status === 'ready' && entry.results.length && pgEditRoot(entry));
+}
+function pgLinkEditEntries(entries) {
+  entries.forEach(e => {
+    if (!e.editSrcHid) return;
+    const parent = entries.find(p => p !== e && p.resultIds && p.resultIds.includes(e.editSrcHid));
+    if (parent) e.editOf = { entryId: parent.id, idx: parent.resultIds.indexOf(e.editSrcHid) };
+  });
+  return entries;
 }
 
 function buildImagenThreadEntry(entry) {
@@ -14637,46 +14738,26 @@ function buildImagenThreadEntry(entry) {
     const pendingCount = entry.status === 'generating' ? Math.max(entry.num - entry.results.length, 0) : 0;
     if (entry.results.length + pendingCount > 1) tiles.classList.add('is-multi');
     entry.results.forEach((src, idx) => {
-      const tile = document.createElement('div');
-      tile.className = 'imagen-thread-tile';
-      const img = document.createElement('img');
-      img.src = src; img.alt = `Generated image ${idx + 1}`;
-      tile.appendChild(img);
-      if (entry.status === 'ready') {
-        tile.classList.add('is-pickable');
-        tile.title = 'Click to view full size and edit';
-        tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
-
-        const tileActions = document.createElement('div');
-        tileActions.className = 'imagen-thread-tile-actions';
-        tileActions.onclick = (e) => e.stopPropagation();
-        const favOne = document.createElement('button');
-        favOne.type = 'button';
-        const favId = entry.resultIds && entry.resultIds[idx];
-        const isFav = !!favId && inStore('favourites', favId);
-        favOne.className = 'gact' + (isFav ? ' on' : '');
-        favOne.title = isFav ? 'Remove from Favourites' : 'Add to Favourites';
-        favOne.setAttribute('aria-pressed', String(isFav));
-        favOne.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"${isFav ? ' fill="currentColor"' : ''}><use href="#ni-heart"/></svg>`;
-        favOne.onclick = () => imagenThreadToggleFavourite(entry.id, idx, favOne);
-        const dlOne = document.createElement('button');
-        dlOne.type = 'button';
-        dlOne.className = 'gact';
-        dlOne.title = 'Download this image';
-        dlOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg>';
-        dlOne.onclick = () => imagenThreadDownloadOne(entry.id, idx);
-        const delOne = document.createElement('button');
-        delOne.type = 'button';
-        delOne.className = 'gact danger';
-        delOne.title = 'Delete this image';
-        delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
-        delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
-        tileActions.appendChild(favOne);
-        tileActions.appendChild(dlOne);
-        tileActions.appendChild(delOne);
-        tile.appendChild(tileActions);
-      }
-      tiles.appendChild(tile);
+      const tile = buildImagenResultTile(entry, idx, false);
+      if (entry.status !== 'ready') { tiles.appendChild(tile); return; }
+      // Edits made from this image sit right under it, in the same column.
+      const edits = pgEditEntriesFor(entry, idx);
+      if (!edits.length) { tiles.appendChild(tile); return; }
+      const col = document.createElement('div');
+      col.className = 'imagen-thread-tilecol';
+      col.appendChild(tile);
+      edits.forEach((ed, n) => {
+        const box = document.createElement('div');
+        box.className = 'imagen-thread-editbox';
+        const lab = document.createElement('div');
+        lab.className = 'imagen-thread-edit-label';
+        lab.textContent = `Edit ${n + 1}` + (ed.prompt ? ` · ${ed.prompt.slice(0, 80)}` : '');
+        lab.title = ed.prompt || '';
+        box.appendChild(lab);
+        box.appendChild(buildImagenResultTile(ed, 0, true));
+        col.appendChild(box);
+      });
+      tiles.appendChild(col);
     });
     for (let i = 0; i < pendingCount; i++) {
       const tile = document.createElement('div');
@@ -14759,7 +14840,7 @@ function renderImagenThread() {
   container.innerHTML = '';
   container.hidden = imagenThreadEntries.length === 0;
   document.body.classList.toggle('pg-feed-only', imagenThreadEntries.length > 0 && imagenThreadEntries.every(e => String(e.id).startsWith('feed_')));
-  imagenThreadEntries.forEach(entry => container.appendChild(buildImagenThreadEntry(entry)));
+  imagenThreadEntries.forEach(entry => { if (!pgIsGroupedEdit(entry)) container.appendChild(buildImagenThreadEntry(entry)); });
   pgMeasurePromptCards(container);
   container.scrollTop = container.scrollHeight;
   const titleEl = document.getElementById('pgThreadTitle');
@@ -14778,7 +14859,7 @@ function renderImagenThread() {
    parallel edit API — same approach as this app's existing Icon Gen
    "Iterate" dialog, just without that dialog's icon-specific prompt rules,
    which don't apply to a general Imagen edit. ═══ */
-let imagenEditState = { entryId: '', originalSrc: '', resLabel: '', editedSrc: '', sources: [], sourceIds: [], index: 0, ar: 1 };
+let imagenEditState = { rootEntryId: '', rootIdx: 0, entryId: '', originalSrc: '', resLabel: '', editedSrc: '', sources: [], sourceIds: [], index: 0, ar: 1, versions: [], active: 0 };
 
 const PG_NUM_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
 function pgImagePhrase(n, size) {
@@ -14787,20 +14868,21 @@ function pgImagePhrase(n, size) {
   return `${PG_NUM_WORDS[n] || n} ${shape}images`;
 }
 
-// Single result → "Edit selected image" (107:871). A batch → "Pick an image to
-// edit" (113:4193) with a picker over every result of that thread entry.
+// Opening any image — an original or one of its edits — shows that image's whole chain on one screen:
+// the original first, each edit below it, and the one you clicked is ready to edit.
 function openImagenEditWorkspace(entryId, index) {
   const entry = imagenThreadEntries.find(e => e.id === entryId);
   if (!entry || !entry.results.length) return;
-  const size = entry.size || pgSizeInfo('', '');
+  let root = entry, rootIdx = Math.min(Math.max(index || 0, 0), entry.results.length - 1), sel = 'original';
+  if (entry.editOf) {
+    const r = pgEditRoot(entry);
+    if (r) { root = r.root; rootIdx = r.rootIdx; sel = { entryId: entry.id, idx: index || 0 }; }
+  }
+  const size = root.size || pgSizeInfo('', '');
   imagenEditState = {
-    entryId: entry.id, originalSrc: '', resLabel: size.caption, editedSrc: '',
-    sources: entry.results.slice(), sourceIds: (entry.resultIds || []).slice(), index: 0, ar: size.ar || 1,
-    chain: [],            // earlier stages shown above the image being edited
-    activeLabel: 'Original', activePrompt: '', editCount: 0,
+    rootEntryId: root.id, rootIdx, entryId: '', originalSrc: '', resLabel: size.caption, editedSrc: '',
+    sources: [], sourceIds: [], index: rootIdx, ar: size.ar || 1, versions: [], active: 0,
   };
-  const multi = entry.results.length > 1;
-  document.getElementById('imagenEditTitle').textContent = multi ? 'Pick an image to edit' : 'Edit selected image';
   const stage = document.getElementById('imagenEditStage');
   if (stage) {
     stage.style.setProperty('--pg-ar', String(imagenEditState.ar));
@@ -14809,27 +14891,77 @@ function openImagenEditWorkspace(entryId, index) {
   const resEl = document.getElementById('imagenEditResLabel');
   if (resEl) resEl.textContent = size.caption || '';
   const picker = document.getElementById('imagenEditPicker');
-  if (picker) picker.hidden = !multi;
-  selectImagenEditImage(Math.min(Math.max(index || 0, 0), entry.results.length - 1));
+  if (picker) picker.hidden = root.results.length < 2;
+  const workspace = document.getElementById('imagenEditWorkspace');
+  if (workspace) workspace.classList.add('is-active');
+  document.body.classList.add('imagen-edit-active');
+  ieLoadLineage(root, rootIdx, sel);
+  if (workspace) workspace.scrollTop = 0;
+  if (imagenEditState.active > 0) ieScrollToActive();
+}
+
+// Picker: switch to another original from the same batch (and the edits made from it).
+function selectImagenEditImage(index) {
+  const root = imagenThreadEntries.find(e => e.id === imagenEditState.rootEntryId);
+  if (!root || !root.results[index]) return;
+  ieLoadLineage(root, index, 'original');
+}
+
+function ieBuildVersions(root, rootIdx) {
+  const hid = (e, i) => (e.resultIds && e.resultIds[i]) || null;
+  const v = [{ src: root.results[rootIdx], label: 'Original', prompt: '', entryId: root.id, idx: rootIdx, hid: hid(root, rootIdx) }];
+  pgEditEntriesFor(root, rootIdx).forEach((e, n) => v.push({
+    src: e.results[0], label: `Edit ${n + 1}`, prompt: e.prompt || '', entryId: e.id, idx: 0, hid: hid(e, 0),
+  }));
+  return v;
+}
+// sel: 'original' | 'latest' | { entryId, idx } — which version is ready to edit.
+function ieLoadLineage(root, rootIdx, sel) {
+  const st = imagenEditState;
+  st.rootEntryId = root.id; st.rootIdx = rootIdx;
+  st.sources = root.results.slice(); st.sourceIds = (root.resultIds || []).slice(); st.index = rootIdx;
+  st.versions = ieBuildVersions(root, rootIdx);
+  let a = 0;
+  if (sel === 'latest') a = st.versions.length - 1;
+  else if (sel && sel.entryId) {
+    const f = st.versions.findIndex(v => v.entryId === sel.entryId && v.idx === sel.idx);
+    a = f < 0 ? 0 : f;
+  }
+  ieActivate(a);
+  ieRenderPicker();
+}
+// Make version i the image being edited (brush + instruction act on it).
+function ieActivate(i) {
+  const st = imagenEditState;
+  const v = st.versions[i];
+  if (!v) return;
+  st.active = i; st.originalSrc = v.src; st.entryId = v.entryId;
+  const previewImg = document.getElementById('imagenEditPreviewImg');
+  ieResetCanvas();
+  ieWireCanvas();
+  if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = v.src; if (previewImg.complete) ieSyncCanvasSize(); }
   const ta = document.getElementById('imagenEditInstructions');
   if (ta) ta.value = '';
   syncImagenEditCount();
   ieRenderChain();
-  const workspace = document.getElementById('imagenEditWorkspace');
-  if (workspace) workspace.classList.add('is-active');
-  document.body.classList.add('imagen-edit-active');
-  if (workspace) workspace.scrollTop = 0;
+}
+function ieScrollToActive() {
+  const el = document.getElementById('imagenEditActiveLabel');
+  const stage = document.getElementById('imagenEditStage');
+  const target = (el && !el.hidden) ? el : stage;
+  if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function ieSelectVersion(i) {
+  if (i === imagenEditState.active) return;
+  ieActivate(i);
+  ieScrollToActive();
 }
 
-function selectImagenEditImage(index) {
+function ieRenderPicker() {
+  const index = imagenEditState.index;
   const sources = imagenEditState.sources || [];
-  if (!sources[index]) return;
-  imagenEditState.index = index;
-  imagenEditState.originalSrc = sources[index];
-  const previewImg = document.getElementById('imagenEditPreviewImg');
-  ieResetCanvas();
-  ieWireCanvas();
-  if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = sources[index]; if (previewImg.complete) ieSyncCanvasSize(); }
+  const picker = document.getElementById('imagenEditPicker');
+  if (picker) picker.hidden = sources.length < 2;
   const count = document.getElementById('imagenEditPickerCount');
   if (count) count.textContent = `${index + 1} of ${sources.length} selected`;
   const options = document.getElementById('imagenEditPickerOptions');
@@ -14912,8 +15044,10 @@ function pgShowPreviousGenerations() {
       results: items.map(x => x.src),
       resultIds: items.map(x => x.id),
       status: 'ready', successes: items.length, total: items.length, error: '',
+      editSrcHid: items.length === 1 && t.isEdit ? (t.variantOf || t.editedFrom || null) : null,
     };
   });
+  pgLinkEditEntries(imagenThreadEntries);
   imagenChatSessionId = null;   // the next prompt starts a new chat; these are just shown above it
   b.classList.add('imagen-thread-active');
   renderImagenThread();
@@ -15006,8 +15140,10 @@ function openImagenHistoryChat(key) {
       results: turnItems.map(x => x.src),
       resultIds: turnItems.map(x => x.id),
       status: 'ready', successes: turnItems.length, total: turnItems.length, error: '',
+      editSrcHid: turnItems.length === 1 && t.isEdit ? (t.variantOf || t.editedFrom || null) : null,
     };
   });
+  pgLinkEditEntries(entries);
   imagenChatSessionId = group.key;
   // Load the reopened chat's look in the background, ready for its next image.
   chatStyleLoad(group.key).catch(() => {});
@@ -15102,9 +15238,16 @@ function startNewImagenGeneration() {
 }
 
 function closeImagenEditWorkspace() {
+  const wasOpen = document.body.classList.contains('imagen-edit-active');
   document.body.classList.remove('imagen-edit-active');
   const workspace = document.getElementById('imagenEditWorkspace');
   if (workspace) workspace.classList.remove('is-active');
+  if (!wasOpen) return;
+  // Back on the results: edits now sit under their original — scroll to it.
+  renderImagenThread();
+  const rootId = imagenEditState.rootEntryId;
+  const el = rootId && document.querySelector(`#imagenThread [data-entry-id="${rootId}"]`);
+  if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
 }
 
 // ── Brush mark-up for the Image edit workspace ──────────────────────────────
@@ -15216,83 +15359,86 @@ function syncImagenEditCount() {
 function downloadImagenEditImage() {
   const src = imagenEditState.originalSrc;   // the image currently being edited (the latest stage)
   if (!src) return;
-  downloadImg({ url: src }, (imagenEditState.chain || []).length + 1);
+  downloadImg({ url: src }, (imagenEditState.active || 0) + 1);
 }
 
-/* Stack of stages on the edit screen: Original first, each edit below it, the latest one is the image
-   you are editing (brush + instruction). Everything above it is a finished stage with heart / download / delete. */
-function ieBlockTarget(i) {
-  const b = (imagenEditState.chain || [])[i];
-  if (!b) return null;
-  const entry = imagenThreadEntries.find(e => e.id === b.entryId);
-  if (!entry) return { b, entry: null, idx: -1 };
-  let idx = b.hid && entry.resultIds ? entry.resultIds.indexOf(b.hid) : -1;
-  if (idx < 0) idx = entry.results.indexOf(b.src);
-  return { b, entry, idx };
-}
+/* Stack of versions on the edit screen: the original first, each edit below it. The one being edited has the
+   brush + instruction box; every other version is a finished block you can favourite, download, delete — or pick
+   ("Edit this version") to make it the one you are editing. */
 function ieRenderChain() {
   const prev = document.getElementById('imagenEditPrev');
+  const next = document.getElementById('imagenEditNext');
   const label = document.getElementById('imagenEditActiveLabel');
-  if (!prev || !label) return;
-  const chain = imagenEditState.chain || [];
-  prev.innerHTML = '';
-  prev.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
-  chain.forEach((b, i) => {
-    const block = document.createElement('div');
-    block.className = 'imagen-edit-prev-block';
-    const t = document.createElement('div');
-    t.className = 'imagen-compare-col-title' + (i > 0 ? ' is-edited' : '');
-    t.textContent = b.label;
-    const wrap = document.createElement('div');
-    wrap.className = 'imagen-compare-img-wrap' + (i > 0 ? ' is-edited' : '');
-    wrap.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
-    const img = document.createElement('img'); img.src = b.src; img.alt = b.label;
-    wrap.appendChild(img);
-    const acts = document.createElement('div');
-    acts.className = 'imagen-thread-tile-actions imagen-compare-actions';
-    const on = !!b.hid && inStore('favourites', b.hid);
-    const mkBtn = (cls, title, icon, fn) => {
-      const x = document.createElement('button');
-      x.type = 'button'; x.className = cls; x.title = title;
-      x.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg>`;
-      x.onclick = fn; return x;
-    };
-    const fav = mkBtn('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => ieBlockFav(i, fav));
-    fav.setAttribute('aria-pressed', String(on));
-    acts.appendChild(fav);
-    acts.appendChild(mkBtn('gact', 'Download this image', 'ni-download', () => downloadImg({ url: b.src }, i + 1)));
-    acts.appendChild(mkBtn('gact danger', 'Delete this image', 'ni-delete', () => ieBlockDelete(i)));
-    wrap.appendChild(acts);
-    block.appendChild(t);
-    if (i > 0 && b.prompt) {
-      const p = document.createElement('div');
-      p.className = 'imagen-edit-prev-prompt'; p.textContent = b.prompt;
-      block.appendChild(p);
-    }
-    block.appendChild(wrap);
-    prev.appendChild(block);
+  if (!prev || !next || !label) return;
+  const st = imagenEditState;
+  const versions = st.versions || [];
+  prev.innerHTML = ''; next.innerHTML = '';
+  [prev, next].forEach(el => el.style.setProperty('--pg-ar', String(st.ar || 1)));
+  versions.forEach((v, i) => {
+    if (i === st.active) return;
+    (i < st.active ? prev : next).appendChild(ieBuildVersionBlock(v, i));
   });
-  // The label above the image being edited only matters once there is something above it.
-  label.hidden = chain.length === 0;
-  label.textContent = imagenEditState.activeLabel || '';
-  label.classList.toggle('is-edited', chain.length > 0);
-  const title = document.getElementById('imagenEditTitle');
-  if (title && chain.length) title.textContent = 'Edit selected image';
+  const cur = versions[st.active];
+  label.hidden = versions.length < 2 || !cur;
+  label.textContent = cur ? `${cur.label} — editing` : '';
+  label.classList.toggle('is-edited', !!cur && st.active > 0);
 }
-function ieBlockFav(i, btn) {
-  const t = ieBlockTarget(i);
-  if (!t || !t.entry || t.idx < 0) return;
-  imagenThreadToggleFavourite(t.entry.id, t.idx, btn);
+function ieBuildVersionBlock(v, i) {
+  const block = document.createElement('div');
+  block.className = 'imagen-edit-prev-block';
+  const head = document.createElement('div');
+  head.className = 'imagen-edit-prev-head';
+  const t = document.createElement('div');
+  t.className = 'imagen-compare-col-title' + (i > 0 ? ' is-edited' : '');
+  t.textContent = v.label;
+  const pick = document.createElement('button');
+  pick.type = 'button'; pick.className = 'imagen-pill-btn imagen-edit-pick-btn';
+  pick.textContent = 'Edit this version';
+  pick.onclick = () => ieSelectVersion(i);
+  head.appendChild(t); head.appendChild(pick);
+  block.appendChild(head);
+  if (i > 0 && v.prompt) {
+    const p = document.createElement('div');
+    p.className = 'imagen-edit-prev-prompt'; p.textContent = v.prompt;
+    block.appendChild(p);
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'imagen-compare-img-wrap is-pickable' + (i > 0 ? ' is-edited' : '');
+  wrap.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
+  wrap.title = 'Click to edit this version';
+  wrap.onclick = () => ieSelectVersion(i);
+  const img = document.createElement('img'); img.src = v.src; img.alt = v.label;
+  wrap.appendChild(img);
+  const acts = document.createElement('div');
+  acts.className = 'imagen-thread-tile-actions imagen-compare-actions';
+  acts.onclick = (e) => e.stopPropagation();
+  const on = !!v.hid && inStore('favourites', v.hid);
+  const mkBtn = (cls, title, icon, fn) => {
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = cls; x.title = title;
+    x.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg>`;
+    x.onclick = fn; return x;
+  };
+  const fav = mkBtn('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => imagenThreadToggleFavourite(v.entryId, v.idx, fav));
+  fav.setAttribute('aria-pressed', String(on));
+  acts.appendChild(fav);
+  acts.appendChild(mkBtn('gact', 'Download this image', 'ni-download', () => downloadImg({ url: v.src }, i + 1)));
+  acts.appendChild(mkBtn('gact danger', 'Delete this image', 'ni-delete', () => ieBlockDelete(i)));
+  wrap.appendChild(acts);
+  block.appendChild(wrap);
+  return block;
 }
 async function ieBlockDelete(i) {
-  const t = ieBlockTarget(i);
-  if (!t) return;
-  if (t.entry && t.idx >= 0) {
-    const ok = await imagenDeleteResultFromEntry(t.entry.id, t.idx);
-    if (!ok) return;
-  }
-  imagenEditState.chain.splice(i, 1);
-  ieRenderChain();
+  const st = imagenEditState;
+  const v = st.versions[i];
+  if (!v) return;
+  const activeV = st.versions[st.active];
+  const ok = await imagenDeleteResultFromEntry(v.entryId, v.idx);
+  if (!ok) return;
+  if (i === 0) { closeImagenEditWorkspace(); return; }   // the original is gone — the chain goes with it
+  const root = imagenThreadEntries.find(e => e.id === st.rootEntryId);
+  if (!root) { closeImagenEditWorkspace(); return; }
+  ieLoadLineage(root, st.rootIdx, activeV ? { entryId: activeV.entryId, idx: activeV.idx } : 'original');
 }
 
 async function applyImagenEdit() {
@@ -15315,6 +15461,8 @@ async function applyImagenEdit() {
     onSceneInput();
 
     const entriesBefore = imagenThreadEntries.length;
+    const srcV = imagenEditState.versions[imagenEditState.active] || {};
+    imagenEditSource = { entryId: srcV.entryId || imagenEditState.entryId, idx: srcV.idx || 0, hid: srcV.hid || null };
     imagenEditApplyInFlight = true;
     imagenEditNumOverride = 1;   // one edited image per Apply
     await generate();
@@ -15323,30 +15471,14 @@ async function applyImagenEdit() {
       && newEntry.status === 'ready' && newEntry.results.length;
 
     if (succeeded) {
-      // Move what we just edited up into the stack and make the new result the image being edited.
-      const st = imagenEditState;
-      st.chain.push({
-        src: st.originalSrc, label: st.activeLabel, prompt: st.activePrompt,
-        entryId: st.entryId, hid: (st.sourceIds && st.sourceIds[st.index]) || null,
-      });
-      st.editCount += 1;
-      st.originalSrc = newEntry.results[0];
-      st.sources = [newEntry.results[0]];
-      st.sourceIds = [(newEntry.resultIds && newEntry.resultIds[0]) || null];
-      st.entryId = newEntry.id;
-      st.index = 0;
-      st.activeLabel = `Edit ${st.editCount}`;
-      st.activePrompt = instructions;
-      const picker = document.getElementById('imagenEditPicker');
-      if (picker) picker.hidden = true;
-      const previewImg = document.getElementById('imagenEditPreviewImg');
-      ieResetCanvas();
-      if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = st.originalSrc; }
-      document.getElementById('imagenEditInstructions').value = '';
-      syncImagenEditCount();
-      ieRenderChain();
-      const lbl = document.getElementById('imagenEditActiveLabel');
-      if (lbl && lbl.scrollIntoView) lbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // The new edit joins the chain under the original and becomes the image being edited.
+      const root = imagenThreadEntries.find(e => e.id === imagenEditState.rootEntryId);
+      if (root) {
+        ieLoadLineage(root, imagenEditState.rootIdx, 'latest');
+        ieScrollToActive();
+      } else {
+        closeImagenEditWorkspace();
+      }
     } else {
       // Generation failed (e.g. no API key configured) — the error already
       // renders inline in the thread itself, so just return to it.
@@ -15356,6 +15488,7 @@ async function applyImagenEdit() {
     alert('Could not apply the edit: ' + (e && e.message ? e.message : e));
   } finally {
     imagenEditApplyInFlight = false;
+    imagenEditSource = { entryId: null, idx: 0, hid: null };
     imagenEditNumOverride = 0;
     imagenEditMarkupRef = null;
     imagenReferences.generated = prevGeneratedRef;
@@ -15512,6 +15645,10 @@ async function generate() {
 
     if (isTrueImagenHome()) {
       currentImagenThreadEntryId = imagenThreadBeginRequest(lastGenMeta.prompt, num, resLabel);
+      if (imagenEditApplyInFlight && imagenEditSource.entryId) {
+        const ne = imagenThreadEntries.find(e => e.id === currentImagenThreadEntryId);
+        if (ne) ne.editOf = { entryId: imagenEditSource.entryId, idx: imagenEditSource.idx || 0 };
+      }
     }
 
     state.cancelRequested = false;
@@ -16121,6 +16258,7 @@ async function showImage(idx, imageData, pendingId) {
       ratio: lastGenMeta.ratio, resolution: lastGenMeta.res || '',
       batch_id: lastGenMeta.batchId || null, product: state.product || 'general',
       session_id: lastGenMeta.sessionId || null, is_edit: !!imagenEditApplyInFlight,
+      variant_of: (imagenEditApplyInFlight && imagenEditSource.hid) || null,
       vehicle: lastGenMeta.vehicle || null,
     },
   });
@@ -16164,6 +16302,8 @@ async function showImage(idx, imageData, pendingId) {
     bgRemoved: false,
     badge: imagenEditApplyInFlight ? 'Edited' : 'Original',
     isEdit: !!imagenEditApplyInFlight,
+    variantOf: (imagenEditApplyInFlight && imagenEditSource.hid) || undefined,
+    editedFrom: (imagenEditApplyInFlight && imagenEditSource.hid) || undefined,
   };
   imageSrcCache.set(item.id, src);
   saveToHistory(item);
