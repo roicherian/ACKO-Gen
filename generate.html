@@ -4515,7 +4515,7 @@ html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-
 html.pg body.imagen-home .imagen-thread-tiles { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 12px; min-width: 0; }
 html.pg body.imagen-home .imagen-thread-tile,
 html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-tile {
-  width: min(176px, calc(176px * var(--pg-ar, 1)), 100%);
+  width: min(176px, calc(176px * var(--pg-ar, 1)));
 }
 html.pg body.imagen-home .imagen-thread-tile.is-pickable:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
 html.pg body.imagen-home .imagen-thread-tiles > .imagen-thread-tile { flex: 0 1 auto; min-width: 72px; }
@@ -4523,12 +4523,16 @@ html.pg body.imagen-home .imagen-thread-tile-actions .gact { width: 30px; height
 html.pg body.imagen-home .imagen-thread-tile-actions .gact svg { width: 16px; height: 16px; }
 
 /* Images + prompt card share one row so their tops line up */
-.imagen-thread-media { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px; }
+.imagen-thread-media { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 12px; }
 /* Prompt card beside each batch of images */
 html.pg .imagen-thread-prompt-card {
   position: relative; align-self: start; padding: 14px 16px; border-radius: 14px;
-  background: var(--pg-pill-bg); color: var(--pg-text);
+  background: transparent; color: var(--pg-text); transition: background .15s;
 }
+/* The grey box only appears while you point at the prompt (or after "see more"). */
+html.pg .imagen-thread-prompt-card:hover,
+html.pg .imagen-thread-prompt-card:focus-within,
+html.pg .imagen-thread-prompt-card.is-expanded { background: var(--pg-pill-bg); }
 html.pg .imagen-thread-prompt-text {
   padding-right: 26px; font: 400 14px/20px var(--font-family); overflow-wrap: anywhere; white-space: pre-wrap;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
@@ -4546,6 +4550,8 @@ html.pg .imagen-thread-prompt-use {
   opacity: 0; transition: opacity .15s;
 }
 html.pg .imagen-thread-prompt-use .ni { width: 14px; height: 14px; }
+html.pg body.imagen-home .imagen-thread-tile-actions .gact.on { background:#fff !important; color:#e5384f !important; }
+html.pg body.imagen-home .imagen-thread-tile-actions .gact.on .ni { fill:#e5384f !important; stroke:#e5384f !important; }
 html.pg .imagen-thread-prompt-card:hover .imagen-thread-prompt-use,
 html.pg .imagen-thread-prompt-use:focus-visible { opacity: 1; }
 html.pg .imagen-thread-prompt-use:hover { background: var(--pg-hover); }
@@ -4598,7 +4604,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
     padding: 0; gap: 14px; background: transparent; border: 0; border-radius: 0;
   }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media { flex-wrap: nowrap; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media > .imagen-thread-tiles { flex: 0 1 auto; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media > .imagen-thread-tiles { flex: 0 1 auto; width: auto; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-card { flex: 0 0 270px; width: 270px; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
@@ -4702,6 +4708,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
 <symbol id="ni-settings" viewBox="0 0 24 24"><path d="M21.3175 7.14139L20.8239 6.28479C20.4506 5.63696 20.264 5.31305 19.9464 5.18388C19.6288 5.05472 19.2696 5.15664 18.5513 5.36048L17.3311 5.70418C16.8725 5.80994 16.3913 5.74994 15.9726 5.53479L15.6357 5.34042C15.2766 5.11043 15.0004 4.77133 14.8475 4.37274L14.5136 3.37536C14.294 2.71534 14.1842 2.38533 13.9228 2.19657C13.6615 2.00781 13.3143 2.00781 12.6199 2.00781H11.5051C10.8108 2.00781 10.4636 2.00781 10.2022 2.19657C9.94085 2.38533 9.83106 2.71534 9.61149 3.37536L9.27753 4.37274C9.12465 4.77133 8.84845 5.11043 8.48937 5.34042L8.15249 5.53479C7.73374 5.74994 7.25259 5.80994 6.79398 5.70418L5.57375 5.36048C4.85541 5.15664 4.49625 5.05472 4.17867 5.18388C3.86109 5.31305 3.67445 5.63696 3.30115 6.28479L2.80757 7.14139C2.45766 7.74864 2.2827 8.05227 2.31666 8.37549C2.35061 8.69871 2.58483 8.95918 3.05326 9.48012L4.0843 10.6328C4.3363 10.9518 4.51521 11.5078 4.51521 12.0077C4.51521 12.5078 4.33636 13.0636 4.08433 13.3827L3.05326 14.5354C2.58483 15.0564 2.35062 15.3168 2.31666 15.6401C2.2827 15.9633 2.45766 16.2669 2.80757 16.8741L3.30114 17.7307C3.67443 18.3785 3.86109 18.7025 4.17867 18.8316C4.49625 18.9608 4.85542 18.8589 5.57377 18.655L6.79394 18.3113C7.25263 18.2055 7.73387 18.2656 8.15267 18.4808L8.4895 18.6752C8.84851 18.9052 9.12464 19.2442 9.2775 19.6428L9.61149 20.6403C9.83106 21.3003 9.94085 21.6303 10.2022 21.8191C10.4636 22.0078 10.8108 22.0078 11.5051 22.0078H12.6199C13.3143 22.0078 13.6615 22.0078 13.9228 21.8191C14.1842 21.6303 14.294 21.3003 14.5136 20.6403L14.8476 19.6428C15.0004 19.2442 15.2765 18.9052 15.6356 18.6752L15.9724 18.4808C16.3912 18.2656 16.8724 18.2055 17.3311 18.3113L18.5513 18.655C19.2696 18.8589 19.6288 18.9608 19.9464 18.8316C20.264 18.7025 20.4506 18.3785 20.8239 17.7307L21.3175 16.8741C21.6674 16.2669 21.8423 15.9633 21.8084 15.6401C21.7744 15.3168 21.5402 15.0564 21.0718 14.5354L20.0407 13.3827C19.7887 13.0636 19.6098 12.5078 19.6098 12.0077C19.6098 11.5078 19.7888 10.9518 20.0407 10.6328L21.0718 9.48012C21.5402 8.95918 21.7744 8.69871 21.8084 8.37549C21.8423 8.05227 21.6674 7.74864 21.3175 7.14139ZM15.5195 12C15.5195 13.933 13.9525 15.5 12.0195 15.5C10.0865 15.5 8.51953 13.933 8.51953 12C8.51953 10.067 10.0865 8.5 12.0195 8.5C13.9525 8.5 15.5195 10.067 15.5195 12Z"/></symbol>
 <symbol id="ni-sleep" viewBox="0 0 24 24"><path d="M16.3565 15.4776C11.944 15.4776 8.36291 11.8878 8.36291 7.46474C8.36291 5.34936 9.18625 3.43429 10.5212 2C5.70104 2.73718 2 6.89583 2 11.9359C2 17.4968 6.49241 22 12.04 22C17.1799 22 21.4085 18.1298 22 13.1378C20.5532 14.5881 18.5548 15.4776 16.3565 15.4776Z"/></symbol>
 <symbol id="ni-slider" viewBox="0 0 24 24"><path d="M17.6667 7H21.6667M17.6667 7C17.6667 8.65685 16.3235 10 14.6667 10C13.0098 10 11.6667 8.65685 11.6667 7M17.6667 7C17.6667 5.34315 16.3235 4 14.6667 4C13.0098 4 11.6667 5.34315 11.6667 7M2.33334 7H11.6667M6.33334 17H2.33334M6.33334 17C6.33334 18.6569 7.67649 20 9.33334 20C10.9902 20 12.3333 18.6569 12.3333 17M6.33334 17C6.33334 15.3431 7.67649 14 9.33334 14C10.9902 14 12.3333 15.3431 12.3333 17M21.6667 17H12.3333"/></symbol>
+<symbol id="ni-heart" viewBox="0 0 24 24"><path d="M12 20.5S4.5 15.9 2.8 11.2C1.6 7.8 3.4 4.5 6.7 4.5c2 0 3.6 1.1 5.3 3.1 1.7-2 3.3-3.1 5.3-3.1 3.3 0 5.1 3.3 3.9 6.7C19.5 15.9 12 20.5 12 20.5Z"/></symbol>
 <symbol id="ni-star" viewBox="0 0 24 24"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></symbol>
 <symbol id="ni-target" viewBox="0 0 24 24"><path d="M12 12.0001L16.3333 7.66675M16.3333 7.66675L16.3333 4.66671L19.6667 1.33337V4.33337H22.6667L19.3333 7.66671L16.3333 7.66675ZM13.8133 2.50937C13.2253 2.39737 12.62 2.33337 12 2.33337C6.66133 2.33337 2.33333 6.66137 2.33333 12C2.33333 17.3387 6.66133 21.6667 12 21.6667C17.3387 21.6667 21.6667 17.3387 21.6667 12C21.6667 11.38 21.6027 10.7747 21.4907 10.1867M12.8653 6.42004C12.5813 6.37604 12.296 6.33337 12 6.33337C8.87067 6.33337 6.33333 8.87071 6.33333 12C6.33333 15.1294 8.87067 17.6667 12 17.6667C15.1293 17.6667 17.6667 15.1294 17.6667 12C17.6667 11.704 17.6227 11.4187 17.58 11.1347"/></symbol>
 <symbol id="ni-video-camera" viewBox="0 0 24 24"><path d="M18 15L22 17.5V6.5L18 9M18 17.5V6.5C18 5.39543 17.1046 4.5 16 4.5H4C2.89543 4.5 2 5.39543 2 6.5V17.5C2 18.6046 2.89543 19.5 4 19.5H16C17.1046 19.5 18 18.6046 18 17.5ZM14 8.75C14 9.16421 13.6642 9.5 13.25 9.5C12.8358 9.5 12.5 9.16421 12.5 8.75C12.5 8.33578 12.8358 8 13.25 8C13.6642 8 14 8.33578 14 8.75Z"/></symbol>
@@ -14394,6 +14401,20 @@ function imagenThreadResolveEntry(entryId, src, historyId) {
 }
 
 /** Single-image download for a thread tile's hover action. */
+// Heart on a result tile: add/remove that image in Favourites (same store as the gallery star).
+function imagenThreadToggleFavourite(entryId, idx, btn) {
+  const entry = imagenThreadEntries.find(e => e.id === entryId);
+  const hid = entry && entry.resultIds && entry.resultIds[idx];
+  if (!hid) { btn.title = 'Still saving — try again in a moment'; return; }
+  const item = findItem(hid) || { id: hid, title: entry.prompt, prompt: entry.prompt, ts: Date.now() };
+  const on = toggleStore('favourites', item);
+  btn.classList.toggle('on', on);
+  btn.title = on ? 'Remove from Favourites' : 'Add to Favourites';
+  btn.setAttribute('aria-pressed', String(on));
+  const svg = btn.querySelector('svg');
+  if (svg) svg.setAttribute('fill', on ? 'currentColor' : 'none');
+}
+
 function imagenThreadDownloadOne(entryId, idx) {
   const entry = imagenThreadEntries.find(e => e.id === entryId);
   const src = entry && entry.results[idx];
@@ -14584,6 +14605,15 @@ function buildImagenThreadEntry(entry) {
         const tileActions = document.createElement('div');
         tileActions.className = 'imagen-thread-tile-actions';
         tileActions.onclick = (e) => e.stopPropagation();
+        const favOne = document.createElement('button');
+        favOne.type = 'button';
+        const favId = entry.resultIds && entry.resultIds[idx];
+        const isFav = !!favId && inStore('favourites', favId);
+        favOne.className = 'gact' + (isFav ? ' on' : '');
+        favOne.title = isFav ? 'Remove from Favourites' : 'Add to Favourites';
+        favOne.setAttribute('aria-pressed', String(isFav));
+        favOne.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"${isFav ? ' fill="currentColor"' : ''}><use href="#ni-heart"/></svg>`;
+        favOne.onclick = () => imagenThreadToggleFavourite(entry.id, idx, favOne);
         const dlOne = document.createElement('button');
         dlOne.type = 'button';
         dlOne.className = 'gact';
@@ -14596,6 +14626,7 @@ function buildImagenThreadEntry(entry) {
         delOne.title = 'Delete this image';
         delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
         delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
+        tileActions.appendChild(favOne);
         tileActions.appendChild(dlOne);
         tileActions.appendChild(delOne);
         tile.appendChild(tileActions);
@@ -14627,31 +14658,7 @@ function buildImagenThreadEntry(entry) {
     if (entry.status === 'ready') bits.push('AI-generated');
     caption.textContent = bits.join('  ·  ');
     captionRow.appendChild(caption);
-    // "Edit image" on a batch opens the picker (113:4193); Download saves every result.
-    if (entry.status === 'ready' && entry.results.length) {
-      const actions = document.createElement('div');
-      actions.className = 'imagen-thread-result-actions';
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'imagen-pill-btn';
-      editBtn.textContent = 'Edit image';
-      editBtn.onclick = () => openImagenEditWorkspace(entry.id, 0);
-      const dlBtn = document.createElement('button');
-      dlBtn.type = 'button';
-      dlBtn.className = 'imagen-pill-btn';
-      dlBtn.textContent = entry.results.length > 1 ? 'Download all' : 'Download';
-      dlBtn.onclick = () => entry.results.forEach((src, i) => downloadImg({ url: src }, i + 1));
-      const varBtn = document.createElement('button');
-      varBtn.type = 'button';
-      varBtn.className = 'imagen-pill-btn';
-      varBtn.textContent = 'Make variations';
-      varBtn.title = 'Generate again with the same prompt';
-      varBtn.onclick = () => imagenThreadRetry(entry.id);
-      actions.appendChild(editBtn);
-      actions.appendChild(varBtn);
-      actions.appendChild(dlBtn);
-      captionRow.appendChild(actions);
-    }
+    // Edit / download / favourite live on each image (hover it); clicking an image opens it full size.
     body.appendChild(captionRow);
   }
 
@@ -15153,7 +15160,7 @@ async function generate() {
     // Vehicle Image Gen: 1 image, 2K; aspect from vehicle panel (16:9 | 4:3)
     if (genMode === 'vehicle') readVehicleResultSettings();
     const vehicleAspect = getVehicleAspect();
-    const num       = genMode === 'vehicle' ? 1 : iconCfg ? iconCfg.num : parseInt(document.getElementById('numSelect').value);
+    const num       = genMode === 'vehicle' ? 1 : iconCfg ? iconCfg.num : Math.min(3, parseInt(document.getElementById('numSelect').value) || 1);
     const ratio     = genMode === 'vehicle' ? vehicleAspect.ratioKey : iconCfg ? iconCfg.ratioKey : document.getElementById('ratioSelect').value;
     const res       = genMode === 'vehicle' ? VEHICLE_LOCKED.res : iconCfg ? iconCfg.res : document.getElementById('resSelect').value;
     const guidanceEl = document.getElementById('guidance');
