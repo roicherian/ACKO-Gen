@@ -70,6 +70,7 @@ import history_store
 import collection_store
 import feedback_store
 import icongen_cleanup
+import icongen_state
 
 PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
@@ -896,6 +897,52 @@ class handler(BaseHTTPRequestHandler):
         # holds the permanent public URL directly) — no /generated/<file>
         # route needed.
 
+        # Icongen v2: its own page and its own static files (icongen/), so the
+        # shared generate.html is never touched. Whitelisted by extension.
+        if path_no_query == "/icongen.html" or path_no_query.startswith("/icongen/"):
+            rel = "icongen.html" if path_no_query == "/icongen.html" else path_no_query.lstrip("/")
+            ext = os.path.splitext(rel)[1].lower()
+            ctypes = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                      ".css": "text/css; charset=utf-8", ".json": "application/json",
+                      ".svg": "image/svg+xml", ".otf": "font/otf", ".png": "image/png"}
+            if ".." in rel or ext not in ctypes:
+                self.send_response(404)
+                self.end_headers()
+                return
+            try:
+                with open(os.path.join(HTML_DIR, rel), "rb") as f:
+                    body = f.read()
+            except FileNotFoundError:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", ctypes[ext])
+            self.send_header("Content-Length", len(body))
+            # Fonts and the design system rarely change; our own code may.
+            self.send_header("Cache-Control", "public, max-age=86400" if "/ds/" in rel else "no-cache")
+            self.send_cors()
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # Icongen v2: review state (curator) and library edits (everyone signed in).
+        if path_no_query in ("/api/icongen/state", "/api/icongen/library"):
+            token = self.headers.get("x-session-token", "")
+            if path_no_query == "/api/icongen/state":
+                ok, _email = require_admin(token)
+                if not ok:
+                    self.send_json(403, {"error": "Admin access required."})
+                    return
+                self.send_json(200, {"items": icongen_state.all_state()})
+                return
+            ok, _email = verify_session(token)
+            if not ok:
+                self.send_json(401, {"error": "Not signed in."})
+                return
+            self.send_json(200, {"items": icongen_state.library_edits()})
+            return
+
         # Design-system Skills (tokens, fonts) — read-only static assets.
         if path_no_query.startswith("/Skills/"):
             rel = path_no_query[len("/Skills/"):]
@@ -1254,6 +1301,47 @@ class handler(BaseHTTPRequestHandler):
         # than relying on the outer do_POST's generic bare-500 exception handler.
         if self.path == "/mcp":
             self.handle_mcp_request()
+            return
+
+        # Icongen v2 only (see api/icongen_state.py).
+        if self.path in ("/api/icongen/used", "/admin/icongen/reject", "/admin/icongen/library"):
+            token = self.headers.get("x-session-token", "")
+            if self.path == "/api/icongen/used":
+                ok, email = verify_session(token)
+                if not ok:
+                    self.send_json(401, {"error": "Not signed in."})
+                    return
+            else:
+                ok, email = require_admin(token)
+                if not ok:
+                    self.send_json(403, {"error": "Admin access required."})
+                    return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            if self.path == "/admin/icongen/library":
+                key = str(data.get("key", "")).strip()
+                if not key:
+                    self.send_json(400, {"error": "Missing asset key."})
+                    return
+                icongen_state.save_library_edit(key, str(data.get("name", "")).strip(),
+                                                str(data.get("category", "")).strip(),
+                                                str(data.get("words", "")).strip(), email)
+                self.send_json(200, {"ok": True})
+                return
+            history_id = str(data.get("id", "")).strip()
+            row = history_store.get_history_row(history_id) if history_id else None
+            if not row or row.get("kind") != "icon":
+                self.send_json(404, {"error": "No such icon."})
+                return
+            if self.path == "/api/icongen/used":
+                icongen_state.mark_used(history_id, str(data.get("how", "")))
+            else:
+                icongen_state.set_rejected(history_id, bool(data.get("rejected", True)), email)
+            self.send_json(200, {"ok": True, "id": history_id})
             return
 
         # Vehicle catalogue prompt builder — resolves + validates every ID
