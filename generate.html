@@ -3425,6 +3425,11 @@ html.pg body.imagen-home.imagen-thread-active .pg-option-menu.is-open { top: aut
 
 /* Advanced settings modal — Model, prompt view and quota sit on top while Imagen is open. */
 .pg-adv-top { display: none; }
+/* Image page: Model, Prompt view and Diversity axes are not shown in Advanced settings
+   (their defaults still apply: Nano Banana 2.1, plain prompt, Auto / Any Indian / Any). */
+html.pg body.imagen-home #pgAdvModelSlot,
+html.pg body.imagen-home #pgAdvViewSlot,
+html.pg body.imagen-home #diversitySection { display: none !important; }
 html.pg body.imagen-home .pg-adv-top { display: flex; flex-direction: column; gap: 14px; }
 html.pg body.imagen-home .pg-adv-top #aiModelGroup { margin: 0; }
 html.pg body.imagen-home .pg-adv-top #aiModelGroup .form-label { font: 600 13px/18px var(--font-family); color: var(--pg-text); }
@@ -4506,15 +4511,43 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
-/* Result thumbnails: compact (longest side ≈ 200px); click one to open it full size with the edit tools. */
-html.pg body.imagen-home .imagen-thread-tiles { gap: 12px; }
+/* Result thumbnails: compact (longest side ≈ 176px); click one to open it full size with the edit tools. */
+html.pg body.imagen-home .imagen-thread-tiles { display: grid; grid-template-columns: repeat(2, max-content); justify-content: start; gap: 12px; }
 html.pg body.imagen-home .imagen-thread-tile,
 html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-tile {
-  width: min(200px, calc(200px * var(--pg-ar, 1)), 100%);
+  width: min(176px, calc(176px * var(--pg-ar, 1)), 100%);
 }
 html.pg body.imagen-home .imagen-thread-tile.is-pickable:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
 html.pg body.imagen-home .imagen-thread-tile-actions .gact { width: 30px; height: 30px; border-radius: 9px; }
 html.pg body.imagen-home .imagen-thread-tile-actions .gact svg { width: 16px; height: 16px; }
+
+/* Images + prompt card share one row so their tops line up */
+.imagen-thread-media { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 28px; }
+/* Prompt card beside each batch of images */
+html.pg .imagen-thread-prompt-card {
+  position: relative; align-self: start; padding: 14px 16px; border-radius: 14px;
+  background: var(--pg-pill-bg); color: var(--pg-text);
+}
+html.pg .imagen-thread-prompt-text {
+  padding-right: 26px; font: 400 14px/20px var(--font-family); overflow-wrap: anywhere; white-space: pre-wrap;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+}
+html.pg .imagen-thread-prompt-card.is-expanded .imagen-thread-prompt-text { -webkit-line-clamp: unset; display: block; overflow: visible; }
+html.pg .imagen-thread-prompt-more {
+  display: none; margin: 6px 0 0 auto; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--pg-text); font: 500 13px/18px var(--font-family); text-decoration: underline;
+}
+html.pg .imagen-thread-prompt-card.has-more .imagen-thread-prompt-more,
+html.pg .imagen-thread-prompt-card.is-expanded .imagen-thread-prompt-more { display: block; }
+html.pg .imagen-thread-prompt-use {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--pg-text-2); border-radius: 50%; background: transparent; color: var(--pg-text); cursor: pointer;
+  opacity: 0; transition: opacity .15s;
+}
+html.pg .imagen-thread-prompt-use .ni { width: 14px; height: 14px; }
+html.pg .imagen-thread-prompt-card:hover .imagen-thread-prompt-use,
+html.pg .imagen-thread-prompt-use:focus-visible { opacity: 1; }
+html.pg .imagen-thread-prompt-use:hover { background: var(--pg-hover); }
 
 /* Starter prompts (idle screen) and "Start a new set" (once a thread exists). */
 .pg-starters { display: none; }
@@ -4557,10 +4590,14 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread {
     order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%;
-    padding: 24px max(24px, calc((100% - 860px) / 2)) 24px; gap: 44px;
+    padding: 24px max(24px, calc((100% - 1040px) / 2)) 24px; gap: 44px;
   }
 
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry { padding: 0; gap: 14px; background: transparent; border: 0; border-radius: 0; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry {
+    padding: 0; gap: 14px; background: transparent; border: 0; border-radius: 0;
+  }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media > .imagen-thread-tiles { flex: 0 0 400px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-card { flex: 0 0 270px; width: 270px; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 18px/26px var(--font-family); overflow-wrap: anywhere; }
@@ -4571,6 +4608,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
 
   /* bottom dock: prompt card, then the buttons underneath */
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { order: 3; flex: 0 0 auto; width: min(860px, calc(100% - 48px)); margin: 0 auto 28px; }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { width: min(1040px, calc(100% - 48px)); }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels .prompt-wrap { max-width: none; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap {
     display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 10px; padding: 0;
@@ -14492,8 +14530,7 @@ function buildImagenThreadEntry(entry) {
   introTitle.className = 'imagen-thread-intro-title';
   const introSub = document.createElement('div');
   introSub.className = 'imagen-thread-intro-sub';
-  // The prompt is the heading; the line under it carries the status.
-  introTitle.textContent = entry.prompt || 'Untitled';
+  // The prompt lives in its own card beside the images; this line carries the status.
   if (entry.status === 'generating') {
     introSub.textContent = entry.num > 1
       ? `Generating ${entry.num} images… creating ${pgImagePhrase(entry.num, size)} from your prompt.`
@@ -14509,8 +14546,12 @@ function buildImagenThreadEntry(entry) {
   } else {
     introSub.textContent = 'Generation failed — ' + (entry.error || 'something went wrong, try again.');
   }
-  body.appendChild(introTitle);
   body.appendChild(introSub);
+
+  // Images on the left, prompt card on the right — both start on the same line.
+  const mediaRow = document.createElement('div');
+  mediaRow.className = 'imagen-thread-media';
+  body.appendChild(mediaRow);
 
   if (entry.status === 'error' && !entry.results.length) {
     const retryRow = document.createElement('div');
@@ -14573,7 +14614,7 @@ function buildImagenThreadEntry(entry) {
         </div>`;
       tiles.appendChild(tile);
     }
-    if (tiles.children.length) body.appendChild(tiles);
+    if (tiles.children.length) mediaRow.appendChild(tiles);
 
     const captionRow = document.createElement('div');
     captionRow.className = 'imagen-thread-caption-row';
@@ -14605,24 +14646,58 @@ function buildImagenThreadEntry(entry) {
       varBtn.textContent = 'Make variations';
       varBtn.title = 'Generate again with the same prompt';
       varBtn.onclick = () => imagenThreadRetry(entry.id);
-      const reuseBtn = document.createElement('button');
-      reuseBtn.type = 'button';
-      reuseBtn.className = 'imagen-pill-btn';
-      reuseBtn.textContent = 'Use this prompt';
-      reuseBtn.title = 'Put this prompt back in the box so you can tweak it';
-      reuseBtn.onclick = () => pgReusePrompt(entry.prompt);
       actions.appendChild(editBtn);
       actions.appendChild(varBtn);
-      actions.appendChild(reuseBtn);
       actions.appendChild(dlBtn);
       captionRow.appendChild(actions);
     }
     body.appendChild(captionRow);
   }
 
+  mediaRow.appendChild(buildImagenPromptCard(entry));
   response.appendChild(body);
   wrap.appendChild(response);
   return wrap;
+}
+
+// Prompt shown beside the images: plain text, clamped with "see more", and a
+// "use this prompt" icon that appears when you hover the card.
+function buildImagenPromptCard(entry) {
+  const card = document.createElement('div');
+  card.className = 'imagen-thread-prompt-card';
+  const text = document.createElement('div');
+  text.className = 'imagen-thread-prompt-text';
+  text.textContent = entry.prompt || '';
+  card.appendChild(text);
+  const use = document.createElement('button');
+  use.type = 'button';
+  use.className = 'imagen-thread-prompt-use';
+  use.title = 'Use this prompt';
+  use.setAttribute('aria-label', 'Use this prompt');
+  use.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-plus"/></svg>';
+  use.onclick = () => pgReusePrompt(entry.prompt);
+  card.appendChild(use);
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'imagen-thread-prompt-more';
+  more.textContent = 'see more';
+  more.onclick = () => {
+    const open = card.classList.toggle('is-expanded');
+    more.textContent = open ? 'see less' : 'see more';
+  };
+  card.appendChild(more);
+  return card;
+}
+
+// Show "see more" only on prompts that are actually cut off.
+function pgMeasurePromptCards(root) {
+  root.querySelectorAll('.imagen-thread-prompt-card').forEach(card => {
+    const t = card.querySelector('.imagen-thread-prompt-text');
+    const was = card.classList.contains('is-expanded');
+    card.classList.remove('is-expanded');
+    card.classList.toggle('has-more', t.scrollHeight > t.clientHeight + 1);
+    if (was) card.classList.add('is-expanded');
+  });
 }
 
 function renderImagenThread() {
@@ -14631,6 +14706,7 @@ function renderImagenThread() {
   container.innerHTML = '';
   container.hidden = imagenThreadEntries.length === 0;
   imagenThreadEntries.forEach(entry => container.appendChild(buildImagenThreadEntry(entry)));
+  pgMeasurePromptCards(container);
   container.scrollTop = container.scrollHeight;
   const titleEl = document.getElementById('pgThreadTitle');
   if (titleEl) {
