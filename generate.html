@@ -4511,11 +4511,39 @@ html.pg[data-theme] .s3match-hint { font: var(--u-helper-sm); color: var(--u-fie
 html.pg[data-theme] .s3match-hint b { color: var(--u-option-check); }
 html.pg[data-theme] .s3lib-empty { font: var(--u-body-sm); color: var(--u-field-helper); }
 
-/* Result thumbnails: compact (longest side ≈ 176px); click one to open it full size with the edit tools. */
-html.pg body.imagen-home .imagen-thread-tiles { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 12px; min-width: 0; }
+/* ── Image edit: brush mark-up on the selected image ── */
+.imagen-edit-preview-img-wrap #imagenEditMaskCanvas { position:absolute; inset:0; width:100%; height:100%; cursor:none; touch-action:none; z-index:2; }
+.imagen-edit-preview-img-wrap .edit-brush-cursor { z-index:3; }
+.imagen-brush-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.imagen-brush-bar .imagen-pill-btn { gap:6px; }
+html.pg .imagen-brush-bar .imagen-pill-btn.is-on { background:var(--pg-primary-bg) !important; border-color:var(--pg-primary-bg) !important; color:var(--pg-primary-ink) !important; }
+.imagen-brush-bar .imagen-pill-btn:disabled { opacity:.45; cursor:not-allowed; }
+.imagen-brush-bar .ni { width:16px; height:16px; }
+.imagen-brush-size { display:flex; align-items:center; gap:8px; margin-left:auto; font:500 12px/18px var(--font-family); color:var(--pg-meta-muted); }
+.imagen-brush-size input[type=range] { width:96px; accent-color:var(--pg-select-ring, #7c3aed); }
+.imagen-brush-hint { font:400 12px/18px var(--font-family); color:var(--pg-meta-muted); }
+/* Compare view: the same favourite / download / delete trio as the result thumbnails, always visible on the image. */
+.imagen-compare-img-wrap { position:relative; }
+.imagen-compare-img-wrap .imagen-compare-actions { opacity:1; }
+.imagen-compare-img-wrap::after { content:''; position:absolute; inset:0 0 auto 0; height:64px; pointer-events:none; background:linear-gradient(to bottom, rgba(0,0,0,.4), transparent); z-index:0; }
+.imagen-compare-img-wrap .imagen-compare-actions { z-index:1; }
+html.pg .imagen-compare-actions .gact { width:30px; height:30px; border-radius:9px; }
+html.pg .imagen-compare-actions .gact svg { width:16px; height:16px; }
+html.pg .imagen-compare-actions .gact.on { background:#fff !important; color:#e5384f !important; }
+html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#e5384f !important; }
+.imagen-edit-variants-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.imagen-edit-variants-row .imagen-pill-btn { min-width:40px; justify-content:center; }
+.imagen-compare-variants { display:flex; gap:8px; flex-wrap:nowrap; }
+.imagen-compare-variants[hidden] { display:none; }
+.imagen-compare-variant { padding:0; border:2px solid transparent; border-radius:10px; overflow:hidden; background:none; cursor:pointer; flex:0 1 calc(72px * var(--pg-ar, 1)); min-width:0; aspect-ratio:var(--pg-ar, 1); }
+.imagen-compare-variant img { width:100%; height:100%; object-fit:cover; display:block; }
+.imagen-compare-variant.is-selected { border-color:var(--pg-select-ring, #7c3aed); }
+.imagen-compare-variant:focus-visible { outline:2px solid var(--pg-select-ring, #7c3aed); outline-offset:2px; }
+/* Result thumbnails: compact (longest side ≈ 280px); click one to open it full size with the edit tools. */
+html.pg body.imagen-home .imagen-thread-tiles { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; min-width: 0; }
 html.pg body.imagen-home .imagen-thread-tile,
 html.pg body.imagen-home .imagen-thread-tiles.is-multi .imagen-thread-tile {
-  width: min(176px, calc(176px * var(--pg-ar, 1)));
+  width: min(280px, calc(280px * var(--pg-ar, 1)));
 }
 html.pg body.imagen-home .imagen-thread-tile.is-pickable:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
 html.pg body.imagen-home .imagen-thread-tiles > .imagen-thread-tile { flex: 0 1 auto; min-width: 72px; }
@@ -4597,7 +4625,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread {
     order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%;
-    padding: 24px max(24px, calc((100% - 1040px) / 2)) 24px; gap: 44px;
+    padding: 24px max(24px, calc((100% - 1200px) / 2)) 24px; gap: 44px;
   }
 
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-entry {
@@ -4610,13 +4638,13 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 18px/26px var(--font-family); overflow-wrap: anywhere; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-sub { margin-top: -6px; font: 400 14px/20px var(--font-family); }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 12px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tiles { gap: 6px; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-caption-row { width: 100%; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-tile.is-error { width: 100% !important; }
 
   /* bottom dock: prompt card, then the buttons underneath */
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { order: 3; flex: 0 0 auto; width: min(860px, calc(100% - 48px)); margin: 0 auto 28px; }
-  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { width: min(1040px, calc(100% - 48px)); }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { order: 3; flex: 0 0 auto; width: min(960px, calc(100% - 48px)); margin: 0 auto 28px; }
+  html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels { width: min(1200px, calc(100% - 48px)); }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .gen-panels .prompt-wrap { max-width: none; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .prompt-wrap {
     display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 10px; padding: 0;
@@ -4929,8 +4957,15 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <div class="imagen-edit-cols">
         <div class="imagen-edit-preview-col">
           <div class="imagen-edit-stage" id="imagenEditStage">
-            <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"></div>
+            <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"><canvas id="imagenEditMaskCanvas" aria-label="Paint over the area to change"></canvas><div class="edit-brush-cursor" id="imagenEditBrushCursor"></div></div>
           </div>
+          <div class="imagen-brush-bar" id="imagenBrushBar">
+            <button type="button" class="imagen-pill-btn is-on" id="imagenToolBrush" onclick="ieSetTool('brush')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-wand"/></svg> Brush</button>
+            <button type="button" class="imagen-pill-btn" id="imagenToolEraser" onclick="ieSetTool('eraser')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-eraser"/></svg> Eraser</button>
+            <button type="button" class="imagen-pill-btn" id="imagenClearMarks" onclick="ieClearMarks()" disabled><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg> Clear</button>
+            <label class="imagen-brush-size">Size <input type="range" id="imagenBrushSize" min="8" max="90" value="34" oninput="ieSetBrushSize(this.value)"></label>
+          </div>
+          <div class="imagen-brush-hint">Paint over the part you want changed, then describe the change. Leave it unmarked to edit the whole image.</div>
           <div class="imagen-edit-details-row">
             <span class="imagen-edit-selected-badge"><svg class="ni" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg> Selected image</span>
             <div class="imagen-edit-meta-actions">
@@ -4959,6 +4994,15 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
                       oninput="syncImagenEditCount()"></textarea>
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
           </div>
+          <div class="imagen-edit-variants-row">
+            <span class="imagen-edit-guidance-title">Variations</span>
+            <div class="imagen-brush-bar" id="imagenVariantBar" role="radiogroup" aria-label="Number of variations">
+              <button type="button" class="imagen-pill-btn is-on" role="radio" aria-checked="true" data-n="1" onclick="ieSetVariants(1)">1</button>
+              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="2" onclick="ieSetVariants(2)">2</button>
+              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="3" onclick="ieSetVariants(3)">3</button>
+              <button type="button" class="imagen-pill-btn" role="radio" aria-checked="false" data-n="4" onclick="ieSetVariants(4)">4</button>
+            </div>
+          </div>
           <button type="button" class="adv-save" id="imagenEditApplyBtn" onclick="applyImagenEdit()">Apply edit</button>
         </div>
         </div>
@@ -4967,8 +5011,8 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
 
     <!-- Imagen edit comparison — shown after a successful edit (see applyImagenEdit()). -->
     <div class="imagen-edit-view" id="imagenEditComparison">
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="backToImagenEditor()">
-        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back to editor
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
+        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back to results
       </button>
       <div class="imagen-edit-intro">
         <div class="imagen-edit-intro-title">Compare your edit</div>
@@ -4978,23 +5022,28 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <div class="imagen-compare-col">
           <div class="imagen-compare-col-head">
             <span class="imagen-compare-col-title">Original</span>
-            <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('original')">Download original</button>
           </div>
-          <div class="imagen-compare-img-wrap"><img id="imagenCompareOriginalImg" alt="Original image"></div>
+          <div class="imagen-compare-img-wrap"><img id="imagenCompareOriginalImg" alt="Original image"><div class="imagen-thread-tile-actions imagen-compare-actions">
+              <button type="button" class="gact" id="imagenCmpOriginalFav" title="Add to Favourites" aria-pressed="false" onclick="ieCompareFav('original', this)"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg></button>
+              <button type="button" class="gact" title="Download this image" onclick="downloadImagenEditImage('original')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg></button>
+              <button type="button" class="gact danger" title="Delete this image" onclick="ieCompareDelete('original')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg></button>
+            </div></div>
         </div>
         <div class="imagen-compare-col">
           <div class="imagen-compare-col-head">
             <span class="imagen-compare-col-title is-edited">Edited</span>
-            <button type="button" class="imagen-pill-btn" onclick="downloadImagenEditImage('edited')">Download edited</button>
           </div>
-          <div class="imagen-compare-img-wrap is-edited"><img id="imagenCompareEditedImg" alt="Edited image"></div>
+          <div class="imagen-compare-img-wrap is-edited"><img id="imagenCompareEditedImg" alt="Edited image"><div class="imagen-thread-tile-actions imagen-compare-actions">
+              <button type="button" class="gact" id="imagenCmpEditedFav" title="Add to Favourites" aria-pressed="false" onclick="ieCompareFav('edited', this)"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg></button>
+              <button type="button" class="gact" title="Download this image" onclick="downloadImagenEditImage('edited')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg></button>
+              <button type="button" class="gact danger" title="Delete this image" onclick="ieCompareDelete('edited')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg></button>
+            </div></div>
+          <div class="imagen-compare-variants" id="imagenCompareVariants" role="radiogroup" aria-label="Edited variations" hidden></div>
         </div>
       </div>
       <div class="imagen-compare-footer">
         <span class="imagen-compare-footer-note">The original is unchanged.</span>
-        <button type="button" class="imagen-pill-btn imagen-pill-btn-back" onclick="closeImagenEditWorkspace()">
-          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back to results
-        </button>
+        <button type="button" class="imagen-pill-btn" id="imagenContinueEditBtn" onclick="continueImagenEdit()"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-wand"/></svg> Edit this image further</button>
       </div>
     </div>
 
@@ -8366,6 +8415,12 @@ async function getImagenReferenceImages() {
     try {
       const genRef = await getGeneratedReferenceImage(imagenReferences.generated);
       refs.push({ image: genRef.dataUri, mime_type: genRef.mime, text: outsideReferenceNote(true) });
+      if (imagenEditApplyInFlight && imagenEditMarkupRef) {
+        refs.push({
+          image: imagenEditMarkupRef.dataUri, mime_type: imagenEditMarkupRef.mime,
+          text: 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red brush marks over the exact region(s) the user wants changed. The marks only show WHERE to edit — never reproduce them. Apply the edit instruction only inside the marked region(s); every other pixel must stay identical to the SOURCE image.',
+        });
+      }
     } catch (e) {
       console.warn('Generated reference image failed to load:', e);
     }
@@ -14366,6 +14421,7 @@ let imagenChatSessionId = null;
 // Set around the generate() call inside applyImagenEdit() so the resulting
 // history item is correctly badged "Edited" instead of "Original".
 let imagenEditApplyInFlight = false;
+let imagenEditNumOverride = 0;   // 1–4 variations for one edit (the main composer stays capped at 3)
 
 function isTrueImagenHome() {
   return genMode === 'generate' && !isIconMode() && document.body.classList.contains('imagen-home');
@@ -14786,7 +14842,9 @@ function selectImagenEditImage(index) {
   imagenEditState.index = index;
   imagenEditState.originalSrc = sources[index];
   const previewImg = document.getElementById('imagenEditPreviewImg');
-  if (previewImg) previewImg.src = sources[index];
+  ieResetCanvas();
+  ieWireCanvas();
+  if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = sources[index]; if (previewImg.complete) ieSyncCanvasSize(); }
   const count = document.getElementById('imagenEditPickerCount');
   if (count) count.textContent = `${index + 1} of ${sources.length} selected`;
   const options = document.getElementById('imagenEditPickerOptions');
@@ -15030,6 +15088,185 @@ function backToImagenEditor() {
   if (workspace) workspace.classList.add('is-active');
 }
 
+// ── Brush mark-up for the Image edit workspace ──────────────────────────────
+// No mask/inpainting API exists, so marks are baked onto a copy of the source
+// image and sent as a second reference ("only change the red area").
+let ieTool = 'brush', ieBrushSize = 34, ieHasMarks = false, ieDrawing = false, ieLast = null;
+let imagenEditMarkupRef = null;   // { dataUri, mime } — set only while an edit is being applied
+
+function ieCanvas() { return document.getElementById('imagenEditMaskCanvas'); }
+function ieCursor() { return document.getElementById('imagenEditBrushCursor'); }
+
+function ieSyncCanvasSize() {
+  const img = document.getElementById('imagenEditPreviewImg');
+  const c = ieCanvas();
+  if (!img || !c || !img.naturalWidth) return;
+  if (c.width !== img.naturalWidth || c.height !== img.naturalHeight) { c.width = img.naturalWidth; c.height = img.naturalHeight; }
+  ieUpdateCursorSize();
+}
+function ieResetCanvas() {
+  ieHasMarks = false; ieDrawing = false; ieLast = null;
+  const c = ieCanvas();
+  if (c && c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  const b = document.getElementById('imagenClearMarks');
+  if (b) b.disabled = true;
+}
+function ieClearMarks() { ieResetCanvas(); }
+function ieSetTool(t) {
+  ieTool = t;
+  document.getElementById('imagenToolBrush').classList.toggle('is-on', t === 'brush');
+  document.getElementById('imagenToolEraser').classList.toggle('is-on', t === 'eraser');
+  const cur = ieCursor(); if (cur) cur.classList.toggle('eraser', t === 'eraser');
+}
+function ieSetBrushSize(v) { ieBrushSize = Number(v) || 34; ieUpdateCursorSize(); }
+function ieUpdateCursorSize() {
+  const cur = ieCursor(), c = ieCanvas();
+  if (!cur || !c) return;
+  const r = c.getBoundingClientRect();
+  // Brush size is in screen px so the circle you see is the mark you paint.
+  cur.style.width = cur.style.height = ieBrushSize + 'px';
+}
+function iePoint(e) {
+  const c = ieCanvas(), r = c.getBoundingClientRect();
+  const k = c.width / r.width;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, w: ieBrushSize * k };
+}
+function ieStroke(pt, from) {
+  const ctx = ieCanvas().getContext('2d');
+  ctx.globalCompositeOperation = ieTool === 'eraser' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = ctx.fillStyle = 'rgba(255,45,85,0.55)';
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.lineWidth = pt.w;
+  ctx.beginPath();
+  if (from) { ctx.moveTo(from.x, from.y); ctx.lineTo(pt.x, pt.y); ctx.stroke(); }
+  else { ctx.arc(pt.x, pt.y, pt.w / 2, 0, Math.PI * 2); ctx.fill(); }
+}
+function ieMoveCursor(e) {
+  const cur = ieCursor(); if (!cur) return;
+  const wr = cur.parentElement.getBoundingClientRect();
+  cur.style.left = (e.clientX - wr.left) + 'px';
+  cur.style.top = (e.clientY - wr.top) + 'px';
+  cur.style.display = 'block';
+}
+function ieWireCanvas() {
+  const c = ieCanvas();
+  if (!c || c.dataset.wired === '1') return;
+  c.dataset.wired = '1';
+  c.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); ieSyncCanvasSize();
+    c.setPointerCapture(e.pointerId);
+    ieDrawing = true;
+    if (ieTool === 'brush') { ieHasMarks = true; document.getElementById('imagenClearMarks').disabled = false; }
+    ieLast = iePoint(e); ieStroke(ieLast, null);
+  });
+  c.addEventListener('pointermove', (e) => {
+    ieMoveCursor(e);
+    if (!ieDrawing) return;
+    e.preventDefault();
+    const pt = iePoint(e); ieStroke(pt, ieLast); ieLast = pt;
+  });
+  const end = () => { ieDrawing = false; ieLast = null; };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointerleave', () => { end(); const cur = ieCursor(); if (cur) cur.style.display = 'none'; });
+  c.addEventListener('pointerenter', ieMoveCursor);
+  window.addEventListener('resize', ieUpdateCursorSize);
+}
+
+/** Source image with the brush marks baked on, as a compressed data URI (or null if nothing is marked). */
+async function ieBuildMarkupRef() {
+  if (!ieHasMarks) return null;
+  const c = ieCanvas();
+  const srcUri = await urlToDataUri(imagenEditState.originalSrc);
+  const im = new Image();
+  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('Could not read the image to mark up.')); im.src = srcUri; });
+  const out = document.createElement('canvas');
+  out.width = im.naturalWidth; out.height = im.naturalHeight;
+  const ctx = out.getContext('2d');
+  ctx.drawImage(im, 0, 0, out.width, out.height);
+  ctx.drawImage(c, 0, 0, out.width, out.height);
+  const dataUri = await compressDataUriForReference(out.toDataURL('image/png'), 350 * 1024);
+  return { dataUri, mime: normalizeMagnificRefMime(mimeFromDataUri(dataUri)) || 'image/png' };
+}
+
+let ieVariants = 1;
+function ieSetVariants(n) {
+  ieVariants = Math.min(4, Math.max(1, Number(n) || 1));
+  document.querySelectorAll('#imagenVariantBar .imagen-pill-btn').forEach(b => {
+    const on = Number(b.dataset.n) === ieVariants;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-checked', String(on));
+  });
+}
+/** Compare screen: show the edited versions as a strip; the chosen one is the big "Edited" image and the one carried forward. */
+function ieRenderVariants() {
+  const box = document.getElementById('imagenCompareVariants');
+  const entry = imagenThreadEntries.find(e => e.id === imagenEditState.editedEntryId);
+  if (!box || !entry) return;
+  const list = entry.results || [];
+  box.hidden = list.length < 2;
+  box.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
+  box.innerHTML = '';
+  list.forEach((src, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'imagen-compare-variant' + (i === imagenEditState.editedIndex ? ' is-selected' : '');
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(i === imagenEditState.editedIndex));
+    b.title = `Edit ${i + 1} of ${list.length}`;
+    const im = document.createElement('img'); im.src = src; im.alt = `Edited version ${i + 1}`;
+    b.appendChild(im);
+    b.onclick = () => ieSelectVariant(i);
+    box.appendChild(b);
+  });
+}
+function ieSelectVariant(i) {
+  const entry = imagenThreadEntries.find(e => e.id === imagenEditState.editedEntryId);
+  if (!entry || !entry.results[i]) return;
+  imagenEditState.editedIndex = i;
+  imagenEditState.editedSrc = entry.results[i];
+  document.getElementById('imagenCompareEditedImg').src = entry.results[i];
+  ieRenderVariants();
+  ieRefreshCompareActions();
+}
+
+/** Which thread entry/slot each side of the comparison came from. */
+function ieCompareTarget(which) {
+  return which === 'edited'
+    ? { entryId: imagenEditState.editedEntryId, idx: imagenEditState.editedIndex || 0 }
+    : { entryId: imagenEditState.entryId, idx: imagenEditState.index };
+}
+function ieRefreshCompareActions() {
+  ['original', 'edited'].forEach(which => {
+    const btn = document.getElementById(which === 'edited' ? 'imagenCmpEditedFav' : 'imagenCmpOriginalFav');
+    if (!btn) return;
+    const t = ieCompareTarget(which);
+    const entry = imagenThreadEntries.find(e => e.id === t.entryId);
+    const hid = entry && entry.resultIds && entry.resultIds[t.idx];
+    const on = !!hid && inStore('favourites', hid);
+    btn.classList.toggle('on', on);
+    btn.title = on ? 'Remove from Favourites' : 'Add to Favourites';
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+function ieCompareFav(which, btn) {
+  const t = ieCompareTarget(which);
+  imagenThreadToggleFavourite(t.entryId, t.idx, btn);
+}
+async function ieCompareDelete(which) {
+  const t = ieCompareTarget(which);
+  const ok = await imagenDeleteResultFromEntry(t.entryId, t.idx);
+  if (ok) closeImagenEditWorkspace();
+}
+
+/** After an edit: keep going from the edited result (it is already in the thread as its own image). */
+function continueImagenEdit() {
+  const id = imagenEditState.editedEntryId;
+  if (!id) return;
+  openImagenEditWorkspace(id, imagenEditState.editedIndex || 0);
+  const ta = document.getElementById('imagenEditInstructions');
+  if (ta) ta.focus();
+}
+
 function syncImagenEditCount() {
   const ta = document.getElementById('imagenEditInstructions');
   const count = document.getElementById('imagenEditCount');
@@ -15057,11 +15294,13 @@ async function applyImagenEdit() {
   try {
     imagenReferences.generated = { id: null, src: imagenEditState.originalSrc, label: 'Selected image' };
     renderRefUI();
+    imagenEditMarkupRef = await ieBuildMarkupRef();
     sceneEl.value = instructions;
     onSceneInput();
 
     const entriesBefore = imagenThreadEntries.length;
     imagenEditApplyInFlight = true;
+    imagenEditNumOverride = ieVariants;
     await generate();
     const newEntry = imagenThreadEntries[imagenThreadEntries.length - 1];
     const succeeded = newEntry && imagenThreadEntries.length > entriesBefore
@@ -15069,9 +15308,13 @@ async function applyImagenEdit() {
 
     if (succeeded) {
       imagenEditState.editedSrc = newEntry.results[0];
+      imagenEditState.editedEntryId = newEntry.id;
+      imagenEditState.editedIndex = 0;
       document.getElementById('imagenCompareOriginalImg').src = imagenEditState.originalSrc;
       document.getElementById('imagenCompareEditedImg').src = imagenEditState.editedSrc;
-      document.getElementById('imagenCompareSub').textContent = instructions;
+      document.getElementById('imagenCompareSub').textContent = instructions + (newEntry.results.length > 1 ? ` · ${newEntry.results.length} variations — pick one` : '');
+      ieRenderVariants();
+      ieRefreshCompareActions();
       document.getElementById('imagenEditWorkspace').classList.remove('is-active');
       document.getElementById('imagenEditComparison').classList.add('is-active');
     } else {
@@ -15083,6 +15326,8 @@ async function applyImagenEdit() {
     alert('Could not apply the edit: ' + (e && e.message ? e.message : e));
   } finally {
     imagenEditApplyInFlight = false;
+    imagenEditNumOverride = 0;
+    imagenEditMarkupRef = null;
     imagenReferences.generated = prevGeneratedRef;
     renderRefUI();
     sceneEl.value = prevScene;
@@ -15160,7 +15405,7 @@ async function generate() {
     // Vehicle Image Gen: 1 image, 2K; aspect from vehicle panel (16:9 | 4:3)
     if (genMode === 'vehicle') readVehicleResultSettings();
     const vehicleAspect = getVehicleAspect();
-    const num       = genMode === 'vehicle' ? 1 : iconCfg ? iconCfg.num : Math.min(3, parseInt(document.getElementById('numSelect').value) || 1);
+    const num       = genMode === 'vehicle' ? 1 : iconCfg ? iconCfg.num : (imagenEditApplyInFlight && imagenEditNumOverride ? Math.min(4, imagenEditNumOverride) : Math.min(3, parseInt(document.getElementById('numSelect').value) || 1));
     const ratio     = genMode === 'vehicle' ? vehicleAspect.ratioKey : iconCfg ? iconCfg.ratioKey : document.getElementById('ratioSelect').value;
     const res       = genMode === 'vehicle' ? VEHICLE_LOCKED.res : iconCfg ? iconCfg.res : document.getElementById('resSelect').value;
     const guidanceEl = document.getElementById('guidance');
