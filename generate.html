@@ -3471,8 +3471,13 @@ html.pg body.imagen-home.imagen-edit-active .pg-thread-header {
   background: var(--pg-badge-bg); color: var(--pg-badge-text); font: 500 12px/16px var(--font-family);
 }
 .pg-thread-back { display: none; }
-html.pg body.imagen-home.imagen-thread-active:not(.imagen-edit-active) .pg-thread-back { display: inline-flex; align-items: center; }
-html.pg body.imagen-home.imagen-thread-active:not(.imagen-edit-active) .pg-thread-header { align-items: flex-start; }
+html.pg body.imagen-home.imagen-thread-active .pg-thread-back,
+html.pg body.imagen-home.imagen-edit-active .pg-thread-back { display: inline-flex; align-items: center; }
+html.pg body.imagen-home.imagen-thread-active .pg-thread-header,
+html.pg body.imagen-home.imagen-edit-active .pg-thread-header { align-items: flex-start; }
+/* Edit + compare screens use the same Back button as the results page (in the header), not their own copy. */
+html.pg body.imagen-home.imagen-edit-active:not(.imagen-history-active) .pg-thread-header { padding: 24px 40px 0; }
+html.pg body.imagen-home .imagen-edit-view > .imagen-pill-btn-back { display: none; }
 .pg-thread-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 /* The first prompt is no longer repeated in the header — each result shows its own prompt. */
 html.pg body.imagen-home .pg-thread-title { display: none; }
@@ -3596,7 +3601,7 @@ html.pg .history-tab.active { color: var(--pg-text); border-bottom-color: var(--
 /* ── Edit workspace / comparison (107:871, 107:970) ─────────────────────── */
 html.pg body.imagen-home.imagen-edit-active .imagen-edit-view.is-active {
   width: 100%; flex: 1 1 auto; min-height: 0; overflow-y: auto;
-  gap: 24px; padding: 47px max(16px, calc((100% - 976px) / 2)) 40px;
+  gap: 24px; padding: 20px max(16px, calc((100% - 976px) / 2)) 40px;
   align-items: flex-start;
 }
 html.pg .imagen-edit-intro { gap: 6px; }
@@ -4912,7 +4917,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
          Sits between the hero and the composer so the composer naturally reads
          as a pinned follow-up bar once the thread has entries. -->
     <div class="pg-thread-header" id="pgThreadHeader">
-      <button type="button" class="imagen-pill-btn imagen-pill-btn-back pg-thread-back" id="pgThreadBack" onclick="startNewImagenGeneration()"
+      <button type="button" class="imagen-pill-btn imagen-pill-btn-back pg-thread-back" id="pgThreadBack" onclick="pgThreadBackClick()"
               title="Back to the home screen — this chat stays in My Generations">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg> Back
       </button>
@@ -8334,12 +8339,13 @@ async function getCharacterReferenceImage(character) {
 
 let generatedRefCache = {}; // history item id -> {dataUri, mime}, same reasoning as characterRefCache
 async function getGeneratedReferenceImage(item) {
-  if (generatedRefCache[item.id]) return generatedRefCache[item.id];
+  // Edits pass the image without a history id — never cache those, or every edit would reuse the first image.
+  if (item.id && generatedRefCache[item.id]) return generatedRefCache[item.id];
   const rawUri = await urlToDataUri(item.src);
   const compressed = await compressDataUriForReference(rawUri, 350 * 1024);
   const mime = normalizeMagnificRefMime(mimeFromDataUri(compressed) || 'image/png');
   const ref = { dataUri: compressed, mime };
-  generatedRefCache[item.id] = ref;
+  if (item.id) generatedRefCache[item.id] = ref;
   return ref;
 }
 
@@ -8375,6 +8381,11 @@ function outsideReferenceNote(fromHistory = false) {
       + 'it where the instruction says. Rebuild it in ACKO Style 03 so its materials, '
       + 'lighting and detail match the rest of the icon. Do not substitute a different '
       + 'symbol for it, redesign it, merge it into another object, or leave it out.';
+  }
+  if (fromHistory && imagenEditApplyInFlight) {
+    return 'SOURCE IMAGE TO EDIT: this is the exact image to modify — it may already contain earlier edits. '
+      + 'Keep it exactly as it is (composition, people, objects, background, lighting, colours and every change already made to it) '
+      + 'and apply ONLY the requested change. Do not redraw it as a new scene.';
   }
   return fromHistory
     ? 'ADDITIONAL REFERENCE: use this previously generated image as guidance for the requested scene.'
@@ -15058,6 +15069,12 @@ function closeImagenHistory() {
 }
 
 // Fresh thread: the previous conversation stays in Generation history (server side).
+// Header Back: from the edit / compare screens it returns to the results; from the results it returns to the home screen.
+function pgThreadBackClick() {
+  if (document.body.classList.contains('imagen-edit-active')) closeImagenEditWorkspace();
+  else startNewImagenGeneration();
+}
+
 function startNewImagenGeneration() {
   closeImagenHistory();
   closeImagenEditWorkspace();
