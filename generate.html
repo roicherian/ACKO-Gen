@@ -4546,13 +4546,30 @@ html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#
 .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
 html.pg .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
 html.pg .imagen-edit-preview-col { gap:14px; }
-html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; }
+html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; max-height:calc(100vh - 130px); overflow-y:auto; scrollbar-width:thin; }
 .imagen-edit-prev-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .imagen-edit-prev-block .imagen-edit-pick-btn { padding:4px 12px; font-size:12px; line-height:18px; }
 .imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable { cursor:pointer; }
 .imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable:hover { box-shadow:0 6px 20px rgba(0,0,0,.18); }
 .imagen-edit-next { margin-top:14px; }
 .imagen-edit-next:empty { display:none; }
+/* Upscale & resize card */
+.imagen-edit-size-card { gap:16px; }
+html.pg .imagen-edit-size-card { gap:18px; padding:20px 24px; }
+html.pg .imagen-edit-size-card .imagen-edit-guidance-sub { margin-top:4px; font:400 14px/20px var(--font-family); }
+.ie-size-group { display:flex; flex-direction:column; gap:8px; }
+.ie-size-label { font:600 14px/20px var(--font-family); color:var(--pg-heading, var(--color-text-primary)); }
+.ie-size-label span { font:400 12px/16px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); margin-left:6px; }
+.ie-size-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ie-size-input { width:92px; padding:8px 10px; border-radius:10px; font:500 14px/20px var(--font-family);
+  color:var(--pg-text, var(--color-text-primary)); background:transparent; border:1px solid var(--pg-panel-border, var(--color-border-strong)); }
+.ie-size-x, .ie-size-h { font:500 14px/20px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); }
+.ie-size-h { min-width:40px; color:var(--pg-text, var(--color-text-primary)); }
+.ie-size-status { min-height:0; font:500 13px/18px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); }
+.ie-size-status:empty { display:none; }
+.ie-size-status.is-err { color:#e5384f; }
+.imagen-edit-size-card.is-busy .ie-size-row { opacity:.6; }
+.imagen-edit-size-card .imagen-pill-btn:disabled { cursor:progress; }
 /* The title now heads the "What should change?" card. */
 html.pg .imagen-edit-controls-col > .imagen-edit-intro-title { font:600 20px/26px var(--font-family); }
 /* Edits under their original in the chat. */
@@ -5030,6 +5047,36 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
           </div>
           <button type="button" class="adv-save" id="imagenEditApplyBtn" onclick="applyImagenEdit()">Apply edit</button>
+        </div>
+        <div class="imagen-edit-controls-col imagen-edit-size-card" id="imagenSizeCard">
+          <div>
+            <div class="imagen-edit-guidance-title">Upscale &amp; resize</div>
+            <div class="imagen-edit-guidance-sub" id="imagenSizeCurrent">Current size —</div>
+          </div>
+          <div class="ie-size-group">
+            <div class="ie-size-label">Upscale <span>AI adds detail, takes up to a minute</span></div>
+            <div class="ie-size-row">
+              <button type="button" class="imagen-pill-btn" id="imagenUp2" onclick="ieUpscale(2)">2×</button>
+              <button type="button" class="imagen-pill-btn" id="imagenUp4" onclick="ieUpscale(4)">4×</button>
+            </div>
+          </div>
+          <div class="ie-size-group">
+            <div class="ie-size-label">Resize <span>keeps the shape of the image</span></div>
+            <div class="ie-size-row">
+              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(1024)">1024</button>
+              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(1920)">1920</button>
+              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(2560)">2560</button>
+              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(3840)">3840</button>
+            </div>
+            <div class="ie-size-row">
+              <input type="number" class="ie-size-input" id="imagenResizeW" min="64" max="8192" step="1" aria-label="Width in pixels" oninput="ieResizeInput()">
+              <span class="ie-size-x">×</span>
+              <span class="ie-size-h" id="imagenResizeH">—</span>
+              <span class="ie-size-x">px</span>
+              <button type="button" class="imagen-pill-btn" id="imagenResizeBtn" onclick="ieResize()">Resize</button>
+            </div>
+          </div>
+          <div class="ie-size-status" id="imagenSizeStatus" role="status" aria-live="polite"></div>
         </div>
         </div>
       </div>
@@ -14640,6 +14687,11 @@ function pgEditRoot(entry) {
   }
   return cur && !cur.editOf ? { root: cur, rootIdx: lastIdx } : null;
 }
+// "Upscaled 2×" / "Resized 1920 × 1080" versions are named by what was done to them, not "Edit n".
+function pgDerivedLabel(e) {
+  if (e.deriveLabel) return e.deriveLabel;
+  return /^(Upscaled|Resized)\b/.test(e.prompt || '') ? e.prompt : '';
+}
 function pgEditEntriesFor(root, rootIdx) {
   return imagenThreadEntries.filter(e => {
     if (e === root || !e.editOf || e.status !== 'ready' || !e.results.length) return false;
@@ -14746,12 +14798,14 @@ function buildImagenThreadEntry(entry) {
       const col = document.createElement('div');
       col.className = 'imagen-thread-tilecol';
       col.appendChild(tile);
-      edits.forEach((ed, n) => {
+      let editN = 0;
+      edits.forEach(ed => {
         const box = document.createElement('div');
         box.className = 'imagen-thread-editbox';
         const lab = document.createElement('div');
         lab.className = 'imagen-thread-edit-label';
-        lab.textContent = `Edit ${n + 1}` + (ed.prompt ? ` · ${ed.prompt.slice(0, 80)}` : '');
+        const derived = pgDerivedLabel(ed);
+        lab.textContent = derived || (`Edit ${++editN}` + (ed.prompt ? ` · ${ed.prompt.slice(0, 80)}` : ''));
         lab.title = ed.prompt || '';
         box.appendChild(lab);
         box.appendChild(buildImagenResultTile(ed, 0, true));
@@ -14910,9 +14964,14 @@ function selectImagenEditImage(index) {
 function ieBuildVersions(root, rootIdx) {
   const hid = (e, i) => (e.resultIds && e.resultIds[i]) || null;
   const v = [{ src: root.results[rootIdx], label: 'Original', prompt: '', entryId: root.id, idx: rootIdx, hid: hid(root, rootIdx) }];
-  pgEditEntriesFor(root, rootIdx).forEach((e, n) => v.push({
-    src: e.results[0], label: `Edit ${n + 1}`, prompt: e.prompt || '', entryId: e.id, idx: 0, hid: hid(e, 0),
-  }));
+  let editN = 0;
+  pgEditEntriesFor(root, rootIdx).forEach(e => {
+    const derived = pgDerivedLabel(e);
+    v.push({
+      src: e.results[0], label: derived || `Edit ${++editN}`, prompt: derived ? '' : (e.prompt || ''),
+      entryId: e.id, idx: 0, hid: hid(e, 0),
+    });
+  });
   return v;
 }
 // sel: 'original' | 'latest' | { entryId, idx } — which version is ready to edit.
@@ -14939,7 +14998,12 @@ function ieActivate(i) {
   const previewImg = document.getElementById('imagenEditPreviewImg');
   ieResetCanvas();
   ieWireCanvas();
-  if (previewImg) { previewImg.onload = ieSyncCanvasSize; previewImg.src = v.src; if (previewImg.complete) ieSyncCanvasSize(); }
+  if (previewImg) {
+    previewImg.onload = () => { ieSyncCanvasSize(); ieRefreshSizeCard(); };
+    previewImg.src = v.src;
+    if (previewImg.complete) { ieSyncCanvasSize(); ieRefreshSizeCard(); }
+  }
+  ieSizeStatus('');
   const ta = document.getElementById('imagenEditInstructions');
   if (ta) ta.value = '';
   syncImagenEditCount();
@@ -15439,6 +15503,177 @@ async function ieBlockDelete(i) {
   const root = imagenThreadEntries.find(e => e.id === st.rootEntryId);
   if (!root) { closeImagenEditWorkspace(); return; }
   ieLoadLineage(root, st.rootIdx, activeV ? { entryId: activeV.entryId, idx: activeV.idx } : 'original');
+}
+
+/* ── Upscale & resize (edit screen) ───────────────────────────────────────────
+   Both act on the version being edited and add the result to the chain as a new version.
+   Upscale = Magnific AI upscaler (same service as the lightbox). Resize = plain pixel resize, shape kept. */
+function ieNatural() {
+  const im = document.getElementById('imagenEditPreviewImg');
+  return { w: (im && im.naturalWidth) || 0, h: (im && im.naturalHeight) || 0 };
+}
+function ieSizeStatus(msg, isErr) {
+  const el = document.getElementById('imagenSizeStatus');
+  if (!el) return;
+  el.textContent = msg || '';
+  el.classList.toggle('is-err', !!isErr);
+}
+let ieSizeBusy = false;
+function ieSizeSetBusy(on) {
+  ieSizeBusy = on;
+  ['imagenUp2', 'imagenUp4', 'imagenResizeBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = on; });
+  const card = document.getElementById('imagenSizeCard');
+  if (card) card.classList.toggle('is-busy', on);
+}
+function ieRefreshSizeCard() {
+  const { w, h } = ieNatural();
+  const cur = document.getElementById('imagenSizeCurrent');
+  if (cur) cur.textContent = w ? `Current size ${w} × ${h} px` : 'Current size —';
+  [2, 4].forEach(n => {
+    const b = document.getElementById('imagenUp' + n);
+    if (b) b.textContent = w ? `${n}× · ${w * n} × ${h * n}` : `${n}×`;
+  });
+  const inp = document.getElementById('imagenResizeW');
+  if (inp && w && document.activeElement !== inp) inp.value = w;
+  ieResizeInput();
+}
+function ieResizeInput() {
+  const { w, h } = ieNatural();
+  const nw = Math.round(Number(document.getElementById('imagenResizeW').value) || 0);
+  const out = document.getElementById('imagenResizeH');
+  if (out) out.textContent = (nw && w) ? String(Math.round(nw * h / w)) : '—';
+}
+// Presets are the long edge of the picture.
+function ieResizePreset(longEdge) {
+  const { w, h } = ieNatural();
+  if (!w) return;
+  document.getElementById('imagenResizeW').value = w >= h ? longEdge : Math.round(longEdge * w / h);
+  ieResizeInput();
+}
+
+// Save a finished image as a new version under the one being edited (same chain as an edit).
+async function ieAddDerived(label, imageData) {
+  const st = imagenEditState;
+  const v = st.versions[st.active];
+  const root = imagenThreadEntries.find(e => e.id === st.rootEntryId);
+  if (!v || !root) throw new Error('This image is no longer in the chat.');
+  const srcItem = (v.hid && findItem(v.hid)) || {};
+  const batchId = Date.now();
+  const persisted = await persistImageDataForHistory(imageData, {
+    kind: 'generate',
+    meta: {
+      prompt: label, full_prompt: label,
+      model: srcItem.model || '', model_id: srcItem.modelId || '', ratio: srcItem.ratio || '', resolution: srcItem.res || '',
+      batch_id: batchId, product: srcItem.product || 'general', session_id: imagenChatSessionId || null,
+      is_edit: true, variant_of: v.hid || null, vehicle: null,
+    },
+  });
+  if (!persisted) throw new Error('Could not save the image.');
+  const item = {
+    id: persisted.historyId || newItemId(), src: persisted.src, localUrl: persisted.localUrl || '',
+    sourceUrl: persisted.sourceUrl || '', imageData: persisted.imageData,
+    prompt: label, fullPrompt: label, model: srcItem.model || '', modelId: srcItem.modelId || '', provider: srcItem.provider || '',
+    ratio: srcItem.ratio || '', res: srcItem.res || '', kind: 'generate', product: srcItem.product || 'general',
+    batchId, sessionId: imagenChatSessionId || null, ts: Date.now(), badge: 'Edited', isEdit: true,
+    variantOf: v.hid || undefined, editedFrom: v.hid || undefined,
+  };
+  imageSrcCache.set(item.id, item.src);
+  saveToHistory(item);
+
+  const sceneEl = document.getElementById('sceneInput');
+  const prevScene = sceneEl ? sceneEl.value : '';
+  const nid = imagenThreadBeginRequest(label, 1, root.resLabel || '');
+  const ne = imagenThreadEntries.find(e => e.id === nid);
+  if (ne) { ne.editOf = { entryId: v.entryId, idx: v.idx }; ne.deriveLabel = label; ne.size = root.size; }
+  imagenThreadResolveEntry(nid, item.src, item.id);
+  imagenThreadFinalizeEntry(nid, 1, 1);
+  if (sceneEl) { sceneEl.value = prevScene; try { onSceneInput(); } catch (e) { /* composer not ready */ } }
+  ieLoadLineage(root, st.rootIdx, 'latest');
+  ieScrollToActive();
+}
+
+async function ieUpscale(factor) {
+  if (ieSizeBusy) return;
+  const st = imagenEditState;
+  const { w, h } = ieNatural();
+  if (!st.originalSrc || !w) return;
+  if (Math.max(w, h) * factor > 16000) { ieSizeStatus('That would be larger than the upscaler allows — try 2×.', true); return; }
+  ieSizeSetBusy(true);
+  ieSizeStatus('Starting the upscale…');
+  try {
+    const image = await urlToDataUri(st.originalSrc);
+    const createRes = await fetch(apiUrl('magnific', '/v1/ai/image-upscaler'), {
+      method: 'POST', headers: apiAuthHeaders(),
+      body: JSON.stringify({ image, scale_factor: factor + 'x' }),
+    });
+    if (!createRes.ok) throw new Error(parseApiError(createRes.status, await createRes.text()));
+    const taskId = ((await createRes.json()).data || {}).task_id;
+    if (!taskId) throw new Error('The upscaler did not start a job.');
+    const pollUrl = apiUrl('magnific', '/v1/ai/image-upscaler/' + taskId);
+    const pollHeaders = apiAuthHeaders();
+    delete pollHeaders['Content-Type'];
+    let url = null;
+    for (let i = 0; i < 60; i++) {
+      await sleep(3000);
+      ieSizeStatus(`Upscaling ${factor}×… ${(i + 1) * 3}s`);
+      const pr = await fetch(pollUrl, { headers: pollHeaders });
+      if (!pr.ok) continue;
+      const data = (await pr.json()).data || {};
+      if (data.status === 'COMPLETED') { url = (data.generated || [])[0]; break; }
+      if (data.status === 'FAILED') throw new Error('The upscale failed.');
+    }
+    if (!url) throw new Error('The upscale took too long (3 min). Try again.');
+    ieSizeStatus('Saving…');
+    await ieAddDerived(`Upscaled ${factor}×`, { url });
+    ieSizeStatus('');
+  } catch (e) {
+    ieSizeStatus('Upscale failed: ' + (e && e.message ? e.message : e), true);
+  } finally {
+    ieSizeSetBusy(false);
+  }
+}
+
+// Resample in steps of at most half, so big reductions stay sharp.
+function ieResample(img, tw, th) {
+  let cw = img.naturalWidth, ch = img.naturalHeight;
+  let src = img;
+  while (cw / 2 > tw && ch / 2 > th) {
+    cw = Math.max(tw, Math.round(cw / 2)); ch = Math.max(th, Math.round(ch / 2));
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, cw, ch);
+    src = c;
+  }
+  const out = document.createElement('canvas'); out.width = tw; out.height = th;
+  const ox = out.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(src, 0, 0, tw, th);
+  return out;
+}
+async function ieResize() {
+  if (ieSizeBusy) return;
+  const st = imagenEditState;
+  const { w, h } = ieNatural();
+  if (!st.originalSrc || !w) return;
+  const tw = Math.round(Number(document.getElementById('imagenResizeW').value) || 0);
+  if (tw < 64 || tw > 8192) { ieSizeStatus('Width must be between 64 and 8192 px.', true); return; }
+  const th = Math.max(1, Math.round(tw * h / w));
+  if (tw === w) { ieSizeStatus('The image is already that wide.', true); return; }
+  ieSizeSetBusy(true);
+  ieSizeStatus('Resizing…');
+  try {
+    const dataUri = await urlToDataUri(st.originalSrc);   // avoids a tainted canvas for remote images
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('Could not read the image.')); im.src = dataUri;
+    });
+    const canvas = ieResample(img, tw, th);
+    const big = tw * th > 2100000;   // big pictures are saved as high-quality JPEG to keep the upload small
+    const mime = big ? 'image/jpeg' : 'image/png';
+    const out = canvas.toDataURL(mime, 0.92);
+    await ieAddDerived(`Resized ${tw} × ${th}`, { b64: out.split(',')[1], mime });
+    ieSizeStatus('');
+  } catch (e) {
+    ieSizeStatus('Resize failed: ' + (e && e.message ? e.message : e), true);
+  } finally {
+    ieSizeSetBusy(false);
+  }
 }
 
 async function applyImagenEdit() {
