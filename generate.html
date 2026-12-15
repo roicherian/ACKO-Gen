@@ -3478,6 +3478,8 @@ html.pg body.imagen-home.imagen-edit-active .pg-thread-header { align-items: fle
 /* Edit + compare screens use the same Back button as the results page (in the header), not their own copy. */
 html.pg body.imagen-home.imagen-edit-active:not(.imagen-history-active) .pg-thread-header { padding: 24px 40px 0; }
 html.pg body.imagen-home .imagen-edit-view > .imagen-pill-btn-back { display: none; }
+/* Landing on previous generations: there is nothing to go Back to. */
+html.pg body.imagen-home.pg-feed-only:not(.imagen-edit-active) .pg-thread-back { display: none; }
 .pg-thread-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 /* The first prompt is no longer repeated in the header — each result shows its own prompt. */
 html.pg body.imagen-home .pg-thread-title { display: none; }
@@ -9819,6 +9821,7 @@ async function refreshHistoryCache({ rerender = true } = {}) {
     }
     if (HISTORY_LOAD_ERROR) console.warn('History load failed:', res.status, HISTORY_LOAD_ERROR);
     try { pgSyncHistoryFlag(); } catch (e) { /* defined later */ }
+    try { pgShowPreviousGenerations(); } catch (e) { /* Image page not ready */ }
   } catch (e) {
     console.warn('Failed to load shared history', e);
     HISTORY_LOAD_ERROR = 'Could not reach the server, so the library could not be loaded. Nothing has been deleted.';
@@ -14780,6 +14783,7 @@ function renderImagenThread() {
   if (!container) return;
   container.innerHTML = '';
   container.hidden = imagenThreadEntries.length === 0;
+  document.body.classList.toggle('pg-feed-only', imagenThreadEntries.length > 0 && imagenThreadEntries.every(e => String(e.id).startsWith('feed_')));
   imagenThreadEntries.forEach(entry => container.appendChild(buildImagenThreadEntry(entry)));
   pgMeasurePromptCards(container);
   container.scrollTop = container.scrollHeight;
@@ -14907,6 +14911,42 @@ function pgMyImagenHistory() {
   try { items = storeGet('history') || []; } catch (e) { items = []; }
   const me = (getSessionEmail() || '').toLowerCase();
   return items.filter(it => it && it.kind === 'generate' && it.src && (!me || String(it.email || '').toLowerCase() === me));
+}
+
+// Returning users land on their previous generations (oldest → newest, newest at the bottom next to the
+// prompt box). The empty "What should we create?" screen is only for someone with no history yet.
+const PG_FEED_BATCHES = 10;
+function pgShowPreviousGenerations() {
+  const b = document.body;
+  if (!isTrueImagenHome() || imagenThreadEntries.length || isGenerating) return;
+  if (b.classList.contains('imagen-history-active') || b.classList.contains('imagen-edit-active')) return;
+  const byBatch = new Map();
+  pgMyImagenHistory().forEach(it => {
+    const k = String(it.batchId || it.id);
+    if (!byBatch.has(k)) byBatch.set(k, []);
+    byBatch.get(k).push(it);
+  });
+  const turns = Array.from(byBatch.values())
+    .map(items => { items.sort((a, c) => (a.ts || 0) - (c.ts || 0)); return items; })
+    .sort((a, c) => (c[c.length - 1].ts || 0) - (a[a.length - 1].ts || 0))
+    .slice(0, PG_FEED_BATCHES)
+    .reverse();
+  if (!turns.length) return;
+  imagenThreadEntries = turns.map((items, i) => {
+    const t = items[items.length - 1];
+    return {
+      id: 'feed_' + i + '_' + (t.batchId || t.id),
+      prompt: t.prompt || t.title || '',
+      num: items.length, resLabel: t.res || '',
+      size: pgSizeInfo(t.ratio, t.res),
+      results: items.map(x => x.src),
+      resultIds: items.map(x => x.id),
+      status: 'ready', successes: items.length, total: items.length, error: '',
+    };
+  });
+  imagenChatSessionId = null;   // the next prompt starts a new chat; these are just shown above it
+  b.classList.add('imagen-thread-active');
+  renderImagenThread();
 }
 
 function pgSyncHistoryFlag() {
@@ -15087,6 +15127,7 @@ function startNewImagenGeneration() {
   if (sceneEl && !isGenerating) { sceneEl.value = ''; try { onSceneInput(); } catch (e) { /* noop */ } }
   renderImagenThread();
   pgSyncHistoryFlag();
+  pgShowPreviousGenerations();
   if (sceneEl) sceneEl.focus({ preventScroll: true });
 }
 
