@@ -4553,6 +4553,10 @@ html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; ma
 .imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable:hover { box-shadow:0 6px 20px rgba(0,0,0,.18); }
 .imagen-edit-next { margin-top:14px; }
 .imagen-edit-next:empty { display:none; }
+/* Sidebar: Icon is not open yet. */
+.nav-item.is-soon { cursor:default; opacity:.65; }
+.nav-item.is-soon:hover { background:transparent; }
+.nav-item .pg-soon { font-size:11px; font-weight:500; opacity:.85; white-space:nowrap; }
 /* Upscale & resize card */
 .imagen-edit-size-card { gap:16px; }
 html.pg .imagen-edit-size-card { gap:18px; padding:20px 24px; }
@@ -4871,9 +4875,9 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-car"/></svg>
         Vehicle
       </a>
-      <a class="nav-item" href="#" data-view="icon" onclick="navigateTo('icon');return false">
+      <a class="nav-item is-soon" href="#" data-view="icon" aria-disabled="true" tabindex="-1" title="Icon generation is coming soon" onclick="return false">
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-layers"/></svg>
-        Icon
+        <span>Icon <span class="pg-soon">(Coming Soon!)</span></span>
       </a>
       <a class="nav-item" href="#" data-view="collections" onclick="navigateTo('collections');return false">
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg>
@@ -9691,6 +9695,7 @@ window.addEventListener('popstate', () => {
 });
 
 function navigateTo(view, opts) {
+  if (view === 'icon') view = 'generate';   // Icon generation is coming soon — not open yet
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
   currentNavView = view;
   if (!(opts && opts.fromHistory) && location.hash !== '#' + view) history.pushState({ view }, '', '#' + view);
