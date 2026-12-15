@@ -4553,6 +4553,9 @@ html.pg .imagen-edit-side { position:sticky; top:16px; align-self:flex-start; ma
 .imagen-edit-prev-block .imagen-compare-img-wrap.is-pickable:hover { box-shadow:0 6px 20px rgba(0,0,0,.18); }
 .imagen-edit-next { margin-top:14px; }
 .imagen-edit-next:empty { display:none; }
+/* Art direction preset: the Auto camera pill only exists for Rule 2. */
+body:not(.art-rule2) .apill.rule2-only { display:none; }
+#artRuleHint { margin-top:8px; font:400 12px/16px var(--font-family); color:var(--pg-body-soft, var(--color-text-supporting)); }
 /* Sidebar: Icon is not open yet. */
 .nav-item.is-soon { cursor:default; opacity:.65; }
 .nav-item.is-soon:hover { background:transparent; }
@@ -5119,7 +5122,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
                 onclick="pgToggleOptionMenu('resolution', this)" title="Resolution" aria-haspopup="listbox" aria-expanded="false">
           <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>
           <span class="pg-row-label" aria-hidden="true">Resolution</span>
-          <span id="imagenResolutionChipLabel">1K</span>
+          <span id="imagenResolutionChipLabel">2K</span>
           <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
         </button>
         <button type="button" class="imagen-chip" id="imagenResChip"
@@ -5173,8 +5176,8 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
               <label class="form-label">Resolution</label>
               <div class="sel-wrap">
                 <select id="resSelect" onchange="syncImagenConfigMeta()">
-                  <option value="1K" selected>1K</option>
-                  <option value="2K">2K</option>
+                  <option value="1K">1K</option>
+                  <option value="2K" selected>2K</option>
                   <option value="4K">4K</option>
                 </select>
                 <div class="sel-caret"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></div>
@@ -6039,9 +6042,19 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       </label>
     </div>
 
+    <div class="adv-section" id="artRuleSection">
+      <div class="adv-sec-title">Art Direction</div>
+      <div class="pills-row" id="artRulePills">
+        <div class="apill on" data-val="rule1" onclick="togglePill(this,'artrule')" title="The standard PixaGen look: wide shots, natural people, clean light">Rule 1 · Standard</div>
+        <div class="apill" data-val="rule2" onclick="togglePill(this,'artrule')" title="Premium photographic art direction: camera and light adapt to each scene">Rule 2 · Premium Photographic</div>
+      </div>
+      <div class="adv-hint" id="artRuleHint">Rule 1 uses wide shots and the standard look.</div>
+    </div>
+
     <div class="adv-section" id="cameraAngleSection">
       <div class="adv-sec-title">Camera Angle</div>
       <div class="pills-row" id="cameraPills">
+        <div class="apill rule2-only" data-val="auto" onclick="togglePill(this,'camera')" title="Rule 2 picks the camera that suits the scene">Auto · match the scene</div>
         <div class="apill" data-val="eye-level" onclick="togglePill(this,'camera')">Eye Level</div>
         <div class="apill" data-val="low-angle" onclick="togglePill(this,'camera')">Low Angle</div>
         <div class="apill" data-val="high-angle" onclick="togglePill(this,'camera')">High Angle</div>
@@ -6714,7 +6727,7 @@ function syncImagenConfigMeta() {
   const countChip = document.getElementById('imagenCountChipLabel');
   if (countChip) countChip.textContent = num || '1';
   const resolutionChip = document.getElementById('imagenResolutionChipLabel');
-  if (resolutionChip) resolutionChip.textContent = res || '1K';
+  if (resolutionChip) resolutionChip.textContent = res || '2K';
   const studioModel = document.getElementById('pgStudioModelLabel');
   if (studioModel) studioModel.textContent = modelLabel;
   const resChip = document.getElementById('imagenResChipLabel');
@@ -12576,7 +12589,8 @@ let state = {
   momentManual: false, // set once the user clicks a Moment pill directly, so auto-detection stops overriding their choice
   product: 'general',
   subModel: 'realism',
-  cameraAngle: 'wide-shot',   // wide shots by default — every image shows the whole scene
+  cameraAngle: 'wide-shot',   // Rule 1: wide shots by default — every image shows the whole scene
+  artRule: 'rule1',           // 'rule1' | 'rule2' — which art-direction preset builds the prompt
   noCharacters: false,
   cancelRequested: false,
 };
@@ -14148,6 +14162,8 @@ function buildScenePrompt(scene) {
 }
 
 function buildPrompt(scene) {
+  // Rule 2 is a completely separate preset — Rule 1 below is untouched and never mixed with it.
+  if (state.artRule === 'rule2') return buildPromptRule2(scene);
   const inferred = inferProductAndMoment(scene);
   state.product = inferred.product;
   if (!state.momentManual) syncMomentPill(inferred.moment);
@@ -14230,6 +14246,175 @@ function buildPrompt(scene) {
     [MASTER_SUFFIX, 0],
   ]);
 }
+
+
+/* ═══ RULE 2 — Premium Photographic Art Direction ═══════════════════════════════════════════════
+   A separate, selectable preset (Advanced settings → Art Direction). It has its own text and its own builder;
+   it shares nothing with Rule 1's rule constants, so the two can never be combined by accident. What it does
+   share is plumbing: the same scene/people settings, the chat-level look (profile + real reference images),
+   the 3000-character fitter and the model/aspect/resolution/count settings. */
+const R2_FIDELITY = 'Follow the prompt exactly: subject, activity, location, weather, time of day and objects as written, nothing unrelated added. Fill gaps with natural, context-fitting choices; never trade accuracy for aesthetics.';
+const R2_CAMERA_AUTO = 'Camera chosen by the scene, as a professional photographer would: wide for environment and people in context, medium for everyday interactions, close-up only when expression or product detail matters. Realistic lens, perspective and proportions; a balanced, intentional composition with no awkward cropping.';
+const R2_COMPOSITION = 'The main subject is the clear focal point — sharpest, best lit, separated from the background; nothing competes with it. Background people only where the place really has them: a few at varied depths in public spaces (streets, hospitals, airports, malls, cafes, offices, parks), one or two in semi-public ones, none in homes, private rooms or product shots. They stay secondary and soft, varied in look and pose, doing believable things, not looking at the camera. No crowds, duplicates or filler people.';
+const R2_HUMAN = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. Gaze follows the action (the person spoken to, the road when driving, the task at hand); direct eye contact only for a portrait. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_HUMAN_CAMERA_GAZE = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. The main subject looks into the camera, as the scene asks; background people never do. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_INDIAN = 'Where the scene has Indian characters: authentic contemporary Indian skin tones and features, a modern understated middle-class look, age-appropriate styling, no heavy makeup or beauty-filter finish, and no two people looking alike.';
+const R2_REALISM = 'Premium photographic realism: visible skin pores and natural texture, real eye catchlights, realistic hair, true fabric folds and creases, natural material wear, believable shadows and reflections, optical depth of field, subtle grain. Never plastic, waxy, airbrushed or doll-like skin, over-sharpening, over-symmetry or synthetic textures.';
+const R2_REALISM_OBJECT = 'Premium photographic realism: real material texture, wear and imperfections, believable shadows and reflections, optical depth of field, subtle grain; never illustrated, synthetic or uncannily perfect.';
+const R2_LIGHT = 'Light that suits this environment and story: natural, believable sources, soft and diffused where fitting, balanced exposure, realistic shadows, clean refined grading, true-to-life skin and rich but controlled colour. No heavy orange or amber cast, unrequested golden-hour effect, dark moody look, harsh shadows, oversaturation, HDR or flat, lifeless light.';
+const R2_ENV = 'Authentic, lived-in, believable surroundings with correct scale and perspective and relevant detail; organised and uncluttered, neither sterile nor full of random props.';
+const R2_PROPS = 'Only objects the prompt names or the activity needs — no default phone, bag or tablet; empty hands are fine; correct object geometry, undistorted screens and documents.';
+const R2_FINISH = 'The finish of an art-directed commercial campaign: distinctive composition, strong visual hierarchy, authentic storytelling, consistent quality — intentional and sophisticated, never generic stock, overused poses or over-cinematic.';
+const R2_ANATOMY = 'Correct anatomy: two arms, two legs, five fingers per hand, no extra, duplicated or fused limbs. No garbled text, logos, watermarks or competitor branding.';
+const R2_NO_CHARACTERS = 'No characters — no people, no human figures, no hands, no faces anywhere in the frame. Object, product or environment only, with room to breathe.';
+const R2_AVOID = 'Avoid: generic stock photography, artificial AI look, CGI, 3D render, illustration, plastic or waxy skin, forced smiles, blank stares, unnecessary camera eye contact, stiff poses, repetitive faces, artificial crowds, cluttered composition, random props, flat lighting, harsh shadows, oversaturated colour, excessive orange grading, unnatural bokeh, warped objects, distorted screens, watermarks, exaggerated cinematic effects.';
+const R2_NEG = 'generic stock photography, artificial AI aesthetics, CGI, 3D renders, illustration, plastic skin, waxy faces, airbrushed complexion, forced smiles, blank stares, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
+
+// Which negative list goes with the active preset.
+function activeNegative() { return state.artRule === 'rule2' ? R2_NEG : DEFAULT_NEG; }
+
+// Lens that matches an explicitly chosen camera angle (Rule 2's Auto lets the scene decide instead).
+function r2LensFor(angle) {
+  if (['wide-shot', 'aerial-drone', 'birds-eye'].includes(angle)) return 'shot on a 28mm wide-angle lens at f/5.6, the whole scene in focus';
+  if (['close-up', 'extreme-close-up', 'macro', 'profile'].includes(angle)) return 'shot on an 85mm lens at f/2, soft natural depth of field';
+  return 'shot on a 50mm lens at f/2.8, natural depth of field';
+}
+
+function buildPromptRule2(scene) {
+  const inferred = inferProductAndMoment(scene);
+  state.product = inferred.product;
+  if (!state.momentManual) syncMomentPill(inferred.moment);
+  const s = SETTINGS[state.product] || SETTINGS.general;
+  const editing = !!imagenEditApplyInFlight;       // an edit keeps the source image's framing
+  const auto = !state.cameraAngle || state.cameraAngle === 'auto';
+  const camName = CAMERA_ANGLES[state.cameraAngle];
+  const camera = editing ? '' : auto ? R2_CAMERA_AUTO
+    : `${camName}, ${r2LensFor(state.cameraAngle)}. If the scene text asks for different framing, follow the scene text.`;
+
+  const ratioOpt = document.getElementById('ratioSelect').selectedOptions[0];
+  const ratioLabel = ratioOpt ? (ratioOpt.dataset.label || '16:9') : '16:9';
+  const FRAME = {
+    '16:9': '16:9 widescreen', '9:16': '9:16 vertical', '1:1': '1:1 square', '4:5': '4:5 portrait',
+    '4:3': '4:3', '3:4': '3:4 portrait', '3:2': '3:2', '2:1': '2:1 wide banner',
+  }[ratioLabel] || `${ratioLabel} format`;
+  const scenePick = pickScene(s, scene);
+  const settingLine = scenePick ? `Setting: ${scenePick}.` : '';
+  const chat = chatStylePromptClause(chatStyleActive());
+  const cleanScene = String(scene || '')
+    .replace(/^\s*(please\s+)?(can you\s+)?(create|generate|make|draw|show|give me)\s+(me\s+)?(an?\s+)?(image|photo|picture|photograph|shot|visual)s?\s+(of|showing|with)\s+/i, '')
+    .trim();
+
+  if (state.noCharacters) {
+    return fitPromptParts([
+      [`Premium commercial still-life photograph, ${FRAME}.`, 0],
+      [scene ? `The scene, depicted exactly as written: ${cleanScene || scene}.` : 'An object, product or environment relevant to the ACKO brand context.', 0],
+      [settingLine, 0],
+      [R2_FIDELITY, 0],
+      [camera, 0],
+      [chat, 0],
+      [R2_NO_CHARACTERS, 0],
+      [R2_ENV, 2],
+      [R2_PROPS, 3],
+      [R2_REALISM_OBJECT, 1],
+      [chat ? '' : `${s.light}. ${R2_LIGHT}`, 2],
+      [R2_FINISH, 3],
+      [R2_AVOID, 2],
+    ]);
+  }
+
+  const skinTone = document.getElementById('skinTone').value;
+  const region   = document.getElementById('region').value || 'Indian';
+  const age      = document.getElementById('ageSelect').value;
+  const stage    = document.getElementById('lifeStage').value;
+  const mood     = MOODS[state.moment] || MOODS.care;
+  const peopleLook = [skinTone, region].filter(Boolean).join(', ');
+  const peopleExtra = [age, stage].filter(Boolean).join(', ');
+  const subject = [skinTone, region, 'person', age, stage].filter(Boolean).join(', ');
+  const sceneLine = !cleanScene
+    ? `A ${subject} in an authentic, contemporary Indian setting.`
+    : `The scene, depicted exactly as written: ${cleanScene}. People shown are ${peopleLook}${peopleExtra ? `; the main subject is ${peopleExtra}` : ''}.`;
+  const character = imagenReferences.character;
+  const characterClause = character
+    ? ` RECURRING CHARACTER — ${character.name}${character.role ? `, a ${character.role}` : ''}${character.location ? ` based in ${character.location}` : ''}: keep this same person's face, build, age and styling consistent with how they've appeared in earlier generations in this session.`
+    : '';
+  // A scene that asks for a portrait / looking at the camera overrides the "no camera eye contact" default.
+  const asksCamGaze = /(look(?:s|ing)?\s+(?:at|into|straight into|directly at)\s+(?:the\s+)?camera|facing the camera|\bportrait\b|\bheadshot\b|\bselfie\b)/i.test(scene || '');
+
+  return fitPromptParts([
+    [`Premium commercial photograph, ${FRAME}, shot like an original photograph by a professional photographer for an art-directed campaign.`, 0],
+    [sceneLine, 0],
+    [settingLine, 0],
+    [R2_FIDELITY, 0],
+    [camera, 0],
+    [R2_COMPOSITION, 0],
+    [`Main subject's mood, where it fits the scene: ${mood}.` + characterClause, 0],
+    [asksCamGaze ? R2_HUMAN_CAMERA_GAZE : R2_HUMAN, 0],
+    [chat, 0],
+    [R2_ANATOMY, 0],
+    [R2_REALISM, 1],
+    [R2_INDIAN, 1],
+    [chat ? 'Light adapts to this scene while keeping the chat look above.' : `${s.light}. ${R2_LIGHT}`, 2],
+    [R2_ENV, 2],
+    [R2_AVOID, 2],
+    [R2_PROPS, 3],
+    [R2_FINISH, 3],
+  ]);
+}
+
+/** Final look at an assembled prompt before it goes to the model: length, missing mandatory rules, rule leakage
+    between presets, and instructions that contradict each other. Returns { ok, issues, length } — never throws. */
+function pgAuditPrompt(prompt, ctx = {}) {
+  const issues = [];
+  const text = String(prompt || '');
+  const max = ctx.max || MAGNIFIC_PROMPT_MAX;
+  const rule = ctx.rule || state.artRule || 'rule1';
+  if (text.length > max) issues.push(`Prompt is ${text.length} characters; the limit is ${max}.`);
+  const has = (frag) => text.includes(frag);
+  const noChars = ctx.noCharacters != null ? ctx.noCharacters : state.noCharacters;
+  if (rule === 'rule2') {
+    if (!has(R2_FIDELITY.slice(0, 40))) issues.push('Rule 2: scene-fidelity rule is missing.');
+    if (!noChars) {
+      if (!has(R2_COMPOSITION.slice(0, 40))) issues.push('Rule 2: composition rule is missing.');
+      if (!has(R2_HUMAN.slice(0, 30))) issues.push('Rule 2: human-behaviour rule is missing.');
+      if (!has(R2_ANATOMY.slice(0, 30))) issues.push('Rule 2: anatomy rule is missing.');
+    }
+    [WIDE_SHOT_RULE, FIDELITY_RULE, COMPOSITION_RULE, HUMAN_BEHAVIOUR_RULE, MASTER_SUFFIX, LIGHT_RULE, PHOTO_REALISM_RULE_PEOPLE]
+      .forEach((r1, i) => { if (has(r1.slice(0, 40))) issues.push(`Rule 1 text leaked into a Rule 2 prompt (#${i + 1}).`); });
+    if (has(R2_CAMERA_AUTO.slice(0, 30)) && /shot on an? \d+mm/.test(text)) issues.push('Both an automatic camera and a fixed lens were given.');
+  } else if (rule === 'rule1') {
+    [R2_FIDELITY, R2_COMPOSITION, R2_HUMAN, R2_CAMERA_AUTO, R2_ANATOMY]
+      .forEach((r2, i) => { if (has(r2.slice(0, 40))) issues.push(`Rule 2 text leaked into a Rule 1 prompt (#${i + 1}).`); });
+  }
+  if (noChars && /Everyone is a real person|Gaze follows the action/.test(text)) issues.push('People rules are present although No Characters is on.');
+  if (!noChars && has('No characters — no people')) issues.push('A no-people instruction is present although characters are allowed.');
+  // Repeated sentences usually mean two sources added the same rule.
+  const sentences = text.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(x => x.length > 40);
+  const seen = new Set();
+  sentences.forEach(x => { if (seen.has(x)) issues.push('A sentence appears twice: "' + x.slice(0, 50) + '…"'); seen.add(x); });
+  return { ok: issues.length === 0, issues, length: text.length, rule };
+}
+
+// Switch the art-direction preset (Advanced settings → Art Direction). Camera follows the preset's default
+// unless the user already chose an angle themselves.
+function setArtRule(rule) {
+  rule = rule === 'rule2' ? 'rule2' : 'rule1';
+  state.artRule = rule;
+  document.body.classList.toggle('art-rule2', rule === 'rule2');
+  document.querySelectorAll('#artRulePills .apill').forEach(p => p.classList.toggle('on', p.dataset.val === rule));
+  if (!state.cameraTouched) state.cameraAngle = rule === 'rule2' ? 'auto' : 'wide-shot';
+  else if (rule === 'rule1' && state.cameraAngle === 'auto') state.cameraAngle = 'wide-shot';
+  document.querySelectorAll('#cameraPills .apill').forEach(p => p.classList.toggle('on', p.dataset.val === state.cameraAngle));
+  const hint = document.getElementById('artRuleHint');
+  if (hint) hint.textContent = rule === 'rule2'
+    ? 'Rule 2 picks the camera, lens and light that suit each scene, for a premium photographic finish.'
+    : 'Rule 1 uses wide shots and the standard look.';
+  try { localStorage.setItem('pg_art_rule', rule); } catch (e) { /* private mode */ }
+  try { updatePrompt(); } catch (e) { /* composer not ready */ }
+}
+(function initArtRule() {
+  const apply = () => { let r = 'rule1'; try { r = localStorage.getItem('pg_art_rule') || 'rule1'; } catch (e) { /* ignore */ } setArtRule(r); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+})();
 
 function fitPromptParts(parts, max = MAGNIFIC_PROMPT_MAX) {
   let kept = parts.filter(([text]) => text);
@@ -14367,7 +14552,8 @@ function togglePill(el, group) {
   el.classList.add('on');
   if (group === 'moment')   { state.moment = el.dataset.val; state.momentManual = true; }
   if (group === 'submodel') state.subModel    = el.dataset.val;
-  if (group === 'camera')   state.cameraAngle = el.dataset.val;
+  if (group === 'camera')   { state.cameraAngle = el.dataset.val; state.cameraTouched = true; }
+  if (group === 'artrule')  { setArtRule(el.dataset.val); return; }
   updatePrompt();
 }
 
@@ -15816,7 +16002,7 @@ async function generate() {
     const guidance  = parseFloat(guidanceEl && guidanceEl.value) || 1.2;
     const seedRaw   = (seedEl && seedEl.value ? seedEl.value.trim() : '');
     const seed      = seedRaw ? parseInt(seedRaw) : undefined;
-    let negPrompt   = (document.getElementById('negPrompt') || {}).value || DEFAULT_NEG;
+    let negPrompt   = (document.getElementById('negPrompt') || {}).value || activeNegative();
     if (state.noCharacters) negPrompt += ', people, person, human figure, face, hands, characters, mascot, animal';
 
     // Vehicle prompts are locked to buildVehiclePrompt() — never send a hand-edited scene.
@@ -15845,6 +16031,11 @@ async function generate() {
       // retyped, so it is only used when the user edited it by hand.
       const enhText = enhancedUserEdited ? document.getElementById('enhancedBody').textContent.trim() : '';
       prompt = clampPromptForApi(enhText || buildScenePrompt(scene), promptMaxFor(model));
+      if (!isIconMode() && !enhText) {
+        const audit = pgAuditPrompt(prompt, { max: promptMaxFor(model) });
+        window.__lastPromptAudit = audit;
+        if (!audit.ok) console.warn('Prompt check found issues:', audit.issues);
+      }
     }
 
     // Capture metadata for library items
