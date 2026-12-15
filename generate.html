@@ -3476,7 +3476,7 @@ html.pg body.imagen-home.imagen-edit-active .pg-thread-back { display: inline-fl
 html.pg body.imagen-home.imagen-thread-active .pg-thread-header,
 html.pg body.imagen-home.imagen-edit-active .pg-thread-header { align-items: flex-start; }
 /* Edit + compare screens use the same Back button as the results page (in the header), not their own copy. */
-html.pg body.imagen-home.imagen-edit-active:not(.imagen-history-active) .pg-thread-header { padding: 24px 40px 0; }
+html.pg body.imagen-home.imagen-edit-active:not(.imagen-history-active) .pg-thread-header { padding: 24px max(16px, calc((100% - 976px) / 2)) 0; }
 html.pg body.imagen-home .imagen-edit-view > .imagen-pill-btn-back { display: none; }
 /* Landing on previous generations: there is nothing to go Back to. */
 html.pg body.imagen-home.pg-feed-only:not(.imagen-edit-active) .pg-thread-back { display: none; }
@@ -3618,7 +3618,7 @@ html.pg .imagen-edit-stage.is-letterbox {
   height: 480px; background: var(--pg-panel-bg); border: 1px solid var(--pg-panel-border); border-radius: 20px; overflow: hidden;
 }
 html.pg .imagen-edit-stage.is-letterbox .imagen-edit-preview-img-wrap { width: auto; height: 100%; max-width: 100%; }
-html.pg .imagen-edit-side { flex: 0 1 434px; max-width: 434px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+html.pg .imagen-edit-side { flex: 1 1 434px; max-width: none; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 html.pg .imagen-edit-picker {
   display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: 20px;
   background: var(--pg-panel-bg); border: 1px solid var(--pg-panel-border);
@@ -3673,7 +3673,7 @@ html.pg #imagenEditApplyBtn { height: 48px; margin: 0; font: 500 16px/22px var(-
    stack on phone-width screens where two columns would be too small to judge. */
 html.pg .imagen-compare-cols { gap: 24px; flex-wrap: nowrap; width: 100%; }
 html.pg .imagen-edit-cols { width: 100%; }
-html.pg .imagen-compare-col { flex: 1 1 0; min-width: 0; max-width: 448px; gap: 10px; }
+html.pg .imagen-compare-col { flex: 1 1 0; min-width: 0; max-width: none; gap: 10px; }
 @media (max-width: 640px) {
   html.pg .imagen-compare-cols { flex-wrap: wrap; gap: 16px; }
   html.pg .imagen-compare-col { flex: 1 1 100%; max-width: none; }
@@ -3684,7 +3684,7 @@ html.pg .imagen-compare-img-wrap {
   border: 0; border-radius: 18px; aspect-ratio: var(--pg-ar, 1); width: min(100%, calc(480px * var(--pg-ar, 1)));
 }
 html.pg .imagen-compare-img-wrap.is-edited { border: 2px solid var(--pg-select-ring); }
-html.pg .imagen-compare-footer { width: 100%; max-width: 920px; }
+html.pg .imagen-compare-footer { width: 100%; max-width: none; }
 html.pg .imagen-compare-footer-note { font: 400 16px/22px var(--font-family); color: var(--pg-body-soft); }
 html.pg .imagen-compare-footer .imagen-pill-btn-back { height: 40px; }
 
@@ -3730,7 +3730,7 @@ html.pg body.imagen-home.imagen-history-active .gen-panels { display: none !impo
 html.pg body.imagen-home.imagen-history-active .center { padding: 0; justify-content: flex-start; overflow-y: auto; }
 html.pg body.imagen-home.imagen-history-active .imagen-history-view {
   display: flex; flex-direction: column; gap: 24px;
-  width: 100%; padding: 94px max(16px, calc((100% - 1062px) / 2)) 40px;
+  width: 100%; padding: 24px max(16px, calc((100% - 1062px) / 2)) 40px;   /* Back sits at the same top spot as on every other screen */
 }
 .imagen-history-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .imagen-history-intro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -4561,13 +4561,15 @@ html.pg body.imagen-home .imagen-thread-tile-actions .gact svg { width: 16px; he
 .imagen-thread-media { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 12px; }
 /* Prompt card beside each batch of images */
 html.pg .imagen-thread-prompt-card {
-  position: relative; align-self: start; padding: 14px 16px; border-radius: 14px;
-  background: transparent; color: var(--pg-text); transition: background .15s;
+  /* No padding: the first line of text sits exactly level with the top of the images. The grey box on
+     hover is drawn outside the text with a spread shadow, so it never shifts the layout. */
+  position: relative; align-self: start; padding: 0; margin-left: 12px; border-radius: 6px;
+  background: transparent; color: var(--pg-text); transition: background .15s, box-shadow .15s;
 }
 /* The grey box only appears while you point at the prompt (or after "see more"). */
 html.pg .imagen-thread-prompt-card:hover,
 html.pg .imagen-thread-prompt-card:focus-within,
-html.pg .imagen-thread-prompt-card.is-expanded { background: var(--pg-pill-bg); }
+html.pg .imagen-thread-prompt-card.is-expanded { background: var(--pg-pill-bg); box-shadow: 0 0 0 10px var(--pg-pill-bg); }
 html.pg .imagen-thread-prompt-text {
   padding-right: 26px; font: 400 14px/20px var(--font-family); overflow-wrap: anywhere; white-space: pre-wrap;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
@@ -4580,7 +4582,7 @@ html.pg .imagen-thread-prompt-more {
 html.pg .imagen-thread-prompt-card.has-more .imagen-thread-prompt-more,
 html.pg .imagen-thread-prompt-card.is-expanded .imagen-thread-prompt-more { display: block; }
 html.pg .imagen-thread-prompt-use {
-  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  position: absolute; top: -4px; right: -4px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
   border: 1px solid var(--pg-text-2); border-radius: 50%; background: transparent; color: var(--pg-text); cursor: pointer;
   opacity: 0; transition: opacity .15s;
 }
@@ -4628,7 +4630,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-hero-title { margin: 14px 0 0; font: 600 34px/40px var(--font-family); letter-spacing: -.5px; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active).pg-has-history:not(.imagen-thread-active) .center > .pg-fresh-nav,
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active).imagen-thread-active .pg-thread-header {
-    order: 0; position: static; display: flex; width: 100%; padding: 24px 40px 0; flex: 0 0 auto;
+    order: 0; position: static; display: flex; width: 100%; padding: 24px max(24px, calc((100% - 1200px) / 2)) 0; flex: 0 0 auto;
   }
   html.pg body.imagen-home.imagen-thread-active:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread {
     order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; width: 100%;
@@ -4640,7 +4642,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media { flex-wrap: nowrap; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-media > .imagen-thread-tiles { flex: 0 1 auto; width: auto; }
-  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-card { flex: 0 0 270px; width: 270px; }
+  html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-card { flex: 0 0 250px; width: 250px; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-prompt-bubble { max-width: 100%; padding: 10px 14px; border-radius: 12px; font: 400 14px/20px var(--font-family); }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-avatar { display: none; }
   html.pg body.imagen-home:not(.imagen-history-active):not(.imagen-edit-active) .imagen-thread-intro-title { font: 600 18px/26px var(--font-family); overflow-wrap: anywhere; }
@@ -4699,7 +4701,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   html.pg body.imagen-home .imagen-hero-title { font-size: 30px; line-height: 36px; margin-bottom: 28px; }
   html.pg .gallery-view, html.pg .admin-view { padding: 20px 16px 32px; }
   html.pg body.imagen-home.imagen-thread-active .pg-thread-header,
-  html.pg body.imagen-home.imagen-edit-active .pg-thread-header { padding: 16px 16px 0; flex-wrap: wrap; }
+  html.pg body.imagen-home.imagen-edit-active .pg-thread-header { padding: 16px max(16px, calc((100% - 748px) / 2)) 0; flex-wrap: wrap; }
   html.pg body.imagen-home.pg-has-history:not(.imagen-thread-active):not(.imagen-edit-active):not(.imagen-history-active) .center > .pg-fresh-nav { top: 12px; left: 16px; right: 16px; }
   html.pg body.imagen-home.imagen-history-active .imagen-history-view { padding-top: 24px; }
   html.pg .imagen-edit-stage.is-letterbox { height: min(480px, 70vh); }
@@ -6010,7 +6012,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
     <div class="adv-section" id="cameraAngleSection">
       <div class="adv-sec-title">Camera Angle</div>
       <div class="pills-row" id="cameraPills">
-        <div class="apill on" data-val="eye-level" onclick="togglePill(this,'camera')">Eye Level</div>
+        <div class="apill" data-val="eye-level" onclick="togglePill(this,'camera')">Eye Level</div>
         <div class="apill" data-val="low-angle" onclick="togglePill(this,'camera')">Low Angle</div>
         <div class="apill" data-val="high-angle" onclick="togglePill(this,'camera')">High Angle</div>
         <div class="apill" data-val="birds-eye" onclick="togglePill(this,'camera')">Bird's Eye</div>
@@ -6019,7 +6021,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <div class="apill" data-val="close-up" onclick="togglePill(this,'camera')">Close-Up</div>
         <div class="apill" data-val="extreme-close-up" onclick="togglePill(this,'camera')">Extreme Close-Up</div>
         <div class="apill" data-val="medium-shot" onclick="togglePill(this,'camera')">Medium Shot</div>
-        <div class="apill" data-val="wide-shot" onclick="togglePill(this,'camera')">Wide / Establishing</div>
+        <div class="apill on" data-val="wide-shot" onclick="togglePill(this,'camera')">Wide / Establishing</div>
         <div class="apill" data-val="dutch-angle" onclick="togglePill(this,'camera')">Dutch Angle</div>
         <div class="apill" data-val="pov" onclick="togglePill(this,'camera')">POV</div>
         <div class="apill" data-val="three-quarter" onclick="togglePill(this,'camera')">Three-Quarter</div>
@@ -12543,7 +12545,7 @@ let state = {
   momentManual: false, // set once the user clicks a Moment pill directly, so auto-detection stops overriding their choice
   product: 'general',
   subModel: 'realism',
-  cameraAngle: 'eye-level',
+  cameraAngle: 'wide-shot',   // wide shots by default — every image shows the whole scene
   noCharacters: false,
   cancelRequested: false,
 };
@@ -12693,6 +12695,10 @@ const FIDELITY_RULE = 'Show exactly what the scene describes — subject, action
 
 // Scene composition: the main subject leads, and background people appear only
 // where the place would really have them — a judgement, not a fixed instruction.
+// Always-on framing: wide shots. Skipped for edits (they keep the source image's framing) and when the
+// user picks another Camera Angle in Advanced settings.
+const WIDE_SHOT_RULE = 'WIDE SHOT: frame the whole scene from a distance so the place and its surroundings are clearly visible. People are shown full-length in context and fill only a modest part of the frame — never a close-up, tight crop or face-filling portrait. If the scene text itself explicitly asks for a different framing, follow the scene text.';
+
 const COMPOSITION_RULE = 'The subject the scene names is the clear focal point — sharpest focus, best light, strongest position. Add background people only where the place would really have them: a few in public or busy places (streets, hospitals, airports, malls, cafes, offices, parks), going about their own business at varied depths, smaller and softly blurred, never competing with the subject; one or two in semi-public places; none in private or isolated places or product shots. No crowds unless asked, no filler people, no busy place left oddly empty.';
 
 // How every person in the frame — main or background — looks and behaves.
@@ -14117,6 +14123,9 @@ function buildPrompt(scene) {
   const s    = SETTINGS[state.product] || SETTINGS.general;
   const cam  = CAMERA_ANGLES[state.cameraAngle] || CAMERA_ANGLES['eye-level'];
   const scenePick = pickScene(s, scene);
+  const wide = state.cameraAngle === 'wide-shot' && !imagenEditApplyInFlight;
+  const LENS = wide ? 'shot on a 28mm wide-angle lens at f/5.6, the whole scene in focus' : 'shot on 50mm lens at f/2.8, shallow depth of field';
+  const wideRule = wide ? WIDE_SHOT_RULE : '';
 
   // Frame phrase follows the selected aspect ratio
   const ratioOpt   = document.getElementById('ratioSelect').selectedOptions[0];
@@ -14130,10 +14139,11 @@ function buildPrompt(scene) {
 
   if (state.noCharacters) {
     return [
-      `Cinematic photorealistic still-life photograph, ${FRAME}, ${cam}, shot on 50mm lens at f/2.8, shallow depth of field.`,
+      `Cinematic photorealistic still-life photograph, ${FRAME}, ${cam}, ${LENS}.`,
       scene ? `The scene, depicted exactly as written: ${scene}.` : `An object, product or environment relevant to the ACKO brand context.`,
       scenePick ? `Setting: ${scenePick}.` : '',
       FIDELITY_RULE,
+      wideRule,
       chatStylePromptClause(chatStyleActive()),
       'No characters — no people, no human figures, no hands, no faces anywhere in the frame. Object, product or environment only, with room to breathe.',
       BACKGROUND_RULE_OBJECT,
@@ -14173,10 +14183,11 @@ function buildPrompt(scene) {
   // character pushes the prompt past the model's limit, the highest ranks go
   // first, instead of the clamp silently cutting whatever happens to be last.
   return fitPromptParts([
-    [`Cinematic photorealistic lifestyle photograph, ${FRAME}, ${cam}, shot on 50mm lens at f/2.8, shallow depth of field.`, 0],
+    [`Cinematic photorealistic lifestyle photograph, ${FRAME}, ${cam}, ${LENS}.`, 0],
     [sceneLine, 0],
     [settingLine, 0],
     [FIDELITY_RULE, 0],
+    [wideRule, 0],
     [COMPOSITION_RULE, 0],
     [`Main subject's mood, where it fits the scene: ${mood}.` + characterClause, 0],
     [HUMAN_BEHAVIOUR_RULE, 0],
