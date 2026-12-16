@@ -4610,22 +4610,27 @@ body:not(.art-rule2) .apill.rule2-only { display:none; }
 .nav-item.is-soon:hover { background:transparent; }
 .nav-item .pg-soon { font-size:11px; font-weight:500; opacity:.85; white-space:nowrap; }
 /* Upscale & resize card */
-.imagen-edit-size-card { gap:16px; }
-html.pg .imagen-edit-size-card { gap:18px; padding:20px 24px; }
-html.pg .imagen-edit-size-card .imagen-edit-guidance-sub { margin-top:4px; font:400 14px/20px var(--font-family); }
-.ie-size-group { display:flex; flex-direction:column; gap:8px; }
-.ie-size-label { font:600 14px/20px var(--font-family); color:var(--pg-heading, var(--color-text-primary)); }
-.ie-size-label span { font:400 12px/16px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); margin-left:6px; }
-.ie-size-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.ie-size-input { width:92px; padding:8px 10px; border-radius:10px; font:500 14px/20px var(--font-family);
-  color:var(--pg-text, var(--color-text-primary)); background:transparent; border:1px solid var(--pg-panel-border, var(--color-border-strong)); }
-.ie-size-x, .ie-size-h { font:500 14px/20px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); }
-.ie-size-h { min-width:40px; color:var(--pg-text, var(--color-text-primary)); }
+.imagen-thread-tile-actions { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100% - 16px); }
+.ie-stage-actions { top:8px; left:8px; right:auto; justify-content:flex-start; z-index:12; max-width:calc(100% - 130px); }
+.ie-stage-wrap:hover .ie-stage-actions, .ie-stage-actions:focus-within { opacity:1; }
+.gact:disabled { opacity:.45; cursor:progress; }
+.pg-size-menu { position:fixed; z-index:200; width:264px; padding:10px; border-radius:14px; display:flex; flex-direction:column; gap:8px;
+  background:var(--u-menu-bg, var(--pg-menu-bg, #fff)); border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.1)));
+  box-shadow:var(--u-menu-shadow, 0 12px 32px rgba(0,0,0,.2)); color:var(--u-option-text, var(--pg-text, #111)); font:500 13px/18px var(--font-family); }
+.pg-size-menu-title { font:600 13px/18px var(--font-family); }
+.pg-size-menu-note { font:400 11.5px/16px var(--font-family); color:var(--pg-meta-muted, #888); }
+.pg-size-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.pg-size-chip { padding:5px 10px; border-radius:999px; border:1px solid var(--pg-pill-border, rgba(0,0,0,.12)); background:var(--pg-pill-bg, rgba(0,0,0,.04));
+  color:inherit; font:500 12px/16px var(--font-family); cursor:pointer; }
+.pg-size-chip.is-on { background:var(--pg-primary-bg, #491ba5); border-color:var(--pg-primary-bg, #491ba5); color:var(--pg-primary-ink, #fff); }
+.pg-size-opt { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:8px 10px; border:0; border-radius:10px;
+  background:transparent; color:inherit; font:600 13px/18px var(--font-family); cursor:pointer; text-align:left; }
+.pg-size-opt small { font:400 12px/16px var(--font-family); opacity:.65; }
+.pg-size-opt:hover:not(:disabled) { background:var(--u-option-hover, var(--pg-hover, rgba(0,0,0,.05))); }
+.pg-size-opt:disabled { opacity:.4; cursor:not-allowed; }
 .ie-size-status { min-height:0; font:500 13px/18px var(--font-family); color:var(--pg-body-soft, var(--vg-muted)); }
 .ie-size-status:empty { display:none; }
 .ie-size-status.is-err { color:#e5384f; }
-.imagen-edit-size-card.is-busy .ie-size-row { opacity:.6; }
-.imagen-edit-size-card .imagen-pill-btn:disabled { cursor:progress; }
 /* The title now heads the "What should change?" card. */
 html.pg .imagen-edit-controls-col > .imagen-edit-intro-title { font:600 20px/26px var(--font-family); }
 /* Edits under their original in the chat. */
@@ -5068,6 +5073,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <div class="imagen-edit-stage" id="imagenEditStage">
             <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"><canvas id="imagenEditMaskCanvas" aria-label="Paint over the area to change"></canvas><div class="edit-brush-cursor" id="imagenEditBrushCursor"></div></div>
           </div>
+            <div class="imagen-thread-tile-actions ie-stage-actions" id="ieStageActions"></div>
             <div class="ie-zoom" id="ieZoom" role="group" aria-label="Zoom">
               <button type="button" class="ie-zoom-toggle" id="ieZoomToggle" onclick="ieToggleZoom(event)" aria-label="Zoom" aria-expanded="false" title="Zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
               <span class="ie-zoom-panel" id="ieZoomPanel" hidden>
@@ -5076,6 +5082,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
               </span>
             </div>
           </div>
+          <div class="ie-size-status" id="imagenSizeStatus" role="status" aria-live="polite"></div>
           <div class="ie-bar" id="imagenBrushBar">
             <div class="ie-dd"><button type="button" class="ie-btn" id="ieModeBtn" onclick="ieToggleMenu('mode', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieModeIco"></span><span id="ieModeLbl">Retouch</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuMode" role="listbox" hidden></div></div>
             <div class="ie-dd" id="ieToolDd"><button type="button" class="ie-btn" id="ieToolBtn" onclick="ieToggleMenu('tool', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieToolIco"></span><span id="ieToolLbl">Brush</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuTool" role="listbox" hidden></div></div>
@@ -5117,36 +5124,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
           </div>
           <button type="button" class="adv-save" id="imagenEditApplyBtn" onclick="applyImagenEdit()">Apply edit</button>
-        </div>
-        <div class="imagen-edit-controls-col imagen-edit-size-card" id="imagenSizeCard">
-          <div>
-            <div class="imagen-edit-guidance-title">Upscale &amp; resize</div>
-            <div class="imagen-edit-guidance-sub" id="imagenSizeCurrent">Current size —</div>
-          </div>
-          <div class="ie-size-group">
-            <div class="ie-size-label">Upscale <span>AI adds detail, takes up to a minute</span></div>
-            <div class="ie-size-row">
-              <button type="button" class="imagen-pill-btn" id="imagenUp2" onclick="ieUpscale(2)">2×</button>
-              <button type="button" class="imagen-pill-btn" id="imagenUp4" onclick="ieUpscale(4)">4×</button>
-            </div>
-          </div>
-          <div class="ie-size-group">
-            <div class="ie-size-label">Resize <span>keeps the shape of the image</span></div>
-            <div class="ie-size-row">
-              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(1024)">1024</button>
-              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(1920)">1920</button>
-              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(2560)">2560</button>
-              <button type="button" class="imagen-pill-btn" onclick="ieResizePreset(3840)">3840</button>
-            </div>
-            <div class="ie-size-row">
-              <input type="number" class="ie-size-input" id="imagenResizeW" min="64" max="8192" step="1" aria-label="Width in pixels" oninput="ieResizeInput()">
-              <span class="ie-size-x">×</span>
-              <span class="ie-size-h" id="imagenResizeH">—</span>
-              <span class="ie-size-x">px</span>
-              <button type="button" class="imagen-pill-btn" id="imagenResizeBtn" onclick="ieResize()">Resize</button>
-            </div>
-          </div>
-          <div class="ie-size-status" id="imagenSizeStatus" role="status" aria-live="polite"></div>
         </div>
         </div>
       </div>
@@ -14961,6 +14938,10 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       delOne.title = 'Delete this image';
       delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
       delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
+      pgSizeActionButtons({
+        dims: () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 }),
+        run: (spec) => { openImagenEditWorkspace(entry.id, idx); pgRunSizeCommand(spec); },
+      }).forEach(b => tileActions.appendChild(b));
       tileActions.appendChild(favOne);
       tileActions.appendChild(dlOne);
       tileActions.appendChild(delOne);
@@ -15094,6 +15075,7 @@ function buildImagenThreadEntry(entry) {
       const latest = edits[edits.length - 1];
       const tile = buildImagenResultTile(latest, 0, true);
       tile.classList.add('is-edited-tile');
+      if (latest.size && latest.size.ar) tile.style.setProperty('--pg-ar', String(latest.size.ar));
       tile.dataset.versions = String(edits.length + 1);
       const tag = document.createElement('span');
       tag.className = 'imagen-thread-edited-tag';
@@ -15124,7 +15106,9 @@ function buildImagenThreadEntry(entry) {
     caption.className = 'imagen-thread-caption';
     const shown = entry.status === 'ready' ? entry.results.length : entry.num;
     const bits = [`${shown} image${shown === 1 ? '' : 's'}`];
-    if (size.caption) bits.push(shown > 1 && size.orient === 'square' ? `${size.caption} each` : size.caption);
+    let capSize = size;   // a single image that was resized / upscaled shows its current shape
+    if (entry.status === 'ready' && entry.results.length === 1) { const ed = pgEditEntriesFor(entry, 0); if (ed.length && ed[ed.length - 1].size) capSize = ed[ed.length - 1].size; }
+    if (capSize.caption) bits.push(shown > 1 && capSize.orient === 'square' ? `${capSize.caption} each` : capSize.caption);
     if (entry.status === 'ready') bits.push('AI-generated');
     caption.textContent = bits.join('  ·  ');
     captionRow.appendChild(caption);
@@ -15940,6 +15924,7 @@ function ieRenderChain() {
   label.hidden = versions.length < 2 || !cur;
   label.textContent = cur ? `${cur.label} — editing` : '';
   label.classList.toggle('is-edited', !!cur && st.active > 0);
+  ieRenderStageActions();
 }
 function ieBuildVersionBlock(v, i) {
   const block = document.createElement('div');
@@ -15966,6 +15951,7 @@ function ieBuildVersionBlock(v, i) {
   wrap.title = 'Click to edit this version';
   wrap.onclick = () => ieSelectVersion(i);
   const img = document.createElement('img'); img.src = v.src; img.alt = v.label;
+  img.onload = () => { if (img.naturalWidth) wrap.style.setProperty('--pg-ar', String(img.naturalWidth / img.naturalHeight)); };
   wrap.appendChild(img);
   const acts = document.createElement('div');
   acts.className = 'imagen-thread-tile-actions imagen-compare-actions';
@@ -15979,6 +15965,10 @@ function ieBuildVersionBlock(v, i) {
   };
   const fav = mkBtn('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => imagenThreadToggleFavourite(v.entryId, v.idx, fav));
   fav.setAttribute('aria-pressed', String(on));
+  pgSizeActionButtons({
+    dims: () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 }),
+    run: (spec) => { ieSelectVersion(i); pgRunSizeCommand(spec); },
+  }).forEach(b => acts.appendChild(b));
   acts.appendChild(fav);
   acts.appendChild(mkBtn('gact', 'Download this image', 'ni-download', () => downloadImg({ url: v.src }, i + 1)));
   acts.appendChild(mkBtn('gact danger', 'Delete this image', 'ni-delete', () => ieBlockDelete(i)));
@@ -16015,40 +16005,22 @@ function ieSizeStatus(msg, isErr) {
 let ieSizeBusy = false;
 function ieSizeSetBusy(on) {
   ieSizeBusy = on;
-  ['imagenUp2', 'imagenUp4', 'imagenResizeBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = on; });
-  const card = document.getElementById('imagenSizeCard');
-  if (card) card.classList.toggle('is-busy', on);
+  document.querySelectorAll('[data-size-act]').forEach(b => { b.disabled = on; });
 }
-function ieRefreshSizeCard() {
+function ieRefreshSizeCard() {   // shows the real pixel size beside the image
   const { w, h } = ieNatural();
-  const cur = document.getElementById('imagenSizeCurrent');
-  if (cur) cur.textContent = w ? `Current size ${w} × ${h} px` : 'Current size —';
   const rl = document.getElementById('imagenEditResLabel');
-  if (rl) rl.textContent = [imagenEditState.resLabel, w ? `${w} × ${h} px` : ''].filter(Boolean).join(' · ');
-  [2, 4].forEach(n => {
-    const b = document.getElementById('imagenUp' + n);
-    if (b) b.textContent = w ? `${n}× · ${w * n} × ${h * n}` : `${n}×`;
-  });
-  const inp = document.getElementById('imagenResizeW');
-  if (inp && w && document.activeElement !== inp) inp.value = w;
-  ieResizeInput();
-}
-function ieResizeInput() {
-  const { w, h } = ieNatural();
-  const nw = Math.round(Number(document.getElementById('imagenResizeW').value) || 0);
-  const out = document.getElementById('imagenResizeH');
-  if (out) out.textContent = (nw && w) ? String(Math.round(nw * h / w)) : '—';
-}
-// Presets are the long edge of the picture.
-function ieResizePreset(longEdge) {
-  const { w, h } = ieNatural();
-  if (!w) return;
-  document.getElementById('imagenResizeW').value = w >= h ? longEdge : Math.round(longEdge * w / h);
-  ieResizeInput();
+  if (rl) rl.textContent = w ? `${pgNearestRatio(w, h)} · ${w} × ${h} px` : (imagenEditState.resLabel || '');
+  const stage = document.getElementById('imagenEditStage');
+  if (stage && w) {   // frame the picture as it really is (a resize can change the ratio)
+    stage.style.setProperty('--pg-ar', String(w / h));
+    stage.classList.toggle('is-letterbox', w / h < 1);
+    if (ieZoom !== 1) ieSetZoom(ieZoom);   // re-measure the fixed zoom frame for the new shape
+  }
 }
 
 // Save a finished image as a new version under the one being edited (same chain as an edit).
-async function ieAddDerived(label, imageData) {
+async function ieAddDerived(label, imageData, dims) {
   const st = imagenEditState;
   const v = st.versions[st.active];
   const root = imagenThreadEntries.find(e => e.id === st.rootEntryId);
@@ -16080,7 +16052,12 @@ async function ieAddDerived(label, imageData) {
   const prevScene = sceneEl ? sceneEl.value : '';
   const nid = imagenThreadBeginRequest(label, 1, root.resLabel || '');
   const ne = imagenThreadEntries.find(e => e.id === nid);
-  if (ne) { ne.editOf = { entryId: v.entryId, idx: v.idx }; ne.deriveLabel = label; ne.size = root.size; }
+  if (ne) {
+    ne.editOf = { entryId: v.entryId, idx: v.idx }; ne.deriveLabel = label; ne.size = root.size;
+    if (dims && dims.w && dims.h) {   // the new version may have a different shape — frame it as it really is
+      ne.size = { ar: dims.w / dims.h, orient: dims.w > dims.h ? 'landscape' : dims.w < dims.h ? 'portrait' : 'square', pill: `${dims.w}×${dims.h}`, caption: `${dims.w} × ${dims.h}` };
+    }
+  }
   imagenThreadResolveEntry(nid, item.src, item.id);
   imagenThreadFinalizeEntry(nid, 1, 1);
   if (sceneEl) { sceneEl.value = prevScene; try { onSceneInput(); } catch (e) { /* composer not ready */ } }
@@ -16120,7 +16097,7 @@ async function ieUpscale(factor) {
     }
     if (!url) throw new Error('The upscale took too long (3 min). Try again.');
     ieSizeStatus('Saving…');
-    await ieAddDerived(`Upscaled ${factor}×`, { url });
+    await ieAddDerived(`Upscaled ${factor}×`, { url }, { w: w * factor, h: h * factor });
     ieSizeStatus('');
   } catch (e) {
     ieSizeStatus('Upscale failed: ' + (e && e.message ? e.message : e), true);
@@ -16172,7 +16149,7 @@ async function ieResizeTo(tw, th) {
     const big = tw * th > 2100000;   // big pictures are saved as high-quality JPEG to keep the upload small
     const mime = big ? 'image/jpeg' : 'image/png';
     const out = canvas.toDataURL(mime, 0.92);
-    await ieAddDerived(`Resized ${tw} × ${th}`, { b64: out.split(',')[1], mime });
+    await ieAddDerived(`Resized ${tw} × ${th}`, { b64: out.split(',')[1], mime }, { w: tw, h: th });
     ieSizeStatus('');
   } catch (e) {
     ieSizeStatus('Resize failed: ' + (e && e.message ? e.message : e), true);
@@ -16180,8 +16157,110 @@ async function ieResizeTo(tw, th) {
     ieSizeSetBusy(false);
   }
 }
-function ieResize() {
-  return ieResizeTo(Number(document.getElementById('imagenResizeW').value) || 0, 0);
+
+/* ── Upscale / Resize buttons on images ────────────────────────────────────────────────────────────────────
+   Shown on every result image next to favourite / download / delete. Resize offers the tool's own aspect ratios
+   (the ratio list in Settings) at its 1K / 2K / 4K sizes. A different ratio crops to fill instead of stretching. */
+const PG_ACT_ICONS = {
+  upscale: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+  resize: '<path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/>',
+};
+function pgToolRatios() {
+  const opts = [...document.querySelectorAll('#ratioSelect option')].map(o => o.dataset.label).filter(Boolean);
+  return opts.length ? opts : ['16:9', '4:5', '9:16', '1:1', '4:3', '3:4', '3:2', '2:1'];
+}
+// Size of a ratio at a tool resolution: the long edge is 1024 / 2048 / 4096, the other follows the ratio.
+function pgDimsFor(ratio, res) {
+  const m = String(ratio).match(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/), long = PG_RES_PX[res] || 1024;
+  const a = m ? +m[1] : 1, b = m ? +m[2] : 1, even = (v) => Math.max(2, Math.round(v / 2) * 2);
+  return a >= b ? { w: long, h: even(long * b / a) } : { w: even(long * a / b), h: long };
+}
+function pgNearestRatio(w, h) {
+  const ar = w / h; let best = '', bd = 1e9;
+  pgToolRatios().forEach(r => { const m = r.match(/(\d+):(\d+)/); if (!m) return; const d = Math.abs(Math.log(ar / (+m[1] / +m[2]))); if (d < bd) { bd = d; best = r; } });
+  return best;
+}
+let pgSizeMenuEl = null;
+function pgCloseSizeMenu() { if (pgSizeMenuEl) { pgSizeMenuEl.remove(); pgSizeMenuEl = null; } }
+document.addEventListener('click', (e) => { if (pgSizeMenuEl && !pgSizeMenuEl.contains(e.target) && !(e.target.closest && e.target.closest('[data-size-act]'))) pgCloseSizeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') pgCloseSizeMenu(); });
+window.addEventListener('scroll', pgCloseSizeMenu, true);
+// ctx = { dims: () => {w,h}, run: (spec) => void }
+function pgOpenSizeMenu(kind, anchor, ctx) {
+  const was = pgSizeMenuEl && pgSizeMenuEl.dataset.kind === kind && pgSizeMenuEl._anchor === anchor;
+  pgCloseSizeMenu();
+  if (was || ieSizeBusy) return;
+  const { w, h } = ctx.dims();
+  const menu = document.createElement('div');
+  menu.className = 'pg-size-menu'; menu.dataset.kind = kind; menu._anchor = anchor;
+  menu.addEventListener('click', (e) => e.stopPropagation());
+  let ratio = pgNearestRatio(w || 16, h || 9);
+  const choose = (spec) => { pgCloseSizeMenu(); ctx.run(spec); };
+  const render = () => {
+    menu.innerHTML = '';
+    const add = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; menu.appendChild(el); return el; };
+    if (kind === 'upscale') {
+      add('div', 'pg-size-menu-title', 'Upscale');
+      [2, 4].forEach(f => {
+        const b = add('button', 'pg-size-opt'); b.type = 'button';
+        b.innerHTML = `<span>${f}×</span><small>${w ? `${w * f} × ${h * f} px` : ''}</small>`;
+        if (w && Math.max(w, h) * f > 16000) { b.disabled = true; b.title = 'Larger than the upscaler allows'; }
+        b.onclick = () => choose({ kind: 'upscale', factor: f });
+      });
+      add('div', 'pg-size-menu-note', 'AI adds detail. Can take up to a minute.');
+    } else {
+      add('div', 'pg-size-menu-title', 'Resize');
+      const chips = add('div', 'pg-size-chips');
+      pgToolRatios().forEach(r => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'pg-size-chip' + (r === ratio ? ' is-on' : ''); c.textContent = r;
+        c.onclick = () => { ratio = r; render(); }; chips.appendChild(c);
+      });
+      ['1K', '2K', '4K'].forEach(res => {
+        const d = pgDimsFor(ratio, res), b = add('button', 'pg-size-opt'); b.type = 'button';
+        b.innerHTML = `<span>${res}</span><small>${d.w} × ${d.h} px</small>`;
+        if (w && d.w === w && d.h === h) { b.disabled = true; b.title = 'Already this size'; }
+        b.onclick = () => choose({ kind: 'resize', tw: d.w, th: d.h });
+      });
+      const m = ratio.match(/(\d+):(\d+)/), same = !w || !m || Math.abs(w / h - (+m[1] / +m[2])) < 0.02;
+      add('div', 'pg-size-menu-note', same ? 'Keeps the shape of the image.' : 'A different ratio crops the image to fit — nothing is stretched.');
+    }
+  };
+  render();
+  document.body.appendChild(menu); pgSizeMenuEl = menu;
+  const r = anchor.getBoundingClientRect(), mh = menu.offsetHeight, mw = menu.offsetWidth;
+  menu.style.left = Math.max(8, Math.min(window.innerWidth - mw - 8, r.right - mw)) + 'px';
+  menu.style.top = (r.bottom + 6 + mh > window.innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6) + 'px';
+}
+// The two buttons; ctx as for pgOpenSizeMenu.
+function pgSizeActionButtons(ctx) {
+  return ['upscale', 'resize'].map(kind => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'gact'; b.dataset.sizeAct = kind; b.disabled = ieSizeBusy;
+    b.title = kind === 'upscale' ? 'Upscale this image' : 'Resize this image';
+    b.setAttribute('aria-haspopup', 'menu');
+    b.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${PG_ACT_ICONS[kind]}</svg>`;
+    b.onclick = (e) => { e.stopPropagation(); pgOpenSizeMenu(kind, b, ctx); };
+    return b;
+  });
+}
+// Buttons on the image currently open on the edit page (frame top-left): upscale, resize, favourite, download, delete.
+function ieRenderStageActions() {
+  const box = document.getElementById('ieStageActions'); if (!box) return;
+  const st = imagenEditState, v = st.versions && st.versions[st.active];
+  box.innerHTML = '';
+  if (!v) return;
+  box.onclick = (e) => e.stopPropagation();
+  pgSizeActionButtons({ dims: ieNatural, run: (spec) => pgRunSizeCommand(spec) }).forEach(b => box.appendChild(b));
+  const mk = (cls, title, icon, fn) => {
+    const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.title = title;
+    x.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg>`; x.onclick = fn; return x;
+  };
+  const on = !!v.hid && inStore('favourites', v.hid);
+  const fav = mk('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => imagenThreadToggleFavourite(v.entryId, v.idx, fav));
+  fav.setAttribute('aria-pressed', String(on));
+  box.appendChild(fav);
+  box.appendChild(mk('gact', 'Download this image', 'ni-download', () => downloadImg({ url: v.src }, st.active + 1)));
+  box.appendChild(mk('gact danger', 'Delete this image', 'ni-delete', () => ieBlockDelete(st.active)));
 }
 
 /* ── Typed size commands ("resize to 1920x1080", "upscale 2x", "make it 4K", "half size") ─────────────
@@ -16236,7 +16315,8 @@ function pgResolveSize(spec, w, h) {
   return { tw, th };
 }
 async function pgRunSizeCommand(spec) {
-  for (let i = 0; i < 50 && !ieNatural().w; i++) await sleep(150);   // wait for the picture to load
+  const im = document.getElementById('imagenEditPreviewImg');
+  for (let i = 0; i < 60 && !(im && im.complete && im.naturalWidth && im.getAttribute('src') === imagenEditState.originalSrc); i++) await sleep(150);   // wait for this picture to load
   const { w, h } = ieNatural();
   if (!w) { ieSizeStatus('Could not read the image size — try again in a moment.', true); return; }
   if (spec.kind === 'upscale') {
