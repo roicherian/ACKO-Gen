@@ -1230,8 +1230,9 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(403, perm_err)
                 return
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            mine = (qs.get("mine") or [""])[0] in ("1", "true")
             try:
-                limit = min(300, max(1, int((qs.get("limit") or ["150"])[0])))
+                limit = min(600 if mine else 300, max(1, int((qs.get("limit") or ["150"])[0])))
             except ValueError:
                 limit = 150
             before_ts = (qs.get("before_ts") or [""])[0]
@@ -1245,7 +1246,7 @@ class handler(BaseHTTPRequestHandler):
             if (qs.get("approved") or [""])[0] == "icon":
                 items = history_store.list_approved(limit=1000, kind="icon")
             else:
-                items = history_store.list_history(limit=limit, before_ts=before_ts)
+                items = history_store.list_history(limit=limit, before_ts=before_ts, email=(email if mine else None))
             self.send_json(200, {"items": items, "you": email})
             return
 

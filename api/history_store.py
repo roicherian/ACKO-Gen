@@ -131,10 +131,24 @@ def add_history_row(email, image_url, mime, kind="generate", prompt="", full_pro
     return row_id
 
 
-def list_history(limit=150, before_ts=None):
+def list_history(limit=150, before_ts=None, email=None):
     """Most-recent-first page. before_ts (exclusive, epoch ms) is the cursor
-    for 'load more' — matches how ts is already epoch-ms everywhere client-side."""
+    for 'load more' — matches how ts is already epoch-ms everywhere client-side.
+    With `email`, only that person's rows — so a busy team's newest rows can't push
+    someone's own generations out of the page they get back."""
     conn = db.get_conn()
+    if email:
+        if before_ts:
+            rows = conn.execute(
+                "SELECT * FROM history WHERE lower(email) = lower(%s) AND created_at < %s ORDER BY created_at DESC LIMIT %s",
+                (email, before_ts, limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM history WHERE lower(email) = lower(%s) ORDER BY created_at DESC LIMIT %s",
+                (email, limit),
+            ).fetchall()
+        return [_row_to_dict(r) for r in rows]
     if before_ts:
         rows = conn.execute(
             "SELECT * FROM history WHERE created_at < %s ORDER BY created_at DESC LIMIT %s",

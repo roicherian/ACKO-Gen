@@ -2777,6 +2777,21 @@ html.pg body.imagen-home .imagen-thread-prompt-row { display: none; }
   display: flex; align-items: center; justify-content: center;
 }
 .imagen-thread-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Full-size viewer */
+.pg-fullview { position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; background: rgba(12,10,20,.94); }
+.pg-fullview-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; color: #fff; font: 500 13px/18px var(--font-family); }
+.pg-fullview-bar .pg-fv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.pg-fv-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.pg-fv-btn:hover { background: rgba(255,255,255,.26); }
+.pg-fv-btn:disabled { opacity: .35; cursor: default; }
+.pg-fv-btn svg { width: 20px; height: 20px; }
+.pg-fv-stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 0 64px 20px; }
+.pg-fv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; display: block;
+  background-color: #fff; background-image: conic-gradient(#d4d4d8 25%, #fff 0 50%, #d4d4d8 0 75%, #fff 0); background-size: 16px 16px; border-radius: 6px; }
+.pg-fv-stage.is-actual { align-items: flex-start; justify-content: flex-start; }
+.pg-fv-stage.is-actual img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
+.pg-fv-nav { position: absolute; top: 50%; transform: translateY(-50%); }
+.pg-fv-prev { left: 12px; } .pg-fv-next { right: 12px; }
 .imagen-thread-tile-actions {
   position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s;
 }
@@ -9915,12 +9930,24 @@ function style03ApprovedIcons() {
 async function refreshHistoryCache({ rerender = true } = {}) {
   refreshApprovedIcons();
   try {
-    const res = await fetch('/api/history?limit=200', {
-      headers: { 'x-session-token': getSessionToken() },
-    });
+    // The shared list is the newest rows across the whole team, so on a busy day someone's own
+    // generations fall off it and vanish on reload. Ask for the person's own rows as well and merge.
+    const hdrs = { 'x-session-token': getSessionToken() };
+    const [res, mineRes] = await Promise.all([
+      fetch('/api/history?limit=200', { headers: hdrs }),
+      fetch('/api/history?mine=1&limit=500', { headers: hdrs }).catch(() => null),
+    ]);
     if (res.ok) {
       const data = await res.json();
-      HISTORY_CACHE = (data.items || []).map(mapServerHistoryItem);
+      let rows = data.items || [];
+      if (mineRes && mineRes.ok) {
+        try {
+          const seen = new Set(rows.map(r => r.id));
+          ((await mineRes.json()).items || []).forEach(r => { if (!seen.has(r.id)) rows.push(r); });
+          rows.sort((a, b) => (b.created_at || b.createdAt || b.ts || 0) - (a.created_at || a.createdAt || a.ts || 0));
+        } catch (e) { console.warn('Could not read your own history page', e); }
+      }
+      HISTORY_CACHE = rows.map(mapServerHistoryItem);
       HISTORY_LOAD_ERROR = '';
     } else if (res.status === 401) {
       HISTORY_LOAD_ERROR = 'You are signed out. Sign in again to see the library — nothing has been deleted.';
@@ -14920,6 +14947,67 @@ function imagenThreadEscape(s) {
 }
 
 // One result image with its hover actions (heart / download / delete). Clicking it opens the edit screen.
+// ── Full-size viewer ─────────────────────────────────────────────────────────
+// Shows an image as large as the screen allows; click it (or the Actual size button) for 100%, scroll to pan.
+let pgFullView = null;
+function pgCloseFullView() {
+  if (!pgFullView) return;
+  document.removeEventListener('keydown', pgFullView.onKey, true);
+  pgFullView.el.remove();
+  pgFullView = null;
+}
+function pgOpenFullView(list, startIdx = 0) {
+  list = (list || []).filter(x => x && x.src);
+  if (!list.length) return;
+  pgCloseFullView();
+  const el = document.createElement('div');
+  el.className = 'pg-fullview';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Full size image');
+  const icon = (n) => `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${n}"/></svg>`;
+  el.innerHTML = `
+    <div class="pg-fullview-bar">
+      <span class="pg-fv-title" id="pgFvTitle"></span>
+      <button type="button" class="pg-fv-btn" id="pgFvActual" title="Actual size (100%)" aria-label="Toggle actual size">${icon('ni-zoom-in')}</button>
+      <button type="button" class="pg-fv-btn" id="pgFvDl" title="Download" aria-label="Download">${icon('ni-download')}</button>
+      <button type="button" class="pg-fv-btn" id="pgFvClose" title="Close (Esc)" aria-label="Close">${icon('ni-x')}</button>
+    </div>
+    <div class="pg-fv-stage" id="pgFvStage">
+      <button type="button" class="pg-fv-btn pg-fv-nav pg-fv-prev" id="pgFvPrev" title="Previous" aria-label="Previous image">${icon('ni-chevron-left')}</button>
+      <img id="pgFvImg" alt="">
+      <button type="button" class="pg-fv-btn pg-fv-nav pg-fv-next" id="pgFvNext" title="Next" aria-label="Next image">${icon('ni-chevron-right')}</button>
+    </div>`;
+  document.body.appendChild(el);
+  const $ = (id) => el.querySelector('#' + id);
+  const img = $('pgFvImg'), stage = $('pgFvStage');
+  let i = Math.min(Math.max(startIdx, 0), list.length - 1);
+  const show = (n) => {
+    i = (n + list.length) % list.length;
+    stage.classList.remove('is-actual');
+    img.src = list[i].src;
+    img.alt = list[i].label || 'Image';
+    const upd = () => { $('pgFvTitle').textContent = `${list[i].label || 'Image'}${img.naturalWidth ? ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px' : ''}${list.length > 1 ? '  (' + (i + 1) + ' / ' + list.length + ')' : ''}`; };
+    upd(); img.onload = upd;
+    $('pgFvPrev').style.display = $('pgFvNext').style.display = list.length > 1 ? '' : 'none';
+  };
+  const toggleActual = () => stage.classList.toggle('is-actual');
+  img.onclick = toggleActual;
+  $('pgFvActual').onclick = toggleActual;
+  $('pgFvClose').onclick = pgCloseFullView;
+  $('pgFvPrev').onclick = () => show(i - 1);
+  $('pgFvNext').onclick = () => show(i + 1);
+  $('pgFvDl').onclick = () => downloadImg({ url: list[i].src }, i + 1);
+  stage.onclick = (e) => { if (e.target === stage) pgCloseFullView(); };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pgCloseFullView(); }
+    else if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); show(i + 1); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  pgFullView = { el, onKey };
+  show(i);
+  $('pgFvClose').focus();
+}
+
 function buildImagenResultTile(entry, idx, isEditTile) {
   const src = entry.results[idx];
     const tile = document.createElement('div');
@@ -14929,12 +15017,19 @@ function buildImagenResultTile(entry, idx, isEditTile) {
     tile.appendChild(img);
     if (entry.status === 'ready') {
       tile.classList.add('is-pickable');
-      tile.title = 'Click to view full size and edit';
+      tile.title = 'Click to open and edit · use the expand button for full size';
       tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
 
       const tileActions = document.createElement('div');
       tileActions.className = 'imagen-thread-tile-actions';
       tileActions.onclick = (e) => e.stopPropagation();
+      const viewOne = document.createElement('button');
+      viewOne.type = 'button';
+      viewOne.className = 'gact';
+      viewOne.title = 'View full size';
+      viewOne.setAttribute('aria-label', 'View full size');
+      viewOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>';
+      viewOne.onclick = () => pgOpenFullView(entry.results.map((r, n) => ({ src: r, label: isEditTile ? 'Edited image' : `Image ${n + 1}` })), idx);
       const favOne = document.createElement('button');
       favOne.type = 'button';
       const favId = entry.resultIds && entry.resultIds[idx];
@@ -14956,6 +15051,7 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       delOne.title = 'Delete this image';
       delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
       delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
+      tileActions.appendChild(viewOne);
       pgSizeActionButtons({
         dims: () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 }),
         run: (spec) => { openImagenEditWorkspace(entry.id, idx); pgRunSizeCommand(spec); },
@@ -16299,11 +16395,14 @@ function ieRenderStageActions() {
   box.innerHTML = '';
   if (!v) return;
   box.onclick = (e) => e.stopPropagation();
-  pgSizeActionButtons({ dims: ieNatural, run: (spec) => pgRunSizeCommand(spec) }).forEach(b => box.appendChild(b));
   const mk = (cls, title, icon, fn) => {
     const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.title = title;
+    x.setAttribute('aria-label', title);
     x.innerHTML = `<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg>`; x.onclick = fn; return x;
   };
+  box.appendChild(mk('gact', 'View full size', 'ni-fullscreen',
+    () => pgOpenFullView(st.versions.map((x, n) => ({ src: x.src, label: x.label || (n === 0 ? 'Original' : 'Version ' + (n + 1)) })), st.active)));
+  pgSizeActionButtons({ dims: ieNatural, run: (spec) => pgRunSizeCommand(spec) }).forEach(b => box.appendChild(b));
   const on = !!v.hid && inStore('favourites', v.hid);
   const fav = mk('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => imagenThreadToggleFavourite(v.entryId, v.idx, fav));
   fav.setAttribute('aria-pressed', String(on));
