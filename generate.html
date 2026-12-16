@@ -5121,7 +5121,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <div class="pg-nav-sep" role="separator"></div>
       <a class="nav-item" href="#" data-view="history" onclick="navigateTo('history');return false">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-time"/></svg>
-        History
+        Gallery
       </a>
       <a class="nav-item" href="#" data-view="favourites" onclick="navigateTo('favourites');return false">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-star"/></svg>
@@ -5480,7 +5480,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
               </button>
               <button type="button" class="ref-pill" id="refGeneratedBtn" onclick="openGeneratedReferencePicker()">
                 <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-images-2"/></svg>
-                <span>From History</span>
+                <span>From Gallery</span>
               </button>
               <button type="button" class="ref-pill" id="refPromptFromImageBtn" onclick="openPromptFromImagePicker()">
                 <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-target"/></svg>
@@ -5838,7 +5838,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   <div id="view-history" class="gallery-view" style="display:none">
     <div class="gallery-head">
       <div>
-        <div class="gallery-title">History</div>
+        <div class="gallery-title">Gallery</div>
         <div class="gallery-sub" id="historyCount"></div>
       </div>
       <button class="btn-clear" id="historyClearBtn" onclick="clearGallery('history')" style="display:none">
@@ -6224,7 +6224,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
     <div class="char-modal-toolbar">
       <div class="char-tabs">
         <button type="button" class="char-tab active" id="genRefTabMine" onclick="setGeneratedRefTab('mine')">My Generations</button>
-        <button type="button" class="char-tab" id="genRefTabAll" onclick="setGeneratedRefTab('all')">All History</button>
+        <button type="button" class="char-tab" id="genRefTabAll" onclick="setGeneratedRefTab('all')">All Gallery</button>
         <button type="button" class="char-tab" id="genRefTabSaved" onclick="setGeneratedRefTab('saved')" hidden>Saved</button>
       </div>
       <div class="char-search-wrap">
@@ -10013,7 +10013,7 @@ const STORE_KEYS = { history: 'acko_history', favourites: 'acko_favourites', col
 const EMPTY_STATES = {
   history: {
     icon: '<svg class="ni" width="56" height="56" style="color:var(--border-s);--ni-sw:.9" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-time"/></svg>',
-    title: 'No history yet', desc: 'Images you generate will appear here. Start creating to build your history.',
+    title: 'Your gallery is empty', desc: 'Images you generate will appear here. Start creating to build your gallery.',
   },
   collections: {
     icon: '<svg class="ni" width="56" height="56" style="color:var(--border-s);--ni-sw:.9" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg>',
@@ -10910,7 +10910,7 @@ function wipeAllLibraryStores({ serverCollections = true } = {}) {
 }
 
 function clearAllLibrary() {
-  if (!confirm('Clear all history, favourites, and collections? This cannot be undone.')) return;
+  if (!confirm('Clear all gallery images, favourites, and collections? This cannot be undone.')) return;
   wipeAllLibraryStores();
   setStatus('', 'Library cleared — start fresh');
 }
@@ -11061,6 +11061,7 @@ function openLightbox(id, fromView) {
   if (!item) return;
   lbItem = item;
   lbFromView = fromView || 'generate';
+  try { pgSyncLbFormat(item); } catch (e) { /* ignore */ }
   const lbImg = document.getElementById('lbImg');
   const lbVideo = document.getElementById('lbVideo');
   const src = resolveItemImageSrc(item) || item.src || '';
@@ -11434,6 +11435,7 @@ function selectLbVersion(id) {
   const item = findItem(id);
   if (!item) return;
   lbItem = item;
+  try { pgSyncLbFormat(item); } catch (e) { /* ignore */ }
   document.getElementById('lbImg').src = resolveItemImageSrc(item) || item.src || '';
   setupLbPromptClamp(item.fullPrompt || item.prompt || '—');
   populateLbPills(item);
@@ -17772,7 +17774,7 @@ async function persistImageDataForHistory(imageData, opts = {}) {
       try {
         saved = await saveGeneratedToLocalDisk({ b64: saveB64, url: saveUrl, mime: saveMime, kind, meta: opts.meta });
       } catch (e) {
-        try { setStatus('err', 'This image could not be saved to your history, so it will be gone after a reload — download it now. ' + ((e && e.message) || '')); } catch (_) { /* ignore */ }
+        try { setStatus('err', 'This image could not be saved to your gallery, so it will be gone after a reload — download it now. ' + ((e && e.message) || '')); } catch (_) { /* ignore */ }
         throw e;
       }
     }
@@ -18538,11 +18540,29 @@ function askIconLibraryName(item) {
   });
 }
 
+// The format an image was saved in (its web address ends in .jpg / .webp / .png) — the download defaults to it so
+// the file keeps the size it was saved at.
+function pgPreferredDlFormat(item) {
+  try {
+    const raw = String(resolveItemImageSrc(item) || (item && item.src) || '');
+    const dm = raw.match(/^data:image\/(jpe?g|webp)/i);
+    if (dm) return /webp/i.test(dm[1]) ? 'webp' : 'jpeg';
+    const u = raw.split('?')[0].toLowerCase();
+    if (/\.jpe?g$/.test(u)) return 'jpeg';
+    if (/\.webp$/.test(u)) return 'webp';
+  } catch (e) { /* fall through */ }
+  return 'png';
+}
+function pgSyncLbFormat(item) {
+  const f = pgPreferredDlFormat(item);
+  const r = document.querySelector('input[name="lbDlFormat"][value="' + f + '"]');
+  if (r) r.checked = true;
+}
 async function downloadHistoryItem(item, opts = {}) {
   if (!item) throw new Error('No image selected.');
   const isCutout = !!(item.isCutout || item.badge === 'No BG');
   let format = opts.format || null;
-  if (!format) format = isCutout ? 'png' : 'png';
+  if (!format) format = pgPreferredDlFormat(item);
   if (format === 'jpg') format = 'jpeg';
   if (!['png', 'jpeg', 'webp'].includes(format)) format = 'png';
 
@@ -18564,7 +18584,11 @@ async function downloadHistoryItem(item, opts = {}) {
 
   // Resize before format conversion so JPEG/WebP encode the final pixels once.
   if (opts.size) href = await resizeDataUri(href, opts.size);
-  href = await convertDataUriFormat(href, format);
+  // Same format as the saved file and no resize: hand over the saved bytes untouched, so the download keeps
+  // the file size the image was saved at (re-encoding through a canvas would change it).
+  const srcMime = (String(href).match(/^data:([^;,]+)/i) || [])[1] || '';
+  const srcFmt = /jpe?g/i.test(srcMime) ? 'jpeg' : /webp/i.test(srcMime) ? 'webp' : /png/i.test(srcMime) ? 'png' : '';
+  if (opts.size || srcFmt !== format) href = await convertDataUriFormat(href, format);
   const ext = format === 'jpeg' ? 'jpg' : format;
   const mime = format === 'jpeg' ? 'image/jpeg' : (format === 'webp' ? 'image/webp' : 'image/png');
   const promptSlug = slugifyPrompt(item.prompt || item.fullPrompt);

@@ -128,6 +128,67 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     }
 
 
+# ── File-size targets for generated images ──────────────────────────────────────
+# 1K (long side up to ~1600 px): the file should land between 1.5 MB and 2 MB.
+# 2K (long side up to ~3300 px): the file must stay at or under 3.5 MB.
+# Bigger images (4K) and pictures with transparency are left exactly as generated.
+_MB = 1_000_000   # decimal megabytes, the stricter reading of the caps
+SIZE_1K_MIN, SIZE_1K_MAX = int(1.5 * _MB), int(2.0 * _MB)
+SIZE_2K_MAX = int(3.5 * _MB)
+
+
+def fit_image_size(raw_bytes, mime="image/png"):
+    """
+    Return (bytes, mime, note). Re-encodes as high-quality JPEG (largest quality that fits the cap)
+    only when the generated file is over its size limit; otherwise the original bytes come back.
+    Never raises — on any problem the original image is returned unchanged.
+    """
+    try:
+        from PIL import Image
+        import io as _io
+        im = Image.open(_io.BytesIO(raw_bytes))
+        w, h = im.size
+        long_side = max(w, h)
+        if long_side <= 1600:
+            tier, cap, floor = "1K", SIZE_1K_MAX, SIZE_1K_MIN
+        elif long_side <= 3300:
+            tier, cap, floor = "2K", SIZE_2K_MAX, 0
+        else:
+            return raw_bytes, mime, f"{w}x{h}: no size limit for this resolution"
+        has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        if has_alpha:
+            return raw_bytes, mime, f"{tier}: has transparency, kept as generated"
+        n = len(raw_bytes)
+        if n <= cap:
+            note = f"{tier}: {n / _MB:.2f} MB already within limit"
+            if floor and n < floor:
+                note += f" (below the {floor / _MB:.1f} MB minimum — the picture has no more detail to keep)"
+            return raw_bytes, mime, note
+        rgb = im.convert("RGB")
+
+        def enc(q):
+            buf = _io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=q, subsampling=0, optimize=True)
+            return buf.getvalue()
+
+        # Largest JPEG quality whose file fits under the cap (binary search, ~6 encodes).
+        lo, hi, best = 55, 100, None
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            data = enc(mid)
+            if len(data) <= cap:
+                best = (mid, data)
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if best is None:
+            best = (55, enc(55))
+        q, data = best
+        return data, "image/jpeg", f"{tier}: {n / _MB:.2f} MB -> {len(data) / _MB:.2f} MB (JPEG q{q})"
+    except Exception as ex:   # never block a save on the size step
+        return raw_bytes, mime, f"size step skipped: {ex}"
+
+
 MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")
 # GPT Image 1, called directly against OpenAI (not via Magnific) — same
 # server-side-only key pattern as MAGNIFIC_KEY: the browser never sees it.
@@ -2080,6 +2141,10 @@ class handler(BaseHTTPRequestHandler):
             else:
                 self.send_json(400, {"error": "Provide image_b64 or image_url."})
                 return
+            size_note = ""
+            if kind == "generate" and (mime or "").startswith("image/"):
+                raw, mime, size_note = fit_image_size(raw, mime)
+                _log_gen_debug(f"size fit: {size_note}")
             try:
                 saved = save_generated_bytes(raw, mime=mime, kind=kind, email=email)
             except Exception as ex:
@@ -2097,6 +2162,8 @@ class handler(BaseHTTPRequestHandler):
                 )
             except Exception as ex:
                 _log_gen_debug(f"history row insert failed: {ex}")
+            if size_note:
+                saved["size_note"] = size_note
             self.send_json(200, saved)
             return
 
