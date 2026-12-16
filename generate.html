@@ -17303,13 +17303,29 @@ async function persistImageDataForHistory(imageData, opts = {}) {
 
   // 3) Always write a durable copy under ./generated on the server
   try {
-    const saved = await saveGeneratedToLocalDisk({
-      b64: persisted.imageData && persisted.imageData.b64,
-      mime: (persisted.imageData && persisted.imageData.mime) || 'image/png',
-      url: persisted.sourceUrl || (imageData && imageData.url) || '',
-      kind,
-      meta: opts.meta,
-    });
+    // A 2K/4K PNG as base64 is bigger than the 4.5 MB request limit on the host, so the save was
+    // rejected and the image never reached history (shown now, gone after a reload). When the image
+    // has a web address, let the server download it itself; send the bytes only as a fallback.
+    const saveMime = (persisted.imageData && persisted.imageData.mime) || 'image/png';
+    const saveB64 = persisted.imageData && persisted.imageData.b64;
+    const saveUrl = persisted.sourceUrl || (imageData && imageData.url) || '';
+    const hasWebUrl = /^https?:\/\//i.test(saveUrl);
+    let saved = null;
+    if (hasWebUrl) {
+      try {
+        saved = await saveGeneratedToLocalDisk({ url: saveUrl, mime: saveMime, kind, meta: opts.meta });
+      } catch (e) {
+        console.warn('Saving by address failed, sending the image data instead.', e);
+      }
+    }
+    if (!saved) {
+      try {
+        saved = await saveGeneratedToLocalDisk({ b64: saveB64, url: saveUrl, mime: saveMime, kind, meta: opts.meta });
+      } catch (e) {
+        try { setStatus('err', 'This image could not be saved to your history, so it will be gone after a reload — download it now. ' + ((e && e.message) || '')); } catch (_) { /* ignore */ }
+        throw e;
+      }
+    }
     if (saved && saved.history_id) persisted.historyId = saved.history_id;
     if (saved && saved.url) {
       persisted.localUrl = saved.url;
