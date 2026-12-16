@@ -4605,6 +4605,41 @@ html.pg .imagen-brush-bar .imagen-pill-btn.is-on { background:var(--pg-primary-b
 .imagen-edit-preview-img-wrap #imagenEditDraftCanvas.is-round { cursor:none; }
 .imagen-edit-preview-img-wrap #imagenEditMaskCanvas { pointer-events:none; }
 .imagen-edit-preview-img-wrap .edit-brush-cursor { z-index:6; }
+
+/* ── Image edit: numbered comment pins ── */
+.imagen-edit-preview-img-wrap #ieCommentLayer { position:absolute; inset:0; z-index:8; pointer-events:none; }
+.imagen-edit-preview-img-wrap #ieCommentLayer[hidden] { display:none; }
+.ie-pin { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; padding:0; pointer-events:auto; cursor:pointer;
+  background:#2563eb; color:#fff; border:2px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.45); font:700 12px/22px var(--font-family); text-align:center;
+  transition:transform .12s ease, box-shadow .12s ease; }
+.ie-pin:hover, .ie-pin.is-hot { transform:scale(1.18); }
+.ie-pin.is-open { transform:scale(1.18); box-shadow:0 0 0 3px rgba(37,99,235,.35), 0 2px 8px rgba(0,0,0,.45); }
+.ie-pin.is-empty { background:#f59e0b; }
+.ie-pin-editor { position:absolute; width:224px; padding:8px; border-radius:12px; pointer-events:auto; display:flex; flex-direction:column; gap:6px;
+  background:var(--u-menu-bg, var(--pg-menu-bg, #fff)); color:var(--u-menu-text, var(--pg-text, #111)); border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.12))); box-shadow:0 8px 24px rgba(0,0,0,.28); }
+.ie-pin-editor-head { display:flex; align-items:center; gap:6px; font:600 12px/16px var(--font-family); }
+.ie-pin-editor-head .ie-cm-badge { width:18px; height:18px; font-size:11px; line-height:18px; }
+.ie-pin-editor textarea { width:100%; min-height:54px; resize:none; box-sizing:border-box; border-radius:8px; padding:6px 8px; font:400 13px/18px var(--font-family);
+  background:var(--pg-field-bg, transparent); color:inherit; border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.18))); outline:none; }
+.ie-pin-editor textarea:focus { border-color:#2563eb; }
+.ie-pin-editor-row { display:flex; gap:6px; justify-content:flex-end; }
+.ie-pin-editor-row button { border:0; border-radius:8px; padding:5px 10px; font:600 12px/16px var(--font-family); cursor:pointer; }
+.ie-pin-editor-row .ie-cm-save { background:#2563eb; color:#fff; }
+.ie-pin-editor-row .ie-cm-del { background:transparent; color:inherit; opacity:.75; }
+.ie-pin-editor-row .ie-cm-del:hover { opacity:1; }
+.ie-cm-list { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+.ie-cm-list[hidden] { display:none; }
+.ie-cm-title { font:600 12px/16px var(--font-family); opacity:.7; }
+.ie-cm-row { display:flex; align-items:flex-start; gap:8px; padding:6px 8px; border-radius:10px; cursor:pointer;
+  background:var(--pg-pill-bg, rgba(127,127,127,.12)); border:1px solid transparent; }
+.ie-cm-row:hover, .ie-cm-row.is-hot { border-color:#2563eb; }
+.ie-cm-badge { flex:none; width:20px; height:20px; border-radius:50%; background:#2563eb; color:#fff; font:700 11px/20px var(--font-family); text-align:center; }
+.ie-cm-row.is-empty .ie-cm-badge { background:#f59e0b; }
+.ie-cm-text { flex:1; min-width:0; font:400 13px/20px var(--font-family); overflow-wrap:anywhere; }
+.ie-cm-row.is-empty .ie-cm-text { opacity:.55; font-style:italic; }
+.ie-cm-x { flex:none; border:0; background:transparent; color:inherit; opacity:.6; cursor:pointer; padding:2px; width:22px; height:22px; border-radius:6px; font:400 16px/18px var(--font-family); }
+.ie-cm-x:hover { opacity:1; background:rgba(127,127,127,.2); }
+.imagen-edit-preview-img-wrap #imagenEditDraftCanvas.is-comment { cursor:copy; }
 .ie-stage-wrap { position:relative; }
 .ie-zoom { position:absolute; top:8px; right:8px; z-index:12; display:flex; align-items:center; gap:2px; padding:2px; border-radius:10px;
   background:var(--u-menu-bg, var(--pg-menu-bg, #fff)); border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.1))); box-shadow:0 2px 8px rgba(0,0,0,.16); }
@@ -5180,6 +5215,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
             <div class="imagen-edit-guidance-title">What should change?</div>
             <div class="imagen-edit-guidance-sub">Be specific about what you want to change in the image and what you want to keep.</div>
           </div>
+          <div class="ie-cm-list" id="ieCommentList" hidden></div>
           <div class="imagen-edit-textarea-field">
             <textarea class="imagen-edit-textarea" id="imagenEditInstructions" maxlength="500" aria-label="Edit prompt"
                       placeholder="e.g. Make the sunset warmer, but keep the subject and framing the same. Size commands work too: “resize to 1920 × 1080”, “upscale 2×”."
@@ -15834,12 +15870,14 @@ const IE_ICONS = {
   erase: '<svg viewBox="0 0 24 24"><path d="M20 20H9l-5-5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L12 20"/><path d="M8 11l6 6"/></svg>',
   brush: '<svg viewBox="0 0 24 24"><path d="M9 14.5c-2 0-3.5 1.5-3.5 3.5 0 1-.7 1.7-1.5 2 3 .8 7-.3 7-3.5"/><path d="M20 4l-9 9"/><path d="M13 11l2 2"/></svg>',
   rect: '<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke-dasharray="3 2.5"/></svg>',
+  comment: '<svg viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg>',
 };
-const IE_MODES = [{ id: 'retouch', label: 'Retouch', key: 'M' }, { id: 'erase', label: 'Erase', key: 'X' }];
+const IE_MODES = [{ id: 'retouch', label: 'Retouch', key: 'M' }, { id: 'comment', label: 'Comment', key: 'C' }, { id: 'erase', label: 'Erase', key: 'X' }];
 const IE_SEL_TOOLS = [{ id: 'brush', label: 'Brush', key: 'B' }, { id: 'rect', label: 'Select', key: 'S' }];
 const IE_ZOOM_STEPS = [1, 1.5, 2, 3];
 const IE_HELP = {
   retouch: 'Mark the part you want changed (Brush or Select), then describe the change. Leave it unmarked to edit the whole image.',
+  comment: 'Click the image to drop a numbered pin and say what to change right there (1, 2, 3…). Click a pin to edit or delete it.',
   erase: 'Mark everything you want removed, then press Erase. The space is filled in from the surrounding scene.',
 };
 const IE_ERASE_NOTE = 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red marks over the object(s) to REMOVE. Delete exactly what is under the marks and rebuild that area as natural background (continue the surrounding textures, perspective, lighting and grain). Never reproduce the marks; every other pixel must stay identical to the SOURCE image.';
@@ -15860,11 +15898,127 @@ function ieDraftCanvas() { return document.getElementById('imagenEditDraftCanvas
 function ieCursor() { return document.getElementById('imagenEditBrushCursor'); }
 function ieWrap() { return ieCanvas() && ieCanvas().parentElement; }
 
+
+// ── Numbered comments: pins dropped on the image, each says what to change at that spot ───────────────────
+const IE_MAX_COMMENTS = 9;
+let ieComments = [];      // [{ x, y, text }] — x/y are 0..1 of the image, so pins follow zoom and resizing
+let ieCmOpen = -1;        // index of the pin whose editor is open
+function ieCmLayer() { return document.getElementById('ieCommentLayer'); }
+function ieCmActive() { return ieMode !== 'erase'; }
+function ieCmHot(i, on) {
+  document.querySelectorAll('.ie-pin[data-i="' + i + '"], .ie-cm-row[data-i="' + i + '"]').forEach(el => el.classList.toggle('is-hot', on));
+}
+function ieCmCloseEditor(commit) {
+  const lay = ieCmLayer(); if (!lay) return;
+  const ed = lay.querySelector('.ie-pin-editor');
+  if (ed && ieCmOpen >= 0 && ieComments[ieCmOpen] && commit !== false) {
+    const ta = ed.querySelector('textarea');
+    if (ta) ieComments[ieCmOpen].text = ta.value.trim();
+  }
+  if (ed) ed.remove();
+  // a pin with nothing written is not kept
+  if (commit !== false && ieCmOpen >= 0 && ieComments[ieCmOpen] && !ieComments[ieCmOpen].text) ieComments.splice(ieCmOpen, 1);
+  ieCmOpen = -1;
+  ieRenderComments();
+}
+function ieCmAdd(x, y) {
+  if (ieCmOpen >= 0) ieCmCloseEditor(true);
+  if (ieComments.length >= IE_MAX_COMMENTS) { const h = document.getElementById('ieModeHelp'); if (h) h.textContent = 'You can add up to ' + IE_MAX_COMMENTS + ' comments — delete one to add another.'; return; }
+  ieComments.push({ x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)), text: '' });
+  ieCmOpenEditor(ieComments.length - 1);
+}
+function ieCmOpenEditor(i) {
+  const target = ieComments[i];
+  if (ieCmOpen >= 0 && ieCmOpen !== i) { ieCmCloseEditor(true); i = ieComments.indexOf(target); }   // closing may drop an empty pin and shift numbers
+  if (i < 0) return;
+  const c = ieComments[i]; if (!c) return;
+  ieCmOpen = i; ieRenderComments();
+  const lay = ieCmLayer(); if (!lay) return;
+  const ed = document.createElement('div'); ed.className = 'ie-pin-editor';
+  ed.innerHTML = '<div class="ie-pin-editor-head"><span class="ie-cm-badge">' + (i + 1) + '</span><span>What should change here?</span></div>' +
+    '<textarea maxlength="200" aria-label="Comment ' + (i + 1) + '" placeholder="e.g. make this shirt blue"></textarea>' +
+    '<div class="ie-pin-editor-row"><button type="button" class="ie-cm-del">Delete</button><button type="button" class="ie-cm-save">Save</button></div>';
+  const ta = ed.querySelector('textarea'); ta.value = c.text || '';
+  ed.addEventListener('pointerdown', e => e.stopPropagation());
+  ed.addEventListener('click', e => e.stopPropagation());
+  ed.querySelector('.ie-cm-save').onclick = () => ieCmCloseEditor(true);
+  ed.querySelector('.ie-cm-del').onclick = () => ieCmDelete(i);
+  ta.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ieCmCloseEditor(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); ieCmCloseEditor(true); }
+  });
+  lay.appendChild(ed);
+  const W = lay.clientWidth, H = lay.clientHeight, w = ed.offsetWidth, h = ed.offsetHeight;
+  let left = c.x * W - w / 2; left = Math.max(6, Math.min(W - w - 6, left));
+  let top = c.y * H + 20; if (top + h > H - 6) top = c.y * H - h - 20;
+  ed.style.left = left + 'px'; ed.style.top = Math.max(6, top) + 'px';
+  ta.focus({ preventScroll: true });
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+function ieCmDelete(i) {
+  const lay = ieCmLayer(); const ed = lay && lay.querySelector('.ie-pin-editor'); if (ed) ed.remove();
+  ieComments.splice(i, 1); ieCmOpen = -1; ieRenderComments();
+}
+function ieRenderComments() {
+  const lay = ieCmLayer(), list = document.getElementById('ieCommentList');
+  const show = ieCmActive();
+  if (lay) {
+    lay.hidden = !show;
+    lay.querySelectorAll('.ie-pin').forEach(n => n.remove());
+    ieComments.forEach((c, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ie-pin' + (!c.text ? ' is-empty' : '') + (i === ieCmOpen ? ' is-open' : '');
+      b.dataset.i = i; b.textContent = String(i + 1);
+      b.style.left = (c.x * 100) + '%'; b.style.top = (c.y * 100) + '%';
+      b.title = c.text || 'Comment ' + (i + 1);
+      b.setAttribute('aria-label', 'Comment ' + (i + 1) + (c.text ? ': ' + c.text : ''));
+      b.addEventListener('pointerdown', e => e.stopPropagation());
+      b.addEventListener('click', (e) => { e.stopPropagation(); if (ieCmOpen === i) ieCmCloseEditor(true); else ieCmOpenEditor(i); });
+      b.addEventListener('mouseenter', () => ieCmHot(i, true)); b.addEventListener('mouseleave', () => ieCmHot(i, false));
+      lay.insertBefore(b, lay.querySelector('.ie-pin-editor'));
+    });
+  }
+  if (list) {
+    const items = show ? ieComments : [];
+    list.hidden = !items.length;
+    list.innerHTML = '';
+    if (items.length) {
+      const t = document.createElement('div'); t.className = 'ie-cm-title'; t.textContent = 'Comments on the image (' + items.length + ')'; list.appendChild(t);
+      items.forEach((c, i) => {
+        const r = document.createElement('div'); r.className = 'ie-cm-row' + (!c.text ? ' is-empty' : ''); r.dataset.i = i; r.title = 'Click to edit';
+        r.innerHTML = '<span class="ie-cm-badge"></span><span class="ie-cm-text"></span><button type="button" class="ie-cm-x" aria-label="Delete comment"></button>';
+        r.querySelector('.ie-cm-badge').textContent = String(i + 1);
+        r.querySelector('.ie-cm-text').textContent = c.text || '(write what to change)';
+        const x = r.querySelector('.ie-cm-x'); x.textContent = '×';
+        x.onclick = (e) => { e.stopPropagation(); ieCmDelete(i); };
+        r.onclick = () => ieCmOpenEditor(i);
+        r.addEventListener('mouseenter', () => ieCmHot(i, true)); r.addEventListener('mouseleave', () => ieCmHot(i, false));
+        list.appendChild(r);
+      });
+    }
+  }
+  ieSyncButtons();
+}
+// Draw the numbered circles onto a canvas (the markup image sent to the model).
+function ieCmDrawPins(ctx, w, h) {
+  const r = Math.max(18, Math.round(Math.min(w, h) * 0.03));
+  ieComments.forEach((c, i) => {
+    const x = c.x * w, y = c.y * h;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#2563eb'; ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.16); ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(r * 1.2) + 'px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), x, y + r * 0.05);
+  });
+}
+const IE_COMMENT_NOTE_HEAD = 'MARKUP REFERENCE: the same image as the SOURCE with solid blue numbered circles (1, 2, 3…) placed on it';
+const IE_COMMENT_NOTE_TAIL = ' Each numbered instruction in the prompt applies at the spot of the circle with the same number — change only what that instruction asks for at that spot. Never draw the circles, numbers or marks in the result; every other pixel must stay identical to the SOURCE image.';
+
 function ieEnsureLayers() {
   const mask = ieCanvas(); if (!mask || document.getElementById('imagenEditDraftCanvas')) return;
   const dr = document.createElement('canvas'); dr.id = 'imagenEditDraftCanvas'; dr.className = 'ie-layer';
   dr.setAttribute('aria-label', 'Image editing surface');
   mask.after(dr);
+  const cl = document.createElement('div'); cl.id = 'ieCommentLayer'; dr.after(cl);
 }
 function ieSyncCanvasSize() {
   const img = document.getElementById('imagenEditPreviewImg');
@@ -15882,6 +16036,8 @@ function ieResetCanvas() {
   ieEnsureLayers();
   ieDrawing = false; ieLast = null; ieDraft = null; ieHas.mask = false; ieHist.mask = [];
   [ieCanvas(), ieDraftCanvas()].forEach(c => { if (c && c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height); });
+  ieComments = []; ieCmOpen = -1; { const l = ieCmLayer(); const e = l && l.querySelector('.ie-pin-editor'); if (e) e.remove(); }
+  ieRenderComments();
   ieSyncButtons();
 }
 function ieClearMarks() {
@@ -15912,11 +16068,13 @@ function ieSyncButtons() {
   const clear = document.getElementById('imagenClearMarks'); if (clear) clear.disabled = !ieHas.mask;
   const undo = document.getElementById('ieUndoBtn'); if (undo) undo.disabled = !ieHist.mask.length;
   const eraser = document.getElementById('imagenToolEraser'); if (eraser) eraser.classList.toggle('is-on', ieEraser);
-  const sz = document.getElementById('ieSizeWrap'); if (sz) sz.style.display = (ieEraser || ieSel === 'brush') ? '' : 'none';
+  const cm = ieMode === 'comment';
+  const sz = document.getElementById('ieSizeWrap'); if (sz) sz.style.display = (!cm && (ieEraser || ieSel === 'brush')) ? '' : 'none';
+  const td = document.getElementById('ieToolDd'); if (td) td.style.display = cm ? 'none' : '';
   const d = ieDraftCanvas();
   if (d) {
-    const round = ieEraser || ieSel === 'brush';
-    d.classList.toggle('is-round', round);
+    const round = !cm && (ieEraser || ieSel === 'brush');
+    d.classList.toggle('is-round', round); d.classList.toggle('is-comment', cm);
     const cur = ieCursor(); if (cur) { cur.classList.toggle('eraser', ieEraser); if (!round) cur.style.display = 'none'; }
   }
 }
@@ -15992,11 +16150,12 @@ function ieSetMode(id) {
   const ta = document.getElementById('imagenEditInstructions');
   if (ta) {
     if (!ieOrigPlaceholder) ieOrigPlaceholder = ta.placeholder;
-    ta.placeholder = id === 'retouch' ? ieOrigPlaceholder : 'Optional — what should fill the space? (leave empty to continue the background)';
+    ta.placeholder = id === 'retouch' ? ieOrigPlaceholder : id === 'comment' ? 'Optional — anything else to change across the whole image' : 'Optional — what should fill the space? (leave empty to continue the background)';
   }
   const apply = document.getElementById('imagenEditApplyBtn');
   if (apply && !apply.disabled) apply.textContent = id === 'erase' ? 'Erase' : 'Apply edit';
-  ieSyncButtons();
+  if (ieCmOpen >= 0) ieCmCloseEditor(true);
+  ieRenderComments();
 }
 function ieRefreshToolBtn() {
   const t = IE_SEL_TOOLS.find(x => x.id === ieSel) || IE_SEL_TOOLS[0];
@@ -16050,6 +16209,13 @@ function ieWireCanvas() {
   c.dataset.wired = '1';
   c.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    if (ieMode === 'comment') {   // drop a numbered pin where the user clicked
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      ieCmAdd((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      return;
+    }
+    if (ieCmOpen >= 0) ieCmCloseEditor(true);
     e.preventDefault(); ieSyncCanvasSize(); try { c.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
     const pt = iePoint(e);
     ieDrawing = true; ieLast = pt;
@@ -16095,7 +16261,7 @@ function ieKeyHandler(e) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); ieUndo(); return; }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (e.key === 'Escape') { ieDraft = null; ieDrawRedraw(); ieCloseMenus(); return; }
+  if (e.key === 'Escape') { ieDraft = null; ieDrawRedraw(); ieCloseMenus(); if (ieCmOpen >= 0) ieCmCloseEditor(true); return; }
   const mode = IE_MODES.find(m => m.key.toLowerCase() === k);
   if (mode) { ieSetMode(mode.id); return; }
   const tool = IE_SEL_TOOLS.find(x => x.key.toLowerCase() === k);
@@ -16104,7 +16270,8 @@ function ieKeyHandler(e) {
 
 // ── build what is sent with an edit ────────────────────────────────────────────────────────────────────
 async function ieBuildMarkupRef() {
-  if (!ieHas.mask) return null;
+  const pins = ieCmActive() && ieComments.length > 0;
+  if (!ieHas.mask && !pins) return null;
   const srcUri = await urlToDataUri(imagenEditState.originalSrc);
   const im = new Image();
   await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('Could not read the image to mark up.')); im.src = srcUri; });
@@ -16112,7 +16279,8 @@ async function ieBuildMarkupRef() {
   out.width = im.naturalWidth; out.height = im.naturalHeight;
   const ctx = out.getContext('2d');
   ctx.drawImage(im, 0, 0, out.width, out.height);
-  ctx.drawImage(ieCanvas(), 0, 0, out.width, out.height);
+  if (ieHas.mask) ctx.drawImage(ieCanvas(), 0, 0, out.width, out.height);
+  if (pins) ieCmDrawPins(ctx, out.width, out.height);
   const dataUri = await compressDataUriForReference(out.toDataURL('image/png'), 350 * 1024);
   return { dataUri, mime: normalizeMagnificRefMime(mimeFromDataUri(dataUri)) || 'image/png' };
 }
@@ -16125,7 +16293,18 @@ async function ieComposeEdit(userText) {
       markup: await ieBuildMarkupRef(), note: IE_ERASE_NOTE,
     };
   }
-  if (!userText) throw new Error('Describe what should change.');
+  if (ieCmOpen >= 0) ieCmCloseEditor(true);
+  if (ieComments.length) {
+    const blank = ieComments.findIndex(c => !c.text);
+    if (blank >= 0) throw new Error('Comment ' + (blank + 1) + ' is empty — write what to change there, or delete it.');
+    const numbered = ieComments.map((c, i) => (i + 1) + ') ' + c.text).join('  ');
+    return {
+      instructions: userText ? userText + ' — ' + numbered : numbered,
+      markup: await ieBuildMarkupRef(),
+      note: IE_COMMENT_NOTE_HEAD + (ieHas.mask ? ', plus translucent red brush marks over a region to change (the whole-image part of the prompt applies there)' : '') + '.' + IE_COMMENT_NOTE_TAIL,
+    };
+  }
+  if (!userText) throw new Error(ieMode === 'comment' ? 'Click the image to add a numbered comment, or describe the change.' : 'Describe what should change.');
   return { instructions: userText, markup: await ieBuildMarkupRef(), note: '' };
 }
 
@@ -16687,7 +16866,7 @@ function pgSizeTargetEntry() {
 async function applyImagenEdit() {
   const userText = (document.getElementById('imagenEditInstructions').value || '').trim();
   if (!imagenEditState.originalSrc) return;
-  const sizeSpec = userText && !ieHas[ieLayerKey()] ? pgParseSizeCommand(userText) : null;
+  const sizeSpec = userText && !ieHas[ieLayerKey()] && !(ieCmActive() && ieComments.length) ? pgParseSizeCommand(userText) : null;
   if (sizeSpec) {   // "resize to 1920x1080", "upscale 2x" … → Upscale / Resize, not a picture edit
     document.getElementById('imagenEditInstructions').value = '';
     ieSizeStatus('');
