@@ -3759,6 +3759,83 @@ html.pg .lb-btn.primary { background: var(--pg-primary-bg); color: var(--pg-prim
 html.pg .lb-btn.primary:hover { background: var(--pg-accent-soft); color: var(--pg-primary-ink); filter: none; }
 html.pg .lb-btn.primary svg { fill: none; }
 
+/* ── Image viewer (History / gallery detail) — same look as the tool: Umbrella surfaces, chips, pills, primary button.
+   Follows the app's Light / Dark theme; the Dark/Light switch on the image only changes the picture background. ── */
+html.pg .lightbox { background: rgba(15,12,40,.5); backdrop-filter: blur(6px); }
+html.pg .lb-close { background: var(--u-onimage-bg); color: var(--u-onimage-text); box-shadow: var(--u-onimage-shadow); width: 40px; height: 40px; }
+html.pg .lb-close:hover { background: var(--u-option-selected-bg); color: var(--u-option-check); }
+html.pg .lb-inner { background: var(--u-modal-bg); border: 1px solid var(--u-modal-border); border-radius: var(--u-radius-panel); box-shadow: var(--u-modal-shadow); max-width: 1120px; }
+html.pg .lb-stage, html.pg .lb-stage.lb-theme-light {
+  background: var(--u-modal-bg);
+  --lb-stage-fg: var(--u-onimage-text); --lb-stage-muted: var(--pg-text-2);
+  --lb-stage-chip: var(--u-onimage-bg); --lb-stage-chip-border: var(--u-menu-border);
+}
+html.pg .lb-img-wrap { margin: 12px 12px 0; border-radius: 16px; border: 1px solid var(--u-menu-border); }
+html.pg .lb-stage:has(.lb-versions:not(.visible)) .lb-img-wrap { margin-bottom: 12px; height: calc(84vh - 36px); }
+html.pg .lb-img-wrap { height: calc(84vh - 112px); }
+html.pg .lb-stage.lb-theme-light .lb-img-wrap {
+  background-color: var(--u-media-checker-b);
+  background-image: linear-gradient(45deg, var(--u-media-checker-a) 25%, transparent 25%), linear-gradient(-45deg, var(--u-media-checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--u-media-checker-a) 75%), linear-gradient(-45deg, transparent 75%, var(--u-media-checker-a) 75%);
+}
+html.pg .lb-theme-toggle, html.pg .lb-zoom-hint, html.pg .lb-stage-tools, html.pg .lb-zoom-controls, html.pg .lb-nav {
+  background: var(--u-onimage-bg); border: 1px solid var(--u-menu-border); color: var(--u-onimage-text); box-shadow: var(--u-onimage-shadow); backdrop-filter: none;
+}
+html.pg .lb-theme-toggle { background: var(--u-seg-track); box-shadow: none; padding: 3px; }
+html.pg .lb-theme-toggle button { color: var(--u-seg-text); font: var(--u-label-sm); height: 28px; }
+html.pg .lb-theme-toggle button:hover { color: var(--u-seg-sel-text); }
+html.pg .lb-theme-toggle button.on, html.pg .lb-stage.lb-theme-light .lb-theme-toggle button.on {
+  background: var(--u-seg-sel-bg); border: 0; color: var(--u-seg-sel-text); box-shadow: 0 1px 3px rgba(0,0,0,.14);
+}
+html.pg .lb-zoom-hint { color: var(--pg-text-2); font: var(--u-label-sm); }
+html.pg .lb-stage-tools { padding: 5px; border-radius: var(--u-radius-full); gap: 4px; }
+html.pg .lb-stage-tools .lb-tool {
+  height: 32px; padding: 0 12px; border-radius: var(--u-radius-full); border: 1px solid transparent; background: transparent;
+  color: var(--u-onimage-text); font: var(--u-label-sm);
+}
+html.pg .lb-stage-tools .lb-tool:hover:not(:disabled) { background: var(--u-option-hover); border-color: var(--u-chip-sel-border); color: var(--u-option-check); }
+html.pg .lb-stage-tools .lb-tool.on, html.pg .lb-stage.lb-theme-light .lb-stage-tools .lb-tool.on {
+  background: var(--u-onimage-on-bg); border-color: var(--u-onimage-on-bg); color: var(--u-onimage-on-text);
+}
+html.pg .lb-zoom-controls { padding: 5px; border-radius: var(--u-radius-full); gap: 2px; }
+html.pg .lb-zoom-controls .lb-zoom-pct { color: var(--u-onimage-text); font: var(--u-label-sm); }
+html.pg .lb-zoom-controls button { color: var(--u-onimage-text); border-radius: 50%; width: 32px; height: 32px; }
+html.pg .lb-zoom-controls button:hover:not(:disabled) { background: var(--u-option-hover); border-color: var(--u-chip-sel-border); color: var(--u-option-check); }
+html.pg .lb-nav:hover { background: var(--u-option-selected-bg); color: var(--u-option-check); border-color: var(--u-chip-sel-border); }
+html.pg .lb-versions { background: transparent; border-top: 0; padding: 12px 14px 14px; gap: 12px; }
+html.pg .lb-stage.lb-theme-light .lb-versions { background: transparent; border-top: 0; }
+html.pg .lb-version-thumb { color: var(--pg-text-2); outline-offset: 3px; border-radius: 12px; }
+html.pg .lb-version-thumb img { background: var(--u-media-bg); border-radius: 10px; border: 1px solid var(--u-menu-border); }
+html.pg .lb-stage.lb-theme-light .lb-version-thumb { color: var(--pg-text-2); }
+html.pg .lb-stage.lb-theme-light .lb-version-thumb img { background: var(--u-media-bg); }
+html.pg .lb-version-thumb span { font: var(--u-label-xs); letter-spacing: .06em; padding: 6px 2px 0; }
+html.pg .lb-version-thumb.on { outline-color: var(--pg-select-ring); color: var(--u-option-check); }
+html.pg .lb-meta { background: var(--u-modal-bg); border-left: 1px solid var(--u-separator); flex: 0 0 340px; padding: 28px 24px; gap: 0; }
+html.pg .lb-label { color: var(--pg-text-2); font: var(--u-label-sm); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+html.pg .lb-prompt { color: var(--pg-text); font: var(--u-body-md); }
+html.pg .lb-prompt-block { margin-bottom: 20px; }
+html.pg .lb-prompt-toggle { color: var(--u-option-check); font: var(--u-label-sm); }
+html.pg .lb-pills { gap: 8px; }
+html.pg .lb-pill {
+  height: var(--u-h-xs); padding: 0 12px; border-radius: var(--u-radius-full);
+  background: var(--u-chip-bg); border: 1px solid var(--u-chip-border); color: var(--pg-text); font: var(--u-label-sm);
+}
+html.pg .lb-pill strong { color: var(--u-chip-text); font: var(--u-label-xs); letter-spacing: .06em; }
+html.pg .lb-info { color: var(--pg-text-2); font: var(--u-body-sm); }
+html.pg .lb-dl-block { gap: 12px; }
+html.pg .lb-dl-formats { gap: 8px; }
+html.pg .lb-dl-formats label {
+  height: var(--u-h-xs); padding: 0 14px; border-radius: var(--u-radius-full); gap: 8px;
+  background: var(--u-chip-bg); border: 1px solid var(--u-chip-border); color: var(--u-chip-text); font: var(--u-label-sm);
+}
+html.pg .lb-dl-formats label:hover { border-color: var(--u-chip-hover-border); color: var(--u-chip-hover-text); }
+html.pg .lb-dl-formats label:has(input:checked) { background: var(--u-nav-active-bg); border-color: var(--u-chip-sel-border); color: var(--u-chip-sel-text); }
+html.pg .lb-dl-formats input { accent-color: var(--u-toggle-on); }
+html.pg .lb-btn { border-radius: var(--u-radius-full); border: 1px solid var(--u-btn-white-border); background: var(--u-btn-white-bg); color: var(--u-btn-white-text); font: var(--u-label-md); }
+html.pg .lb-btn:hover { border-color: var(--u-chip-sel-border); color: var(--u-option-check); }
+html.pg .lb-btn.primary { height: var(--u-h-md); justify-content: center; padding: 0 20px; background: var(--u-btn-primary-bg); border-color: transparent; color: var(--u-btn-primary-text); font: var(--u-label-lg); }
+html.pg .lb-btn.primary:hover { background: var(--u-btn-primary-bg-hover); color: var(--u-btn-primary-text); }
+
 /* ── Generation history (105:2939) — replaces the Imagen canvas content ─── */
 .imagen-history-view { display: none; }
 html.pg body.imagen-home.imagen-history-active .imagen-hero,
