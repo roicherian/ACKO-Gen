@@ -161,5 +161,7 @@ window.IcongenCopy = {
   errors: {
     generic: 'Something went wrong: {error}',
     noAccess: 'Your account can’t generate yet. Ask the library team for access.',
+    slow: 'The server took too long to answer. Try again.',
+    offline: 'Couldn’t reach the server. Check your connection and try again.',
   },
 };

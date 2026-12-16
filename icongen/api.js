@@ -35,6 +35,19 @@
     return c.signal;
   }
 
+  /* fetch, with the browser's raw network errors turned into plain words:
+     a timeout says "signal is aborted without reason", a dropped connection
+     "Failed to fetch". */
+  async function go(url, opts) {
+    try { return await fetch(url, opts); }
+    catch (e) {
+      var C = (window.IcongenCopy || {}).errors || {};
+      if (e && e.name === 'AbortError') throw new Error(C.slow || 'The server took too long to answer. Try again.');
+      if (e && e.name === 'TypeError') throw new Error(C.offline || 'Couldn’t reach the server. Check your connection and try again.');
+      throw e;
+    }
+  }
+
   async function errorText(res) {
     var raw = await res.text();
     try {
@@ -53,7 +66,7 @@
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
-    var res = await fetch(url, opts);
+    var res = await go(url, opts);
     if (res.status === 401 && !isAuth) throw signInAgain();
     if (!res.ok) {
       var err = new Error(await errorText(res));
@@ -84,7 +97,7 @@
   }
 
   async function json(url) {
-    var res = await fetch(url, { signal: timeout(20000) });
+    var res = await go(url, { signal: timeout(20000) });
     if (!res.ok) throw new Error(url + ' ' + res.status);
     return res.json();
   }
@@ -107,7 +120,7 @@
     var blobs = [], notes = [];
     for (var i = 0; i < refs.length; i++) {
       var r = refs[i];
-      var res = await fetch(r.image, { signal: timeout(30000) });
+      var res = await go(r.image, { signal: timeout(30000) });
       if (!res.ok) throw new Error('Could not read a reference image (' + res.status + ').');
       if (r.text) notes.push('IMAGE ' + (blobs.length + 1) + ' (reference-' + (blobs.length + 1) + '.png): ' + r.text);
       blobs.push(await res.blob());
@@ -131,9 +144,9 @@
       fd.append('background', 'transparent');
       fd.append('output_format', 'png');
       rb.blobs.forEach(function (b, i) { fd.append('image[]', b, 'reference-' + (i + 1) + '.png'); });
-      res = await fetch(MODEL.editPath, { method: 'POST', headers: { 'x-session-token': token() }, body: fd, signal: timeout(330000) });
+      res = await go(MODEL.editPath, { method: 'POST', headers: { 'x-session-token': token() }, body: fd, signal: timeout(330000) });
     } else {
-      res = await fetch(MODEL.path, {
+      res = await go(MODEL.path, {
         method: 'POST', signal: timeout(330000),
         headers: { 'Content-Type': 'application/json', 'x-session-token': token() },
         body: JSON.stringify({ model: MODEL.modelId, prompt: prompt, n: 1, size: '1024x1024',
@@ -158,7 +171,7 @@
   }
 
   async function download(url, name) {
-    var res = await fetch(url, { signal: timeout(30000) });
+    var res = await go(url, { signal: timeout(30000) });
     if (!res.ok) throw new Error('Download failed (' + res.status + ').');
     var blob = await res.blob();
     var a = document.createElement('a');

@@ -10,6 +10,24 @@ approved assets.
   **5700**; `Documents/Icongen v2` is v2 on port **5800**. Each has its own
   git-ignored `.env`; both share the same database, storage and library.
 
+## Test deployment (16 Dec 2026)
+
+- **Site:** https://icongen-v2.vercel.app/icongen.html — Vercel project `icongen-v2`
+  (Hobby, fluid compute, region Mumbai `bom1`), deployed from the fork
+  `sreekanthkarthikeyan-jpg/ACKO-Gen`, default branch `icongen-v2`. Pushing to the
+  fork's `icongen-v2` redeploys it.
+- **Database:** the Postgres inside the Supabase project (Mumbai), copied from
+  the local database on 16 Dec (row-level security on, so Supabase's web API
+  can't read it). Vercel uses the transaction pooler (port 6543).
+- **Settings:** in Vercel → Environment Variables; the source file is
+  `vercel-settings.env` (git-ignored). Imagen/Vehiclegen keys are not set there.
+- **One database for both:** since 16 Dec the local server's `.env`
+  `DATABASE_URL` also points at the Supabase database (session pooler, 5432),
+  so local and live show the same work. The old local database is still on
+  this Mac (`LOCAL_DATABASE_URL`, commented out in `.env`) but is no longer
+  updated. Local testing now writes to the live data: test drafts show up for
+  the team too.
+
 ## Before going live — checklist
 
 Keys never go to GitHub (`.env` is git-ignored), so a hosted copy has none until
