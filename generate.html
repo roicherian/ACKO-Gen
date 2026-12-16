@@ -4168,9 +4168,13 @@ html.pg[data-theme] body.imagen-home .imagen-settings-trigger:hover {
   background: var(--u-chip-bg); border-color: var(--u-chip-hover-border); color: var(--u-chip-hover-text);
 }
 html.pg[data-theme] body.imagen-home .imagen-chip[aria-expanded="true"],
+html.pg[data-theme] body.imagen-home .imagen-chip[aria-pressed="true"],
 html.pg[data-theme] body.imagen-home .imagen-settings-trigger[aria-expanded="true"] {
   background: var(--u-chip-sel-bg); border-color: var(--u-chip-sel-border); color: var(--u-chip-sel-text);
 }
+/* Toggle chips show a tick while on. */
+body.imagen-home .imagen-chip .pg-chip-tick { display: none; width: 14px; height: 14px; flex-shrink: 0; }
+body.imagen-home .imagen-chip[aria-pressed="true"] .pg-chip-tick { display: inline-block; }
 
 /* ── Segmented (Prompt/Enhanced, Pipeline/Collections) ── track + 36 items */
 html.pg[data-theme] .prompt-tab-toggle,
@@ -5184,6 +5188,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-layers"/></svg>
           <span class="pg-row-label" aria-hidden="true">Transparent PNG</span>
           <span>Transparent</span>
+          <svg class="pg-ico ni pg-chip-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg>
         </button>
         <button type="button" class="imagen-settings-trigger" id="imagenSettingsTrigger"
                 onclick="pgOpenImagenAdvanced()" title="Advanced settings" aria-haspopup="dialog" aria-expanded="false">
