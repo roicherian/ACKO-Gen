@@ -10015,6 +10015,7 @@ window.addEventListener('popstate', () => {
 });
 
 function navigateTo(view, opts) {
+  pgEditReturnView = null; try { pgSyncBackLabel(); } catch (e) { /* not ready */ }
   if (view === 'icon') view = 'generate';   // Icon generation is coming soon — not open yet
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
   if (view === 'tokens' && currentPermission !== 'Admin') view = 'generate';   // API keys are for Admins only
@@ -15949,6 +15950,8 @@ function pgOpenGalleryImage(id, fromView) {
   document.body.classList.add('imagen-thread-active');
   renderImagenThread();
   openImagenEditWorkspace(target.id, idx);
+  pgEditReturnView = PG_RETURN_LABELS[fromView] ? fromView : null;   // Back goes back to where the image was picked
+  pgSyncBackLabel();
 }
 function openImagenHistoryChat(key) {
   const group = pgHistoryGroups(pgMyImagenHistory()).find(g => g.key === String(key));
@@ -16026,12 +16029,27 @@ function closeImagenHistory() {
 
 // Fresh thread: the previous conversation stays in Generation history (server side).
 // Header Back: from the edit / compare screens it returns to the results; from the results it returns to the home screen.
+// Opened from the Gallery / Favourites / Collections? Back returns there instead of to the chat.
+let pgEditReturnView = null;
+const PG_RETURN_LABELS = { history: 'Gallery', favourites: 'Favourites', collections: 'Collections' };
+function pgSyncBackLabel() {
+  const b = document.getElementById('pgThreadBack'); if (!b) return;
+  const lbl = pgEditReturnView && document.body.classList.contains('imagen-edit-active') ? PG_RETURN_LABELS[pgEditReturnView] : '';
+  b.lastChild.textContent = lbl ? ' Back to ' + lbl : ' Back';
+  b.title = lbl ? 'Back to the ' + lbl : 'Back to the home screen — this chat stays in My Generations';
+}
 function pgThreadBackClick() {
-  if (document.body.classList.contains('imagen-edit-active')) closeImagenEditWorkspace();
+  if (document.body.classList.contains('imagen-edit-active')) {
+    const ret = pgEditReturnView; pgEditReturnView = null;
+    closeImagenEditWorkspace();
+    if (ret) { navigateTo(ret); renderGallery(ret); }
+    pgSyncBackLabel();
+  }
   else startNewImagenGeneration();
 }
 
 function startNewImagenGeneration() {
+  pgEditReturnView = null;
   closeImagenHistory();
   closeImagenEditWorkspace();
   imagenThreadEntries = [];
@@ -16049,6 +16067,7 @@ function startNewImagenGeneration() {
 
 function closeImagenEditWorkspace() {
   const wasOpen = document.body.classList.contains('imagen-edit-active');
+  pgEditReturnView = null;   // (Back from a Gallery-opened image grabs it first)
   document.body.classList.remove('imagen-edit-active');
   const workspace = document.getElementById('imagenEditWorkspace');
   if (workspace) workspace.classList.remove('is-active');
