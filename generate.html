@@ -4633,10 +4633,18 @@ html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#
 .imagen-edit-prev-block { display:flex; flex-direction:column; gap:8px; }
 .imagen-edit-prev-prompt { font:400 13px/18px var(--font-family); color:var(--pg-muted, var(--color-text-secondary)); overflow-wrap:anywhere; }
 /* The prompt an edit was made with, shown over the bottom of the edited image on a translucent black bar. */
-.pg-img-prompt { position:absolute; left:0; right:0; bottom:0; z-index:11; display:flex; align-items:flex-end; gap:10px; padding:10px 12px;
-  max-height:70%; overflow:auto; background:rgba(0,0,0,.64); color:#fff; border-radius:0 0 14px 14px; text-align:left; cursor:default; }
-.pg-img-prompt.is-stage { pointer-events:none; }
-.pg-img-prompt.is-stage button { pointer-events:auto; }
+.pg-img-prompt { position:absolute; left:0; right:0; bottom:0; z-index:11; display:flex; align-items:flex-end; gap:10px; padding:44px 12px 12px;
+  max-height:80%; overflow:auto; color:#fff; border-radius:0 0 14px 14px; text-align:left; cursor:default;
+  background:linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.66) 50%, rgba(0,0,0,0) 100%);
+  /* Only shown while the pointer is over the image (or the bar has keyboard focus / is expanded). */
+  opacity:0; pointer-events:none; transition:opacity .15s; }
+.pg-img-prompt button { pointer-events:none; }
+.imagen-compare-img-wrap:hover .pg-img-prompt, .ie-stage-wrap:hover .pg-img-prompt,
+.pg-img-prompt:focus-within, .pg-img-prompt.is-expanded { opacity:1; }
+.imagen-compare-img-wrap:hover .pg-img-prompt:not(.is-stage), .pg-img-prompt:not(.is-stage):focus-within, .pg-img-prompt:not(.is-stage).is-expanded { pointer-events:auto; }
+.ie-stage-wrap:hover .pg-img-prompt button, .imagen-compare-img-wrap:hover .pg-img-prompt button,
+.pg-img-prompt:focus-within button, .pg-img-prompt.is-expanded button { pointer-events:auto; }
+@media (hover:none) { .pg-img-prompt { opacity:1; } .pg-img-prompt button { pointer-events:auto; } .pg-img-prompt:not(.is-stage) { pointer-events:auto; } }
 .pg-img-prompt-body { flex:1; min-width:0; }
 .pg-img-prompt-text { font:400 13px/18px var(--font-family); overflow-wrap:anywhere; white-space:pre-wrap;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
