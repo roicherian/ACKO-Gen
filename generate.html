@@ -2824,6 +2824,9 @@ html.pg body.imagen-home .imagen-thread-prompt-row { display: none; }
   100% { transform: translateX(350%); }
 }
 .imagen-thread-progress-label { font: 600 11px/1 var(--font-family); color: var(--purple-200); }
+/* Determinate bar: width is the estimated percentage (set from script), not the sliding animation. */
+.imagen-thread-progress-fill.is-det { animation: none; transform: none; transition: width .5s linear; }
+.imagen-thread-progress-label .pct { font-variant-numeric: tabular-nums; }
 .imagen-thread-caption-row {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
 }
@@ -4529,6 +4532,59 @@ html.pg .imagen-brush-bar .imagen-pill-btn.is-on { background:var(--pg-primary-b
 .imagen-brush-size { display:flex; align-items:center; gap:8px; margin-left:auto; font:500 12px/18px var(--font-family); color:var(--pg-meta-muted); }
 .imagen-brush-size input[type=range] { width:96px; accent-color:var(--pg-select-ring, #7c3aed); }
 .imagen-brush-hint { font:400 12px/18px var(--font-family); color:var(--pg-meta-muted); }
+
+/* ── Image edit toolbar: modes (Retouch / Erase / Move & Scale / Annotate), selection tools, precision, zoom ── */
+.ie-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ie-spacer { flex:1 1 auto; }
+.ie-dd { position:relative; }
+.ie-btn { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:var(--radius-full, 999px);
+  border:1px solid var(--pg-pill-border, rgba(255,255,255,.16)); background:var(--pg-pill-bg, rgba(255,255,255,.04)); color:var(--pg-text, #fff);
+  font:500 13px/1 var(--font-family); cursor:pointer; white-space:nowrap; }
+.ie-btn:hover:not(:disabled) { border-color:var(--pg-select-ring, #7c3aed); }
+.ie-btn:disabled { opacity:.4; cursor:not-allowed; }
+.ie-btn.is-on { background:var(--pg-primary-bg) !important; border-color:var(--pg-primary-bg) !important; color:var(--pg-primary-ink) !important; }
+.ie-btn-sq { width:34px; padding:0; justify-content:center; }
+.ie-btn .ni, .ie-ico svg { width:16px; height:16px; }
+.ie-ico { display:inline-flex; }
+.ie-ico svg { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.ie-chev { width:14px !important; height:14px !important; opacity:.7; }
+.ie-size { display:flex; align-items:center; gap:8px; font:500 12px/18px var(--font-family); color:var(--pg-meta-muted); }
+.ie-size input[type=range] { width:84px; accent-color:var(--pg-select-ring, #7c3aed); }
+.ie-menu { position:absolute; bottom:calc(100% + 6px); left:0; z-index:30; min-width:200px; padding:6px; border-radius:14px;
+  background:var(--u-menu-bg, var(--pg-menu-bg, #fff)); border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.1))); box-shadow:var(--u-menu-shadow, 0 12px 32px rgba(0,0,0,.2)); }
+.ie-menu-r { left:auto; right:0; }
+.ie-menu[hidden] { display:none; }
+.ie-mi { white-space:nowrap; display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; border:0; border-radius:10px; background:transparent;
+  color:var(--u-option-text, var(--pg-text)); font:500 13px/1 var(--font-family); cursor:pointer; text-align:left; }
+.ie-mi:hover { background:var(--u-option-hover, var(--pg-hover)); }
+.ie-mi[aria-selected=true] { background:var(--u-option-selected-bg, var(--pg-select-bg)); color:var(--u-option-selected-text, var(--pg-select-text)); }
+.ie-mi .ie-ico { opacity:.85; }
+.ie-mi .ie-key { margin-left:auto; padding:2px 6px; border-radius:6px; background:var(--pg-pill-bg); color:var(--pg-meta-muted); font:600 11px/14px var(--font-family); }
+.ie-mi .ie-tick { width:14px; margin-left:6px; color:var(--pg-select-ring, #7c3aed); }
+.ie-mi small { display:block; margin-top:3px; font:400 11px/14px var(--font-family); opacity:.6; }
+.ie-hint { display:flex; align-items:center; gap:10px; padding:7px 8px 7px 10px; border-radius:999px; background:var(--pg-pill-bg, rgba(255,255,255,.05));
+  border:1px solid var(--pg-pill-border, rgba(255,255,255,.14)); font:400 12px/16px var(--font-family); color:var(--pg-text, #ccc); }
+.ie-hint[hidden] { display:none; }
+.ie-hint-new { padding:2px 8px; border-radius:999px; background:var(--pg-chip-new-bg, #322849); color:var(--pg-chip-new-text, #e5d5ff); font:600 11px/16px var(--font-family); }
+.ie-hint-try { margin-left:auto; padding:5px 12px; border:0; border-radius:999px; background:var(--pg-primary-bg); color:var(--pg-primary-ink); font:600 12px/1 var(--font-family); cursor:pointer; }
+.ie-hint-x { display:inline-flex; border:0; background:transparent; color:inherit; cursor:pointer; padding:2px; }
+.ie-hint-x .ni { width:14px; height:14px; }
+.imagen-edit-preview-img-wrap .ie-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+.imagen-edit-preview-img-wrap #imagenEditDraftCanvas { pointer-events:auto; z-index:5; touch-action:none; cursor:crosshair; }
+.imagen-edit-preview-img-wrap #imagenEditDraftCanvas.is-round { cursor:none; }
+.imagen-edit-preview-img-wrap #imagenEditDraftCanvas.is-move { cursor:default; }
+.imagen-edit-preview-img-wrap #imagenEditMaskCanvas { pointer-events:none; }
+.imagen-edit-preview-img-wrap .edit-brush-cursor { z-index:6; }
+.ie-move-box { position:absolute; z-index:7; border:2px solid #22c55e; background:rgba(34,197,94,.12); cursor:move; touch-action:none; }
+.ie-move-box[hidden] { display:none; }
+.ie-move-box i { position:absolute; width:12px; height:12px; background:#fff; border:2px solid #22c55e; border-radius:3px; }
+.ie-move-box i[data-h=nw] { left:-7px; top:-7px; cursor:nwse-resize; } .ie-move-box i[data-h=ne] { right:-7px; top:-7px; cursor:nesw-resize; }
+.ie-move-box i[data-h=sw] { left:-7px; bottom:-7px; cursor:nesw-resize; } .ie-move-box i[data-h=se] { right:-7px; bottom:-7px; cursor:nwse-resize; }
+.ie-text-input { position:absolute; z-index:8; min-width:120px; padding:4px 8px; border-radius:8px; border:2px solid #2f7bff; background:#fff; color:#111; font:600 14px/1.2 var(--font-family); outline:none; }
+html.pg .imagen-edit-stage.is-zoomed { overflow:auto; justify-content:flex-start; align-items:flex-start; max-height:min(72vh, 720px); border-radius:16px; }
+html.pg .imagen-edit-stage.is-zoomed .imagen-edit-preview-img-wrap { flex:none; width:calc(100% * var(--ie-zoom, 1)); max-width:none; }
+html.pg .imagen-edit-stage.is-zoomed.is-letterbox { height:auto; }
+html.pg .imagen-edit-stage.is-zoomed.is-letterbox .imagen-edit-preview-img-wrap { height:auto; width:calc(100% * var(--ie-zoom, 1)); }
 /* Compare view: the same favourite / download / delete trio as the result thumbnails, always visible on the image. */
 .imagen-compare-img-wrap { position:relative; }
 .imagen-compare-img-wrap .imagen-compare-actions { opacity:1; }
@@ -5018,13 +5074,19 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <div class="imagen-edit-stage" id="imagenEditStage">
             <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"><canvas id="imagenEditMaskCanvas" aria-label="Paint over the area to change"></canvas><div class="edit-brush-cursor" id="imagenEditBrushCursor"></div></div>
           </div>
-          <div class="imagen-brush-bar" id="imagenBrushBar">
-            <button type="button" class="imagen-pill-btn is-on" id="imagenToolBrush" onclick="ieSetTool('brush')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-wand"/></svg> Brush</button>
-            <button type="button" class="imagen-pill-btn" id="imagenToolEraser" onclick="ieSetTool('eraser')"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-eraser"/></svg> Eraser</button>
-            <button type="button" class="imagen-pill-btn" id="imagenClearMarks" onclick="ieClearMarks()" disabled><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg> Clear</button>
-            <label class="imagen-brush-size">Size <input type="range" id="imagenBrushSize" min="8" max="90" value="34" oninput="ieSetBrushSize(this.value)"></label>
+          <div class="ie-bar" id="imagenBrushBar">
+            <div class="ie-dd"><button type="button" class="ie-btn" id="ieModeBtn" onclick="ieToggleMenu('mode', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieModeIco"></span><span id="ieModeLbl">Retouch</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuMode" role="listbox" hidden></div></div>
+            <div class="ie-dd" id="ieToolDd"><button type="button" class="ie-btn" id="ieToolBtn" onclick="ieToggleMenu('tool', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieToolIco"></span><span id="ieToolLbl">Brush</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuTool" role="listbox" hidden></div></div>
+            <label class="ie-size" id="ieSizeWrap">Size <input type="range" id="imagenBrushSize" min="8" max="90" value="34" oninput="ieSetBrushSize(this.value)"></label>
+            <button type="button" class="ie-btn ie-btn-sq" id="imagenToolEraser" onclick="ieSetTool('eraser')" title="Eraser — rub out marks"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-eraser"/></svg></button>
+            <button type="button" class="ie-btn" id="ieUndoBtn" onclick="ieUndo()" disabled title="Undo (⌘/Ctrl+Z)">Undo</button>
+            <button type="button" class="ie-btn" id="imagenClearMarks" onclick="ieClearMarks()" disabled>Clear</button>
+            <span class="ie-spacer"></span>
+            <div class="ie-dd" id="ieFidDd"><button type="button" class="ie-btn" onclick="ieToggleMenu('fid', event)" aria-haspopup="listbox" title="How closely the AI sticks to the image"><span id="ieFidLbl">Balanced</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu ie-menu-r" id="ieMenuFid" role="listbox" hidden></div></div>
+            <div class="ie-dd"><button type="button" class="ie-btn" onclick="ieToggleMenu('zoom', event)" aria-haspopup="listbox" title="Zoom"><span id="ieZoomLbl">Fit</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu ie-menu-r" id="ieMenuZoom" role="listbox" hidden></div></div>
           </div>
-          <div class="imagen-brush-hint">Paint over the part you want changed, then describe the change. Leave it unmarked to edit the whole image.</div>
+          <div class="ie-hint" id="ieHint" hidden><span class="ie-hint-new">New</span><span id="ieHintText"></span><button type="button" class="ie-hint-try" id="ieHintTry" onclick="ieHintTry()">Try it</button><button type="button" class="ie-hint-x" onclick="ieHintClose()" aria-label="Dismiss tip"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button></div>
+          <div class="imagen-brush-hint" id="ieModeHelp">Paint over the part you want changed, then describe the change. Leave it unmarked to edit the whole image.</div>
           <div class="imagen-edit-details-row">
             <span class="imagen-edit-selected-badge"><svg class="ni" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg> Selected image</span>
             <div class="imagen-edit-meta-actions">
@@ -5052,7 +5114,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           </div>
           <div class="imagen-edit-textarea-field">
             <textarea class="imagen-edit-textarea" id="imagenEditInstructions" maxlength="500" aria-label="Edit prompt"
-                      placeholder="e.g. Make the sunset warmer, but keep the subject and framing the same."
+                      placeholder="e.g. Make the sunset warmer, but keep the subject and framing the same. Size commands work too: “resize to 1920 × 1080”, “upscale 2×”."
                       oninput="syncImagenEditCount()"></textarea>
             <div class="imagen-edit-textarea-count" id="imagenEditCount">0/500</div>
           </div>
@@ -8479,7 +8541,7 @@ async function getImagenReferenceImages() {
       if (imagenEditApplyInFlight && imagenEditMarkupRef) {
         refs.push({
           image: imagenEditMarkupRef.dataUri, mime_type: imagenEditMarkupRef.mime,
-          text: 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red brush marks over the exact region(s) the user wants changed. The marks only show WHERE to edit — never reproduce them. Apply the edit instruction only inside the marked region(s); every other pixel must stay identical to the SOURCE image.',
+          text: imagenEditMarkupNote || 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red brush marks over the exact region(s) the user wants changed. The marks only show WHERE to edit — never reproduce them. Apply the edit instruction only inside the marked region(s); every other pixel must stay identical to the SOURCE image.',
         });
       }
     } catch (e) {
@@ -14686,6 +14748,36 @@ function isTrueImagenHome() {
   return genMode === 'generate' && !isIconMode() && document.body.classList.contains('imagen-home');
 }
 
+/* Estimated progress for a generating chat entry. The image API reports no real progress, so this is a time-based
+   curve: it climbs quickly, slows as it nears the typical time for that resolution, and holds at 99% until the image
+   actually arrives (100% is never shown early). All images of a request run in parallel, so they share one clock. */
+function pgGenExpectMs(entry) {
+  const r = String(entry.resLabel || '').toUpperCase();
+  return r.includes('4K') ? 60000 : r.includes('2K') ? 35000 : r.includes('1K') ? 22000 : 30000;
+}
+function pgGenPercent(entry) {
+  const t = Math.max(0, Date.now() - (entry.t0 || Date.now()));
+  const tau = pgGenExpectMs(entry) / 2.5;
+  return Math.min(99, Math.max(1, Math.round(99 * (1 - Math.exp(-t / tau)))));
+}
+let pgGenTicker = null;
+function pgGenTick() {
+  const wraps = document.querySelectorAll('.imagen-thread-progress-wrap[data-entry]');
+  if (!wraps.length) { clearInterval(pgGenTicker); pgGenTicker = null; return; }
+  wraps.forEach(w => {
+    const entry = imagenThreadEntries.find(e => e.id === w.dataset.entry);
+    if (!entry || entry.status !== 'generating') return;
+    const pct = pgGenPercent(entry);
+    const fill = w.querySelector('.imagen-thread-progress-fill');
+    const pctEl = w.querySelector('.pct');
+    if (fill) fill.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+  });
+}
+function pgGenTickStart() {
+  if (!pgGenTicker) pgGenTicker = setInterval(pgGenTick, 500);
+}
+
 function imagenThreadBeginRequest(promptText, num, resLabel) {
   const id = 'thread_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
   const ratioOpt = document.getElementById('ratioSelect')?.selectedOptions?.[0];
@@ -14693,7 +14785,7 @@ function imagenThreadBeginRequest(promptText, num, resLabel) {
   const size = pgSizeInfo(ratioLabel, document.getElementById('resSelect')?.value || resLabel);
   imagenThreadEntries.push({
     id, prompt: promptText || '', num: num || 1, resLabel: resLabel || '', size,
-    results: [], resultIds: [], status: 'generating', error: '',
+    results: [], resultIds: [], status: 'generating', error: '', t0: Date.now(),
     refGenerated: imagenReferences.generated || null,
   });
   document.body.classList.add('imagen-thread-active');
@@ -15017,13 +15109,15 @@ function buildImagenThreadEntry(entry) {
       const posLabel = entry.num > 1
         ? `Image ${entry.results.length + i + 1} of ${entry.num}`
         : 'Creating your image';
+      const pct0 = pgGenPercent(entry);
       tile.innerHTML = `
-        <div class="imagen-thread-progress-wrap">
-          <div class="imagen-thread-progress-track"><div class="imagen-thread-progress-fill"></div></div>
-          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)}</div>
+        <div class="imagen-thread-progress-wrap" data-entry="${entry.id}" data-base="${imagenThreadEscape(posLabel)}">
+          <div class="imagen-thread-progress-track"><div class="imagen-thread-progress-fill is-det" style="width:${pct0}%"></div></div>
+          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)} · <span class="pct">${pct0}%</span></div>
         </div>`;
       tiles.appendChild(tile);
     }
+    if (pendingCount) pgGenTickStart();
     if (tiles.children.length) mediaRow.appendChild(tiles);
 
     const captionRow = document.createElement('div');
@@ -15196,6 +15290,7 @@ function ieActivate(i) {
   const previewImg = document.getElementById('imagenEditPreviewImg');
   ieResetCanvas();
   ieWireCanvas();
+  ieSetMode(ieMode); ieSetFid(ieFid); ieSetZoom(ieZoom);
   if (previewImg) {
     previewImg.onload = () => { ieSyncCanvasSize(); ieRefreshSizeCard(); };
     previewImg.src = v.src;
@@ -15512,104 +15607,527 @@ function closeImagenEditWorkspace() {
   if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' });
 }
 
-// ── Brush mark-up for the Image edit workspace ──────────────────────────────
-// No mask/inpainting API exists, so marks are baked onto a copy of the source
-// image and sent as a second reference ("only change the red area").
-let ieTool = 'brush', ieBrushSize = 34, ieHasMarks = false, ieDrawing = false, ieLast = null;
+// ── Image edit tools: Retouch / Erase / Move & Scale / Annotate ────────────────────────────────────────────
+// There is no mask/inpainting API, so every mode works the same way: the user's marks are baked onto a copy of the
+// source image and sent as a second reference with a note that says what the marks mean (only change the red
+// area / remove the red area / move the red element to the green box / follow the blue annotations).
+const IE_ICONS = {
+  retouch: '<svg viewBox="0 0 24 24"><path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12.5 6.5l5 5"/></svg>',
+  erase: '<svg viewBox="0 0 24 24"><path d="M20 20H9l-5-5a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L12 20"/><path d="M8 11l6 6"/></svg>',
+  move: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="10" height="10" rx="1.5"/><path d="M13 13l7 7M20 14v6h-6"/></svg>',
+  annotate: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M13 8l3 3"/></svg>',
+  brush: '<svg viewBox="0 0 24 24"><path d="M9 14.5c-2 0-3.5 1.5-3.5 3.5 0 1-.7 1.7-1.5 2 3 .8 7-.3 7-3.5"/><path d="M20 4l-9 9"/><path d="M13 11l2 2"/></svg>',
+  rect: '<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke-dasharray="3 2.5"/></svg>',
+  poly: '<svg viewBox="0 0 24 24"><path d="M5 8l8-4 6 6-3 9-10-2z"/></svg>',
+  free: '<svg viewBox="0 0 24 24"><path d="M6 14c-2-3 1-8 7-8s8 3 6 6-6 2-8 4 .5 4-2 3-3-3-3-5z"/></svg>',
+  pen: '<svg viewBox="0 0 24 24"><path d="M4 18c3-6 5 2 8-4s4-5 8-9"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M5 19L19 5M9 5h10v10"/></svg>',
+  box: '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg>',
+  text: '<svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></svg>',
+};
+const IE_MODES = [
+  { id: 'retouch', label: 'Retouch', key: 'M' }, { id: 'erase', label: 'Erase', key: 'X' },
+  { id: 'move', label: 'Move & Scale', key: 'K' }, { id: 'annotate', label: 'Annotate', key: 'N' },
+];
+const IE_SEL_TOOLS = [
+  { id: 'brush', label: 'Brush', key: 'B' }, { id: 'rect', label: 'Select', key: 'S' },
+  { id: 'poly', label: 'Polygonal lasso', key: 'L' }, { id: 'free', label: 'Freehand lasso', key: 'L' },
+];
+const IE_ANN_TOOLS = [
+  { id: 'pen', label: 'Pen', key: 'P' }, { id: 'arrow', label: 'Arrow', key: 'A' },
+  { id: 'box', label: 'Box', key: 'R' }, { id: 'text', label: 'Text', key: 'T' },
+];
+const IE_FIDS = [
+  { id: 'precise', label: 'Precise', sub: 'Smallest change, everything else identical' },
+  { id: 'balanced', label: 'Balanced', sub: 'Follows the instruction naturally' },
+  { id: 'creative', label: 'Creative', sub: 'Free to reinterpret what you mark' },
+];
+const IE_ZOOMS = [{ id: 1, label: 'Fit' }, { id: 1.5, label: '150%' }, { id: 2, label: '200%' }, { id: 3, label: '300%' }];
+const IE_HINTS = {
+  retouch: 'Precision: edit what you mark, keep every other pixel.',
+  erase: 'Mark what to remove — the AI rebuilds the space from the background.',
+  move: 'Select an element, then drag it to move or pull a corner to scale.',
+  annotate: 'Draw arrows, boxes, scribbles or text — the AI reads them as instructions.',
+};
+const IE_HELP = {
+  retouch: 'Mark the part you want changed (Brush, Select or Lasso), then describe the change. Leave it unmarked to edit the whole image.',
+  erase: 'Mark everything you want removed, then press Erase. The space is filled in from the surrounding scene.',
+  move: 'Select the element with Select, a Lasso or Brush, then drag the green box to where it should go. Pull a corner to resize it.',
+  annotate: 'Draw on the image to show what to change. Annotations are used as instructions and never appear in the result.',
+};
+const IE_NOTES = {
+  erase: 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red marks over the object(s) to REMOVE. Delete exactly what is under the marks and rebuild that area as natural background (continue the surrounding textures, perspective, lighting and grain). Never reproduce the marks; every other pixel must stay identical to the SOURCE image.',
+  move: 'MOVE REFERENCE: the SOURCE image with a translucent red area marking the element to MOVE, and a green-outlined box showing where that same element must end up and at what size (a preview of the element is pasted inside the green box). Move and rescale that exact element to the green box, rebuild the area it left as natural background, and blend the element in with matching light, shadow and perspective. Never reproduce the red area or the green outline. Everything else stays identical to the SOURCE image.',
+  annotate: 'ANNOTATION REFERENCE: the SOURCE image with blue hand-drawn annotations (arrows, boxes, scribbles, text labels) showing what the user wants changed and where. Treat them as instructions: apply the requested changes at the marked places. Never reproduce the annotations in the output; everything not affected by them must stay identical to the SOURCE image.',
+};
+const IE_SEL_FILL = 'rgba(255,45,85,0.55)', IE_ANN_COLOR = '#2f7bff', IE_MAX_CANVAS = 1280;
+
+let ieMode = 'retouch', ieSel = 'brush', ieAnn = 'pen', ieFid = 'balanced', ieZoom = 1;
+let ieBrushSize = 34, ieEraser = false, ieDrawing = false, ieLast = null;
+let ieDraft = null, iePolyPts = [], ieMoveSrc = null, ieMoveDst = null, ieMoveDrag = null;
+const ieHas = { mask: false, move: false, ann: false };
+const ieHist = { mask: [], move: [], ann: [] };
 let imagenEditMarkupRef = null;   // { dataUri, mime } — set only while an edit is being applied
+let imagenEditMarkupNote = '';    // what the marks mean, for the model (empty = the default Retouch wording)
+let ieOrigPlaceholder = '';
 
-function ieCanvas() { return document.getElementById('imagenEditMaskCanvas'); }
+const ieIsSelectMode = () => ieMode !== 'annotate';
+const ieLayerKey = () => ieMode === 'move' ? 'move' : ieMode === 'annotate' ? 'ann' : 'mask';
+const ieCurTool = () => ieIsSelectMode() ? ieSel : ieAnn;
+function ieCanvas() { return document.getElementById('imagenEditMaskCanvas'); }   // Retouch / Erase marks
+function ieLayerCanvas(key) {
+  return key === 'move' ? document.getElementById('imagenEditMoveCanvas') : key === 'ann' ? document.getElementById('imagenEditAnnCanvas') : ieCanvas();
+}
+function ieDraftCanvas() { return document.getElementById('imagenEditDraftCanvas'); }
 function ieCursor() { return document.getElementById('imagenEditBrushCursor'); }
+function ieWrap() { return ieCanvas() && ieCanvas().parentElement; }
 
+function ieEnsureLayers() {
+  const mask = ieCanvas(); if (!mask || document.getElementById('imagenEditDraftCanvas')) return;
+  const mk = (id) => { const c = document.createElement('canvas'); c.id = id; c.className = 'ie-layer'; return c; };
+  const mv = mk('imagenEditMoveCanvas'), an = mk('imagenEditAnnCanvas'), dr = mk('imagenEditDraftCanvas');
+  dr.setAttribute('aria-label', 'Image editing surface');
+  mask.after(mv); mv.after(an); an.after(dr);
+  const box = document.createElement('div');
+  box.className = 'ie-move-box'; box.id = 'imagenEditMoveBox'; box.hidden = true;
+  box.innerHTML = '<i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i>';
+  mask.parentElement.appendChild(box);
+}
 function ieSyncCanvasSize() {
   const img = document.getElementById('imagenEditPreviewImg');
-  const c = ieCanvas();
-  if (!img || !c || !img.naturalWidth) return;
-  if (c.width !== img.naturalWidth || c.height !== img.naturalHeight) { c.width = img.naturalWidth; c.height = img.naturalHeight; }
+  if (!img || !img.naturalWidth) return;
+  ieEnsureLayers();
+  const k = Math.min(1, IE_MAX_CANVAS / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+  ['imagenEditMaskCanvas', 'imagenEditMoveCanvas', 'imagenEditAnnCanvas', 'imagenEditDraftCanvas'].forEach(id => {
+    const c = document.getElementById(id);
+    if (c && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
+  });
   ieUpdateCursorSize();
 }
 function ieResetCanvas() {
-  ieHasMarks = false; ieDrawing = false; ieLast = null;
-  const c = ieCanvas();
-  if (c && c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height);
-  const b = document.getElementById('imagenClearMarks');
-  if (b) b.disabled = true;
+  ieEnsureLayers();
+  ieDrawing = false; ieLast = null; ieDraft = null; iePolyPts = []; ieMoveSrc = ieMoveDst = null; ieMoveDrag = null;
+  ['mask', 'move', 'ann'].forEach(k => {
+    ieHas[k] = false; ieHist[k] = [];
+    const c = ieLayerCanvas(k); if (c && c.width) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  });
+  const d = ieDraftCanvas(); if (d && d.width) d.getContext('2d').clearRect(0, 0, d.width, d.height);
+  const tin = document.querySelector('.ie-text-input'); if (tin) tin.remove();
+  ieMoveBoxUpdate(); ieSyncButtons();
 }
-function ieClearMarks() { ieResetCanvas(); }
+function ieClearMarks() {
+  const key = ieLayerKey(), c = ieLayerCanvas(key);
+  if (!c || !c.width || !ieHas[key]) return;
+  ieSnapshot(key);
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  iePolyPts = []; ieDraft = null; ieDrawRedraw();
+  ieAfterChange(key);
+}
+function ieSnapshot(key) {
+  const c = ieLayerCanvas(key); if (!c || !c.width) return;
+  const h = ieHist[key]; h.push(c.getContext('2d').getImageData(0, 0, c.width, c.height));
+  if (h.length > 10) h.shift();
+}
+function ieUndo() {
+  const key = ieLayerKey(), c = ieLayerCanvas(key), h = ieHist[key];
+  if (!c || !h.length) return;
+  c.getContext('2d').putImageData(h.pop(), 0, 0);
+  iePolyPts = []; ieDraft = null; ieDrawRedraw();
+  ieAfterChange(key, true);
+}
+// Bounding box of the painted pixels (canvas px), or null when empty.
+function ieAlphaBBox(c) {
+  const w = c.width, h = c.height; if (!w) return null;
+  const px = new Uint32Array(c.getContext('2d').getImageData(0, 0, w, h).data.buffer);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      if ((px[row + x] >>> 24) !== 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+  }
+  return x1 < 0 ? null : { x0, y0, x1: x1 + 1, y1: y1 + 1 };
+}
+function ieAfterChange(key, fromUndo) {
+  const c = ieLayerCanvas(key);
+  const bb = ieAlphaBBox(c);
+  ieHas[key] = !!bb;
+  if (key === 'move') {
+    if (bb) {
+      ieMoveSrc = { x: bb.x0 / c.width, y: bb.y0 / c.height, w: (bb.x1 - bb.x0) / c.width, h: (bb.y1 - bb.y0) / c.height };
+      ieMoveDst = Object.assign({}, ieMoveSrc);
+    } else { ieMoveSrc = ieMoveDst = null; }
+    ieMoveBoxUpdate();
+  }
+  ieSyncButtons();
+}
+function ieSyncButtons() {
+  const key = ieLayerKey();
+  const clear = document.getElementById('imagenClearMarks'); if (clear) clear.disabled = !ieHas[key];
+  const undo = document.getElementById('ieUndoBtn'); if (undo) undo.disabled = !ieHist[key].length;
+  const eraser = document.getElementById('imagenToolEraser'); if (eraser) eraser.classList.toggle('is-on', ieEraser);
+  const sz = document.getElementById('ieSizeWrap');
+  if (sz) sz.style.display = (ieEraser || ieCurTool() === 'brush' || ieCurTool() === 'pen') ? '' : 'none';
+  const d = ieDraftCanvas();
+  if (d) {
+    const round = ieEraser || (ieIsSelectMode() && ieSel === 'brush');
+    d.classList.toggle('is-round', round);
+    const cur = ieCursor(); if (cur) { cur.classList.toggle('eraser', ieEraser); if (!round) cur.style.display = 'none'; }
+  }
+}
+
+// ── menus ──────────────────────────────────────────────────────────────────────────────────────────────
+function ieMenuDefs(name) {
+  if (name === 'mode') return IE_MODES.map(m => ({ id: m.id, label: m.label, key: m.key, icon: IE_ICONS[m.id], on: m.id === ieMode, fn: `ieSetMode('${m.id}')` }));
+  if (name === 'tool') return (ieIsSelectMode() ? IE_SEL_TOOLS : IE_ANN_TOOLS).map(t => ({ id: t.id, label: t.label, key: t.key, icon: IE_ICONS[t.id], on: t.id === ieCurTool(), fn: `ieSetTool('${t.id}')` }));
+  if (name === 'fid') return IE_FIDS.map(f => ({ id: f.id, label: f.label, sub: f.sub, on: f.id === ieFid, fn: `ieSetFid('${f.id}')` }));
+  return IE_ZOOMS.map(z => ({ id: z.id, label: z.label, on: z.id === ieZoom, fn: `ieSetZoom(${z.id})` }));
+}
+function ieToggleMenu(name, ev) {
+  if (ev) ev.stopPropagation();
+  const id = 'ieMenu' + name.charAt(0).toUpperCase() + name.slice(1), el = document.getElementById(id);
+  const wasOpen = el && !el.hidden;
+  ieCloseMenus();
+  if (!el || wasOpen) return;
+  el.innerHTML = ieMenuDefs(name).map(d =>
+    `<button type="button" class="ie-mi" role="option" aria-selected="${d.on}" onclick="${d.fn}; ieCloseMenus()">` +
+    (d.icon ? `<span class="ie-ico">${d.icon}</span>` : '') +
+    `<span>${d.label}${d.sub ? `<small>${d.sub}</small>` : ''}</span>` +
+    (d.key ? `<span class="ie-key">${d.key}</span>` : '') +
+    `<span class="ie-tick">${d.on ? '✓' : ''}</span></button>`).join('');
+  el.hidden = false;
+}
+function ieCloseMenus() { document.querySelectorAll('.ie-menu').forEach(m => { m.hidden = true; }); }
+document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.ie-dd')) ieCloseMenus(); });
+
+function ieSetFid(id) { ieFid = id; const l = document.getElementById('ieFidLbl'); if (l) l.textContent = (IE_FIDS.find(f => f.id === id) || {}).label || ''; }
+function ieSetZoom(z) {
+  ieZoom = Number(z) || 1;
+  const stage = document.getElementById('imagenEditStage');
+  if (stage) { stage.classList.toggle('is-zoomed', ieZoom !== 1); stage.style.setProperty('--ie-zoom', String(ieZoom)); }
+  const l = document.getElementById('ieZoomLbl'); if (l) l.textContent = (IE_ZOOMS.find(x => x.id === ieZoom) || {}).label || 'Fit';
+  ieUpdateCursorSize();
+}
+function ieSetMode(id) {
+  if (!IE_MODES.some(m => m.id === id)) return;
+  ieFinishText(); iePolyPts = []; ieDraft = null; ieDrawRedraw();
+  ieMode = id;
+  const m = IE_MODES.find(x => x.id === id);
+  document.getElementById('ieModeLbl').textContent = m.label;
+  document.getElementById('ieModeIco').innerHTML = IE_ICONS[id];
+  if (id === 'move' && ieSel === 'brush') ieSel = 'rect';   // moving starts from selecting an element
+  ieRefreshToolBtn();
+  const vis = { imagenEditMaskCanvas: id !== 'move' && id !== 'annotate', imagenEditMoveCanvas: id === 'move', imagenEditAnnCanvas: id === 'annotate' };
+  Object.keys(vis).forEach(cid => { const c = document.getElementById(cid); if (c) c.style.display = vis[cid] ? '' : 'none'; });
+  ieMoveBoxUpdate();
+  const help = document.getElementById('ieModeHelp'); if (help) help.textContent = IE_HELP[id];
+  const ta = document.getElementById('imagenEditInstructions');
+  if (ta) {
+    if (!ieOrigPlaceholder) ieOrigPlaceholder = ta.placeholder;
+    ta.placeholder = id === 'retouch' ? ieOrigPlaceholder
+      : id === 'erase' ? 'Optional — what should fill the space? (leave empty to continue the background)'
+      : id === 'move' ? 'Optional — extra notes, e.g. keep the shadow under it'
+      : 'Optional — extra notes about your annotations';
+  }
+  const apply = document.getElementById('imagenEditApplyBtn');
+  if (apply && !apply.disabled) apply.textContent = id === 'erase' ? 'Erase' : id === 'move' ? 'Apply move' : id === 'annotate' ? 'Apply annotations' : 'Apply edit';
+  ieHintShow();
+  ieSyncButtons();
+}
+function ieRefreshToolBtn() {
+  const tools = ieIsSelectMode() ? IE_SEL_TOOLS : IE_ANN_TOOLS, t = tools.find(x => x.id === ieCurTool()) || tools[0];
+  document.getElementById('ieToolLbl').textContent = t.label;
+  document.getElementById('ieToolIco').innerHTML = IE_ICONS[t.id];
+}
 function ieSetTool(t) {
-  ieTool = t;
-  document.getElementById('imagenToolBrush').classList.toggle('is-on', t === 'brush');
-  document.getElementById('imagenToolEraser').classList.toggle('is-on', t === 'eraser');
-  const cur = ieCursor(); if (cur) cur.classList.toggle('eraser', t === 'eraser');
+  if (t === 'eraser') { ieEraser = !ieEraser; ieSyncButtons(); return; }
+  iePolyPts = []; ieDraft = null; ieDrawRedraw(); ieFinishText();
+  if (ieIsSelectMode()) ieSel = t; else ieAnn = t;
+  ieRefreshToolBtn(); ieSyncButtons();
 }
 function ieSetBrushSize(v) { ieBrushSize = Number(v) || 34; ieUpdateCursorSize(); }
-function ieUpdateCursorSize() {
-  const cur = ieCursor(), c = ieCanvas();
-  if (!cur || !c) return;
-  const r = c.getBoundingClientRect();
-  // Brush size is in screen px so the circle you see is the mark you paint.
-  cur.style.width = cur.style.height = ieBrushSize + 'px';
+function ieUpdateCursorSize() { const cur = ieCursor(); if (cur) cur.style.width = cur.style.height = ieBrushSize + 'px'; }
+
+// ── tip chip ───────────────────────────────────────────────────────────────────────────────────────────
+function ieHintShow() {
+  const el = document.getElementById('ieHint'); if (!el) return;
+  let gone = false; try { gone = localStorage.getItem('pg_ie_hint_' + ieMode) === '1'; } catch (e) { /* storage off */ }
+  document.getElementById('ieHintText').textContent = IE_HINTS[ieMode];
+  document.getElementById('ieHintTry').style.display = ieMode === 'retouch' ? '' : 'none';
+  el.hidden = gone;
 }
+function ieHintClose() { try { localStorage.setItem('pg_ie_hint_' + ieMode, '1'); } catch (e) { /* storage off */ } const el = document.getElementById('ieHint'); if (el) el.hidden = true; }
+function ieHintTry() { ieSetMode('retouch'); ieSetTool('brush'); }
+
+// ── pointer work ───────────────────────────────────────────────────────────────────────────────────────
 function iePoint(e) {
-  const c = ieCanvas(), r = c.getBoundingClientRect();
-  const k = c.width / r.width;
-  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, w: ieBrushSize * k };
-}
-function ieStroke(pt, from) {
-  const ctx = ieCanvas().getContext('2d');
-  ctx.globalCompositeOperation = ieTool === 'eraser' ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = ctx.fillStyle = 'rgba(255,45,85,0.55)';
-  ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.lineWidth = pt.w;
-  ctx.beginPath();
-  if (from) { ctx.moveTo(from.x, from.y); ctx.lineTo(pt.x, pt.y); ctx.stroke(); }
-  else { ctx.arc(pt.x, pt.y, pt.w / 2, 0, Math.PI * 2); ctx.fill(); }
+  const c = ieDraftCanvas(), r = c.getBoundingClientRect(), k = c.width / r.width;
+  return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k, k };
 }
 function ieMoveCursor(e) {
-  const cur = ieCursor(); if (!cur) return;
-  const wr = cur.parentElement.getBoundingClientRect();
-  cur.style.left = (e.clientX - wr.left) + 'px';
-  cur.style.top = (e.clientY - wr.top) + 'px';
-  cur.style.display = 'block';
+  const cur = ieCursor(), w = ieWrap(); if (!cur || !w) return;
+  const wr = w.getBoundingClientRect();
+  cur.style.left = (e.clientX - wr.left) + 'px'; cur.style.top = (e.clientY - wr.top) + 'px';
+  cur.style.display = ieDraftCanvas().classList.contains('is-round') ? 'block' : 'none';
+}
+function ieStrokeWidth(pt) { return (ieIsSelectMode() || ieEraser ? ieBrushSize : Math.max(3, ieBrushSize / 5 + 2)) * pt.k; }
+function ieStroke(pt, from) {
+  const key = ieLayerKey(), ctx = ieLayerCanvas(key).getContext('2d');
+  ctx.globalCompositeOperation = ieEraser ? 'destination-out' : 'source-over';
+  const col = ieIsSelectMode() ? IE_SEL_FILL : IE_ANN_COLOR;
+  ctx.strokeStyle = ctx.fillStyle = col; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = ieStrokeWidth(pt);
+  ctx.beginPath();
+  if (from) { ctx.moveTo(from.x, from.y); ctx.lineTo(pt.x, pt.y); ctx.stroke(); }
+  else { ctx.arc(pt.x, pt.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function ieArrowPath(ctx, a, b, k) {
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), len = 16 * k;
+  ctx.beginPath();
+  ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - len * Math.cos(ang - 0.45), b.y - len * Math.sin(ang - 0.45));
+  ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - len * Math.cos(ang + 0.45), b.y - len * Math.sin(ang + 0.45));
+  ctx.stroke();
+}
+// Live outline of the shape being drawn (rectangle / lasso / polygon / arrow / box) on the top canvas.
+function ieDrawRedraw(cursorPt) {
+  const d = ieDraftCanvas(); if (!d || !d.width) return;
+  const ctx = d.getContext('2d'); ctx.clearRect(0, 0, d.width, d.height);
+  const k = d.width / (d.getBoundingClientRect().width || d.width);
+  ctx.lineWidth = 2 * k; ctx.setLineDash([6 * k, 4 * k]); ctx.strokeStyle = '#fff'; ctx.fillStyle = 'rgba(255,45,85,0.25)';
+  if (ieDraft && ieDraft.type === 'rect') {
+    const a = ieDraft.a, b = ieDraft.b; ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  } else if (ieDraft && ieDraft.type === 'free') {
+    ctx.beginPath(); ieDraft.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (ieDraft && (ieDraft.type === 'arrow' || ieDraft.type === 'box')) {
+    ctx.setLineDash([]); ctx.strokeStyle = IE_ANN_COLOR; ctx.lineWidth = 4 * k; ctx.lineCap = 'round';
+    const a = ieDraft.a, b = ieDraft.b;
+    if (ieDraft.type === 'box') ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); else ieArrowPath(ctx, a, b, k);
+  } else if (iePolyPts.length) {
+    const pts = cursorPt ? iePolyPts.concat([cursorPt]) : iePolyPts;
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = '#fff';
+    iePolyPts.forEach((p, i) => { ctx.beginPath(); ctx.arc(p.x, p.y, (i ? 3 : 5) * k, 0, Math.PI * 2); ctx.fill(); });
+  }
+}
+// Fill a finished selection (rectangle / lasso / polygon) into the current marks layer.
+function ieCommitSelection(drawPath) {
+  const key = ieLayerKey(), c = ieLayerCanvas(key); ieSnapshot(key);
+  const ctx = c.getContext('2d');
+  if (key === 'move' && !ieEraser) ctx.clearRect(0, 0, c.width, c.height);   // one element at a time
+  ctx.globalCompositeOperation = ieEraser ? 'destination-out' : 'source-over';
+  ctx.fillStyle = IE_SEL_FILL; ctx.beginPath(); drawPath(ctx); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  ieAfterChange(key);
+}
+function ieCommitPoly() {
+  if (iePolyPts.length >= 3) { const pts = iePolyPts.slice(); ieCommitSelection(ctx => { pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); }); }
+  iePolyPts = []; ieDrawRedraw();
+}
+function ieFinishText() {
+  const inp = document.querySelector('.ie-text-input'); if (!inp) return;
+  const txt = inp.value.trim(), p = inp._pt; inp.remove();
+  if (!txt || !p) return;
+  ieSnapshot('ann');
+  const c = ieLayerCanvas('ann'), ctx = c.getContext('2d'), size = Math.round(26 * p.k);
+  ctx.font = `700 ${size}px ${getComputedStyle(document.body).fontFamily || 'sans-serif'}`; ctx.textBaseline = 'top';
+  ctx.lineWidth = Math.max(3, size / 6); ctx.strokeStyle = '#fff'; ctx.fillStyle = IE_ANN_COLOR; ctx.lineJoin = 'round';
+  ctx.strokeText(txt, p.x, p.y); ctx.fillText(txt, p.x, p.y);
+  ieAfterChange('ann');
+}
+function ieStartText(e, pt) {
+  ieFinishText();
+  const w = ieWrap(), wr = w.getBoundingClientRect(), inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'ie-text-input'; inp.placeholder = 'Type a note, then Enter'; inp.maxLength = 80; inp._pt = pt;
+  inp.style.left = Math.min(e.clientX - wr.left, wr.width - 140) + 'px'; inp.style.top = Math.max(0, e.clientY - wr.top - 12) + 'px';
+  inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') ieFinishText(); if (ev.key === 'Escape') { inp._pt = null; inp.remove(); } });
+  inp.addEventListener('blur', ieFinishText);
+  w.appendChild(inp); setTimeout(() => inp.focus(), 0);
 }
 function ieWireCanvas() {
-  const c = ieCanvas();
+  ieEnsureLayers();
+  const c = ieDraftCanvas();
   if (!c || c.dataset.wired === '1') return;
   c.dataset.wired = '1';
   c.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); ieSyncCanvasSize();
-    c.setPointerCapture(e.pointerId);
-    ieDrawing = true;
-    if (ieTool === 'brush') { ieHasMarks = true; document.getElementById('imagenClearMarks').disabled = false; }
-    ieLast = iePoint(e); ieStroke(ieLast, null);
+    if (e.button !== 0) return;
+    e.preventDefault(); ieSyncCanvasSize(); try { c.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    const pt = iePoint(e), tool = ieCurTool();
+    if (!ieIsSelectMode() && tool === 'text') { ieStartText(e, pt); return; }
+    if (tool === 'poly' && ieIsSelectMode()) {
+      const first = iePolyPts[0];
+      if (first && iePolyPts.length >= 3 && Math.hypot(pt.x - first.x, pt.y - first.y) < 12 * pt.k) { ieCommitPoly(); return; }
+      iePolyPts.push(pt); ieDrawRedraw(pt); return;
+    }
+    ieDrawing = true; ieLast = pt;
+    if (tool === 'brush' || tool === 'pen') {
+      const key = ieLayerKey(); ieSnapshot(key);
+      if (key === 'move' && !ieEraser && !ieHas.move) { /* first stroke of a new element */ }
+      ieStroke(pt, null);
+    } else if (tool === 'rect') ieDraft = { type: 'rect', a: pt, b: pt };
+    else if (tool === 'free') ieDraft = { type: 'free', pts: [pt] };
+    else if (tool === 'arrow' || tool === 'box') ieDraft = { type: tool, a: pt, b: pt };
+    ieDrawRedraw();
   });
   c.addEventListener('pointermove', (e) => {
     ieMoveCursor(e);
-    if (!ieDrawing) return;
+    const pt = iePoint(e);
+    if (!ieDrawing) { if (iePolyPts.length) ieDrawRedraw(pt); return; }
     e.preventDefault();
-    const pt = iePoint(e); ieStroke(pt, ieLast); ieLast = pt;
+    const tool = ieCurTool();
+    if (tool === 'brush' || tool === 'pen') { ieStroke(pt, ieLast); ieLast = pt; }
+    else if (ieDraft) { if (ieDraft.type === 'free') ieDraft.pts.push(pt); else ieDraft.b = pt; ieDrawRedraw(); }
   });
-  const end = () => { ieDrawing = false; ieLast = null; };
+  const end = (e) => {
+    if (!ieDrawing) return;
+    ieDrawing = false; ieLast = null;
+    const tool = ieCurTool(), d = ieDraft; ieDraft = null;
+    if (tool === 'brush' || tool === 'pen') { ieAfterChange(ieLayerKey()); }
+    else if (d && d.type === 'rect' && Math.abs(d.b.x - d.a.x) > 3 && Math.abs(d.b.y - d.a.y) > 3) {
+      ieCommitSelection(ctx => ctx.rect(Math.min(d.a.x, d.b.x), Math.min(d.a.y, d.b.y), Math.abs(d.b.x - d.a.x), Math.abs(d.b.y - d.a.y)));
+    } else if (d && d.type === 'free' && d.pts.length > 4) {
+      ieCommitSelection(ctx => { d.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); });
+    } else if (d && (d.type === 'arrow' || d.type === 'box') && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) > 6) {
+      ieSnapshot('ann');
+      const ctx = ieLayerCanvas('ann').getContext('2d'), k = d.a.k;
+      ctx.strokeStyle = IE_ANN_COLOR; ctx.lineWidth = 4 * k; ctx.lineCap = ctx.lineJoin = 'round'; ctx.setLineDash([]);
+      if (d.type === 'box') ctx.strokeRect(Math.min(d.a.x, d.b.x), Math.min(d.a.y, d.b.y), Math.abs(d.b.x - d.a.x), Math.abs(d.b.y - d.a.y)); else ieArrowPath(ctx, d.a, d.b, k);
+      ieAfterChange('ann');
+    }
+    ieDrawRedraw();
+  };
   c.addEventListener('pointerup', end);
-  c.addEventListener('pointerleave', () => { end(); const cur = ieCursor(); if (cur) cur.style.display = 'none'; });
+  c.addEventListener('pointercancel', end);
+  c.addEventListener('pointerleave', () => { const cur = ieCursor(); if (cur) cur.style.display = 'none'; });
   c.addEventListener('pointerenter', ieMoveCursor);
+  c.addEventListener('dblclick', () => { if (ieCurTool() === 'poly' && ieIsSelectMode()) { iePolyPts.pop(); ieCommitPoly(); } });
   window.addEventListener('resize', ieUpdateCursorSize);
+  ieWireMoveBox();
+  document.addEventListener('keydown', ieKeyHandler);
 }
 
-/** Source image with the brush marks baked on, as a compressed data URI (or null if nothing is marked). */
-async function ieBuildMarkupRef() {
-  if (!ieHasMarks) return null;
-  const c = ieCanvas();
-  const srcUri = await urlToDataUri(imagenEditState.originalSrc);
+// ── Move & Scale box ───────────────────────────────────────────────────────────────────────────────────
+function ieMoveBoxUpdate() {
+  const box = document.getElementById('imagenEditMoveBox'); if (!box) return;
+  const show = ieMode === 'move' && ieMoveDst;
+  box.hidden = !show; if (!show) return;
+  box.style.left = (ieMoveDst.x * 100) + '%'; box.style.top = (ieMoveDst.y * 100) + '%';
+  box.style.width = (ieMoveDst.w * 100) + '%'; box.style.height = (ieMoveDst.h * 100) + '%';
+}
+function ieWireMoveBox() {
+  const box = document.getElementById('imagenEditMoveBox');
+  if (!box || box.dataset.wired === '1') return;
+  box.dataset.wired = '1';
+  const frac = (e) => { const r = ieWrap().getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+  box.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation(); try { box.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    const h = e.target.dataset && e.target.dataset.h, p = frac(e), d = ieMoveDst;
+    ieMoveDrag = { h: h || '', p0: p, d0: Object.assign({}, d) };
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!ieMoveDrag || !ieMoveSrc) return;
+    const p = frac(e), g = ieMoveDrag, d0 = g.d0;
+    if (!g.h) {
+      ieMoveDst.x = Math.min(Math.max(d0.x + p.x - g.p0.x, -d0.w * 0.5), 1 - d0.w * 0.5);
+      ieMoveDst.y = Math.min(Math.max(d0.y + p.y - g.p0.y, -d0.h * 0.5), 1 - d0.h * 0.5);
+    } else {
+      const ax = g.h.includes('w') ? d0.x + d0.w : d0.x, ay = g.h.includes('n') ? d0.y + d0.h : d0.y;   // fixed opposite corner
+      const s = Math.max(0.05, Math.max(Math.abs(p.x - ax) / ieMoveSrc.w, Math.abs(p.y - ay) / ieMoveSrc.h));
+      const nw = ieMoveSrc.w * s, nh = ieMoveSrc.h * s;
+      ieMoveDst = { x: g.h.includes('w') ? ax - nw : ax, y: g.h.includes('n') ? ay - nh : ay, w: nw, h: nh };
+    }
+    ieMoveBoxUpdate();
+  });
+  const end = () => { ieMoveDrag = null; };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+}
+
+// ── keyboard ───────────────────────────────────────────────────────────────────────────────────────────
+function ieKeyHandler(e) {
+  if (!document.body.classList.contains('imagen-edit-active')) return;
+  const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); ieUndo(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.key === 'Enter' && iePolyPts.length) { e.preventDefault(); ieCommitPoly(); return; }
+  if (e.key === 'Escape') { if (iePolyPts.length || ieDraft) { iePolyPts = []; ieDraft = null; ieDrawRedraw(); } ieCloseMenus(); return; }
+  const mode = IE_MODES.find(m => m.key.toLowerCase() === k);
+  if (mode) { ieSetMode(mode.id); return; }
+  if (ieIsSelectMode()) {
+    if (k === 'l') { ieSetTool(ieSel === 'poly' ? 'free' : 'poly'); return; }
+    const tool = IE_SEL_TOOLS.find(x => x.key.toLowerCase() === k && x.id !== 'poly' && x.id !== 'free');
+    if (tool) ieSetTool(tool.id);
+  } else {
+    const tool = IE_ANN_TOOLS.find(x => x.key.toLowerCase() === k);
+    if (tool) ieSetTool(tool.id);
+  }
+}
+
+// ── build what is sent with an edit ────────────────────────────────────────────────────────────────────
+async function ieLoadSource() {
+  const uri = await urlToDataUri(imagenEditState.originalSrc);
   const im = new Image();
-  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('Could not read the image to mark up.')); im.src = srcUri; });
-  const out = document.createElement('canvas');
-  out.width = im.naturalWidth; out.height = im.naturalHeight;
+  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('Could not read the image to mark up.')); im.src = uri; });
+  return im;
+}
+async function ieBuildMarkup(kind) {
+  const im = await ieLoadSource();
+  const W = im.naturalWidth, H = im.naturalHeight, out = document.createElement('canvas');
+  out.width = W; out.height = H;
   const ctx = out.getContext('2d');
-  ctx.drawImage(im, 0, 0, out.width, out.height);
-  ctx.drawImage(c, 0, 0, out.width, out.height);
+  ctx.drawImage(im, 0, 0, W, H);
+  if (kind === 'mask') ctx.drawImage(ieCanvas(), 0, 0, W, H);
+  else if (kind === 'ann') ctx.drawImage(ieLayerCanvas('ann'), 0, 0, W, H);
+  else if (kind === 'move') {
+    const mc = ieLayerCanvas('move'), s = ieMoveSrc, d = ieMoveDst;
+    ctx.drawImage(mc, 0, 0, W, H);   // red: where the element is now
+    const sw = Math.max(1, Math.round(s.w * W)), sh = Math.max(1, Math.round(s.h * H));
+    const cut = document.createElement('canvas'); cut.width = sw; cut.height = sh;
+    const cx = cut.getContext('2d');
+    cx.drawImage(im, s.x * W, s.y * H, sw, sh, 0, 0, sw, sh);
+    cx.globalCompositeOperation = 'destination-in';   // keep only the selected shape
+    cx.drawImage(mc, s.x * mc.width, s.y * mc.height, s.w * mc.width, s.h * mc.height, 0, 0, sw, sh);
+    ctx.drawImage(cut, 0, 0, sw, sh, d.x * W, d.y * H, d.w * W, d.h * H);   // preview of it at the new place
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = Math.max(3, W / 300);
+    ctx.strokeRect(d.x * W, d.y * H, d.w * W, d.h * H);
+  }
   const dataUri = await compressDataUriForReference(out.toDataURL('image/png'), 350 * 1024);
   return { dataUri, mime: normalizeMagnificRefMime(mimeFromDataUri(dataUri)) || 'image/png' };
+}
+function ieFidClause() {
+  return ieFid === 'precise' ? ' Make the smallest change that satisfies this and keep every other detail identical.'
+    : ieFid === 'creative' ? ' You may interpret this creatively while matching the scene\'s lighting and style.' : '';
+}
+// What to send for the current mode. Throws an Error with a message for the user when something is missing.
+async function ieComposeEdit(userText) {
+  const fid = ieFidClause();
+  if (ieMode === 'retouch') {
+    if (!userText) throw new Error('Describe what should change.');
+    return { instructions: userText + fid, markup: ieHas.mask ? await ieBuildMarkup('mask') : null, note: '' };
+  }
+  if (ieMode === 'erase') {
+    if (!ieHas.mask) throw new Error('Mark what to remove first — paint or select over it.');
+    return {
+      instructions: 'Remove the marked object(s) completely and fill the space naturally with the surrounding background.' + (userText ? ' ' + userText : '') + fid,
+      markup: await ieBuildMarkup('mask'), note: IE_NOTES.erase,
+    };
+  }
+  if (ieMode === 'move') {
+    if (!ieHas.move || !ieMoveSrc) throw new Error('Select the element you want to move first.');
+    const d = ieMoveDst, s = ieMoveSrc;
+    if (Math.abs(d.x - s.x) < 0.01 && Math.abs(d.y - s.y) < 0.01 && Math.abs(d.w - s.w) < 0.01) throw new Error('Drag the green box to where the element should go, or pull a corner to resize it.');
+    return {
+      instructions: 'Move and rescale the marked element to the green box and rebuild the area it left.' + (userText ? ' ' + userText : '') + fid,
+      markup: await ieBuildMarkup('move'), note: IE_NOTES.move,
+    };
+  }
+  ieFinishText();
+  if (!ieHas.ann) throw new Error('Draw something on the image first — an arrow, a box, a scribble or a text note.');
+  return {
+    instructions: 'Carry out the changes shown by the blue annotations and remove the annotations themselves.' + (userText ? ' ' + userText : '') + fid,
+    markup: await ieBuildMarkup('ann'), note: IE_NOTES.annotate,
+  };
 }
 
 function syncImagenEditCount() {
@@ -15727,6 +16245,8 @@ function ieRefreshSizeCard() {
   const { w, h } = ieNatural();
   const cur = document.getElementById('imagenSizeCurrent');
   if (cur) cur.textContent = w ? `Current size ${w} × ${h} px` : 'Current size —';
+  const rl = document.getElementById('imagenEditResLabel');
+  if (rl) rl.textContent = [imagenEditState.resLabel, w ? `${w} × ${h} px` : ''].filter(Boolean).join(' · ');
   [2, 4].forEach(n => {
     const b = document.getElementById('imagenUp' + n);
     if (b) b.textContent = w ? `${n}× · ${w * n} × ${h * n}` : `${n}×`;
@@ -15833,7 +16353,7 @@ async function ieUpscale(factor) {
 
 // Resample in steps of at most half, so big reductions stay sharp.
 function ieResample(img, tw, th) {
-  let cw = img.naturalWidth, ch = img.naturalHeight;
+  let cw = img.naturalWidth || img.width, ch = img.naturalHeight || img.height;
   let src = img;
   while (cw / 2 > tw && ch / 2 > th) {
     cw = Math.max(tw, Math.round(cw / 2)); ch = Math.max(th, Math.round(ch / 2));
@@ -15845,15 +16365,16 @@ function ieResample(img, tw, th) {
   const ox = out.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(src, 0, 0, tw, th);
   return out;
 }
-async function ieResize() {
+// Core resize. th omitted → keep the shape. th given and the shape differs → centre-crop to fill (no stretching).
+async function ieResizeTo(tw, th) {
   if (ieSizeBusy) return;
   const st = imagenEditState;
   const { w, h } = ieNatural();
   if (!st.originalSrc || !w) return;
-  const tw = Math.round(Number(document.getElementById('imagenResizeW').value) || 0);
-  if (tw < 64 || tw > 8192) { ieSizeStatus('Width must be between 64 and 8192 px.', true); return; }
-  const th = Math.max(1, Math.round(tw * h / w));
-  if (tw === w) { ieSizeStatus('The image is already that wide.', true); return; }
+  tw = Math.round(tw || 0); th = Math.round(th || 0);
+  if (!th) th = Math.max(1, Math.round(tw * h / w));
+  if (tw < 64 || tw > 8192 || th < 64 || th > 8192) { ieSizeStatus('Size must be between 64 and 8192 px on each side.', true); return; }
+  if (tw === w && th === h) { ieSizeStatus('The image is already that size.', true); return; }
   ieSizeSetBusy(true);
   ieSizeStatus('Resizing…');
   try {
@@ -15861,7 +16382,15 @@ async function ieResize() {
     const img = await new Promise((resolve, reject) => {
       const im = new Image(); im.onload = () => resolve(im); im.onerror = () => reject(new Error('Could not read the image.')); im.src = dataUri;
     });
-    const canvas = ieResample(img, tw, th);
+    let source = img;
+    if (Math.abs(tw / th - w / h) > 0.02) {
+      const sw = (w / h > tw / th) ? Math.round(h * tw / th) : w;
+      const sh = (w / h > tw / th) ? h : Math.round(w * th / tw);
+      const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      c.getContext('2d').drawImage(img, Math.round((w - sw) / 2), Math.round((h - sh) / 2), sw, sh, 0, 0, sw, sh);
+      source = c;
+    }
+    const canvas = ieResample(source, tw, th);
     const big = tw * th > 2100000;   // big pictures are saved as high-quality JPEG to keep the upload small
     const mime = big ? 'image/jpeg' : 'image/png';
     const out = canvas.toDataURL(mime, 0.92);
@@ -15873,11 +16402,101 @@ async function ieResize() {
     ieSizeSetBusy(false);
   }
 }
+function ieResize() {
+  return ieResizeTo(Number(document.getElementById('imagenResizeW').value) || 0, 0);
+}
+
+/* ── Typed size commands ("resize to 1920x1080", "upscale 2x", "make it 4K", "half size") ─────────────
+   A pure size command is not a picture edit — the image model can't change pixel dimensions — so it is routed
+   to Upscale / Resize. Anything that also describes a visual change ("make the sky blue and resize") stays a normal edit. */
+const PG_SIZE_WORDS = new Set(('please pls plz can you could would the a an it this that image picture photo pic version one my to of by in at into and ' +
+  'make set change resize resizing resized rescale scale scaling scaled shrink downscale upscale upscaling upscaled enlarge increase reduce ' +
+  'size sizes dimension dimensions resolution res quality px pixel pixels wide width height tall high full hd fhd uhd k p x ' +
+  'bigger larger smaller half double twice percent per cent up down now just also then it\'s its be is for').split(/\s+/));
+function pgParseSizeCommand(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[,.!?;:()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  if (t.trim().length < 3 || t.length > 160) return null;
+  const upVerb = /\b(up-?\s?scal\w*|up-?res\b|enlarg\w*|super-?res\w*|increase (?:the )?(?:resolution|quality)|higher res\w*|enhance (?:the )?(?:resolution|quality))/.test(t);
+  const rsVerb = /\b(re-?siz\w*|re-?scal\w*|scal(?:e|ing)\b|shrink\w*|down-?scal\w*|reduc\w* (?:the )?size|dimensions?\b|\bsize\b|make (?:it|this|the image|the picture)? ?(?:smaller|bigger|larger)|smaller|bigger|larger)/.test(t);
+  const spec = { kind: upVerb ? 'upscale' : 'resize' };
+  let m, dims = false;
+  if ((m = t.match(/(\d{2,5})\s*(?:px|pixels?)?\s*(?:x|×|by|\*)\s*(\d{2,5})/))) { spec.tw = +m[1]; spec.th = +m[2]; dims = true; }
+  else if ((m = t.match(/(\d{2,5})\s*(?:px|pixels?)?\s*(?:wide|width)\b|\bwidth\s*(?:of|to|=|:|is)?\s*(\d{2,5})/))) { spec.tw = +(m[1] || m[2]); dims = true; }
+  else if ((m = t.match(/(\d{2,5})\s*(?:px|pixels?)?\s*(?:tall|high|height)\b|\bheight\s*(?:of|to|=|:|is)?\s*(\d{2,5})/))) { spec.th = +(m[1] || m[2]); dims = true; }
+  else if ((m = t.match(/\b(\d{3,4})\s*p\b/))) { spec.shortEdge = +m[1]; dims = true; }
+  else if ((m = t.match(/\b(2|4|8)\s*k\b/))) { spec.longEdge = ({ 2: 2048, 4: 3840, 8: 7680 })[m[1]]; dims = true; }
+  else if (/\bfull hd\b|\bfhd\b/.test(t)) { spec.shortEdge = 1080; dims = true; }
+  else if ((m = t.match(/(\d{3,5})\s*(?:px|pixels?)\b/))) { spec.tw = +m[1]; dims = true; }
+  else if ((m = t.match(/(\d{1,3}(?:\.\d+)?)\s*(?:%|percent|per cent)/))) { spec.scale = +m[1] / 100; dims = true; }
+  else if ((upVerb || rsVerb) && (m = t.match(/\b(\d{3,4})\b/))) { spec.tw = +m[1]; dims = true; }   // "resize to 1000"
+  else if (/\bhalf\b/.test(t)) { spec.scale = 0.5; dims = true; }
+  else if (/\b(double|twice)\b/.test(t)) { spec.scale = 2; dims = true; }
+  else if ((m = t.match(/\b(\d(?:\.\d+)?)\s*(?:x|×)(?!\s*\d)/))) { spec.scale = +m[1]; dims = true; }
+  else if (/\bsmaller\b/.test(t)) { spec.scale = 0.5; }
+  else if (/\b(bigger|larger)\b/.test(t) && !upVerb) { spec.scale = 2; }
+  if (!upVerb && !rsVerb && !dims) return null;
+  if (upVerb) {
+    // Upscaler factors are 2× or 4×; a pixel target is reached by picking the nearer factor.
+    spec.factor = (spec.scale && spec.scale >= 3) ? 4 : 2;
+    if (spec.longEdge || spec.tw || spec.th || spec.shortEdge) spec.fitTarget = true;
+  }
+  // Anything left that isn't a size word means the text also asks for a visual change → normal edit.
+  const left = t.split(' ').filter(w => w && !/^[\d.]+$/.test(w) && !/^\d+(?:px|p|k|x|%)$/.test(w) && !/^\d+x\d+$/.test(w) && !PG_SIZE_WORDS.has(w)
+    && !/^(re-?siz\w*|re-?scal\w*|up-?\s?scal\w*|up-?res|enlarg\w*|super-?res\w*|down-?scal\w*|shrink\w*|enhanc\w*|high\w*|dimension\w*|×|\*)$/.test(w));
+  return left.length ? null : spec;
+}
+// Turn a parsed command into pixel sizes for an image of w × h.
+function pgResolveSize(spec, w, h) {
+  let tw = spec.tw || 0, th = spec.th || 0;
+  if (!tw && !th) {
+    let f = 0;
+    if (spec.longEdge) f = spec.longEdge / Math.max(w, h);
+    else if (spec.shortEdge) f = spec.shortEdge / Math.min(w, h);
+    else if (spec.scale) f = spec.scale;
+    if (f) { tw = Math.round(w * f); th = Math.round(h * f); }
+  }
+  return { tw, th };
+}
+async function pgRunSizeCommand(spec) {
+  for (let i = 0; i < 50 && !ieNatural().w; i++) await sleep(150);   // wait for the picture to load
+  const { w, h } = ieNatural();
+  if (!w) { ieSizeStatus('Could not read the image size — try again in a moment.', true); return; }
+  if (spec.kind === 'upscale') {
+    let factor = spec.factor || 2;
+    if (spec.fitTarget) {
+      const r = pgResolveSize(spec, w, h);
+      const need = r.tw ? r.tw / w : r.th ? r.th / h : 2;
+      factor = need > 2.5 ? 4 : 2;
+    }
+    return ieUpscale(factor);
+  }
+  const { tw, th } = pgResolveSize(spec, w, h);
+  if (!tw && !th) { ieSizeStatus('Say the size you want, e.g. "resize to 1920 × 1080" or "half size".', true); return; }
+  return ieResizeTo(tw, th);
+}
+// Picture a typed command in the main chat applies to: the one picked as reference, else the newest in the chat.
+function pgSizeTargetEntry() {
+  const ready = imagenThreadEntries.filter(e => e.status === 'ready' && e.results && e.results.length);
+  if (!ready.length) return null;
+  const g = imagenReferences.generated;
+  if (g && g.id) for (const e of ready) { const i = (e.resultIds || []).indexOf(g.id); if (i >= 0) return { entry: e, idx: i }; }
+  const e = ready[ready.length - 1];
+  return { entry: e, idx: e.results.length - 1 };
+}
 
 async function applyImagenEdit() {
-  const instructions = (document.getElementById('imagenEditInstructions').value || '').trim();
-  if (!instructions) { alert('Describe what should change.'); return; }
+  const userText = (document.getElementById('imagenEditInstructions').value || '').trim();
   if (!imagenEditState.originalSrc) return;
+  const sizeSpec = userText && !ieHas[ieLayerKey()] ? pgParseSizeCommand(userText) : null;
+  if (sizeSpec) {   // "resize to 1920x1080", "upscale 2x" … → Upscale / Resize, not a picture edit
+    document.getElementById('imagenEditInstructions').value = '';
+    ieSizeStatus('');
+    await pgRunSizeCommand(sizeSpec);
+    return;
+  }
+  let composed;
+  try { composed = await ieComposeEdit(userText); }   // what to send for the current mode (Retouch / Erase / Move / Annotate)
+  catch (e) { alert(e && e.message ? e.message : 'Could not prepare the edit.'); return; }
 
   const btn = document.getElementById('imagenEditApplyBtn');
   const originalLabel = btn.textContent;
@@ -15889,8 +16508,9 @@ async function applyImagenEdit() {
   try {
     imagenReferences.generated = { id: null, src: imagenEditState.originalSrc, label: 'Selected image' };
     renderRefUI();
-    imagenEditMarkupRef = await ieBuildMarkupRef();
-    sceneEl.value = instructions;
+    imagenEditMarkupRef = composed.markup;
+    imagenEditMarkupNote = composed.note;
+    sceneEl.value = composed.instructions;
     onSceneInput();
 
     const entriesBefore = imagenThreadEntries.length;
@@ -15924,6 +16544,7 @@ async function applyImagenEdit() {
     imagenEditSource = { entryId: null, idx: 0, hid: null };
     imagenEditNumOverride = 0;
     imagenEditMarkupRef = null;
+    imagenEditMarkupNote = '';
     imagenReferences.generated = prevGeneratedRef;
     renderRefUI();
     sceneEl.value = prevScene;
@@ -15945,6 +16566,18 @@ async function generate() {
   // on top of that asks for the same thing twice, so Generate is allowed to run
   // on the reference alone.
   const recreateOnly = isIconMode() && recreateFromReference && hasOutsideReference();
+  if (scene && !imagenEditApplyInFlight && genMode !== 'vehicle' && !isIconMode()) {
+    // A typed size command in the main chat ("resize to 1080p", "upscale 2x") acts on the picture, opened on the edit page.
+    const sizeSpec = pgParseSizeCommand(scene);
+    const tgt = sizeSpec && pgSizeTargetEntry();
+    if (tgt) {
+      const sceneBox = document.getElementById('sceneInput');
+      sceneBox.value = ''; try { onSceneInput(); } catch (e) { /* composer not ready */ }
+      openImagenEditWorkspace(tgt.entry.id, tgt.idx);
+      await pgRunSizeCommand(sizeSpec);
+      return;
+    }
+  }
   if (!scene && !recreateOnly) {
     alert(genMode === 'vehicle'
       ? 'Please select make, model, and color first.'
