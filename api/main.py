@@ -169,7 +169,7 @@ def encode_multipart(fields, files=None):
     return bytes(body), f"multipart/form-data; boundary={boundary}"
 
 
-def remove_bg_cutout(image_url=None, image_bytes=None, filename="vehicle.png"):
+def remove_bg_cutout(image_url=None, image_bytes=None, filename="vehicle.png", general=False):
     """
     Call remove.bg with car-tuned options (matches the official CLI example):
       type=car, semitransparency=true, shadow_type=car
@@ -187,6 +187,14 @@ def remove_bg_cutout(image_url=None, image_bytes=None, filename="vehicle.png"):
         "shadow_type": "car",
         "shadow_opacity": "60",
     }
+    if general:
+        # Image page "Transparent PNG": any subject, a clean cut-out with no added shadow.
+        fields = {
+            "size": "auto",
+            "format": "png",
+            "type": "auto",
+            "semitransparency": "true",
+        }
     files = None
     if image_bytes:
         files = {
@@ -212,7 +220,7 @@ def remove_bg_cutout(image_url=None, image_bytes=None, filename="vehicle.png"):
             png = r.read()
             meta = {
                 "provider": "remove.bg",
-                "shadow": "car",
+                "shadow": "none" if general else "car",
                 "credits_charged": r.headers.get("X-Credits-Charged"),
                 "detected_type": r.headers.get("X-Type"),
             }
@@ -2145,6 +2153,7 @@ class handler(BaseHTTPRequestHandler):
                 png_bytes, meta = remove_bg_cutout(
                     image_url=image_url if not image_bytes else None,
                     image_bytes=image_bytes,
+                    general=(data.get("mode") == "general"),
                 )
             except RuntimeError as ex:
                 msg = str(ex)
@@ -2163,13 +2172,18 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(502, {"error": f"Background removal failed: {ex}"})
                 return
 
+            # "Transparent PNG" on the Image page: the caller saves the result itself as the
+            # generated image, so no separate no-bg history row is written here. Big PNGs are
+            # returned as a stored URL instead of base64 to stay under the response size limit.
+            inline_only = (data.get("mode") == "general" and data.get("save") is False)
             saved = None
-            try:
-                saved = save_generated_bytes(png_bytes, mime="image/png", kind="no-bg", email=email)
-            except Exception as ex:
-                _log_gen_debug(f"local save (no-bg) failed: {ex}")
+            if not inline_only or len(png_bytes) > 3 * 1024 * 1024:
+                try:
+                    saved = save_generated_bytes(png_bytes, mime="image/png", kind="no-bg", email=email)
+                except Exception as ex:
+                    _log_gen_debug(f"local save (no-bg) failed: {ex}")
             history_id = None
-            if saved:
+            if saved and not inline_only:
                 try:
                     history_id = history_store.add_history_row(
                         email, saved["url"], "image/png", kind="no-bg",
@@ -2180,13 +2194,14 @@ class handler(BaseHTTPRequestHandler):
                 except Exception as ex:
                     _log_gen_debug(f"history row insert failed (no-bg): {ex}")
             payload = {
-                "b64": base64.b64encode(png_bytes).decode("ascii"),
                 "mime": "image/png",
                 "provider": meta.get("provider", "remove.bg"),
                 "shadow": meta.get("shadow", "car"),
                 "credits_charged": meta.get("credits_charged"),
                 "detected_type": meta.get("detected_type"),
             }
+            if not (inline_only and saved):
+                payload["b64"] = base64.b64encode(png_bytes).decode("ascii")
             if saved:
                 payload["local_url"] = saved["url"]
             if history_id:
