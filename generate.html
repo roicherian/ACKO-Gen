@@ -15404,8 +15404,23 @@ function pgSyncHistoryFlag() {
 // whole conversation, one thread entry per turn.
 function pgHistoryGroups(items) {
   const byKey = new Map();
+  const byId = new Map();
+  items.forEach(it => byId.set(String(it.id), it));
+  // An edited / resized / upscaled image belongs to the chat of the image it came from,
+  // even if it was saved without a chat id of its own (older saves, or made from the history feed).
+  const keyOf = (it) => {
+    let cur = it, guard = 0;
+    while (cur && guard++ < 25) {
+      if (cur.sessionId) return String(cur.sessionId);
+      const parent = cur.variantOf || cur.editedFrom;
+      const next = parent ? byId.get(String(parent)) : null;
+      if (!next) break;
+      cur = next;
+    }
+    return String(it.sessionId || it.batchId || it.id);
+  };
   items.forEach(it => {
-    const key = String(it.sessionId || it.batchId || it.id);
+    const key = keyOf(it);
     if (!byKey.has(key)) byKey.set(key, { key, items: [] });
     byKey.get(key).items.push(it);
   });
@@ -16019,6 +16034,20 @@ function ieRefreshSizeCard() {   // shows the real pixel size beside the image
   }
 }
 
+// The chat an edit/resize belongs to: the open chat, else the chat of the image it was made from,
+// so every image of one conversation lands in the same My Generations card.
+function pgSessionForSource(hid) {
+  if (imagenChatSessionId) return imagenChatSessionId;
+  let id = hid, guard = 0;
+  while (id && guard++ < 25) {
+    const it = findItem(id);
+    if (!it) break;
+    if (it.sessionId) return it.sessionId;
+    id = it.variantOf || it.editedFrom;
+  }
+  return null;
+}
+
 // Save a finished image as a new version under the one being edited (same chain as an edit).
 async function ieAddDerived(label, imageData, dims) {
   const st = imagenEditState;
@@ -16027,12 +16056,14 @@ async function ieAddDerived(label, imageData, dims) {
   if (!v || !root) throw new Error('This image is no longer in the chat.');
   const srcItem = (v.hid && findItem(v.hid)) || {};
   const batchId = Date.now();
+  const derivedSession = pgSessionForSource(v.hid);
+  if (derivedSession && !imagenChatSessionId) imagenChatSessionId = derivedSession;
   const persisted = await persistImageDataForHistory(imageData, {
     kind: 'generate',
     meta: {
       prompt: label, full_prompt: label,
       model: srcItem.model || '', model_id: srcItem.modelId || '', ratio: srcItem.ratio || '', resolution: srcItem.res || '',
-      batch_id: batchId, product: srcItem.product || 'general', session_id: imagenChatSessionId || null,
+      batch_id: batchId, product: srcItem.product || 'general', session_id: derivedSession,
       is_edit: true, variant_of: v.hid || null, vehicle: null,
     },
   });
@@ -16042,7 +16073,7 @@ async function ieAddDerived(label, imageData, dims) {
     sourceUrl: persisted.sourceUrl || '', imageData: persisted.imageData,
     prompt: label, fullPrompt: label, model: srcItem.model || '', modelId: srcItem.modelId || '', provider: srcItem.provider || '',
     ratio: srcItem.ratio || '', res: srcItem.res || '', kind: 'generate', product: srcItem.product || 'general',
-    batchId, sessionId: imagenChatSessionId || null, ts: Date.now(), badge: 'Edited', isEdit: true,
+    batchId, sessionId: derivedSession, ts: Date.now(), badge: 'Edited', isEdit: true,
     variantOf: v.hid || undefined, editedFrom: v.hid || undefined,
   };
   imageSrcCache.set(item.id, item.src);
@@ -16554,6 +16585,9 @@ async function generate() {
     // fresh session id; otherwise reuse the current one so this turn (or an
     // edit applied within it) lands in the same Generation-history card.
     if (isTrueImagenHome() && !imagenThreadEntries.length) imagenChatSessionId = null;
+    if (isTrueImagenHome() && !imagenChatSessionId && imagenEditApplyInFlight && imagenEditSource.hid) {
+      imagenChatSessionId = pgSessionForSource(imagenEditSource.hid);
+    }
     if (isTrueImagenHome() && !imagenChatSessionId) {
       imagenChatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     }
