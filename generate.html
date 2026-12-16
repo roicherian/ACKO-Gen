@@ -4632,6 +4632,21 @@ html.pg .imagen-compare-actions .gact.on .ni { fill:#e5384f !important; stroke:#
 .imagen-edit-prev:empty { display:none; }
 .imagen-edit-prev-block { display:flex; flex-direction:column; gap:8px; }
 .imagen-edit-prev-prompt { font:400 13px/18px var(--font-family); color:var(--pg-muted, var(--color-text-secondary)); overflow-wrap:anywhere; }
+/* The prompt an edit was made with, shown over the bottom of the edited image on a translucent black bar. */
+.pg-img-prompt { position:absolute; left:0; right:0; bottom:0; z-index:11; display:flex; align-items:flex-end; gap:10px; padding:10px 12px;
+  max-height:70%; overflow:auto; background:rgba(0,0,0,.64); color:#fff; border-radius:0 0 14px 14px; text-align:left; cursor:default; }
+.pg-img-prompt.is-stage { pointer-events:none; }
+.pg-img-prompt.is-stage button { pointer-events:auto; }
+.pg-img-prompt-body { flex:1; min-width:0; }
+.pg-img-prompt-text { font:400 13px/18px var(--font-family); overflow-wrap:anywhere; white-space:pre-wrap;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.pg-img-prompt.is-expanded .pg-img-prompt-text { -webkit-line-clamp:unset; display:block; overflow:visible; }
+.pg-img-prompt-more { display:none; margin:4px 0 0; padding:0; border:0; background:none; color:#fff; cursor:pointer; font:500 12px/16px var(--font-family); text-decoration:underline; }
+.pg-img-prompt.has-more .pg-img-prompt-more, .pg-img-prompt.is-expanded .pg-img-prompt-more { display:block; }
+.pg-img-prompt-use { flex:none; width:28px; height:28px; padding:0; display:grid; place-items:center; border-radius:50%; cursor:pointer;
+  border:1px solid rgba(255,255,255,.65); background:transparent; color:#fff; }
+.pg-img-prompt-use:hover { background:rgba(255,255,255,.22); }
+.pg-img-prompt-use .ni { width:14px; height:14px; }
 .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
 html.pg .imagen-edit-prev .imagen-compare-img-wrap { aspect-ratio: var(--pg-ar, 1); }
 html.pg .imagen-edit-preview-col { gap:14px; }
@@ -6128,15 +6143,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <span class="switch-track"><span class="switch-thumb"></span></span>
         </span>
       </label>
-    </div>
-
-    <div class="adv-section" id="artRuleSection">
-      <div class="adv-sec-title">Art Direction</div>
-      <div class="pills-row" id="artRulePills">
-        <div class="apill on" data-val="rule1" onclick="togglePill(this,'artrule')" title="The standard PixaGen look: wide shots, natural people, clean light">Rule 1 · Standard</div>
-        <div class="apill" data-val="rule2" onclick="togglePill(this,'artrule')" title="Premium photographic art direction: camera and light adapt to each scene">Rule 2 · Premium Photographic</div>
-      </div>
-      <div class="adv-hint" id="artRuleHint">Rule 1 uses wide shots and the standard look.</div>
     </div>
 
     <div class="adv-section" id="cameraAngleSection">
@@ -12738,7 +12744,7 @@ let state = {
   product: 'general',
   subModel: 'realism',
   cameraAngle: 'wide-shot',   // Rule 1: wide shots by default — every image shows the whole scene
-  artRule: 'rule1',           // 'rule1' | 'rule2' — which art-direction preset builds the prompt
+  artRule: 'rule2',           // Rule 2 (Premium Photographic) is the only preset in use; it works in the background, no setting shown
   noCharacters: false,
   cancelRequested: false,
 };
@@ -12797,6 +12803,8 @@ const SETTINGS = {
         match: ['showroom', 'show room', 'dealership', 'car delivery', 'new car delivery', 'delivery day', 'picking up the car', 'picking up his car', 'picking up her car', 'picking up their car'] },
       { text: 'a home driveway or covered parking area — plain wall, a single visible pillar, uncluttered',
         match: ['driveway', 'parking area', 'home garage', 'home parking'] },
+      { text: 'a clean Indian petrol station forecourt with a fuel dispenser, minimal signage and no brand logos',
+        match: ['petrol pump', 'petrol station', 'fuel station', 'filling station', 'gas station', 'refuelling', 'refueling'] },
     ],
     propsHint: 'only if the scene itself involves a mechanic or service centre, a plain dark navy work uniform is appropriate; vehicles should be shown as the scene describes them, with an Indian state number plate',
     light: 'bright even daylight from a large open shutter — soft natural fill, clean neutral whites',
@@ -12805,8 +12813,13 @@ const SETTINGS = {
     scenes: [
       { text: 'a clean, modern Indian clinic — a plain beige wall and minimal furnishings, a single small green plant',
         match: ['clinic', 'doctor visit', "doctor's office"] },
+      // Most specific cue wins (see pickScene): "in a hospital bed" is a ward room, never a corridor.
+      { text: 'a clean hospital ward room — a single hospital bed with white linen and metal side rails, a bedside table, soft daylight from a window, plain walls, minimal and uncluttered',
+        match: ['hospital bed', 'hospital ward', 'hospital room', 'ward', 'patient room', 'icu', 'intensive care', 'admitted', 'bedside', 'iv drip', 'drip', 'recovering in hospital', 'recovering in the hospital', 'in hospital', 'hospitalised', 'hospitalized', 'patient in bed'] },
       { text: 'a hospital corridor with soft daylight from a side window, plain walls, minimal signage',
-        match: ['hospital', 'hospital corridor', 'hospital ward', 'admitted'] },
+        match: ['hospital corridor', 'hospital hallway', 'corridor', 'hallway'] },
+      { text: 'a clean hospital reception and waiting area — a reception desk, a few chairs, soft daylight, minimal signage',
+        match: ['hospital reception', 'hospital lobby', 'reception desk', 'waiting area', 'waiting room', 'hospital waiting'] },
       { text: 'a pharmacy counter, clean shelving softly blurred behind, minimal clutter',
         match: ['pharmacy', 'chemist', 'medicine store', 'medical store'] },
       { text: 'a home bedroom during recovery — plain wall, a single bedside table, uncluttered',
@@ -12822,11 +12835,19 @@ const SETTINGS = {
       { text: 'a calm, modern Indian airport interior — clean floor and large windows, minimal and uncrowded',
         match: ['airport'] },
       { text: 'a quiet hotel room balcony, soft cityscape blurred behind, minimal furniture',
-        match: ['hotel', 'hotel room', 'hotel balcony'] },
+        match: ['hotel balcony', 'balcony of the hotel'] },
+      { text: 'a tidy hotel room — a neatly made bed, a bedside lamp, a window with soft daylight, minimal decor',
+        match: ['hotel room', 'hotel bed'] },
+      { text: 'a bright hotel lobby with a reception desk, clean floor and large windows, minimal and uncrowded',
+        match: ['hotel lobby', 'hotel reception', 'check-in desk', 'checking in at'] },
       { text: 'a train platform with a single bench, clean and uncrowded, soft depth blur',
-        match: ['train', 'railway station', 'platform'] },
-      { text: 'the back seat of a car mid road-trip, a window view softly blurred outside, minimal interior',
-        match: ['road trip', 'road-trip', 'car ride', 'driving to'] },
+        match: ['railway station', 'train platform', 'platform', 'waiting for the train', 'waiting for a train'] },
+      { text: 'the inside of a train coach — window seats, soft daylight through the window, clean and uncrowded',
+        match: ['inside a train', 'on the train', 'on a train', 'in a train', 'train coach', 'train compartment', 'train seat', 'train journey'] },
+      { text: 'a modern aircraft cabin — rows of seats, a window with soft light, clean and uncrowded',
+        match: ['on the plane', 'on a plane', 'in the plane', 'airplane', 'aeroplane', 'aircraft', 'flight cabin', 'in flight', 'plane window', 'window seat'] },
+      { text: 'the inside of a car on the road, a window view softly blurred outside, minimal interior',
+        match: ['road trip', 'road-trip', 'car ride', 'back seat', 'passenger seat'] },
       { text: 'a boarding gate seating area — clean flooring, large windows, uncrowded',
         match: ['boarding gate', 'boarding pass', 'departure gate', 'waiting for the flight'] },
     ],
@@ -12841,6 +12862,8 @@ const SETTINGS = {
         match: ['kitchen', 'cooking'] },
       { text: 'a balcony or terrace with a single chair, plants softly blurred, uncluttered',
         match: ['balcony', 'terrace'] },
+      { text: 'a tidy home bedroom — a made bed, a single bedside table, soft window light, plain wall',
+        match: ['bedroom', 'her bedroom', 'his bedroom', 'in the bedroom', 'in bed at home', 'at home in bed', 'sleeping at home'] },
       { text: 'a living room sofa corner, one lamp, plain wall, minimal decor',
         match: ['living room', 'sofa', 'couch'] },
       { text: 'a home study desk, one bookshelf softly blurred, minimal and tidy',
@@ -12866,11 +12889,36 @@ const SETTINGS = {
     light: 'bright clean natural light — mostly neutral, not dramatic',
   },
 };
+// The instruction words at the start of a prompt ("generate an image of …", also with typos like "genreate")
+// are a command to the tool, not part of the picture, so they are removed before the scene is sent.
+function pgStripPreamble(scene) {
+  return String(scene || '')
+    .replace(/^\s*(?:(?:please|pls|plz|kindly)[,\s]+)?(?:(?:can|could|would) you\s+)?(?:i\s+(?:want|need|would like)\s+(?:you\s+to\s+)?)?(?:gen\w{3,}|creat\w*|make|draw|show|give|render|produce|design|prepare)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:image|img|photo|picture|pic|photograph|shot|visual|illustration)s?\s*(?:of|showing|with|where|that shows)?\s*/i, '')
+    .trim();
+}
+// The tool used to add a "Setting: …" template line whenever a place word appeared in the prompt. Those templates added
+// things the prompt never asked for (and once contradicted it: "in a hospital bed" got a corridor), so the scene text
+// alone now decides the place. Set this to true to bring the templates back.
+const PG_INJECT_SETTING = false;
+function pgHasPhrase(text, phrase) {
+  const esc = String(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('(^|[^a-z0-9])' + esc + 's?($|[^a-z0-9])').test(text);
+}
 function pickScene(s, sceneText) {
-  const list = s.scenes || [];
+  if (!PG_INJECT_SETTING) return '';
+  // The place the words name decides the setting, whichever product the prompt was filed under — a hotel room or a
+  // petrol pump in a prompt filed as "general" still gets the right backdrop. The inferred product's own entries go
+  // first, so they win a tie.
+  const list = [...(s.scenes || [])];
+  Object.values(SETTINGS).forEach(o => { if (o !== s) list.push(...(o.scenes || [])); });
   if (!list.length) return '';
   const text = String(sceneText || '').toLowerCase();
-  const matched = list.find(entry => (entry.match || []).some(k => text.includes(k)));
+  // The most specific cue wins ("hospital bed" beats "hospital"), and cues match whole words only
+  // ("icu" must not fire inside "difficult"). Ties keep the earlier entry.
+  let matched = null, bestLen = 0;
+  list.forEach(entry => (entry.match || []).forEach(k => {
+    if (k.length > bestLen && pgHasPhrase(text, k)) { matched = entry; bestLen = k.length; }
+  }));
   // Only a backdrop the user's own words point at is used. A random one used to
   // be injected here, which overrode scenes like "driving in the rain" with an
   // unrelated showroom — the image must follow the prompt, not a template.
@@ -14335,7 +14383,7 @@ function buildPrompt(scene) {
   if (state.noCharacters) {
     return [
       `Cinematic photorealistic still-life photograph, ${FRAME}, ${cam}, ${LENS}.`,
-      scene ? `The scene, depicted exactly as written: ${scene}.` : `An object, product or environment relevant to the ACKO brand context.`,
+      scene ? `The scene, depicted exactly as written: ${pgStripPreamble(scene) || scene}.` : `An object, product or environment relevant to the ACKO brand context.`,
       scenePick ? `Setting: ${scenePick}.` : '',
       FIDELITY_RULE,
       wideRule,
@@ -14360,9 +14408,7 @@ function buildPrompt(scene) {
   // The scene is the brief, stated as written (minus any "create an image of…"
   // preamble). The look settings only describe whoever the scene already has in
   // it — they never add a person it did not ask for ("cyber truck" stays a truck).
-  const cleanScene = String(scene || '')
-    .replace(/^\s*(please\s+)?(can you\s+)?(create|generate|make|draw|show|give me)\s+(me\s+)?(an?\s+)?(image|photo|picture|photograph|shot|visual)s?\s+(of|showing|with)\s+/i, '')
-    .trim();
+  const cleanScene = pgStripPreamble(scene);
   const peopleLook = [skinTone, region].filter(Boolean).join(', ');
   const peopleExtra = [age, stage].filter(Boolean).join(', ');
   const sceneLine = !cleanScene
@@ -14449,9 +14495,7 @@ function buildPromptRule2(scene) {
   const scenePick = pickScene(s, scene);
   const settingLine = scenePick ? `Setting: ${scenePick}.` : '';
   const chat = chatStylePromptClause(chatStyleActive());
-  const cleanScene = String(scene || '')
-    .replace(/^\s*(please\s+)?(can you\s+)?(create|generate|make|draw|show|give me)\s+(me\s+)?(an?\s+)?(image|photo|picture|photograph|shot|visual)s?\s+(of|showing|with)\s+/i, '')
-    .trim();
+  const cleanScene = pgStripPreamble(scene);
 
   if (state.noCharacters) {
     return fitPromptParts([
@@ -14549,7 +14593,7 @@ function pgAuditPrompt(prompt, ctx = {}) {
 // Switch the art-direction preset (Advanced settings → Art Direction). Camera follows the preset's default
 // unless the user already chose an angle themselves.
 function setArtRule(rule) {
-  rule = rule === 'rule2' ? 'rule2' : 'rule1';
+  rule = 'rule2';   // Rule 2 only — the Rule 1 / Rule 2 choice was removed from Advanced settings
   state.artRule = rule;
   document.body.classList.toggle('art-rule2', rule === 'rule2');
   document.querySelectorAll('#artRulePills .apill').forEach(p => p.classList.toggle('on', p.dataset.val === rule));
@@ -14564,7 +14608,7 @@ function setArtRule(rule) {
   try { updatePrompt(); } catch (e) { /* composer not ready */ }
 }
 (function initArtRule() {
-  const apply = () => { let r = 'rule1'; try { r = localStorage.getItem('pg_art_rule') || 'rule1'; } catch (e) { /* ignore */ } setArtRule(r); };
+  const apply = () => setArtRule('rule2');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();
 
@@ -16109,7 +16153,36 @@ function ieRenderChain() {
   label.hidden = versions.length < 2 || !cur;
   label.textContent = cur ? `${cur.label} — editing` : '';
   label.classList.toggle('is-edited', !!cur && st.active > 0);
+  const stageWrap = document.querySelector('.ie-stage-wrap');
+  if (stageWrap) {
+    const old = stageWrap.querySelector('.pg-img-prompt'); if (old) old.remove();
+    if (cur && st.active > 0 && cur.prompt) stageWrap.appendChild(pgBuildImgPrompt(cur.prompt, true));
+  }
   ieRenderStageActions();
+}
+// Prompt bar for an edited image: the text, "see more" when it is long, and "+" to reuse it as the next edit.
+function pgBuildImgPrompt(text, stage) {
+  const bar = document.createElement('div');
+  bar.className = 'pg-img-prompt' + (stage ? ' is-stage' : '');
+  bar.onclick = (e) => e.stopPropagation();
+  const body = document.createElement('div'); body.className = 'pg-img-prompt-body';
+  const t = document.createElement('div'); t.className = 'pg-img-prompt-text'; t.textContent = text;
+  const more = document.createElement('button'); more.type = 'button'; more.className = 'pg-img-prompt-more'; more.textContent = 'see more';
+  more.onclick = () => { const open = bar.classList.toggle('is-expanded'); more.textContent = open ? 'see less' : 'see more'; };
+  body.appendChild(t); body.appendChild(more);
+  const use = document.createElement('button'); use.type = 'button'; use.className = 'pg-img-prompt-use';
+  use.title = 'Use this prompt'; use.setAttribute('aria-label', 'Use this prompt');
+  use.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-plus"/></svg>';
+  use.onclick = () => {
+    const ta = document.getElementById('imagenEditInstructions');
+    if (!ta) return;
+    ta.value = text; try { syncImagenEditCount(); } catch (e) { /* not ready */ }
+    ta.focus({ preventScroll: false });
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+  };
+  bar.appendChild(body); bar.appendChild(use);
+  requestAnimationFrame(() => { bar.classList.toggle('has-more', t.scrollHeight > t.clientHeight + 1); });
+  return bar;
 }
 function ieBuildVersionBlock(v, i) {
   const block = document.createElement('div');
@@ -16125,11 +16198,6 @@ function ieBuildVersionBlock(v, i) {
   pick.onclick = () => ieSelectVersion(i);
   head.appendChild(t); head.appendChild(pick);
   block.appendChild(head);
-  if (i > 0 && v.prompt) {
-    const p = document.createElement('div');
-    p.className = 'imagen-edit-prev-prompt'; p.textContent = v.prompt;
-    block.appendChild(p);
-  }
   const wrap = document.createElement('div');
   wrap.className = 'imagen-compare-img-wrap is-pickable' + (i > 0 ? ' is-edited' : '');
   wrap.style.setProperty('--pg-ar', String(imagenEditState.ar || 1));
@@ -16138,6 +16206,7 @@ function ieBuildVersionBlock(v, i) {
   const img = document.createElement('img'); img.src = v.src; img.alt = v.label;
   img.onload = () => { if (img.naturalWidth) wrap.style.setProperty('--pg-ar', String(img.naturalWidth / img.naturalHeight)); };
   wrap.appendChild(img);
+  if (i > 0 && v.prompt) wrap.appendChild(pgBuildImgPrompt(v.prompt, false));
   const acts = document.createElement('div');
   acts.className = 'imagen-thread-tile-actions imagen-compare-actions';
   acts.onclick = (e) => e.stopPropagation();
