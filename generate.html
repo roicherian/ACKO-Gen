@@ -2856,6 +2856,23 @@ html.pg body.imagen-home .imagen-thread-prompt-row { display: none; }
 /* Determinate bar: width is the estimated percentage (set from script), not the sliding animation. */
 .imagen-thread-progress-fill.is-det { animation: none; transform: none; transition: width .5s linear; }
 .imagen-thread-progress-label .pct { font-variant-numeric: tabular-nums; }
+
+/* ── Generating: a purple stroke fills around the image box, the percentage sits in the centre; once the image
+   arrives the stroke completes and fades out slowly. ── */
+.imagen-thread-tile .pg-gen-ring { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:4; }
+.pg-gen-ring rect { x:1.5px; y:1.5px; width:calc(100% - 3px); height:calc(100% - 3px); rx:11px; ry:11px; fill:none; stroke-width:3px; stroke-linecap:round; }
+.pg-gen-ring-track { stroke:var(--u-progress-track, rgba(104,65,230,.16)); opacity:.7; }
+.pg-gen-ring-fill { stroke:var(--u-toggle-on, #6841e6); stroke-dasharray:0 100; transition:stroke-dasharray .5s linear; filter:drop-shadow(0 0 4px rgba(104,65,230,.55)); }
+.pg-gen-ring.is-done { animation:pgRingFade 2.2s ease-out forwards; }
+@keyframes pgRingFade { 0% { opacity:1; } 35% { opacity:1; } 100% { opacity:0; } }
+.imagen-thread-tile.is-generating .imagen-thread-progress-wrap { width:auto; max-width:calc(100% - 24px); gap:6px; }
+.pg-gen-pct { font:600 36px/1 var(--font-family); color:var(--pg-progress-label, var(--purple-200)); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.imagen-thread-tiles.is-multi .pg-gen-pct { font-size:28px; }
+.pg-gen-pct.pg-gen-wait { font-size:15px; font-weight:500; opacity:.75; letter-spacing:0; }
+.imagen-thread-tiles.is-multi .pg-gen-pct.pg-gen-wait { font-size:14px; }
+.imagen-thread-tile.is-queued .pg-gen-ring-track { opacity:.45; }
+.imagen-thread-tile.is-generating .imagen-thread-progress-label { text-align:center; }
+@media (prefers-reduced-motion: reduce) { .pg-gen-ring-fill { transition:none; } }
 .imagen-thread-caption-row {
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
 }
@@ -3894,6 +3911,33 @@ html.pg .admin-title { font: 600 24px/30px var(--font-family); letter-spacing: -
 html.pg .gallery-sub { font: 400 14px/20px var(--font-family); color: var(--pg-text-2); }
 html.pg .gcard { border: 1px solid var(--pg-pill-border); border-radius: 12px; background: var(--pg-card); }
 html.pg .gcard:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+
+/* ── Gallery tiles: same look as the chat's image tiles (true aspect ratio, white round hover buttons with a top
+   fade, "Edited" tag, hover lift) ── */
+html.pg .gallery-grid { align-items: start; }
+html.pg .gcard.pg-gtile { aspect-ratio: var(--pg-ar, 1); border: 1px solid var(--pg-tile-border); background: var(--pg-tile-bg); border-radius: 12px; }
+html.pg .gcard.pg-gtile img, html.pg .gcard.pg-gtile video { border-radius: 12px; }
+html.pg .gcard.pg-gtile:hover { transform: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+html.pg .gcard.pg-gtile .img-zoom-hint { display: none; }
+html.pg .gcard.pg-gtile::after {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 64px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .45), transparent); opacity: 0; transition: opacity .15s; z-index: 1;
+}
+html.pg .gcard.pg-gtile:hover::after { opacity: 1; }
+html.pg .gcard.pg-gtile .gcard-actions { z-index: 2; }
+html.pg .gcard.pg-gtile .gcard-creator { z-index: 2; }
+html.pg .gcard.pg-gtile .gcard-actions .gact { width: 30px; height: 30px; border-radius: 9px; background: var(--grey-white); color: var(--grey-750); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+html.pg[data-theme] .gcard.pg-gtile .gcard-actions .gact { border-radius: var(--u-radius-full); }
+html.pg .gcard.pg-gtile .gcard-actions .gact svg { width: 16px; height: 16px; }
+html.pg .gcard.pg-gtile .gcard-actions .gact:hover { background: var(--grey-100); color: var(--grey-black); }
+html.pg .gcard.pg-gtile .gcard-actions .gact.danger:hover { background: var(--grey-white); color: var(--red-600); }
+html.pg .gcard.pg-gtile .gcard-actions .gact.on { background: #fff !important; color: #e5384f !important; }
+html.pg .gcard.pg-gtile .gcard-actions .gact.on .ni { fill: #e5384f !important; stroke: #e5384f !important; }
+.gcard-edited-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2; padding: 3px 9px; border-radius: 999px; pointer-events: none;
+  font: 600 11px/16px var(--font-family); color: #fff; background: rgba(20, 12, 40, .62); backdrop-filter: blur(4px); }
+.gcard.pg-gtile:has(.gcard-edited-tag) .gcard-tags { bottom: 34px; }
+html.pg .gcard.pg-gtile .gcard-tags { opacity: 0; transition: opacity .15s; z-index: 2; }
+html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
 html.pg .gallery-search-wrap,
 html.pg .vg-search-wrap {
   background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important;
@@ -5131,7 +5175,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-messages"/></svg>
         Feedback
       </a>
-      <a class="nav-item" href="#" data-view="tokens" onclick="navigateTo('tokens');return false">
+      <a class="nav-item hidden" href="#" data-view="tokens" id="tokensNavItem" onclick="navigateTo('tokens');return false">
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-key"/></svg>
         API Tokens
       </a>
@@ -9973,6 +10017,7 @@ window.addEventListener('popstate', () => {
 function navigateTo(view, opts) {
   if (view === 'icon') view = 'generate';   // Icon generation is coming soon — not open yet
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
+  if (view === 'tokens' && currentPermission !== 'Admin') view = 'generate';   // API keys are for Admins only
   currentNavView = view;
   if (!(opts && opts.fromHistory) && location.hash !== '#' + view) history.pushState({ view }, '', '#' + view);
   try { closeImagenHistory(); } catch (e) { /* defined later */ }
@@ -10439,24 +10484,31 @@ function renderGallery(kind) {
       ? `<video src="${it.src}" muted loop playsinline preload="metadata"></video>`
       : (it.kind === 'icon' ? iconThumbImg(it.src, 'Generated image')
         : `<img src="${it.src}" alt="Generated image" loading="lazy">`);
-    return `<div class="gcard" onclick="openLightbox('${it.id}','${kind}')">
+    const gar = pgSizeInfo(it.ratio, it.res).ar || 1;
+    const editedTag = it.isEdit ? `<span class="gcard-edited-tag">${esc(it.badge || 'Edited')}</span>` : '';
+    const plainImg = it.kind === 'generate' && !isVideoItem(it);
+    return `<div class="gcard pg-gtile" style="--pg-ar:${gar}" title="Click to open and edit" onclick="pgOpenGalleryImage('${it.id}','${kind}')">
       ${mediaTag}
-      <div class="img-zoom-hint">
-        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-zoom-in"/></svg>
-      </div>
+      ${editedTag}
       ${creator ? `<div class="gcard-creator" title="Created by ${esc(creator)}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-profile"/></svg>${esc(creator)}</div>` : ''}
       ${tags.length ? `<div class="gcard-tags">${tags.map(t => `<span class="gcard-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="gcard-actions" onclick="event.stopPropagation()">
+        <button class="gact" title="View full size" aria-label="View full size" onclick="pgOpenGalleryFull('${it.id}','${kind}')">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>
+        </button>
         ${it.kind === 'icon' && currentPermission === 'Admin'
           ? `<button class="gact${it.approved ? ' on' : ''}" title="${it.approved ? 'Approved — click to un-approve' : 'Approve for the Style 03 library'}" onclick="cardToggleApproved('${it.id}','${kind}',this)">
                <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg>
              </button>`
           : ''}
         <button class="gact${fav ? ' on' : ''}" title="Favourite" onclick="cardToggle('favourites','${it.id}','${kind}',this)">
-          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-star"/></svg>
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg>
         </button>
         <button class="gact${coll ? ' on' : ''}" title="Add to Collection" onclick="cardToggle('collections','${it.id}','${kind}',this)">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>
+        </button>
+        <button class="gact" title="Download" aria-label="Download" onclick="startDownload(findItem('${it.id}'))">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-download"/></svg>
         </button>
         ${kind === 'history' && canDeleteHistoryItem(it) ? `<button class="gact danger" title="Delete" onclick="deleteGalleryHistoryItem('${it.id}','${kind}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>
@@ -12172,6 +12224,9 @@ function buildEditMarkupDataUri() {
 
 function openEditModal() {
   if (!lbItem) return;
+  if (lbItem.kind === 'generate' && !isVideoItem(lbItem) && !lbItem.isMirror && !lbItem.isCutout && !lbItem.isAnimate) {
+    const id = lbItem.id; closeLightbox(); pgOpenGalleryImage(id, lbFromView); return;   // one edit experience everywhere
+  }
   editItem = lbItem;
   const img = document.getElementById('editPreviewImg');
   img.src = resolveItemImageSrc(editItem) || editItem.src || '';
@@ -12667,7 +12722,8 @@ pgSyncThemeToggleUI(document.documentElement.getAttribute('data-theme') === 'dar
 function applyPermission(permission) {
   currentPermission = permission;
   document.getElementById('adminNavItem').classList.toggle('hidden', permission !== 'Admin');
-  if (permission !== 'Admin' && document.getElementById('view-admin').style.display !== 'none') {
+  document.getElementById('tokensNavItem').classList.toggle('hidden', permission !== 'Admin');   // API keys are for Admins only
+  if (permission !== 'Admin' && (document.getElementById('view-admin').style.display !== 'none' || getComputedStyle(document.getElementById('view-tokens')).display !== 'none')) {
     navigateTo('generate');
   }
 }
@@ -15011,10 +15067,10 @@ function pgGenTick() {
     const entry = imagenThreadEntries.find(e => e.id === w.dataset.entry);
     if (!entry || entry.status !== 'generating') return;
     const pct = pgGenPercent(entry);
-    const fill = w.querySelector('.imagen-thread-progress-fill');
+    const fill = w.parentElement && w.parentElement.querySelector('.pg-gen-ring-fill');
     const pctEl = w.querySelector('.pct');
-    if (fill) fill.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
+    if (fill) fill.style.strokeDasharray = pct + ' 100';
+    if (pctEl) pctEl.textContent = pct;
   });
 }
 function pgGenTickStart() {
@@ -15047,6 +15103,8 @@ function imagenThreadResolveEntry(entryId, src, historyId) {
   if (!entry) return;
   entry.results.push(src);
   (entry.resultIds || (entry.resultIds = [])).push(historyId || null);
+  (entry.doneAt || (entry.doneAt = []))[entry.results.length - 1] = Date.now();   // the purple stroke fades out from here
+  entry.t0 = Date.now();   // images are made one at a time — the next one starts its own progress from 0
   renderImagenThread();
 }
 
@@ -15231,6 +15289,7 @@ function pgOpenFullView(list, startIdx = 0) {
   $('pgFvClose').focus();
 }
 
+const PG_RING_FADE_MS = 2200;
 function buildImagenResultTile(entry, idx, isEditTile) {
   const src = entry.results[idx];
     const tile = document.createElement('div');
@@ -15238,6 +15297,16 @@ function buildImagenResultTile(entry, idx, isEditTile) {
     const img = document.createElement('img');
     img.src = src; img.alt = isEditTile ? 'Edited image' : `Generated image ${idx + 1}`;
     tile.appendChild(img);
+    // Just finished: the purple stroke that was filling around the box is now complete, and fades out slowly.
+    const doneAge = entry.doneAt && entry.doneAt[idx] ? Date.now() - entry.doneAt[idx] : Infinity;
+    if (doneAge < PG_RING_FADE_MS) {
+      const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ring.setAttribute('class', 'pg-gen-ring is-done'); ring.setAttribute('aria-hidden', 'true');
+      ring.style.animationDelay = (-doneAge) + 'ms';   // a re-render mid-fade carries on instead of restarting
+      ring.innerHTML = '<rect class="pg-gen-ring-fill" pathLength="100" style="stroke-dasharray:100 100"/>';
+      ring.addEventListener('animationend', () => ring.remove());
+      tile.appendChild(ring);
+    }
     if (entry.status === 'ready') {
       tile.classList.add('is-pickable');
       tile.title = 'Click to open and edit · use the expand button for full size';
@@ -15402,7 +15471,7 @@ function buildImagenThreadEntry(entry) {
     const tiles = document.createElement('div');
     tiles.className = 'imagen-thread-tiles';
     tiles.style.setProperty('--pg-ar', String(size.ar || 1));
-    const pendingCount = entry.status === 'generating' ? Math.max(entry.num - entry.results.length, 0) : 0;
+    const pendingCount = entry.status === 'generating' ? Math.max(entry.num - entry.results.length - (entry.failedCount || 0), 0) : 0;
     if (entry.results.length + pendingCount > 1) tiles.classList.add('is-multi');
     entry.results.forEach((src, idx) => {
       // If this image has been edited, the chat shows only its latest version in its place — the whole
@@ -15424,13 +15493,26 @@ function buildImagenThreadEntry(entry) {
       const tile = document.createElement('div');
       tile.className = 'imagen-thread-tile';
       const posLabel = entry.num > 1
-        ? `Image ${entry.results.length + i + 1} of ${entry.num}`
+        ? `Image ${entry.results.length + (entry.failedCount || 0) + i + 1} of ${entry.num}`
         : 'Creating your image';
       const pct0 = pgGenPercent(entry);
+      if (i > 0) {   // images are made one after another — this one is waiting for the one before it
+        tile.classList.add('is-generating', 'is-queued');
+        tile.innerHTML = `
+        <svg class="pg-gen-ring" aria-hidden="true"><rect class="pg-gen-ring-track" pathLength="100"/></svg>
+        <div class="imagen-thread-progress-wrap">
+          <div class="pg-gen-pct pg-gen-wait">Up next</div>
+          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)}</div>
+        </div>`;
+        tiles.appendChild(tile);
+        continue;
+      }
+      tile.classList.add('is-generating');
       tile.innerHTML = `
-        <div class="imagen-thread-progress-wrap" data-entry="${entry.id}" data-base="${imagenThreadEscape(posLabel)}">
-          <div class="imagen-thread-progress-track"><div class="imagen-thread-progress-fill is-det" style="width:${pct0}%"></div></div>
-          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)} · <span class="pct">${pct0}%</span></div>
+        <svg class="pg-gen-ring" aria-hidden="true"><rect class="pg-gen-ring-track" pathLength="100"/><rect class="pg-gen-ring-fill" pathLength="100" style="stroke-dasharray:${pct0} 100"/></svg>
+        <div class="imagen-thread-progress-wrap" data-entry="${entry.id}" data-base="${imagenThreadEscape(posLabel)}" role="progressbar" aria-label="${imagenThreadEscape(posLabel)}" aria-valuemin="0" aria-valuemax="100">
+          <div class="pg-gen-pct"><span class="pct">${pct0}</span>%</div>
+          <div class="imagen-thread-progress-label">${imagenThreadEscape(posLabel)}</div>
         </div>`;
       tiles.appendChild(tile);
     }
@@ -15811,9 +15893,7 @@ function pgHistoryCard(group) {
 // it), sub-grouping the chat's items by their own batchId and ordering by
 // time — not every image flattened into one response. Continuing the chat
 // (a new prompt or edit) keeps writing to the same sessionId/history card.
-function openImagenHistoryChat(key) {
-  const group = pgHistoryGroups(pgMyImagenHistory()).find(g => g.key === String(key));
-  if (!group) return;
+function pgEntriesForGroup(group) {
   const byBatch = new Map();
   group.items.forEach(it => {
     const bKey = String(it.batchId || it.id);
@@ -15835,6 +15915,45 @@ function openImagenHistoryChat(key) {
     };
   });
   pgLinkEditEntries(entries);
+  return entries;
+}
+
+// Gallery: clicking an image opens it exactly like in the chat — the same edit screen (Retouch / Comment / Erase,
+// resize, versions, prompts). The chat it came from is loaded behind it so edits keep landing in that chat.
+function pgOpenGalleryFull(id, kind) {
+  const ids = (LB_SEQUENCES[kind] || []).slice();
+  const list = ids.map(i => findItem(i)).filter(Boolean).map(it => ({ src: resolveItemImageSrc(it) || it.src, label: it.isEdit ? 'Edited image' : 'Image' }));
+  const start = Math.max(0, ids.findIndex(i => String(i) === String(id)));
+  if (list.length) pgOpenFullView(list, start);
+}
+function pgOpenGalleryImage(id, fromView) {
+  const item = findItem(id);
+  const plain = item && item.kind === 'generate' && item.src && !isVideoItem(item) && !item.isMirror && !item.isCutout && !item.isAnimate;
+  if (!plain) { openLightbox(id, fromView); return; }
+  let all = [];
+  try { all = (storeGet('history') || []).filter(it => it && it.kind === 'generate' && it.src); } catch (e) { all = []; }
+  const group = pgHistoryGroups(all).find(g => g.items.some(x => String(x.id) === String(id)));
+  if (!group) { openLightbox(id, fromView); return; }
+  try { if (typeof navigateTo === 'function') navigateTo('generate'); } catch (e) { /* already there */ }
+  if (!isTrueImagenHome()) { openLightbox(id, fromView); return; }
+  const entries = pgEntriesForGroup(group);
+  const target = entries.find(e => (e.resultIds || []).some(r => String(r) === String(id)));
+  if (!target) { openLightbox(id, fromView); return; }
+  const idx = Math.max(0, target.resultIds.findIndex(r => String(r) === String(id)));
+  imagenChatSessionId = group.key;
+  chatStyleLoad(group.key).catch(() => {});
+  const running = imagenThreadEntries.filter(e => e.status === 'generating');
+  imagenThreadEntries = [...entries, ...running];
+  closeImagenHistory();
+  closeImagenEditWorkspace();
+  document.body.classList.add('imagen-thread-active');
+  renderImagenThread();
+  openImagenEditWorkspace(target.id, idx);
+}
+function openImagenHistoryChat(key) {
+  const group = pgHistoryGroups(pgMyImagenHistory()).find(g => g.key === String(key));
+  if (!group) return;
+  const entries = pgEntriesForGroup(group);
   imagenChatSessionId = group.key;
   // Load the reopened chat's look in the background, ready for its next image.
   chatStyleLoad(group.key).catch(() => {});
@@ -17199,11 +17318,22 @@ async function generate() {
       pendingIds.push(startVehicleGalleryPending(pendingMeta));
     }
 
-    const tasks = Array.from({length: num}, (_, i) =>
-      runGeneration(model, prompt, negPrompt, ratio, res, guidance, seed, i, pendingIds[i])
-    );
-
-    const results = await Promise.allSettled(tasks);
+    // One image at a time: the first one is made and shown, then the second starts, then the third.
+    const results = [];
+    for (let i = 0; i < num; i++) {
+      if (state.cancelRequested) break;
+      try {
+        await runGeneration(model, prompt, negPrompt, ratio, res, guidance, seed, i, pendingIds[i]);
+        results.push({ status: 'fulfilled' });
+      } catch (err) {
+        results.push({ status: 'rejected', reason: err });
+        const fe = currentImagenThreadEntryId && imagenThreadEntries.find(e => e.id === currentImagenThreadEntryId);
+        if (fe) { fe.failedCount = (fe.failedCount || 0) + 1; renderImagenThread(); }   // its tile is no longer pending
+      }
+      // the next image gets its own progress clock
+      const te = currentImagenThreadEntryId && imagenThreadEntries.find(e => e.id === currentImagenThreadEntryId);
+      if (te && te.status === 'generating') te.t0 = Date.now();
+    }
     if (timerInterval) clearInterval(timerInterval);
 
     if (state.cancelRequested) {

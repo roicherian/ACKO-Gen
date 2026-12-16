@@ -40,6 +40,9 @@ In the project's **Settings → Environment Variables**:
 | `REMOVE_BG_API_KEY` | your remove.bg API key (Vehicle Remove BG) |
 | `ADMIN_EMAILS` | comma-separated list, e.g. `roy.cherian@acko.tech,rahul.pramod@acko.tech` |
 | `MCP_RATE_LIMIT_PER_HOUR` | optional, defaults to `20` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | mail account used to email new feedback (e.g. Google Workspace: `smtp.gmail.com`, `587`, the sender address, an **app password**). Optional — without these, feedback is still saved and shown in Admin, just not emailed. |
+| `SMTP_FROM` | optional sender address, defaults to `SMTP_USER` |
+| `FEEDBACK_EMAIL_TO` | optional, who receives feedback; defaults to `roy.cherian@acko.tech` |
 
 Don't upload `.env` itself — it's gitignored and shouldn't leave your
 machine. Add these directly in Vercel's own environment variable store.

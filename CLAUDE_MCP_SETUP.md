@@ -13,7 +13,7 @@ same Magnific-backed generator as the web app, through a remote MCP server.
 
 ## Step 2: Generate your personal access token
 
-1. Once signed in, click **API Tokens** in the left sidebar.
+1. Once signed in as an **Admin**, click **API Tokens** in the left sidebar. (API tokens are Admin-only — if you need one, ask an Admin.)
 2. Type a label for this token (e.g. "My laptop").
 3. Click **Generate token**.
 4. Copy the token (starts with `acko_pat_...`) immediately — it's only shown

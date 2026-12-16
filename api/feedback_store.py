@@ -2,10 +2,9 @@
 User feedback for ACKO Image Generator.
 
 Any signed-in user can submit feedback; every Admin sees the full shared
-list in the Admin panel (no email delivery — the app has no SMTP setup, and
-Postgres + the Admin panel already gives every Admin a durable, always-
-current view without adding a new external dependency). Mirrors
-history_store.py's Postgres pattern (db.py).
+list in the Admin panel, which is the durable record (Postgres, same
+pattern as history_store.py / db.py). On submit, main.py also emails a copy
+to the tool owner through mailer.py when SMTP is configured.
 """
 import time
 import uuid

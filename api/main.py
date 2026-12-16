@@ -70,6 +70,7 @@ import character_store
 import history_store
 import collection_store
 import feedback_store
+import mailer
 import chat_style_store
 
 PORT = int(os.environ.get("PORT", 3458))
@@ -1214,13 +1215,11 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"users": user_store.list_all_users()})
             return
 
-        # Self-service: a signed-in user's own API tokens (for the /mcp endpoint).
-        # Not admin-gated — a token only proves identity, require_permission still
-        # gates actual generation, same split the rest of the app already uses.
+        # An Admin's own API tokens (for the /mcp endpoint). API keys are visible to Admins only.
         if self.path == "/account/tokens":
-            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            ok, email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
-                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                self.send_json(403, {"error": "Admin access required."})
                 return
             self.send_json(200, {"tokens": user_store.list_api_tokens(email)})
             return
@@ -1637,12 +1636,11 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"ok": True})
             return
 
-        # Self-service: generate a personal access token for the /mcp endpoint.
-        # Any signed-in user may create one for themselves — see /account/tokens (GET).
+        # Generate a personal access token for the /mcp endpoint — Admins only (see /account/tokens GET).
         if self.path == "/account/tokens/create":
-            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            ok, email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
-                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                self.send_json(403, {"error": "Admin access required."})
                 return
             length = int(self.headers.get("Content-Length", 0))
             try:
@@ -1655,11 +1653,11 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"token": raw_token, "record": record})
             return
 
-        # Self-service: revoke one of your own tokens.
+        # Revoke one of your own tokens — Admins only (non-admins have no tokens page).
         if self.path == "/account/tokens/revoke":
-            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            ok, email = require_admin(self.headers.get("x-session-token", ""))
             if not ok:
-                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                self.send_json(403, {"error": "Admin access required."})
                 return
             length = int(self.headers.get("Content-Length", 0))
             try:
@@ -1885,15 +1883,21 @@ class handler(BaseHTTPRequestHandler):
             except Exception:
                 self.send_json(400, {"error": "Invalid request body."})
                 return
+            fb_message = str(data.get("message", ""))
+            fb_category = str(data.get("category", "other"))
             try:
-                feedback_store.create_feedback(
-                    email,
-                    str(data.get("message", "")),
-                    category=str(data.get("category", "other")),
-                )
+                feedback_store.create_feedback(email, fb_message, category=fb_category)
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
+            # Email a copy to the tool owner. Best-effort: the feedback is already saved, so a mail problem
+            # is only logged and never shown to the user.
+            try:
+                mail_ok, mail_note = mailer.send_feedback_email(email, fb_category.strip().lower() or "other", fb_message.strip())
+                if not mail_ok:
+                    _log_gen_debug(f"feedback email not sent: {mail_note}")
+            except Exception as ex:
+                _log_gen_debug(f"feedback email error: {ex}")
             self.send_json(200, {"ok": True})
             return
 
