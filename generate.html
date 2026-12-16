@@ -1524,6 +1524,20 @@ body.imagen-mode .action-row .btn-gen { flex: 0 0 auto; justify-content: center;
 .ref-pill:disabled, .ref-pill.disabled {
   opacity: .4; cursor: not-allowed; pointer-events: none;
 }
+/* Attached references, shown inside the prompt box (Image page) instead of under the Reference buttons. */
+.pg-composer-refs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.pg-composer-refs[hidden] { display: none; }
+.pg-ref-tile { position: relative; width: 52px; height: 52px; border-radius: 10px; flex: none;
+  border: 1px solid var(--pg-card-border, rgba(0,0,0,.12)); background: var(--pg-hover, #f4f4f5); }
+.pg-ref-tile img, .pg-ref-tile .pg-ref-initials { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; display: flex; align-items: center; justify-content: center;
+  color: #fff; font: 700 15px/1 var(--font-family); }
+.pg-ref-tile .pg-ref-x { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--pg-card-border, rgba(0,0,0,.15)); background: var(--pg-card, #fff); color: var(--pg-text, #111);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.pg-ref-tile .pg-ref-x:hover { background: #fee2e2; color: #b91c1c; }
+.pg-ref-tile .pg-ref-x svg { width: 10px; height: 10px; }
+/* On the Image page the chips live in the prompt box, so hide the duplicate list under the buttons. */
+body.imagen-home #refChips { display: none; }
 .ref-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ref-chips:empty { margin-top: 0; }
 .ref-chip {
@@ -5501,6 +5515,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         </div>
 
         <div class="prompt-tab-panel" id="promptTabPrompt">
+          <div class="pg-composer-refs" id="composerRefs" hidden aria-label="Attached references"></div>
           <textarea id="sceneInput" placeholder="Describe the image you want to generate…" oninput="onSceneInput()" maxlength="3000"></textarea>
           <div class="prompt-footer">
             <span class="char-count" id="charCount">0 / 3000</span>
@@ -8153,6 +8168,8 @@ function renderRefUI() {
   if (addBtn) addBtn.classList.toggle('has-ref', !!imagenReferences.custom);
   if (genBtn) genBtn.classList.toggle('has-ref', !!imagenReferences.generated);
 
+  try { pgRenderComposerRefs(); } catch (e) { console.warn('Composer references not drawn', e); }
+
   const chips = document.getElementById('refChips');
   if (!chips) return;
   chips.innerHTML = '';
@@ -8166,6 +8183,44 @@ function renderRefUI() {
   style03LibraryRefs.forEach(r => chips.appendChild(buildStyle03RefChip(r)));
   try { syncRecreateRow(); } catch (e) { /* ignore */ }
   try { renderAttachedNote(); } catch (e) { /* ignore */ }
+}
+
+// Draws the attached references as thumbnails inside the prompt box.
+function pgRenderComposerRefs() {
+  const host = document.getElementById('composerRefs');
+  if (!host) return;
+  host.innerHTML = '';
+  const add = (title, thumb, character, onClear) => {
+    const tile = document.createElement('div');
+    tile.className = 'pg-ref-tile';
+    tile.title = title;
+    if (thumb) {
+      const img = document.createElement('img');
+      img.src = thumb; img.alt = title;
+      tile.appendChild(img);
+    } else {
+      const av = document.createElement('div');
+      av.className = 'pg-ref-initials';
+      av.style.background = character ? charColor(character.id) : '#6b7280';
+      av.textContent = character ? charInitials(character.name) : '?';
+      tile.appendChild(av);
+    }
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'pg-ref-x'; x.title = 'Remove reference'; x.setAttribute('aria-label', 'Remove reference: ' + title);
+    x.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg>';
+    x.onclick = (e) => { e.stopPropagation(); onClear(); };
+    tile.appendChild(x);
+    host.appendChild(tile);
+  };
+  if (imagenReferences.style) add(imagenReferences.style.label || 'Style reference', imagenReferences.style.dataUri, null, () => clearReference('style'));
+  if (imagenReferences.character) {
+    const c = imagenReferences.character;
+    add(`${c.name} · ${c.role}`, charPhotoUrl(c), c, () => clearReference('character'));
+  }
+  if (imagenReferences.custom) add(imagenReferences.custom.label || 'Reference', imagenReferences.custom.dataUri, null, () => clearReference('custom'));
+  if (imagenReferences.generated) add(imagenReferences.generated.label || 'Generated image', imagenReferences.generated.src, null, () => clearReference('generated'));
+  style03LibraryRefs.forEach(r => add(r.label || 'Reference', r.url, null, () => toggleStyle03Ref(r.url, r.label, r.group)));
+  host.hidden = !host.children.length;
 }
 
 function buildStyle03RefChip(ref) {
@@ -14762,6 +14817,7 @@ let imagenChatSessionId = null;
 // history item is correctly badged "Edited" instead of "Original".
 let imagenEditApplyInFlight = false;
 let imagenEditSource = { entryId: null, idx: 0, hid: null };   // the version an in-flight edit is made from
+let imagenEditDisplayPrompt = '';   // shown/saved as the prompt for a re-shape (Resize to another ratio) instead of the long instruction
 let imagenEditNumOverride = 0;   // 1–4 variations for one edit (the main composer stays capped at 3)
 
 function isTrueImagenHome() {
@@ -16265,8 +16321,8 @@ function ieResample(img, tw, th) {
   const ox = out.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(src, 0, 0, tw, th);
   return out;
 }
-// Core resize. th omitted → keep the shape. th given and the shape differs → centre-crop to fill (no stretching).
-async function ieResizeTo(tw, th) {
+// Core resize. th omitted → keep the shape. th given and the shape differs → the image is re-created in the new shape (ieReframeTo); the same shape is a plain resample.
+async function ieResizeTo(tw, th, opts = {}) {
   if (ieSizeBusy) return;
   const st = imagenEditState;
   const { w, h } = ieNatural();
@@ -16275,6 +16331,7 @@ async function ieResizeTo(tw, th) {
   if (!th) th = Math.max(1, Math.round(tw * h / w));
   if (tw < 64 || tw > 8192 || th < 64 || th > 8192) { ieSizeStatus('Size must be between 64 and 8192 px on each side.', true); return; }
   if (tw === w && th === h) { ieSizeStatus('The image is already that size.', true); return; }
+  if (Math.abs(tw / th - w / h) > 0.02) return ieReframeTo(tw, th, opts);   // a new shape → re-create the image in it
   ieSizeSetBusy(true);
   ieSizeStatus('Resizing…');
   try {
@@ -16299,6 +16356,66 @@ async function ieResizeTo(tw, th) {
   } catch (e) {
     ieSizeStatus('Resize failed: ' + (e && e.message ? e.message : e), true);
   } finally {
+    ieSizeSetBusy(false);
+  }
+}
+
+// Resize to a different shape: the image model re-creates the SAME picture in the new ratio (extending the scene
+// where it needs more room) instead of cropping it. Runs through the normal edit pipeline, so the result joins
+// the image's version chain like any other edit.
+async function ieReframeTo(tw, th, opts = {}) {
+  if (ieSizeBusy || isGenerating) return;
+  const st = imagenEditState;
+  const ratio = opts.ratio || pgNearestRatio(tw, th);
+  const long = Math.max(tw, th);
+  const res = opts.res || (long <= 1536 ? '1K' : long <= 3072 ? '2K' : '4K');
+  const ratioSel = document.getElementById('ratioSelect'), resSel = document.getElementById('resSelect');
+  const opt = ratioSel && [...ratioSel.options].find(o => o.dataset.label === ratio);
+  if (!opt || !resSel) { ieSizeStatus('That shape is not available.', true); return; }
+  const m = ratio.match(/(\d+):(\d+)/);
+  const orient = +m[1] > +m[2] ? 'horizontal' : +m[1] < +m[2] ? 'vertical' : 'square';
+  const d = pgDimsFor(ratio, res);
+  const instruction = `Re-create this exact same image in a ${ratio} ${orient} frame. Keep the same subject, people, objects, colours, lighting and style. `
+    + 'Extend the scene naturally to fill the new shape. Do not crop anything out of the original and do not change or add anything else.';
+  const sceneEl = document.getElementById('sceneInput');
+  const prevScene = sceneEl.value, prevRatio = ratioSel.value, prevRes = resSel.value;
+  const prevGeneratedRef = imagenReferences.generated;
+  ieSizeSetBusy(true);
+  ieSizeStatus(`Re-creating the image in ${ratio}… this can take a moment.`);
+  try {
+    ratioSel.value = opt.value; resSel.value = res;
+    try { syncImagenConfigMeta(); } catch (e) { /* chips not ready */ }
+    imagenReferences.generated = { id: null, src: st.originalSrc, label: 'Selected image' };
+    renderRefUI();
+    sceneEl.value = instruction; onSceneInput();
+    const entriesBefore = imagenThreadEntries.length;
+    const srcV = st.versions[st.active] || {};
+    imagenEditSource = { entryId: srcV.entryId || st.entryId, idx: srcV.idx || 0, hid: srcV.hid || null };
+    imagenEditApplyInFlight = true;
+    imagenEditNumOverride = 1;
+    imagenEditDisplayPrompt = `Resized to ${ratio} · ${d.w} × ${d.h}`;
+    await generate();
+    const ne = imagenThreadEntries[imagenThreadEntries.length - 1];
+    const ok = ne && imagenThreadEntries.length > entriesBefore && ne.status === 'ready' && ne.results.length;
+    if (ok) {
+      const root = imagenThreadEntries.find(e => e.id === st.rootEntryId);
+      if (root) { ieLoadLineage(root, st.rootIdx, 'latest'); ieScrollToActive(); } else closeImagenEditWorkspace();
+      ieSizeStatus('');
+    } else {
+      ieSizeStatus('Could not re-create the image in that shape. Try again.', true);
+    }
+  } catch (e) {
+    ieSizeStatus('Resize failed: ' + (e && e.message ? e.message : e), true);
+  } finally {
+    imagenEditApplyInFlight = false;
+    imagenEditSource = { entryId: null, idx: 0, hid: null };
+    imagenEditNumOverride = 0;
+    imagenEditDisplayPrompt = '';
+    ratioSel.value = prevRatio; resSel.value = prevRes;
+    try { syncImagenConfigMeta(); } catch (e) { /* chips not ready */ }
+    imagenReferences.generated = prevGeneratedRef;
+    renderRefUI();
+    sceneEl.value = prevScene; onSceneInput();
     ieSizeSetBusy(false);
   }
 }
@@ -16364,10 +16481,10 @@ function pgOpenSizeMenu(kind, anchor, ctx) {
         const d = pgDimsFor(ratio, res), b = add('button', 'pg-size-opt'); b.type = 'button';
         b.innerHTML = `<span>${res}</span><small>${d.w} × ${d.h} px</small>`;
         if (w && d.w === w && d.h === h) { b.disabled = true; b.title = 'Already this size'; }
-        b.onclick = () => choose({ kind: 'resize', tw: d.w, th: d.h });
+        b.onclick = () => choose({ kind: 'resize', tw: d.w, th: d.h, ratio, res });
       });
       const m = ratio.match(/(\d+):(\d+)/), same = !w || !m || Math.abs(w / h - (+m[1] / +m[2])) < 0.02;
-      add('div', 'pg-size-menu-note', same ? 'Keeps the shape of the image.' : 'A different ratio crops the image to fit — nothing is stretched.');
+      add('div', 'pg-size-menu-note', same ? 'Keeps the shape of the image.' : 'A different ratio re-creates the same image in that shape (AI) — nothing is cropped or stretched. Can take up to a minute.');
     }
   };
   render();
@@ -16478,7 +16595,7 @@ async function pgRunSizeCommand(spec) {
   }
   const { tw, th } = pgResolveSize(spec, w, h);
   if (!tw && !th) { ieSizeStatus('Say the size you want, e.g. "resize to 1920 × 1080" or "half size".', true); return; }
-  return ieResizeTo(tw, th);
+  return ieResizeTo(tw, th, { ratio: spec.ratio, res: spec.res });
 }
 // Picture a typed command in the main chat applies to: the one picked as reference, else the newest in the chat.
 function pgSizeTargetEntry() {
@@ -16709,7 +16826,7 @@ async function generate() {
       imagenChatSessionId = 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
     }
     lastGenMeta = {
-      prompt: displayPrompt || prompt,
+      prompt: (imagenEditApplyInFlight && imagenEditDisplayPrompt) || displayPrompt || prompt,
       fullPrompt: prompt,
       model: modelLabel,
       modelId,
