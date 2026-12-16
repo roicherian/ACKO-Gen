@@ -4575,9 +4575,8 @@ html.pg .imagen-brush-bar .imagen-pill-btn.is-on { background:var(--pg-primary-b
 .ie-zoom button:hover:not(:disabled), .ie-zoom.is-open .ie-zoom-toggle { background:var(--u-option-hover, var(--pg-hover)); }
 .ie-zoom button:disabled { opacity:.35; cursor:default; }
 .ie-zoom svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-html.pg .imagen-edit-stage.is-zoomed { overflow:auto; justify-content:flex-start; align-items:flex-start; max-height:min(72vh, 720px); border-radius:16px; }
+html.pg .imagen-edit-stage.is-zoomed { overflow:auto; justify-content:flex-start; align-items:flex-start; border-radius:16px; }
 html.pg .imagen-edit-stage.is-zoomed .imagen-edit-preview-img-wrap { flex:none; width:calc(100% * var(--ie-zoom, 1)); max-width:none; }
-html.pg .imagen-edit-stage.is-zoomed.is-letterbox { height:auto; }
 html.pg .imagen-edit-stage.is-zoomed.is-letterbox .imagen-edit-preview-img-wrap { height:auto; width:calc(100% * var(--ie-zoom, 1)); }
 /* Compare view: the same favourite / download / delete trio as the result thumbnails, always visible on the image. */
 .imagen-compare-img-wrap { position:relative; }
@@ -15728,7 +15727,19 @@ document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.c
 function ieSetZoom(z) {
   ieZoom = IE_ZOOM_STEPS.includes(Number(z)) ? Number(z) : 1;
   const stage = document.getElementById('imagenEditStage');
-  if (stage) { stage.classList.toggle('is-zoomed', ieZoom !== 1); stage.style.setProperty('--ie-zoom', String(ieZoom)); if (ieZoom === 1) { stage.scrollLeft = 0; stage.scrollTop = 0; } }
+  if (stage) {
+    // The frame keeps its normal size; only the picture inside it is magnified (scroll to move around).
+    const hadScroll = stage.classList.contains('is-zoomed') && stage.scrollWidth > 0;
+    const cx = hadScroll ? (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth : 0.5;
+    const cy = hadScroll ? (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight : 0.5;
+    stage.classList.remove('is-zoomed'); stage.style.height = ''; stage.style.removeProperty('--ie-zoom');
+    if (ieZoom !== 1) {
+      stage.style.height = Math.round(stage.getBoundingClientRect().height) + 'px';   // frame size at "fit"
+      stage.style.setProperty('--ie-zoom', String(ieZoom)); stage.classList.add('is-zoomed');
+      stage.scrollLeft = cx * stage.scrollWidth - stage.clientWidth / 2;
+      stage.scrollTop = cy * stage.scrollHeight - stage.clientHeight / 2;
+    }
+  }
   const i = IE_ZOOM_STEPS.indexOf(ieZoom);
   const out = document.getElementById('ieZoomOut'), inn = document.getElementById('ieZoomIn');
   if (out) out.disabled = i <= 0;
