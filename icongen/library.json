@@ -6,7 +6,7 @@
   "Health",
   "Money",
   "Travel",
-  "Home",
+  "Buildings",
   "Objects",
   "Badges",
   "Logos"
@@ -189,7 +189,7 @@
   },
   "Canonical_House_Home": {
    "name": "House",
-   "category": "Home",
+   "category": "Buildings",
    "words": "home"
   },
   "Canonical_Bank_Institution": {
@@ -209,7 +209,7 @@
   },
   "Canonical_Office_building": {
    "name": "Office building",
-   "category": "Home",
+   "category": "Buildings",
    "words": "work"
   },
   "Canonical_Calendar_blank": {

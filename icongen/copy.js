@@ -13,6 +13,8 @@ window.IcongenCopy = {
     placeholder: 'name@acko.tech',
     button: 'Continue',
     bad: 'Use your @acko.tech email.',
+    againTitle: 'Sign in again',
+    againBody: 'Your sign-in lasts 12 hours and has run out. Your work is still here.',
   },
 
   home: {

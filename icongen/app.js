@@ -113,6 +113,10 @@
       it.terms = itemTerms(it);
       out.push(it);
     });
+    // Grid order: core, reference, approved, then logos, with the semantic badge set last.
+    var SHOW = { core: 0, reference: 1, approved: 2, logo: 3, semantic: 4 };
+    out.forEach(function (it, i) { it._i = i; });
+    out.sort(function (a, b) { return SHOW[a.group] - SHOW[b.group] || a._i - b._i; });
     return out;
   }
   /* Every earlier version a row was made from (its variant_of chain). */
@@ -143,11 +147,16 @@
       API.login(v).then(function () { return API.session(); }).then(p.onDone)
         .catch(function (e) { setErr(e.message); setBusy(false); });
     }
+    var field = html`<${TextInput} inputType="email" label=${C.signIn.label} placeholder=${C.signIn.placeholder} value=${email}
+        onChange=${function (e) { setEmail(e.target.value); }} error=${!!err} errorText=${err} autoFocus />`;
+    if (p.again) return html`<form class="ig-stack" onSubmit=${submit}>
+      ${field}
+      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
+    </form>`;
     return html`<div class="ig-signin"><${Card} variant="primary"><form class="ig-stack" style=${{ padding: 'var(--spacing24)' }} onSubmit=${submit}>
       <div class="ig-brand"><span class="ig-brand-mark"></span><span class="heading-sm">${C.brand}</span></div>
       <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${C.signIn.body}</p></div>
-      <${TextInput} inputType="email" label=${C.signIn.label} placeholder=${C.signIn.placeholder} value=${email}
-        onChange=${function (e) { setEmail(e.target.value); }} error=${!!err} errorText=${err} autoFocus />
+      ${field}
       <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
     </form><//></div>`;
   }
@@ -502,6 +511,7 @@
 
   function App() {
     var _s = useState(undefined), sess = _s[0], setSess = _s[1];
+    var _ex = useState(false), expired = _ex[0], setExpired = _ex[1];
     var _r = useState(route()), r = _r[0], setR = _r[1];
     var _q = useState(''), q = _q[0], setQ = _q[1];
     var _cat = useState('All'), cat = _cat[0], setCat = _cat[1];
@@ -520,11 +530,20 @@
       setTimeout(function () { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }, 3600);
     }, []);
     function fail(e) {
+      if (e && e.expired) return; // the sign-in box explains it
       console.warn(e);
       toast(e && e.status === 403 ? C.errors.noAccess : fill(C.errors.generic, { error: e && e.message || e }), 'error');
     }
 
     useEffect(function () { API.session().then(setSess); }, []);
+    // A run-out sign-in opens the sign-in box over the current screen, so work in progress stays put.
+    useEffect(function () {
+      API.setOnExpired(function () { setExpired(true); });
+      function check() { if (API.expired()) setExpired(true); }
+      window.addEventListener('focus', check);
+      document.addEventListener('visibilitychange', check);
+      return function () { window.removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
+    }, []);
     useEffect(function () { function on() { setR(route()); } window.addEventListener('hashchange', on); return function () { window.removeEventListener('hashchange', on); }; }, []);
 
     var load = useCallback(function () {
@@ -725,6 +744,9 @@
         onClose=${function () { setDetail(null); }} onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
         onCollect=${function (it) { collect(it.id, it.name); }}
         onVariation=${function (it) { startCreate('generate', [it], it.name); }} />
+      <${Dialog} open=${expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${C.signIn.againBody}>
+        <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
+      <//>
       <${ApproveDialog} data=${approveData} categories=${data.categories} onClose=${function () { setApproveData(null); }} onSave=${saveApprove} />
       <${Toasts} items=${toasts} onDismiss=${function (id) { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }} />
     <//>`;

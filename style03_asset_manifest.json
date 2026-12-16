@@ -37,7 +37,7 @@
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Traffic_light@1k.png"
     },
     "Canonical_Globe": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Globe@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Globe@1k-v2.png"
     },
     "Canonical_Ambulance": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Ambulance@1k.png"
@@ -223,26 +223,26 @@
   },
   "reference": {
     "Reference_Family": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Family@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Family@1k-v2.png"
     },
     "Reference_Maternity": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Maternity@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Maternity@1k-v2.png"
     },
     "Reference_Baggage": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Baggage@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Baggage@1k-v2.png"
     },
     "Reference_Money_coins": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Money_coins@1k.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Money_coins@1k-v2.png",
       "label": "Money Coins Rupee"
     },
     "Reference_Cash_wallet": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_wallet@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_wallet@1k-v2.png"
     },
     "Reference_Insurance_policies": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Insurance_policies@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Insurance_policies@1k-v2.png"
     },
     "Reference_Premium_increase": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Premium_increase@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Premium_increase@1k-v2.png"
     },
     "Reference_Car_Rupee_coin": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_Rupee_coin@1k.png",

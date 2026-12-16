@@ -9,6 +9,26 @@
 
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
 
+  /* Sign-ins last 12 hours. The token carries its end time, so we can tell it has run out
+     before sending anything: the server turns an expired upload down mid-send, which the
+     browser only reports as "Failed to fetch". */
+  var onExpired = null;
+  function expired() {
+    var t = token();
+    if (!t) return false;
+    try {
+      var b = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+      var exp = JSON.parse(atob(b + '==='.slice((b.length + 3) % 4))).exp || 0;
+      return exp * 1000 < Date.now() + 60000;
+    } catch (e) { return false; }
+  }
+  function signInAgain() {
+    var e = new Error('Sign in again.');
+    e.status = 401; e.expired = true;
+    if (onExpired) onExpired();
+    return e;
+  }
+
   function timeout(ms) {
     var c = new AbortController();
     setTimeout(function () { c.abort(); }, ms);
@@ -26,12 +46,15 @@
   }
 
   async function call(method, url, body, ms) {
+    var isAuth = url.indexOf('/auth/') === 0;
+    if (!isAuth && expired()) throw signInAgain();
     var opts = { method: method, headers: { 'x-session-token': token() }, signal: timeout(ms || 30000) };
     if (body !== undefined) {
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
     var res = await fetch(url, opts);
+    if (res.status === 401 && !isAuth) throw signInAgain();
     if (!res.ok) {
       var err = new Error(await errorText(res));
       err.status = res.status;
@@ -96,6 +119,7 @@
      Same model and settings as v1: 1024 square, high quality, transparent. */
   async function generateImage(prompt, refs) {
     var res;
+    if (expired()) throw signInAgain();
     if (refs && refs.length) {
       var rb = await refsToBlobs(refs);
       var fd = new FormData();
@@ -116,6 +140,7 @@
                                quality: 'high', background: 'transparent', output_format: 'png' }),
       });
     }
+    if (res.status === 401) throw signInAgain();
     if (!res.ok) throw new Error(await errorText(res));
     var d = await res.json();
     var img = (d.data || [])[0];
@@ -146,6 +171,7 @@
 
   window.IcongenApi = {
     login: login, session: session, logout: logout,
+    expired: expired, setOnExpired: function (fn) { onExpired = fn; },
     manifest: function () { return json('/style03_asset_manifest.json'); },
     libraryFile: function () { return json('/icongen/library.json'); },
     libraryEdits: function () { return call('GET', '/api/icongen/library').then(function (d) { return d.items || {}; }); },

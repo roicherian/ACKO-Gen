@@ -119,11 +119,26 @@ of your visual. Curators are users with `Admin` permission.
 
 ## Open items
 
+- **White backgrounds removed (15 Dec 2026)** from 8 library visuals (Globe,
+  Family, Maternity, Baggage, Coins, Cash wallet, Insurance policies, Premium
+  increase), uploaded as `@1k-v2.png`. The old `@1k.png` files are **kept until
+  this manifest is live**: the deployed site still points at them. Delete them
+  after go-live (step 4 of "Adding or replacing a library asset").
 - **Icongen v2, not yet checked (15 Dec 2026):** "Improved and added" and
   Swap in My work need a second account (a maker plus a curator); Generate with
   no library matches uses the plain generations endpoint, which wasn't run.
   Users with the "Icongen access" permission are blocked by
   `require_permission` (shared code: ask Roy).
+- **Google sign-in (wanted later, 15 Dec 2026):** today sign-in is email only,
+  with no check that the person owns that address. "Sign in with Google",
+  limited to @acko.tech accounts, would fix that. Sign-in (`/auth/login`) is
+  shared by all of ACKO Gen, so this is Roy's call, and it needs a Google OAuth
+  client from ACKO's Google Workspace admin.
+- **Sign-in runs out after 12 hours** (`SESSION_TTL_SECONDS`, shared). v2 reads
+  the end time from the token and, when it has passed (or the server answers
+  401), opens a "Sign in again" box over the current screen so work stays put.
+  Without this, an expired Change/Refine showed "Failed to fetch": the server
+  answers 401 before reading the uploaded image and drops the connection.
 - **Supabase restored 12 Dec 2026** (free plan). The thumbnail backfill has run:
   every in-use image has a 400px thumbnail.
 - **Cache headers:** the library and approved visuals are cached for 1 year;

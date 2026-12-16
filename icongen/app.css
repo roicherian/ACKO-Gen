@@ -5,6 +5,8 @@ html, body { margin: 0; background: var(--surfacePageSecondary, var(--surfacePag
 img { max-width: 100%; display: block; }
 button { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--borderFocus); outline-offset: 2px; }
+/* Text fields already show focus on their rounded design-system border, so the inner box gets no outline. */
+.acko-text-input-el:focus-visible, .acko-textarea-el:focus-visible { outline: none; }
 .ig-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--spacing32); }
 @media (max-width: 760px) { .ig-wrap { padding: 0 var(--spacing16); } }
 
@@ -30,10 +32,12 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 /* library grid: just the visuals; name, tick and download on hover */
 .ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing24) var(--spacing16); }
 .ig-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--spacing6); min-width: 0; }
-.ig-tile-open { border: 0; padding: 0; background: var(--surfaceCardDefault); border-radius: var(--radiusXl); cursor: pointer; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid transparent; transition: border-color .2s var(--easingStandard, ease); }
-.ig-tile-open img { width: 100%; height: 100%; object-fit: contain; padding: var(--spacing8); }
-.ig-tile:hover .ig-tile-open { border-color: var(--borderDefaultSoft); }
-.ig-tile.is-on .ig-tile-open { border: 2px solid var(--brandSelectionDefault); }
+/* The box is see-through until hover; then its background fades in and only the visual scales up. */
+.ig-tile-open { border: 0; padding: 0; background: transparent; border-radius: var(--radiusXl); cursor: pointer; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid transparent; transition: background-color .2s var(--easingStandard, ease), border-color .2s var(--easingStandard, ease); }
+.ig-tile-open img { width: 100%; height: 100%; object-fit: contain; padding: var(--spacing8); transition: transform .25s var(--easingStandard, ease); }
+.ig-tile:hover .ig-tile-open, .ig-tile-open:focus-visible { background: var(--surfaceCardDefault); }
+.ig-tile:hover .ig-tile-open img, .ig-tile-open:focus-visible img { transform: scale(1.08); }
+.ig-tile.is-on .ig-tile-open { border: 2px solid var(--brandSelectionDefault); background: var(--surfaceCardDefault); }
 .ig-tick, .ig-dl { position: absolute; top: var(--spacing8); width: 30px; height: 30px; border-radius: var(--radiusFull); border: 1px solid var(--borderDefaultSoft); background: var(--surfaceCardDefault); color: var(--textSecondary); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 0; font-size: 14px; }
 .ig-tick { left: var(--spacing8); } .ig-dl { right: var(--spacing8); }
 .ig-tile:hover .ig-tick, .ig-tile:hover .ig-dl, .ig-tile:focus-within .ig-tick, .ig-tile:focus-within .ig-dl, .ig-selecting .ig-tick { opacity: 1; }
@@ -41,7 +45,7 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-cap { color: var(--textSecondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity .15s; }
 .ig-tile:hover .ig-cap, .ig-tile:focus-within .ig-cap, .ig-tile.is-on .ig-cap { opacity: 1; }
 @media (hover: none) { .ig-tick, .ig-dl, .ig-cap { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ig-tick, .ig-dl, .ig-cap, .ig-tile-open { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ig-tick, .ig-dl, .ig-cap, .ig-tile-open, .ig-tile-open img { transition: none; } .ig-tile:hover .ig-tile-open img { transform: none; } }
 
 /* offer card (parts match / no match / improved nudge) */
 .ig-offer { display: flex; gap: var(--spacing20); align-items: center; flex-wrap: wrap; }
