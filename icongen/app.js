@@ -98,13 +98,20 @@
           (a.group === 'logo' && b.group === 'logo' ? items.indexOf(a) - items.indexOf(b) : a.name.length - b.name.length);
       });
     });
+    // With two or more words, a part list keeps only visuals whose name says the
+    // word ("car" → cars, not the car key), unless no name says it.
+    var plain = ws.length < 2 ? per : per.map(function (a, i) {
+      var s = stem(ws[i]);
+      var n = a.filter(function (it) { return it.name.toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(s) >= 0; });
+      return n.length ? n : a;
+    });
     var found = [];
-    per.forEach(function (a) { a.forEach(function (it) { if (found.indexOf(it) < 0) found.push(it); }); });
+    plain.forEach(function (a) { a.forEach(function (it) { if (found.indexOf(it) < 0) found.push(it); }); });
     // A ready-made match comes first, but with two or more words the single
     // parts ("car", "coins") still show below so people can combine their own.
     if (exact.length) {
       return { type: 'exact', items: exact, ws: ws,
-        more: ws.length > 1 ? mix(per).filter(function (it) { return exact.indexOf(it) < 0; }) : [] };
+        more: ws.length > 1 ? mix(plain).filter(function (it) { return exact.indexOf(it) < 0; }) : [] };
     }
     if (per.every(function (a) { return a.length; })) {
       var parts = [];
