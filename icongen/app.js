@@ -7,7 +7,7 @@
   var DS = window.ACKODesignSystem_cdd7cc;
   var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
       Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
-      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown,
+      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown, Progress = DS.Progress,
       ToggleGroup = DS.ToggleGroup, ToggleGroupItem = DS.ToggleGroupItem;
   var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
 
@@ -466,6 +466,32 @@
       ${changed ? html`<div><${Button} size="xs" variant="ghost" onClick=${function () { p.setWs(Object.assign({}, w, { opts: null })); }}>${S.reset}<//></div>` : null}
     </div>`;
   }
+  /* ---------- generation progress ----------
+     OpenAI sends nothing until the image is done, so the bar is an estimate:
+     steady up to ~85% over a usual run, then it slows and never quite fills.
+     The step labels are real: they change when each step starts. */
+  var USUAL_SECONDS = 37;
+  function GenProgress(p) {
+    var _t = useState(Date.now()), now = _t[0], setNow = _t[1];
+    var top = useRef(0);
+    useEffect(function () {
+      var id = setInterval(function () { setNow(Date.now()); }, 250);
+      return function () { clearInterval(id); };
+    }, []);
+    var t = Math.max(0, (now - (p.startedAt || now)) / 1000);
+    var pct = p.stage === 'draw'
+      ? (t < USUAL_SECONDS ? 8 + 77 * t / USUAL_SECONDS : 85 + 10 * (1 - Math.exp(-(t - USUAL_SECONDS) / 25)))
+      : Math.min(8, 2 + t * 4);
+    top.current = Math.max(top.current, pct);
+    var step = C.create.steps[p.stage] || C.create.steps.draw;
+    return html`<div class="ig-empty ig-gen">
+      <b class="body-lg-medium">${C.create.working}</b>
+      <div class="ig-gen-bar">
+        <span id="ig-gen-step" class="body-md-medium ig-gen-step" role="status" aria-live="polite">${step}</span>
+        <${Progress} variant="bar" size="md" value=${Math.round(top.current)} aria-labelledby="ig-gen-step" />
+      </div>
+      <span class="body-sm-regular">${C.create.workingBody}</span></div>`;
+  }
   function Create(p) {
     var w = p.ws, cur = w.versions[w.cur];
     var _c = useState(''), change = _c[0], setChange = _c[1];
@@ -503,7 +529,7 @@
         </div><//>`}
         <div class="ig-stack">
           <${Card} variant="primary"><div class="ig-stage">${
-            w.status === 'working' ? html`<div class="ig-empty"><div class="ig-spin" aria-hidden="true"></div><b class="body-lg-medium">${C.create.working}</b><span class="body-sm-regular">${C.create.workingBody}</span></div>`
+            w.status === 'working' ? html`<${GenProgress} key=${w.startedAt} stage=${w.stage} startedAt=${w.startedAt} />`
             : cur ? html`<${Img} src=${cur.url} alt=${cur.prompt} full />`
             : html`<div class="ig-empty"><b class="body-lg-medium">${C.create.emptyTitle}</b><span class="body-sm-regular">${C.create.emptyBody}</span></div>`}</div><//>
           ${cur ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
@@ -846,9 +872,10 @@
         throw e;
       }
     }
+    function setStage(s) { setWs(function (cur) { return Object.assign({}, cur, { stage: s }); }); }
     async function runGenerate() {
       var w = ws;
-      setWs(Object.assign({}, w, { status: 'working' }));
+      setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
       try {
         var refs = w.refs.slice();
         if (w.useLib) {
@@ -865,7 +892,7 @@
         E.setOptions(wsOpts(w));
         var text = w.text.trim() || refs.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
-        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }));
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }), setStage);
         // Show it now; saving carries on behind it.
         var tmp = showUnsaved(b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
@@ -876,12 +903,12 @@
     }
     async function runChange(change) {
       var w = ws, base = w.versions[w.cur];
-      setWs(Object.assign({}, w, { status: 'working' }));
+      setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: Date.now() }));
       try {
         E.setOptions(wsOpts(w));
         var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
-        var b64 = await API.generateImage(full, [{ image: base.url, text: '' }]);
+        var b64 = await API.generateImage(full, [{ image: base.url, text: '' }], setStage);
         var prompt = basePrompt + ' — ' + change;
         var tmp = showUnsaved(b64, prompt, change);
         await saveVersion(tmp, b64, { prompt: prompt, fullPrompt: full, variantOf: base.id }, base.id);

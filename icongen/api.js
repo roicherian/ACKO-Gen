@@ -130,7 +130,7 @@
 
   /* One Style 03 image. With references → edits endpoint, else generations.
      Same model and settings as v1: 1024 square, high quality, transparent. */
-  async function generateImage(prompt, refs) {
+  async function generateImage(prompt, refs, onStage) {
     var res;
     if (expired()) throw signInAgain();
     if (refs && refs.length) {
@@ -144,8 +144,10 @@
       fd.append('background', 'transparent');
       fd.append('output_format', 'png');
       rb.blobs.forEach(function (b, i) { fd.append('image[]', b, 'reference-' + (i + 1) + '.png'); });
+      if (onStage) onStage('draw');
       res = await go(MODEL.editPath, { method: 'POST', headers: { 'x-session-token': token() }, body: fd, signal: timeout(330000) });
     } else {
+      if (onStage) onStage('draw');
       res = await go(MODEL.path, {
         method: 'POST', signal: timeout(330000),
         headers: { 'Content-Type': 'application/json', 'x-session-token': token() },

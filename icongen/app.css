@@ -157,6 +157,9 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brandSelectionDefault); margin-left: 6px; vertical-align: 2px; }
 .ig-toasts { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; flex-direction: column; gap: var(--spacing8); width: min(440px, calc(100% - 32px)); }
 .ig-signin { max-width: 420px; margin: 12vh auto; }
+.ig-gen { gap: var(--spacing12); }
+.ig-gen-bar { width: min(360px, 80%); display: flex; flex-direction: column; gap: var(--spacing8); margin: var(--spacing4) 0; }
+.ig-gen-step { color: var(--textPrimary, inherit); text-align: center; }
 .ig-spin { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--borderDefaultSoft); border-top-color: var(--brandSelectionDefault); animation: ig-sp 1s linear infinite; }
 @keyframes ig-sp { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ig-spin { animation: none; } }

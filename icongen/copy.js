@@ -122,6 +122,11 @@ window.IcongenCopy = {
     emptyBody: 'Check the parts, then Generate.',
     working: 'Working on it — keeping it on-brand.',
     workingBody: 'Usually 20–40 seconds.',
+    steps: {
+      parts: 'Getting the library parts ready…',
+      read: 'Reading the current version…',
+      draw: 'Drawing your visual…',
+    },
     versions: 'Versions',
     result: 'Here’s your visual. Not quite? Tell me what to change.',
     changePlaceholder: 'e.g. make the shield smaller',
