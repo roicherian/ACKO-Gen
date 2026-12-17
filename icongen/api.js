@@ -189,11 +189,27 @@
     return new Promise(function (ok, bad) { cur.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not resize the image.')); }, 'image/png'); });
   }
 
+  // Resized and losslessly optimised on the server (~40% smaller, same pixels).
+  // If that fails, fall back to resizing here so the download still works.
+  async function optimised(url, px) {
+    if (expired()) throw signInAgain();
+    var res = await go('/api/icongen/download', { method: 'POST', signal: timeout(60000),
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token() },
+      body: JSON.stringify({ url: url, px: px }) });
+    if (res.status === 401) throw signInAgain();
+    if (!res.ok) throw new Error(await errorText(res));
+    return res.blob();
+  }
+
   async function download(url, name, px) {
-    var res = await go(url, { signal: timeout(30000) });
-    if (!res.ok) throw new Error('Download failed (' + res.status + ').');
-    var blob = await res.blob();
-    if (px) blob = await resizePng(blob, px);
+    var blob = null;
+    if (px) { try { blob = await optimised(url, px); } catch (e) { if (e && e.expired) throw e; blob = null; } }
+    if (!blob) {
+      var res = await go(url, { signal: timeout(30000) });
+      if (!res.ok) throw new Error('Download failed (' + res.status + ').');
+      blob = await res.blob();
+      if (px) blob = await resizePng(blob, px);
+    }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = (name || 'icongen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + (px ? '-' + px + 'px' : '') + '.png';

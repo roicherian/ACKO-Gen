@@ -121,6 +121,27 @@ def thumb_key(key):
     return f"thumbs/{key}.webp"
 
 
+def icongen_download_png(url, px):
+    """A visual from this bucket, shrunk to `px` on its longest edge and saved
+    as a losslessly optimised PNG (same pixels, ~40% smaller than a browser's
+    PNG). Only reads keys in our own bucket, never an arbitrary URL."""
+    import io
+    from PIL import Image
+    prefix = public_url("")
+    if not url or not url.startswith(prefix):
+        raise ValueError("Not an Icongen image.")
+    key = url[len(prefix):].split("?", 1)[0]
+    if not key or ".." in key:
+        raise ValueError("Not an Icongen image.")
+    obj = _get_client().get_object(Bucket=SUPABASE_BUCKET, Key=key)
+    im = Image.open(io.BytesIO(obj["Body"].read())).convert("RGBA")
+    if max(im.size) > px:
+        im.thumbnail((px, px), Image.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
 def make_thumbnail(data, px=ICONGEN_THUMB_PX):
     """400px WebP with the alpha channel kept, so transparency and the soft
     black shadow survive. Downscale only; a smaller source is left as is."""

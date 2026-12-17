@@ -1314,6 +1314,39 @@ class handler(BaseHTTPRequestHandler):
             self.handle_mcp_request()
             return
 
+        # Icongen v2 only: a download at 500 or 1000 px, losslessly optimised.
+        if self.path == "/api/icongen/download":
+            ok, _email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+                px = int(data.get("px", 0))
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            if px not in (500, 1000):
+                self.send_json(400, {"error": "Size must be 500 or 1000."})
+                return
+            try:
+                body = blob_store.icongen_download_png(str(data.get("url", "")), px)
+            except ValueError as e:
+                self.send_json(400, {"error": str(e)})
+                return
+            except Exception:
+                self.send_json(502, {"error": "Couldn't prepare the download. Try again."})
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_cors()
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         # Icongen v2 only (see api/icongen_state.py).
         if self.path in ("/api/icongen/used", "/admin/icongen/reject", "/admin/icongen/library"):
             token = self.headers.get("x-session-token", "")
