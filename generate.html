@@ -9056,7 +9056,7 @@ function chatStyleDescribe(st, meta) {
   const env = st.busy > 0.06 ? 'detailed, lived-in' : 'clean, uncluttered';
   const palette = Array.from(new Set((st.palette || []).map(chatStyleColourName))).slice(0, 4);
   return {
-    photography: 'photorealistic candid lifestyle photography, 50mm lens look',
+    photography: 'polished, art-directed lifestyle imagery, 50mm lens look',
     camera: (meta && meta.camera) || '',
     lighting: `${softness} light${dir}`,
     exposure, contrast, saturation,
@@ -9101,7 +9101,7 @@ function chatStylePromptClause(style) {
   const w = style.profile.words;
   const palette = w.palette && w.palette.length ? `, palette of ${w.palette.slice(0, 3).join(', ')}` : '';
   const dof = String(w.depthOfField || '').split(' — ')[0];
-  return `CHAT STYLE (same photo campaign as this chat's earlier images): ${w.exposure} exposure, ${w.lighting}, ${w.grading}${palette}, ${w.contrast} contrast, ${w.saturation} saturation, ${dof} depth of field, ${w.environment} backgrounds. Copy only this photographic treatment — people, place, clothing, objects and action come from this prompt.`;
+  return `CHAT STYLE (same campaign look as this chat's earlier images): ${w.exposure} exposure, ${w.lighting}, ${w.grading}${palette}, ${w.contrast} contrast, ${w.saturation} saturation, ${dof} depth of field, ${w.environment} backgrounds. Copy only this photographic treatment — people, place, clothing, objects and action come from this prompt.`;
 }
 
 // ── Layer B: the reference collection ────────────────────────────────────────
@@ -14632,20 +14632,20 @@ function buildPrompt(scene) {
 const R2_FIDELITY = 'Follow the prompt exactly: subject, activity, location, weather, time of day and objects as written, nothing unrelated added. Fill gaps with natural, context-fitting choices; never trade accuracy for aesthetics.';
 const R2_CAMERA_AUTO = 'Camera chosen by the scene, as a professional photographer would: wide for environment, medium for everyday interaction, close-up only when expression or product detail matters; realistic lens and perspective, balanced composition, no awkward cropping.';
 const R2_COMPOSITION = 'The main subject is the clear focal point — sharpest, best lit, separated from the background; nothing competes with it. Background people only where the place really has them: a few at varied depths in public spaces (streets, hospitals, airports, malls, cafes, offices, parks), one or two in semi-public ones, none in homes, private rooms or product shots. They stay secondary and soft, varied in look and pose, doing believable things, not looking at the camera. No crowds or filler people.';
-const R2_HUMAN = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. Gaze follows the action (the person spoken to, the road when driving, the task at hand); direct eye contact only for a portrait. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
-const R2_HUMAN_CAMERA_GAZE = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. The main subject looks into the camera, as the scene asks; background people never do. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_HUMAN = 'Everyone is a real-looking person in a composed, intentional moment: relaxed, pleasant, situation-appropriate expression; no forced smile or blank stare. Gaze follows the action (the person spoken to, the road when driving, the task at hand); direct eye contact only for a portrait. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_HUMAN_CAMERA_GAZE = 'Everyone is a real-looking person in a composed, intentional moment: relaxed, pleasant, situation-appropriate expression; no forced smile or blank stare. The main subject looks into the camera, as the scene asks; background people never do. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
 const R2_INDIAN = 'Where the scene has Indian characters: authentic contemporary Indian skin tones and features, a modern understated middle-class look, age-appropriate styling, no heavy makeup or beauty-filter finish, and no two people looking alike.';
-const R2_REALISM = 'Premium photographic realism: visible skin pores, real eye catchlights, realistic hair, true fabric folds, natural material wear, believable shadows and reflections, optical depth of field, subtle grain. Never plastic, waxy, airbrushed or doll-like skin, over-sharpening or synthetic textures.';
-const R2_REALISM_OBJECT = 'Premium photographic realism: real material texture, wear and imperfections, believable shadows and reflections, optical depth of field, subtle grain; never illustrated, synthetic or uncannily perfect.';
+const R2_REALISM = 'Refined, polished finish: clean smooth skin with a healthy natural tone, softly defined hair, tidy fabric, simplified clean surfaces and gentle soft shadows. Slightly idealised, like a premium digital campaign visual, so it looks planned and designed rather than a raw photograph. Not pore-level detail, not gritty, harsh or hyper-real, and never plastic, waxy, cartoon or doll-like.';
+const R2_REALISM_OBJECT = 'Refined, polished finish: clean simplified surfaces, tidy arrangement, soft gentle shadows and clean edges, looking planned and designed like a premium digital campaign visual; not gritty, worn or hyper-real, and never cartoon or uncannily perfect.';
 const R2_LIGHT_CORE = 'Colour and light: natural, believable sources, balanced exposure, clean true-to-life colour — no heavy orange or amber cast, unrequested golden-hour effect, dark moody look, harsh shadows or oversaturation.';
-const R2_LIGHT = 'Soft and diffused where fitting, realistic shadows and reflections, rich but controlled colour with true-to-life skin tones; never HDR or flat, lifeless light.';
-const R2_ENV = 'Authentic, lived-in, believable surroundings with correct scale and perspective and relevant detail; organised and uncluttered, neither sterile nor full of random props.';
+const R2_LIGHT = 'Soft, even, flattering light with gentle shadows; clean, harmonious, slightly bright colour with true-to-life skin tones; never HDR, gritty, moody or flat, lifeless light.';
+const R2_ENV = 'A planned, neatly set scene: clean, tidy, uncluttered background with a few well-chosen elements, simple surfaces and balanced negative space; it supports the subject and looks designed, never messy or busy.';
 const R2_PROPS = 'Only objects the prompt names or the activity needs — no default phone, bag or tablet; empty hands are fine; correct object geometry, undistorted screens and documents.';
-const R2_FINISH = 'The finish of an art-directed commercial campaign: distinctive composition, strong visual hierarchy, authentic storytelling, consistent quality — intentional and sophisticated, never generic stock, overused poses or over-cinematic.';
+const R2_FINISH = 'The finish of a polished digital campaign: planned, balanced composition, clear visual hierarchy, clean and pleasing to view on screen, consistent quality; intentional and refined, never generic stock, gritty or over-cinematic.';
 const R2_ANATOMY = 'Correct anatomy: two arms, two legs, five fingers per hand, no extra, duplicated or fused limbs. No garbled text, logos, watermarks or competitor branding.';
 const R2_NO_CHARACTERS = 'No characters — no people, no human figures, no hands, no faces anywhere in the frame. Object, product or environment only, with room to breathe.';
-const R2_AVOID = 'Avoid: stock-photo or AI look, CGI, 3D, illustration, plastic skin, forced smiles, blank stares, stiff poses, repeated faces, crowds, clutter, random props, flat or harsh light, oversaturation, orange grading, unnatural bokeh, warped objects, watermarks, over-cinematic effects.';
-const R2_NEG = 'generic stock photography, artificial AI aesthetics, CGI, 3D renders, illustration, plastic skin, waxy faces, airbrushed complexion, forced smiles, blank stares, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
+const R2_AVOID = 'Avoid: stock-photo look, harsh pore-level realism, gritty documentary look, plastic skin, forced smiles, blank stares, stiff poses, repeated faces, crowds, clutter, messy backgrounds, random props, flat or harsh light, oversaturation, orange grading, unnatural bokeh, warped objects, watermarks, over-cinematic effects.';
+const R2_NEG = 'generic stock photography, artificial AI aesthetics, cartoon, plastic skin, waxy faces, hyper-realistic skin pores, gritty documentary look, messy backgrounds, forced smiles, blank stares, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
 
 // Which negative list goes with the active preset.
 function activeNegative() { return state.artRule === 'rule2' ? R2_NEG : DEFAULT_NEG; }
@@ -14681,7 +14681,7 @@ function buildPromptRule2(scene) {
 
   if (state.noCharacters) {
     return fitPromptParts([
-      [`Premium commercial still-life photograph, ${FRAME}.`, 0],
+      [`Polished commercial still-life image, ${FRAME}, neatly arranged on a clean background.`, 0],
       [scene ? `The scene, depicted exactly as written: ${cleanScene || scene}.` : 'An object, product or environment relevant to the ACKO brand context.', 0],
       [settingLine, 0],
       [R2_FIDELITY, 0],
@@ -14717,7 +14717,7 @@ function buildPromptRule2(scene) {
   const asksCamGaze = /(look(?:s|ing)?\s+(?:at|into|straight into|directly at)\s+(?:the\s+)?camera|facing the camera|\bportrait\b|\bheadshot\b|\bselfie\b)/i.test(scene || '');
 
   return fitPromptParts([
-    [`Premium commercial photograph, ${FRAME}, shot like an original, art-directed campaign photograph.`, 0],
+    [`Polished, art-directed digital campaign image, ${FRAME}, a planned and neatly composed scene with a clean background.`, 0],
     [sceneLine, 0],
     [settingLine, 0],
     [R2_FIDELITY, 0],
@@ -14728,11 +14728,11 @@ function buildPromptRule2(scene) {
     [chat, 0],
     [R2_ANATOMY, 0],
     [R2_LIGHT_CORE, 0],
+    [R2_ENV, 1],
     [chat ? 'Light adapts to this scene while keeping the chat look above.' : `${s.light}. ${R2_LIGHT}`, 1],
     [R2_REALISM, 2],
     [R2_AVOID, 3],
     [R2_INDIAN, 3],
-    [R2_ENV, 4],
     [R2_PROPS, 4],
     [R2_FINISH, 5],
   ]);
@@ -14784,7 +14784,7 @@ function setArtRule(rule) {
   document.querySelectorAll('#cameraPills .apill').forEach(p => p.classList.toggle('on', p.dataset.val === state.cameraAngle));
   const hint = document.getElementById('artRuleHint');
   if (hint) hint.textContent = rule === 'rule2'
-    ? 'Rule 2 picks the camera, lens and light that suit each scene, for a premium photographic finish.'
+    ? 'Rule 2 picks the camera, lens and light that suit each scene, for a polished, clean digital finish.'
     : 'Rule 1 uses wide shots and the standard look.';
   try { localStorage.setItem('pg_art_rule', rule); } catch (e) { /* private mode */ }
   try { updatePrompt(); } catch (e) { /* composer not ready */ }
