@@ -1268,7 +1268,7 @@
     "Canonical_Document": {
       "label": "Document",
       "subject_class": "product_geometric",
-      "lock": "rounded-rectangle sheet proportions, corner radius, the three grey text bars and their differing lengths and spacing, the single coloured spine along the left edge, the slight left-leaning tilt, flat front face, material treatment and simplification level"
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; four recessed grey text bars — three long and the last one short — with even spacing, no icon on the sheet, flat front face, material treatment and simplification level"
     },
     "Canonical_Clipboard_Pen_Lined": {
       "label": "Clipboard Pen Fill Form Write",
@@ -1381,7 +1381,7 @@
       ]
     },
     "Canonical_Tyre": {
-      "label": "Tyre (tire, wheel)",
+      "label": "Tyres",
       "subject_class": "hard_surface",
       "lock": "a pair of tyres: one standing upright on the right carrying a silver five-spoke alloy wheel with a round centre cap, and a second bare tyre lying on its side in front and to the left with no wheel in it, both with the same deep zig-zag tread running around the shoulder, black rubber with the purple rim light down the left edge of each"
     },
@@ -1507,6 +1507,202 @@
       "label": "Sand clock",
       "subject_class": "product_geometric",
       "lock": "a single upright hourglass seen straight on: two flat round satin lavender-purple metal caps, one on top and one at the base, holding a clear glass body with a narrow waist; dark charcoal sand fills most of the upper bulb, falls in a thin stream through the waist, and forms a cone-shaped pile in the lower bulb; no frame posts, no stand"
+    },
+    "Canonical_Man_beard_ACKO": {
+      "label": "ACKO Agent",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — side-swept black hair with volume on top, a full black beard and moustache, the ear on the right, warm light skin tone, a lavender-white collared button-up shirt with the ACKO logo on the left chest, head and shoulders turned to the left"
+    },
+    "Canonical_Receipt": {
+      "label": "Bill",
+      "subject_class": "product_geometric",
+      "lock": "a single tall paper receipt seen front-on, its top edge rolled over backwards into a curl at the top left, a lavender spine along the left edge, three soft rounded scallops along the bottom edge, two recessed grey text bars of equal length near the top, and a recessed grey Indian rupee symbol on the left below them; flat front face, no other marks"
+    },
+    "Canonical_Boy": {
+      "label": "Boy",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a young boy, short side-swept black hair, the ear on the right, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Checklist_Pencil": {
+      "label": "Checklist Pencil",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, slightly trapezoid and leaning, a lavender spine along the left edge and the bottom-right corner curled up; four recessed grey text bars, the top two each followed by a recessed tick mark; a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right, its dark tip touching the end of the last bar"
+    },
+    "Canonical_Toddler": {
+      "label": "Child",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a toddler with round chubby cheeks, short tousled black hair with a fringe over the forehead, the ear on the right, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Policy_document": {
+      "label": "Claim Document",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a purple gradient shield recessed into the top left, and three recessed grey text bars below it — two long and one short — flat front face"
+    },
+    "Canonical_Policy_documents_stack": {
+      "label": "Claims Claim Documents",
+      "subject_class": "product_geometric",
+      "lock": "three lavender-white sheets with rounded corners fanned behind one another from left to right, each with a lavender spine on its left edge; the front sheet carries a purple gradient shield recessed at the top left and three recessed grey text bars below it — two long and one short — and its bottom-right corner is curled up"
+    },
+    "Canonical_Teen_Boy": {
+      "label": "Teen Boy",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a teenage boy, short textured black hair swept up at the front, the ear on the right, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Teen_Girl": {
+      "label": "Teen Girl",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a teenage girl, shoulder-length straight black hair with a side parting, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Girl": {
+      "label": "Girl",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a young girl, black hair tied in two low pigtails with small purple bands, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Old_Man": {
+      "label": "Old Man",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of an elderly man, swept-back black hair greying at the sides, a thick black-grey moustache, the ear on the right, warm medium skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Old_Woman": {
+      "label": "Old Woman",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of an elderly woman, grey-streaked black hair pulled back into a bun at the back, the ear on the right, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Woman_2": {
+      "label": "Woman 2",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a woman, long straight black hair with a centre parting falling over both shoulders, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Pregnant_Woman": {
+      "label": "Pregnant Woman",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — of a pregnant woman seen in side profile facing left, long wavy black hair, warm light skin tone, a fitted white short-sleeved dress over a rounded belly, both hands resting on the belly, framed from the head to the hips"
+    },
+    "Canonical_Health_document": {
+      "label": "Health document",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a coral-red medical cross recessed into the top left, and three recessed grey text bars — two long and one short below it, flat front face"
+    },
+    "Canonical_Health_checklist": {
+      "label": "Health checklist",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a coral-red medical cross recessed into the top left, three recessed grey text bars below it with a recessed tick after the first bar, and a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right, its dark tip touching the end of the second bar"
+    },
+    "Canonical_Update_Claim_Document": {
+      "label": "Update Claim Document",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a purple gradient shield recessed into the top left, three recessed grey text bars — two long and one short below it, and a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right"
+    },
+    "Canonical_Update_Health_document": {
+      "label": "Update Health document",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a coral-red medical cross recessed into the top left, three recessed grey text bars — two long and one short below it, and a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right"
+    },
+    "Canonical_Prescription": {
+      "label": "Prescription",
+      "subject_class": "product_geometric",
+      "lock": "a single lavender-white sheet with rounded corners, leaning slightly, a lavender spine along the left edge and the bottom-right corner curled up; a coral-red Rx symbol recessed into the top left, three recessed grey text bars — two long and one short below it, and a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right"
+    },
+    "Canonical_Will": {
+      "label": "Will",
+      "subject_class": "product_geometric",
+      "lock": "a lavender-white paper scroll seen front-on with its top edge rolled back at the top left and its bottom edge rolled forward into a curl, a lavender spine along the left edge; two recessed grey text bars near the top, a purple wavy-edged seal on the lower left, and a chunky silver-lavender pencil with a dark charcoal band near its rounded end lying diagonally across the lower right"
+    },
+    "Canonical_Documents": {
+      "label": "Documents",
+      "subject_class": "product_geometric",
+      "lock": "three lavender-white sheets with rounded corners fanned behind one another from left to right, each with a lavender spine on its left edge; the front sheet carries three recessed grey text bars in its lower half — two long and one short — and its bottom-right corner is curled up; no icon on the sheet"
+    },
+    "Canonical_Health_Shield": {
+      "label": "Health Shield",
+      "subject_class": "product_geometric",
+      "lock": "a single upright shield with a thick brushed-silver rim and a lavender-white inner face, a raised pale circle in the centre holding a bold purple medical cross, the purple rim light along the left edge"
+    },
+    "Canonical_Shield_close": {
+      "label": "Shield close",
+      "subject_class": "product_geometric",
+      "lock": "a single upright shield with a soft lavender-white body and raised bevelled rim, a coral-red prohibition sign — a ring with a diagonal bar — raised on its face, the purple rim light along the left edge"
+    },
+    "Canonical_Shield_tick": {
+      "label": "Shield tick",
+      "subject_class": "product_geometric",
+      "lock": "a single upright shield with a soft lavender-white body and raised bevelled rim, a green wavy-edged badge with a white tick raised on its face, the purple rim light along the left edge"
+    },
+    "Canonical_Key_1": {
+      "label": "Key 1",
+      "subject_class": "product_geometric",
+      "lock": "a single car key lying diagonally, head at the top left: a glossy black rounded-square head with a round hole and a brushed silver blade with a cut edge pointing to the bottom right"
+    },
+    "Canonical_Key_2": {
+      "label": "Key 2",
+      "subject_class": "product_geometric",
+      "lock": "a single classic brushed-silver key lying diagonally, its rounded bow with an oval hole at the top left and the toothed blade pointing to the bottom right, purple rim light on its left edge"
+    },
+    "Canonical_Room_Key": {
+      "label": "Room Key",
+      "subject_class": "product_geometric",
+      "lock": "a brushed-silver key hanging from a silver ring together with a translucent purple tag printed with the word ROOM, tag on the left and key on the right"
+    },
+    "Canonical_Medicine_Tablet_capsule": {
+      "label": "Medicine Tablet capsule",
+      "subject_class": "product_geometric",
+      "lock": "a translucent frosted pill bottle with a ribbed dark-blue screw cap, a large round white scored tablet leaning against its lower left, and a white-and-purple capsule lying at its lower right"
+    },
+    "Canonical_Money_Coins_2": {
+      "label": "Money Coins 2",
+      "subject_class": "product_geometric",
+      "lock": "two short stacks of thick brushed-silver coins — a rear stack on the right and a front stack lower on the left — with one larger silver coin leaning on top of the front stack showing the Indian rupee symbol raised in relief, purple rim light on the left edges"
+    },
+    "Canonical_EV_Car_Back": {
+      "label": "EV Car Back",
+      "subject_class": "vehicle",
+      "lock": "white compact SUV seen straight from behind, dark rear window, slim red LED tail-light strip joined across the tailgate, a blank GREEN number plate, dark lower bumper, material treatment and simplification level"
+    },
+    "Canonical_Garage_Shed_building_2": {
+      "label": "Garage Shed building 2",
+      "subject_class": "product_geometric",
+      "lock": "a small lavender-white gabled shed seen from the front three-quarter, an open arched doorway on the right showing an empty grey interior, a dark slate tiled roof with a purple edge, no car, no sign"
+    },
+    "Canonical_Shed_stall_building": {
+      "label": "Shed stall building",
+      "subject_class": "product_geometric",
+      "lock": "a small open lavender-white stall seen from the front three-quarter, a single sloping dark slate roof, a solid side wall on the right and an open front showing an empty grey interior, no car, no sign"
+    },
+    "Canonical_Smartphone_Mobile_Phone_1": {
+      "label": "Smartphone Mobile Phone 1",
+      "subject_class": "product_geometric",
+      "lock": "a modern smartphone seen front-on and cropped below the middle, thin silver frame with side buttons on the left, a white blank screen with a black pill-shaped notch at the top, fading out at the bottom"
+    },
+    "Canonical_Smartphone_Mobile_Phone_2": {
+      "label": "Smartphone Mobile Phone 2",
+      "subject_class": "product_geometric",
+      "lock": "a modern smartphone seen front-on and cropped below the middle, thin silver frame with side buttons on the left, a glossy black blank screen, fading out at the bottom"
+    },
+    "Canonical_Man_Faceless": {
+      "label": "Man",
+      "subject_class": "human_realistic",
+      "framing": "on",
+      "lock": "faceless head with a smooth blank face — no eyes, nose or mouth — side-swept black hair with volume on top, a full black beard and moustache, the ear on the right, warm light skin tone, a plain lavender-white crew-neck T-shirt, head and shoulders turned to the left, body fading out at the bottom"
+    },
+    "Canonical_Spanner_service": {
+      "label": "Spanner service",
+      "subject_class": "product_geometric",
+      "lock": "a single double-ended open spanner lying diagonally, open jaw at the upper left and a hexagonal ring end at the lower right, brushed lavender-silver metal with a recessed groove along the handle and purple rim light on its left edges"
+    },
+    "Canonical_theft": {
+      "label": "theft",
+      "subject_class": "product_geometric",
+      "lock": "a dark charcoal felt fedora hat floating above a separate dark charcoal eye mask with two almond eye holes, both soft matte 3D forms, hat centred over the mask, nothing else"
     }
   }
 }

@@ -102,7 +102,8 @@
       "label": "Shield — three layers, white core"
     },
     "Canonical_Document": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Document@1k.png"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Document@1k-v2.png",
+      "label": "Document"
     },
     "Canonical_Clipboard_Pen_Lined": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Clipboard_Pen_Lined@1k.png",
@@ -145,8 +146,8 @@
       "label": "Hospital — glass façade"
     },
     "Canonical_Tyre": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Tyre@1k.png",
-      "label": "Tyre (tire, wheel)"
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Tyre@1k-v2.png",
+      "label": "Tyres"
     },
     "Canonical_Minimal_Hospital_Building_3": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Minimal_Hospital_Building_3@1k-v2.png",
@@ -201,7 +202,7 @@
       "label": "Cash Money Coins"
     },
     "Canonical_Search_Magnifier_Lens": {
-      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Search_Magnifier_Lens@1k.png",
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Search_Magnifier_Lens@1k-v2.png",
       "label": "Search Magnifier Lens"
     },
     "Canonical_Process_Gear_Settings": {
@@ -219,6 +220,154 @@
     "Canonical_Sand_Clock": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Sand_Clock@1k-v2.png",
       "label": "Sand clock"
+    },
+    "Canonical_Man_beard_ACKO": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Man_beard_ACKO@1k.png",
+      "label": "ACKO Agent"
+    },
+    "Canonical_Receipt": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Receipt@1k.png",
+      "label": "Bill"
+    },
+    "Canonical_Boy": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Boy@1k.png",
+      "label": "Boy"
+    },
+    "Canonical_Checklist_Pencil": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Checklist_Pencil@1k.png",
+      "label": "Checklist Pencil"
+    },
+    "Canonical_Toddler": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Toddler@1k.png",
+      "label": "Child"
+    },
+    "Canonical_Policy_document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Policy_document@1k.png",
+      "label": "Claim Document"
+    },
+    "Canonical_Policy_documents_stack": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Policy_documents_stack@1k.png",
+      "label": "Claims Claim Documents"
+    },
+    "Canonical_Teen_Boy": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Teen_Boy@1k.png",
+      "label": "Teen Boy"
+    },
+    "Canonical_Teen_Girl": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Teen_Girl@1k.png",
+      "label": "Teen Girl"
+    },
+    "Canonical_Girl": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Girl@1k.png",
+      "label": "Girl"
+    },
+    "Canonical_Old_Man": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Old_Man@1k.png",
+      "label": "Old Man"
+    },
+    "Canonical_Old_Woman": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Old_Woman@1k.png",
+      "label": "Old Woman"
+    },
+    "Canonical_Woman_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Woman_2@1k.png",
+      "label": "Woman 2"
+    },
+    "Canonical_Pregnant_Woman": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Pregnant_Woman@1k.png",
+      "label": "Pregnant Woman"
+    },
+    "Canonical_Health_document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Health_document@1k.png",
+      "label": "Health document"
+    },
+    "Canonical_Health_checklist": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Health_checklist@1k.png",
+      "label": "Health checklist"
+    },
+    "Canonical_Update_Claim_Document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Update_Claim_Document@1k.png",
+      "label": "Update Claim Document"
+    },
+    "Canonical_Update_Health_document": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Update_Health_document@1k.png",
+      "label": "Update Health document"
+    },
+    "Canonical_Prescription": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Prescription@1k.png",
+      "label": "Prescription"
+    },
+    "Canonical_Will": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Will@1k.png",
+      "label": "Will"
+    },
+    "Canonical_Documents": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Documents@1k.png",
+      "label": "Documents"
+    },
+    "Canonical_Health_Shield": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Health_Shield@1k.png",
+      "label": "Health Shield"
+    },
+    "Canonical_Shield_close": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_close@1k.png",
+      "label": "Shield close"
+    },
+    "Canonical_Shield_tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shield_tick@1k.png",
+      "label": "Shield tick"
+    },
+    "Canonical_Key_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Key_1@1k.png",
+      "label": "Key 1"
+    },
+    "Canonical_Key_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Key_2@1k.png",
+      "label": "Key 2"
+    },
+    "Canonical_Room_Key": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Room_Key@1k.png",
+      "label": "Room Key"
+    },
+    "Canonical_Medicine_Tablet_capsule": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Medicine_Tablet_capsule@1k.png",
+      "label": "Medicine Tablet capsule"
+    },
+    "Canonical_Money_Coins_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Money_Coins_2@1k.png",
+      "label": "Money Coins 2"
+    },
+    "Canonical_EV_Car_Back": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_EV_Car_Back@1k.png",
+      "label": "EV Car Back"
+    },
+    "Canonical_Garage_Shed_building_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Garage_Shed_building_2@1k.png",
+      "label": "Garage Shed building 2"
+    },
+    "Canonical_Shed_stall_building": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Shed_stall_building@1k.png",
+      "label": "Shed stall building"
+    },
+    "Canonical_Smartphone_Mobile_Phone_1": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Smartphone_Mobile_Phone_1@1k.png",
+      "label": "Smartphone Mobile Phone 1"
+    },
+    "Canonical_Smartphone_Mobile_Phone_2": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Smartphone_Mobile_Phone_2@1k.png",
+      "label": "Smartphone Mobile Phone 2"
+    },
+    "Canonical_Man_Faceless": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Man_Faceless@1k.png",
+      "label": "Man"
+    },
+    "Canonical_Spanner_service": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_Spanner_service@1k.png",
+      "label": "Spanner service"
+    },
+    "Canonical_theft": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/core/Canonical_theft@1k.png",
+      "label": "theft"
     }
   },
   "reference": {
@@ -263,6 +412,114 @@
     "Reference_Cash_Money_Coins_Tick": {
       "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_Money_Coins_Tick@1k.png",
       "label": "Cash Money Coins Tick"
+    },
+    "Reference_Injured_man_arm_sling": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Injured_man_arm_sling@1k.png",
+      "label": "Accident Disability Man Person"
+    },
+    "Reference_Car_accident_smoke": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_accident_smoke@1k.png",
+      "label": "Car Accident Damaged"
+    },
+    "Reference_Car_windshield_rocks": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_windshield_rocks@1k.png",
+      "label": "Car damage"
+    },
+    "Reference_Car_eco_shelter": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_eco_shelter@1k.png",
+      "label": "Car PUC Centre"
+    },
+    "Reference_Car_service_garage": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_service_garage@1k.png",
+      "label": "Car Service Centre"
+    },
+    "Reference_Car_theft": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Car_theft@1k.png",
+      "label": "Car theft"
+    },
+    "Reference_Cash_Money_Coins_Medical": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Cash_Money_Coins_Medical@1k.png",
+      "label": "Cash Coins hospital"
+    },
+    "Reference_Policy_waiting_period": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Policy_waiting_period@1k.png",
+      "label": "Claim Delay Clock"
+    },
+    "Reference_Rupee_coin_verified": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Rupee_coin_verified@1k.png",
+      "label": "Coins Tick Claim Settled 2"
+    },
+    "Reference_Money_coins_tick": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Money_coins_tick@1k.png",
+      "label": "Coins Tick Claim Settled"
+    },
+    "Reference_Medical_consumables": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Medical_consumables@1k.png",
+      "label": "Consumables Syringe Medicine Glow"
+    },
+    "Reference_prescribed_pharmacy_medicines": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_prescribed_pharmacy_medicines@1k.png",
+      "label": "prescribed pharmacy medicines"
+    },
+    "Reference_Shield_hand": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Shield_hand@1k.png",
+      "label": "Shield hand"
+    },
+    "Reference_Hand_Coin_Money_Cash": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Hand_Coin_Money_Cash@1k.png",
+      "label": "Hand Coin Money Cash"
+    },
+    "Reference_Indian_Passport_with_Warning_Badge": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Indian_Passport_with_Warning_Badge@1k.png",
+      "label": "Indian Passport with Warning Badge"
+    },
+    "Reference_Sell_Car_Key": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Sell_Car_Key@1k.png",
+      "label": "Sell Car Key"
+    },
+    "Reference_New_Car": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_New_Car@1k.png",
+      "label": "New Car"
+    },
+    "Reference_Pre_Post_Hospital_Expenses_Cash_Coin": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Pre_Post_Hospital_Expenses_Cash_Coin@1k.png",
+      "label": "Pre Post Hospital Expenses Cash Coin"
+    },
+    "Reference_Pre_Post_Hospital": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Pre_Post_Hospital@1k.png",
+      "label": "Pre Post Hospital"
+    },
+    "Reference_Reimbursement_Processing_Wallet_Gear": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Reimbursement_Processing_Wallet_Gear@1k.png",
+      "label": "Reimbursement Processing Wallet Gear"
+    },
+    "Reference_Room_rent_hospital_bed": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Room_rent_hospital_bed@1k.png",
+      "label": "Room rent hospital bed"
+    },
+    "Reference_Scooter_Accident_Damage": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Scooter_Accident_Damage@1k.png",
+      "label": "Scooter Accident Damage"
+    },
+    "Reference_Scooter_Theft": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Scooter_Theft@1k.png",
+      "label": "Scooter Theft"
+    },
+    "Reference_Toggle_Hand_Switch_Select_Choose": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Toggle_Hand_Switch_Select_Choose@1k.png",
+      "label": "Toggle Hand Switch Select Choose"
+    },
+    "Reference_Tyres_theft": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Tyres_theft@1k.png",
+      "label": "Tyres theft"
+    },
+    "Reference_service_schedule_date_spanner_calendar": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_service_schedule_date_spanner_calendar@1k.png",
+      "label": "service schedule date spanner calendar"
+    },
+    "Reference_Delay_Clock_Question": {
+      "ref": "https://cpmpyowyfsxwtyrcryth.supabase.co/storage/v1/object/public/Icongen/style03/reference/Reference_Delay_Clock_Question@1k.png",
+      "label": "Delay Clock Question"
     }
   },
   "semantic": {

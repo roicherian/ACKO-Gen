@@ -228,7 +228,7 @@
    "words": "clinic"
   },
   "Canonical_Tyre": {
-   "name": "Tyre",
+   "name": "Tyres",
    "category": "Vehicles",
    "words": "tire wheel"
   },
@@ -298,7 +298,7 @@
    "words": "money rupee bundle"
   },
   "Canonical_Search_Magnifier_Lens": {
-   "name": "Magnifier",
+   "name": "Search Magnifier Lens",
    "category": "Objects",
    "words": "search lens find"
   },
@@ -706,6 +706,326 @@
    "name": "Logo — horizontal, colour mark, white type",
    "category": "Logos",
    "words": "acko brand"
+  },
+  "Reference_Injured_man_arm_sling": {
+   "name": "Accident Disability Man Person",
+   "category": "People",
+   "words": "injury accident fracture arm sling personal accident"
+  },
+  "Canonical_Man_beard_ACKO": {
+   "name": "ACKO Agent",
+   "category": "People",
+   "words": "person male agent advisor staff support acko"
+  },
+  "Canonical_Receipt": {
+   "name": "Bill",
+   "category": "Money",
+   "words": "bill invoice payment rupee"
+  },
+  "Canonical_Boy": {
+   "name": "Boy",
+   "category": "People",
+   "words": "kid child son person"
+  },
+  "Reference_Car_accident_smoke": {
+   "name": "Car Accident Damaged",
+   "category": "Vehicles",
+   "words": "crash damage smoke dent collision claim"
+  },
+  "Reference_Car_windshield_rocks": {
+   "name": "Car damage",
+   "category": "Vehicles",
+   "words": "windshield glass rocks landslide natural calamity damage"
+  },
+  "Reference_Car_eco_shelter": {
+   "name": "Car PUC Centre",
+   "category": "Vehicles",
+   "words": "solar green eco ev parking carport"
+  },
+  "Reference_Car_service_garage": {
+   "name": "Car Service Centre",
+   "category": "Vehicles",
+   "words": "service repair workshop mechanic garage"
+  },
+  "Reference_Car_theft": {
+   "name": "Car theft",
+   "category": "Vehicles",
+   "words": "thief stolen robbery theft"
+  },
+  "Reference_Cash_Money_Coins_Medical": {
+   "name": "Cash Coins hospital",
+   "category": "Money",
+   "words": "money health hospital cash medical expenses"
+  },
+  "Canonical_Checklist_Pencil": {
+   "name": "Checklist Pencil",
+   "category": "Objects",
+   "words": "form fill tasks checklist write pencil"
+  },
+  "Canonical_Toddler": {
+   "name": "Child",
+   "category": "People",
+   "words": "baby infant child kid"
+  },
+  "Reference_Policy_waiting_period": {
+   "name": "Claim Delay Clock",
+   "category": "Objects",
+   "words": "policy document hourglass sand clock waiting time"
+  },
+  "Canonical_Policy_document": {
+   "name": "Claim Document",
+   "category": "Objects",
+   "words": "insurance policy document paper shield"
+  },
+  "Canonical_Policy_documents_stack": {
+   "name": "Claims Claim Documents",
+   "category": "Objects",
+   "words": "insurance policies documents stack shield"
+  },
+  "Reference_Rupee_coin_verified": {
+   "name": "Coins Tick Claim Settled 2",
+   "category": "Money",
+   "words": "coin rupee verified approved cashback guaranteed"
+  },
+  "Reference_Money_coins_tick": {
+   "name": "Coins Tick Claim Settled",
+   "category": "Money",
+   "words": "coins rupee paid payment done settled tick"
+  },
+  "Reference_Medical_consumables": {
+   "name": "Consumables Syringe Medicine Glow",
+   "category": "Health",
+   "words": "syringe bottle gloves consumables non medical items"
+  },
+  "Canonical_Teen_Boy": {
+   "name": "Teen Boy",
+   "category": "People",
+   "words": "teen teenager boy son person male"
+  },
+  "Canonical_Teen_Girl": {
+   "name": "Teen Girl",
+   "category": "People",
+   "words": "teen teenager girl daughter person female"
+  },
+  "Canonical_Girl": {
+   "name": "Girl",
+   "category": "People",
+   "words": "girl kid child daughter person female"
+  },
+  "Canonical_Old_Man": {
+   "name": "Old Man",
+   "category": "People",
+   "words": "old man senior elderly father grandfather person male"
+  },
+  "Canonical_Old_Woman": {
+   "name": "Old Woman",
+   "category": "People",
+   "words": "old woman senior elderly mother grandmother person female"
+  },
+  "Canonical_Woman_2": {
+   "name": "Woman 2",
+   "category": "People",
+   "words": "woman person female"
+  },
+  "Canonical_Pregnant_Woman": {
+   "name": "Pregnant Woman",
+   "category": "People",
+   "words": "pregnant woman maternity mother expecting"
+  },
+  "Canonical_Health_document": {
+   "name": "Health document",
+   "category": "Health",
+   "words": "health document medical record paper"
+  },
+  "Canonical_Health_checklist": {
+   "name": "Health checklist",
+   "category": "Health",
+   "words": "health checklist medical form fill pencil"
+  },
+  "Canonical_Update_Claim_Document": {
+   "name": "Update Claim Document",
+   "category": "Objects",
+   "words": "update claim document form edit pencil insurance"
+  },
+  "Canonical_Update_Health_document": {
+   "name": "Update Health document",
+   "category": "Health",
+   "words": "update health document medical form edit pencil"
+  },
+  "Canonical_Prescription": {
+   "name": "Prescription",
+   "category": "Health",
+   "words": "prescription doctor rx medical pencil"
+  },
+  "Canonical_Will": {
+   "name": "Will",
+   "category": "Objects",
+   "words": "will legal document scroll nominee seal pencil"
+  },
+  "Canonical_Documents": {
+   "name": "Documents",
+   "category": "Objects",
+   "words": "documents papers files stack"
+  },
+  "Canonical_Health_Shield": {
+   "name": "Health Shield",
+   "category": "Health",
+   "words": "health shield cover insurance medical protection"
+  },
+  "Canonical_Shield_close": {
+   "name": "Shield close",
+   "category": "Badges",
+   "words": "shield close rejected not covered blocked exclusion"
+  },
+  "Canonical_Shield_tick": {
+   "name": "Shield tick",
+   "category": "Badges",
+   "words": "shield tick covered approved protected verified"
+  },
+  "Canonical_Key_1": {
+   "name": "Key 1",
+   "category": "Vehicles",
+   "words": "key car key vehicle key"
+  },
+  "Canonical_Key_2": {
+   "name": "Key 2",
+   "category": "Objects",
+   "words": "key house key home"
+  },
+  "Canonical_Room_Key": {
+   "name": "Room Key",
+   "category": "Travel",
+   "words": "room key hotel stay tag"
+  },
+  "Canonical_Medicine_Tablet_capsule": {
+   "name": "Medicine Tablet capsule",
+   "category": "Health",
+   "words": "medicine tablet capsule pill bottle pharmacy"
+  },
+  "Canonical_Money_Coins_2": {
+   "name": "Money Coins 2",
+   "category": "Money",
+   "words": "money coins rupee cash stack"
+  },
+  "Canonical_EV_Car_Back": {
+   "name": "EV Car Back",
+   "category": "Vehicles",
+   "words": "ev electric car back rear view"
+  },
+  "Canonical_Garage_Shed_building_2": {
+   "name": "Garage Shed building 2",
+   "category": "Buildings",
+   "words": "garage shed building parking empty"
+  },
+  "Canonical_Shed_stall_building": {
+   "name": "Shed stall building",
+   "category": "Buildings",
+   "words": "shed stall building carport empty"
+  },
+  "Canonical_Smartphone_Mobile_Phone_1": {
+   "name": "Smartphone Mobile Phone 1",
+   "category": "Objects",
+   "words": "smartphone mobile phone screen white"
+  },
+  "Canonical_Smartphone_Mobile_Phone_2": {
+   "name": "Smartphone Mobile Phone 2",
+   "category": "Objects",
+   "words": "smartphone mobile phone screen black"
+  },
+  "Reference_prescribed_pharmacy_medicines": {
+   "name": "prescribed pharmacy medicines",
+   "category": "Health",
+   "words": "prescription pharmacy medicines rx bottle tablet"
+  },
+  "Reference_Shield_hand": {
+   "name": "Shield hand",
+   "category": "Badges",
+   "words": "shield hand protection care cover star"
+  },
+  "Reference_Hand_Coin_Money_Cash": {
+   "name": "Hand Coin Money Cash",
+   "category": "Money",
+   "words": "hand coin money cash payment give rupee"
+  },
+  "Reference_Indian_Passport_with_Warning_Badge": {
+   "name": "Indian Passport with Warning Badge",
+   "category": "Travel",
+   "words": "passport travel warning lost alert india"
+  },
+  "Reference_Sell_Car_Key": {
+   "name": "Sell Car Key",
+   "category": "Vehicles",
+   "words": "sell car key tag resale"
+  },
+  "Reference_New_Car": {
+   "name": "New Car",
+   "category": "Vehicles",
+   "words": "new car ribbon gift purchase"
+  },
+  "Reference_Pre_Post_Hospital_Expenses_Cash_Coin": {
+   "name": "Pre Post Hospital Expenses Cash Coin",
+   "category": "Health",
+   "words": "pre post hospitalisation expenses cash coin hospital"
+  },
+  "Reference_Pre_Post_Hospital": {
+   "name": "Pre Post Hospital",
+   "category": "Health",
+   "words": "pre post hospitalisation hospital arrows"
+  },
+  "Reference_Reimbursement_Processing_Wallet_Gear": {
+   "name": "Reimbursement Processing Wallet Gear",
+   "category": "Money",
+   "words": "reimbursement processing wallet gear claim cash"
+  },
+  "Reference_Room_rent_hospital_bed": {
+   "name": "Room rent hospital bed",
+   "category": "Health",
+   "words": "room rent hospital bed rupee"
+  },
+  "Reference_Scooter_Accident_Damage": {
+   "name": "Scooter Accident Damage",
+   "category": "Vehicles",
+   "words": "scooter accident damage two wheeler crash"
+  },
+  "Reference_Scooter_Theft": {
+   "name": "Scooter Theft",
+   "category": "Vehicles",
+   "words": "scooter theft thief stolen two wheeler"
+  },
+  "Reference_Toggle_Hand_Switch_Select_Choose": {
+   "name": "Toggle Hand Switch Select Choose",
+   "category": "Objects",
+   "words": "toggle hand switch select choose option"
+  },
+  "Reference_Tyres_theft": {
+   "name": "Tyres theft",
+   "category": "Vehicles",
+   "words": "tyres theft tyre stolen thief wheel"
+  },
+  "Reference_service_schedule_date_spanner_calendar": {
+   "name": "service schedule date spanner calendar",
+   "category": "Vehicles",
+   "words": "service schedule date spanner calendar appointment"
+  },
+  "Reference_Delay_Clock_Question": {
+   "name": "Delay Clock Question",
+   "category": "Objects",
+   "words": "delay clock question hourglass waiting"
+  },
+  "Canonical_Man_Faceless": {
+   "name": "Man",
+   "category": "People",
+   "words": "person male beard faceless"
+  },
+  "Canonical_Spanner_service": {
+   "name": "Spanner service",
+   "category": "Vehicles",
+   "words": "spanner service repair wrench mechanic tool"
+  },
+  "Canonical_theft": {
+   "name": "theft",
+   "category": "Objects",
+   "words": "theft thief robber stolen hat mask"
   }
  }
 }
