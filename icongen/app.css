@@ -166,7 +166,9 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 @media (max-width: 640px) { .ig-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--spacing16)); padding: 0 var(--spacing16); } .ig-chips > * { flex: none; } }
 
 /* Style 03 settings inside More options */
-.ig-settings { display: grid; grid-template-columns: 1fr; gap: var(--spacing12); }
+.ig-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing12); }
+/* Long option names ("Auto (abstract when…)") get an ellipsis instead of pushing out of the card. */
+.ig-settings > *, .ig-settings .acko-dropdown-trigger, .ig-details, .ig-details > div { min-width: 0; max-width: 100%; }
 
 /* Download size picker */
 .ig-dl-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing12); }
