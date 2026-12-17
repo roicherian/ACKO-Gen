@@ -32,6 +32,7 @@ window.IcongenCopy = {
 
   search: {
     found: 'Found it — {n} approved visual{s} match.',
+    foundNext: 'Open one to download or vary it, or tick a few to combine. Not right? Make a new one.',
     foundNoneInCat: 'None of them are in {cat}. Try All.',
     partsTitle: 'We have {parts}. We’ve ticked them for you.',
     partsBody: 'Tick others to swap or add parts, then use Combine these below.',

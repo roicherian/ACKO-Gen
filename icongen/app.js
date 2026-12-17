@@ -46,8 +46,15 @@
   var FORMAT_WORDS = ['icon', 'icons', 'illustration', 'illustrations', 'visual', 'visuals', 'image', 'images',
     '3d', 'style', 'style3', 'style03', 's3', '03', '3', 'acko', 'picture', 'graphic'];
   var STOP = new Set(['a', 'an', 'the', 'with', 'and', 'for', 'of', 'on', 'in', 'to', 'my', 'some', 'me', 'i', 'need', 'want', 'please', 'show'].concat(FORMAT_WORDS));
+  // "acko" is usually filler ("acko shield icon"), but joined to another part
+  // ("acko and shield", "shield with acko logo") it means the ACKO logo.
+  var BRAND_JOIN = /\b(and|with|plus|logo)\b|[&+]/;
   function queryWords(q) {
-    return String(q || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w && !STOP.has(w); });
+    var raw = String(q || '').toLowerCase();
+    var keepBrand = BRAND_JOIN.test(raw);
+    return raw.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function (w) {
+      return w && (!STOP.has(w) || (keepBrand && w === 'acko'));
+    });
   }
   function stem(w) { return w.length > 3 ? w.replace(/(es|s)$/, '') : w; }
   function itemTerms(it) {
@@ -69,7 +76,8 @@
       var s = stem(w);
       function named(it) { return it.name.toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(s) >= 0 ? 0 : 1; }
       return items.filter(function (it) { return hits(it, w); }).sort(function (a, b) {
-        return named(a) - named(b) || a.rank - b.rank || a.name.length - b.name.length;
+        return named(a) - named(b) || a.rank - b.rank ||
+          (a.group === 'logo' && b.group === 'logo' ? items.indexOf(a) - items.indexOf(b) : a.name.length - b.name.length);
       });
     });
     var found = [];
@@ -274,8 +282,9 @@
       head = html`<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
     } else if (r.type === 'exact') {
       shown = r.items.filter(inCat);
-      head = html`<div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
-        ${!shown.length ? html`<p class="body-md-regular ig-muted">${fill(C.search.foundNoneInCat, { cat: cat })}</p>` : null}</div>`;
+      head = html`<div class="ig-between"><div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
+        <p class="body-md-regular ig-muted">${shown.length ? C.search.foundNext : fill(C.search.foundNoneInCat, { cat: cat })}</p></div>
+        <${Button} variant="secondary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div>`;
     } else if (r.type === 'partial') {
       shown = r.found.filter(inCat);
       head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
