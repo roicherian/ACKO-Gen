@@ -846,6 +846,17 @@ class handler(BaseHTTPRequestHandler):
         # still match — strip it before comparing, otherwise a cache-busting query
         # param would silently 404 instead of serving the page.
         path_no_query = self.path.split("?", 1)[0]
+        # Icongen-only deployments: with ICONGEN_HOME set, the bare address opens
+        # Icongen v2. Off by default, so the shared site keeps "/" = generate.html
+        # (still reachable at /generate.html either way). 302, not 301, so turning
+        # the setting off takes effect at once instead of staying cached.
+        if path_no_query == "/" and os.environ.get("ICONGEN_HOME", "").strip().lower() in ("1", "true", "yes", "on"):
+            self.send_response(302)
+            self.send_header("Location", "/icongen.html")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path_no_query == "/" or path_no_query == "/generate.html":
             try:
                 with open(os.path.join(HTML_DIR, "generate.html"), "rb") as f:
