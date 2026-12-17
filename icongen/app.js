@@ -45,6 +45,11 @@
 
   /* Combine takes at most this many visuals, everywhere parts can be picked. */
   var MAX_PARTS = 3;
+  /* The same visual never goes in twice (matched by its file). */
+  function uniqRefs(refs) {
+    var seen = {};
+    return (refs || []).filter(function (r) { var k = r.url || r.id; if (seen[k]) return false; seen[k] = true; return true; });
+  }
 
   /* ---------- search ---------- */
   var FORMAT_WORDS = ['icon', 'icons', 'illustration', 'illustrations', 'visual', 'visuals', 'image', 'images',
@@ -384,8 +389,10 @@
     return html`<${Dialog} open=${p.open} onClose=${p.onClose} size="lg" title=${p.title}>
       <${TextInput} placeholder=${C.create.pickerFilter} aria-label=${C.create.pickerFilter} value=${q} onChange=${function (e) { setQ(e.target.value); }} autoFocus />
       <div class="ig-pick-grid">${list.map(function (it) {
-        return html`<button key=${it.id} class="ig-pick" onClick=${function () { p.onChoose(it); }}>
-          <${Img} src=${it.url} thumb=${it.thumb} alt="" /><span class="helper-sm-regular">${it.name}</span></button>`; })}</div><//>`;
+        var taken = (p.taken || []).indexOf(it.url) >= 0;
+        return html`<button key=${it.id} class=${'ig-pick' + (taken ? ' is-taken' : '')} disabled=${taken}
+          title=${taken ? C.create.pickerTaken : null} onClick=${function () { p.onChoose(it); }}>
+          <${Img} src=${it.url} thumb=${it.thumb} alt="" /><span class="helper-sm-regular">${taken ? C.create.pickerTaken : it.name}</span></button>`; })}</div><//>`;
   }
 
   /* ---------- create (Combine / Generate / Refine) ---------- */
@@ -412,7 +419,7 @@
         var it = p.items.find(function (x) { return x.url === pick.url; }) ||
           { id: 'canon:' + pick.value, url: pick.url, name: pick.label, label: pick.label, group: 'core', category: '' };
         // Full: the new subject takes the last part's place rather than going over the limit.
-        keep = [it].concat(keep).slice(0, MAX_PARTS);
+        keep = uniqRefs([it].concat(keep)).slice(0, MAX_PARTS);
       }
       p.setWs(Object.assign({}, w, { refs: keep, opts: n }));
     }
@@ -491,12 +498,13 @@
           </div>` : null}
         </div>
       </div>
-      <${Picker} open=${!!picker} items=${p.items} title=${picker && picker.index >= 0 ? C.create.pickerSwap : C.create.pickerAdd}
+      <${Picker} open=${!!picker} items=${p.items}
+        taken=${w.refs.filter(function (_, j) { return !picker || j !== picker.index; }).map(function (r) { return r.url; })} title=${picker && picker.index >= 0 ? C.create.pickerSwap : C.create.pickerAdd}
         onClose=${function () { setPicker(null); }}
         onChoose=${function (it) {
           var refs = w.refs.slice();
           if (picker.index >= 0) refs[picker.index] = it; else if (refs.length < MAX_PARTS) refs.push(it);
-          setRefs(refs); setPicker(null); }} />
+          setRefs(uniqRefs(refs)); setPicker(null); }} />
     </div>`;
   }
 
@@ -782,7 +790,7 @@
       return setSaved(id, true, title).then(function () { markUsed(id, 'collection'); toast(fill(C.mywork.added, { name: title })); }).catch(fail);
     }
     function startCreate(mode, refs, text, extra) {
-      setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: (refs || []).slice(0, MAX_PARTS), text: text }, extra || {}));
+      setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: uniqRefs(refs).slice(0, MAX_PARTS), text: text }, extra || {}));
       setDetail(null); setSel([]); go('create');
     }
     function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }

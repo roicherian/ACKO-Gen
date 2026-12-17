@@ -149,7 +149,8 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 /* picker */
 .ig-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--spacing10); margin-top: var(--spacing12); max-height: 55vh; overflow: auto; }
 .ig-pick { border: 1px solid var(--borderDefaultSoft); background: var(--surfaceCardDefault); border-radius: var(--radiusLg); padding: var(--spacing4); cursor: pointer; display: flex; flex-direction: column; gap: var(--spacing4); align-items: center; }
-.ig-pick:hover { border-color: var(--brandSelectionDefault); }
+.ig-pick:hover:not(:disabled) { border-color: var(--brandSelectionDefault); }
+.ig-pick.is-taken { cursor: not-allowed; opacity: .45; }
 .ig-pick img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .ig-pick span { color: var(--textSecondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

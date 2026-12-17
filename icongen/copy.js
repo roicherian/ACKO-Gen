@@ -116,6 +116,7 @@ window.IcongenCopy = {
     again: 'Generate again',
     pickerAdd: 'Add a part',
     pickerSwap: 'Swap part',
+    pickerTaken: 'Already added',
     pickerFilter: 'Filter the library',
     emptyTitle: 'Your visual will appear here.',
     emptyBody: 'Check the parts, then Generate.',
