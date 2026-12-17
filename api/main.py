@@ -546,6 +546,10 @@ def check_mcp_rate_limit(email):
 _initialized = False
 
 
+# Always Admins, on top of whatever ADMIN_EMAILS adds — so a fresh database is never locked out.
+DEFAULT_ADMIN_EMAILS = ("roy.cherian@acko.tech",)
+
+
 def _ensure_initialized():
     # Deferred rather than run at import time: on Vercel, this module is
     # imported during the build itself (to check what it exports), before any
@@ -557,7 +561,7 @@ def _ensure_initialized():
     if _initialized:
         return
     user_store.init_db()
-    bootstrap_admin_emails = [e for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()]
+    bootstrap_admin_emails = sorted(set(DEFAULT_ADMIN_EMAILS) | {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()})
     if bootstrap_admin_emails:
         user_store.bootstrap_admins(bootstrap_admin_emails)
     catalogue_db.init_db()

@@ -8,8 +8,11 @@
 // Applied before any CSS loads so a saved dark-mode choice doesn't flash light first.
 (function () {
   try {
-    var saved = localStorage.getItem('acko_theme');
-    if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+    // The theme switch is hidden for now, so everyone gets the light theme (a previously saved 'dark' is ignored).
+    // To bring the switch back: remove 'hidden' from .sidebar-theme-row and restore the saved-theme line below.
+    // var saved = localStorage.getItem('acko_theme');
+    // if (saved === 'dark' || saved === 'light') document.documentElement.setAttribute('data-theme', saved);
+    document.documentElement.setAttribute('data-theme', 'light');
   } catch (e) { /* localStorage unavailable — keep the light default already on <html> */ }
 })();
 </script>
@@ -1323,6 +1326,7 @@ body.vehicle-mode .vehicle-car-panel-head {
   display: flex; align-items: center; justify-content: center;
 }
 .sidebar-user-avatar svg { width: 20px; height: 20px; }
+.sidebar-user-avatar { font: 700 16px/1 var(--font-family); text-transform: uppercase; }
 .sidebar-user-info { flex: 1; min-width: 0; overflow: hidden; }
 .sidebar-user-name {
   font-size: 13px; font-weight: 700; color: var(--text);
@@ -3255,7 +3259,7 @@ html.pg .app .sidebar .sidebar-user-btn {
   background: transparent; border: 0; padding: 8px 6px; gap: 10px; border-radius: 12px;
 }
 html.pg .app .sidebar .sidebar-user-btn:hover { background: var(--pg-hover); }
-html.pg .app .sidebar .sidebar-user-avatar { width: 26px; height: 26px; background: var(--pg-brand-grad); }
+html.pg .app .sidebar .sidebar-user-avatar { width: 28px; height: 28px; background: var(--pg-brand-grad); color: #fff; font: 600 13px/1 var(--font-family); }
 html.pg .app .sidebar .sidebar-user-avatar svg,
 html.pg .app .sidebar .sidebar-user-email,
 html.pg .app .sidebar .sidebar-user-chevron { display: none; }
@@ -5152,7 +5156,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-image-mountain"/></svg>
         Image
       </a>
-      <a class="nav-item" href="#" data-view="vehicle" onclick="navigateTo('vehicle');return false">
+      <a class="nav-item hidden" href="#" data-view="vehicle" id="vehicleNavItem" aria-hidden="true" tabindex="-1" onclick="navigateTo('vehicle');return false">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-car"/></svg>
         Vehicle
       </a>
@@ -5181,7 +5185,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-key"/></svg>
         API Tokens
       </a>
-      <a class="nav-item" href="#" data-view="admin" id="adminNavItem" onclick="navigateTo('admin');return false">
+      <a class="nav-item hidden" href="#" data-view="admin" id="adminNavItem" onclick="navigateTo('admin');return false">
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-verify"/></svg>
         Admin
       </a>
@@ -5198,7 +5202,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="sidebar-user-chevron ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-up"/></svg>
       </button>
       <div class="sidebar-user-menu hidden" id="sidebarUserMenu">
-        <div class="sidebar-theme-row">
+        <div class="sidebar-theme-row hidden">
           <span class="sidebar-theme-label">
             <svg class="sidebar-theme-icon-sun ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-sun"/></svg>
             <svg class="sidebar-theme-icon-moon ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-sleep"/></svg>
@@ -10018,7 +10022,7 @@ window.addEventListener('popstate', () => {
 
 function navigateTo(view, opts) {
   pgEditReturnView = null; try { pgSyncBackLabel(); } catch (e) { /* not ready */ }
-  if (view === 'icon') view = 'generate';   // Icon generation is coming soon — not open yet
+  if (view === 'icon' || view === 'vehicle') view = 'generate';   // Icon is coming soon; Vehicle is hidden for now
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
   if (view === 'tokens' && currentPermission !== 'Admin') view = 'generate';   // API keys are for Admins only
   currentNavView = view;
@@ -12683,7 +12687,7 @@ function hideLoginGate(email) {
   const displayName = displayNameFromEmail(resolvedEmail);
   if (nameEl) nameEl.textContent = displayName;
   if (emailEl) emailEl.textContent = resolvedEmail;
-  if (avatarEl) avatarEl.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-profile"/></svg>';
+  if (avatarEl) avatarEl.textContent = (displayName || String(resolvedEmail || '?')).charAt(0).toUpperCase();   // first letter of the user, in the round
   if (btn) btn.title = resolvedEmail;
   const heroTitle = document.getElementById('imagenHeroTitle');
   if (heroTitle) heroTitle.textContent = displayName ? `What should we create, ${displayName}?` : 'What should we create today?';
