@@ -118,6 +118,7 @@ window.IcongenCopy = {
     download: 'Download',
     collect: '+ Collection',
     saved: 'Saved in My work',
+    saving: 'Saving…',
     approveVersion: 'Approve this version',
     failed: 'That didn’t work: {error}',
     libraryOffline: 'That didn’t work — the library is offline. I’ll use the rules only.',

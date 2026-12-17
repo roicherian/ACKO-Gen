@@ -117,14 +117,14 @@
 
   /* Reference images go to OpenAI as file parts, with a note per image. */
   async function refsToBlobs(refs) {
-    var blobs = [], notes = [];
-    for (var i = 0; i < refs.length; i++) {
-      var r = refs[i];
+    // Fetched side by side; order (and so the IMAGE n numbering) is kept.
+    var blobs = await Promise.all(refs.map(async function (r) {
       var res = await go(r.image, { signal: timeout(30000) });
       if (!res.ok) throw new Error('Could not read a reference image (' + res.status + ').');
-      if (r.text) notes.push('IMAGE ' + (blobs.length + 1) + ' (reference-' + (blobs.length + 1) + '.png): ' + r.text);
-      blobs.push(await res.blob());
-    }
+      return res.blob();
+    }));
+    var notes = [];
+    refs.forEach(function (r, i) { if (r.text) notes.push('IMAGE ' + (i + 1) + ' (reference-' + (i + 1) + '.png): ' + r.text); });
     return { blobs: blobs, notes: notes };
   }
 

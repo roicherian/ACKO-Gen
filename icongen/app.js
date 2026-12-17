@@ -449,12 +449,13 @@
             <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); if (change.trim()) { p.onChange(change.trim()); setChange(''); } }}>
               <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
                 onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
-              <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim()}>${C.create.change}<//></form>
+              <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving}>${C.create.change}<//></form>
             <div class="ig-row">${refine
-              ? html`<${Button} variant="primary" onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
-              : html`<${R.Fragment}><${Button} variant="primary" onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//>
-                  <${Button} variant="secondary" onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
-                  ${w.used ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}<//>`}</div>
+              ? html`<${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
+              : html`<${R.Fragment}><${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//>
+                  <${Button} variant="secondary" disabled=${!!cur.saving} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
+                  ${w.used ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}<//>`}
+              ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>` : null}</div>
           </div>` : null}
         </div>
       </div>
@@ -742,6 +743,30 @@
     }
     function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }
 
+    /* A new version is shown as soon as OpenAI returns it, marked as saving.
+       Download, collection, approve and Change wait for the saved copy. */
+    function showUnsaved(b64, prompt, change, extra) {
+      var tmp = 'saving-' + Date.now();
+      setWs(function (cur) {
+        var v = cur.versions.concat([{ id: tmp, url: 'data:image/png;base64,' + b64, prompt: prompt, change: change, saving: true }]);
+        return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1 }, extra ? extra(cur) : {});
+      });
+      return tmp;
+    }
+    async function saveVersion(tmp, b64, meta, variantOf) {
+      try {
+        var saved = await API.saveIcon(b64, meta);
+        var row = { id: saved.history_id, email: sess.email, prompt: meta.prompt, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: variantOf };
+        addHistoryRow(row);
+        setWs(function (cur) { return Object.assign({}, cur, { versions: cur.versions.map(function (v) {
+          return v.id === tmp ? Object.assign({}, v, { id: row.id, url: row.imageUrl, saving: false }) : v; }) }); });
+      } catch (e) {
+        // Not saved, so don't leave it looking like a keepable version.
+        setWs(function (cur) { var v = cur.versions.filter(function (x) { return x.id !== tmp; });
+          return Object.assign({}, cur, { versions: v, cur: Math.max(0, Math.min(cur.cur, v.length - 1)) }); });
+        throw e;
+      }
+    }
     async function runGenerate() {
       var w = ws;
       setWs(Object.assign({}, w, { status: 'working' }));
@@ -755,11 +780,9 @@
         var text = w.text.trim() || refs.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }));
-        var saved = await API.saveIcon(b64, { prompt: text, fullPrompt: full });
-        var row = { id: saved.history_id, email: sess.email, prompt: text, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: '' };
-        addHistoryRow(row);
-        setWs(function (cur) { var v = cur.versions.concat([{ id: row.id, url: row.imageUrl, prompt: text, change: '' }]);
-          return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1, text: cur.text || text }); });
+        // Show it now; saving carries on behind it.
+        var tmp = showUnsaved(b64, text, '', function (cur) { return { text: cur.text || text }; });
+        await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
       } catch (e) {
         setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
         fail(e);
@@ -774,11 +797,8 @@
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
         var b64 = await API.generateImage(full, [{ image: base.url, text: '' }]);
         var prompt = basePrompt + ' — ' + change;
-        var saved = await API.saveIcon(b64, { prompt: prompt, fullPrompt: full, variantOf: base.id });
-        var row = { id: saved.history_id, email: sess.email, prompt: prompt, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: base.id };
-        addHistoryRow(row);
-        setWs(function (cur) { var v = cur.versions.concat([{ id: row.id, url: row.imageUrl, prompt: prompt, change: change }]);
-          return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1 }); });
+        var tmp = showUnsaved(b64, prompt, change);
+        await saveVersion(tmp, b64, { prompt: prompt, fullPrompt: full, variantOf: base.id }, base.id);
       } catch (e) {
         setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
         fail(e);
