@@ -45,6 +45,24 @@
 
   /* Combine takes at most this many visuals, everywhere parts can be picked. */
   var MAX_PARTS = 3;
+  /* Library parts for what the text names but the picked parts don't cover. */
+  function libraryFill(refs, text, items) {
+    var stemT = function (t) { return t.length > 3 ? t.replace(/(es|s)$/, '') : t; };
+    var have = {}, urls = {};
+    refs.forEach(function (r) {
+      urls[r.url] = true;
+      E.labelTerms(r.label || r.name || '').forEach(function (t) { have[stemT(String(t).toLowerCase())] = true; });
+    });
+    var room = MAX_PARTS - refs.length;
+    if (room <= 0) return [];
+    return E.autoPicks(text || '').filter(function (pk) {
+      if (urls[pk.url]) return false;
+      return (pk.hit || []).some(function (t) { return !have[stemT(String(t).toLowerCase())]; });
+    }).slice(0, room).map(function (pk) {
+      var it = (items || []).find(function (x) { return x.url === pk.url; });
+      return it || { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
+    });
+  }
   /* The same visual never goes in twice (matched by its file). */
   function uniqRefs(refs) {
     var seen = {};
@@ -403,9 +421,11 @@
   }
 
   /* ---------- create (Combine / Generate / Refine) ---------- */
-  function roleOf(ref, i) {
+  function roleOf(ref, i, refs) {
     if (ref.group === 'semantic') return C.create.roles.badge;
-    return i === 0 ? C.create.roles.subject : C.create.roles.extra;
+    // The subject is the first part that isn't a badge.
+    var first = (refs || []).findIndex(function (r) { return r.group !== 'semantic'; });
+    return i === (first < 0 ? 0 : first) ? C.create.roles.subject : C.create.roles.extra;
   }
   /* ---------- Style 03 settings (v1's advanced panel) ---------- */
   function wsOpts(w) { return Object.assign({}, E.defaults(), w.opts || {}); }
@@ -465,7 +485,7 @@
           ${w.refs.length >= MAX_PARTS ? html`<span class="helper-sm-regular ig-muted">${fill(C.limit.full, { max: MAX_PARTS })}</span>` : null}
           <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}>${w.refs.length ? w.refs.map(function (r, i) {
             return html`<div key=${r.id + i} class="ig-ref"><div class="ig-thumb"><${Img} src=${r.url} thumb=${r.thumb} alt="" /></div>
-              <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i)} · ${r.category}</span></div>
+              <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i, w.refs)} · ${r.category}</span></div>
               <${Button} size="xs" variant="ghost" onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>
               <${Button} size="xs" variant="ghost" aria-label=${fill(C.create.remove, { name: r.name })}
                 onClick=${function () { setRefs(w.refs.filter(function (_, j) { return j !== i; })); }}>✕<//></div>`; })
@@ -831,8 +851,15 @@
       setWs(Object.assign({}, w, { status: 'working' }));
       try {
         var refs = w.refs.slice();
-        if (!refs.length && w.useLib) {
-          refs = E.autoPicks(w.text).slice(0, MAX_PARTS).map(function (pk) { return { url: pk.url, name: pk.label, label: pk.label, group: pk.group }; });
+        if (w.useLib) {
+          // Library first: things the text names that the picked parts don't
+          // already cover ("car" next to a picked heart) come from the library too.
+          var added = libraryFill(refs, w.text, data.items);
+          if (added.length) {
+            refs = refs.concat(added);
+            // Show what was used, so it can be swapped or removed next time.
+            if (w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
+          }
         }
         E.setRefs(refs.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
         E.setOptions(wsOpts(w));
