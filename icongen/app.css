@@ -21,8 +21,29 @@ button { font-family: inherit; }
 .ig-search { flex: 1 1 320px; min-width: 0; }
 .ig-search .ig-search-in { width: 100%; }
 .ig-nav { display: flex; gap: var(--spacing4); align-items: center; }
-.ig-user { display: flex; gap: var(--spacing8); align-items: center; color: var(--textSecondary); }
-@media (max-width: 760px) { .ig-search { order: 5; flex-basis: 100%; } }
+.ig-profile { position: relative; }
+/* Avatar tones from the accent palette (never purple, so it doesn't read as a brand button). */
+.ig-avatar.is-green { --avatarFill: var(--surfaceAccentGreenSubtle); }
+.ig-avatar.is-blue { --avatarFill: var(--surfaceAccentBlueSubtle); }
+.ig-avatar.is-orange { --avatarFill: var(--surfaceAccentOrangeSubtle); }
+.ig-avatar.is-pink { --avatarFill: var(--surfaceAccentPinkSubtle); }
+.ig-avatar .acko-avatar-initials { color: var(--textPrimary); }
+.ig-count { margin-left: var(--spacing6); }
+.ig-profile-btn { display: flex; align-items: center; gap: var(--spacing4); padding: var(--spacing4); border: 0; background: transparent; border-radius: var(--radiusFull, 999px); color: var(--textSecondary); cursor: pointer; }
+.ig-profile-btn:hover { background: var(--surfaceCardDefault); }
+.ig-chev { transition: transform .15s var(--easingStandard, ease); }
+.ig-profile-btn[aria-expanded="true"] .ig-chev { transform: rotate(180deg); }
+.ig-menu { position: absolute; right: 0; top: calc(100% + var(--spacing8)); min-width: 240px; z-index: 40; background: var(--surfaceCardDefault); border: 1px solid var(--borderDefaultSoft); border-radius: var(--radiusXl); box-shadow: var(--shadowL); padding: var(--spacing8); }
+.ig-menu-who { display: flex; flex-direction: column; gap: var(--spacing2, 2px); padding: var(--spacing8) var(--spacing12) var(--spacing12); border-bottom: 1px solid var(--borderDefaultSoft); margin-bottom: var(--spacing4); overflow-wrap: anywhere; }
+.ig-menu-role { align-self: flex-start; margin-top: var(--spacing6); padding: 2px var(--spacing8); border-radius: var(--radiusFull, 999px); background: var(--brandSurfaceSubtle); color: var(--brandSelectionDefault); }
+.ig-menu-item { display: block; width: 100%; text-align: left; padding: var(--spacing10) var(--spacing12); border: 0; background: transparent; border-radius: var(--radiusL, 12px); color: var(--textPrimary); cursor: pointer; }
+.ig-menu-item:hover, .ig-menu-item:focus-visible { background: var(--surfacePagePrimary); }
+@media (max-width: 760px) {
+  .ig-search { order: 5; flex-basis: 100%; }
+  /* Phone: logo and profile share the first row, tabs below, search last. */
+  .ig-profile { order: 1; margin-left: auto; }
+  .ig-nav { order: 2; flex-basis: 100%; }
+}
 
 main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-stack { display: flex; flex-direction: column; gap: var(--spacing20); }
@@ -36,9 +57,9 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing24) var(--spacing16); }
 .ig-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--spacing6); min-width: 0; }
 /* The box is see-through until hover; then its background fades in and only the visual scales up. */
-.ig-tile-open { border: 0; padding: 0; background: transparent; border-radius: var(--radiusXl); cursor: pointer; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid transparent; transition: background-color .2s var(--easingStandard, ease), border-color .2s var(--easingStandard, ease); }
+.ig-tile-open { border: 0; padding: 0; background: transparent; border-radius: var(--radiusXl); cursor: pointer; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid transparent; transition: background-color .2s var(--easingStandard, ease), border-color .2s var(--easingStandard, ease), box-shadow .2s var(--easingStandard, ease); }
 .ig-tile-open img { width: 100%; height: 100%; object-fit: contain; padding: var(--spacing8); transition: transform .25s var(--easingStandard, ease); }
-.ig-tile:hover .ig-tile-open, .ig-tile-open:focus-visible { background: var(--surfaceCardDefault); }
+.ig-tile:hover .ig-tile-open, .ig-tile-open:focus-visible { background: var(--surfaceCardDefault); box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--brandSelectionDefault) 45%, transparent); }
 .ig-tile:hover .ig-tile-open img, .ig-tile-open:focus-visible img { transform: scale(1.08); }
 .ig-tile.is-on .ig-tile-open { border: 2px solid var(--brandSelectionDefault); background: var(--surfaceCardDefault); }
 .ig-tick, .ig-dl { position: absolute; top: var(--spacing8); width: 30px; height: 30px; border-radius: var(--radiusFull); border: 1px solid var(--borderDefaultSoft); background: var(--surfaceCardDefault); color: var(--textSecondary); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 0; font-size: 14px; }

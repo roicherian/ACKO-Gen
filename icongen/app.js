@@ -6,7 +6,8 @@
   var useState = R.useState, useEffect = R.useEffect, useMemo = R.useMemo, useRef = R.useRef, useCallback = R.useCallback;
   var DS = window.ACKODesignSystem_cdd7cc;
   var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
-      Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton;
+      Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
+      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge;
   var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
 
   /* ---------- small helpers ---------- */
@@ -161,13 +162,58 @@
     </form><//></div>`;
   }
 
+  /* ---------- profile menu ---------- */
+  function fullName(email) {
+    return String(email || '').split('@')[0].split(/[._]/).filter(Boolean)
+      .map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(' ') || 'Someone';
+  }
+  /* Avatar + chevron; opens a small menu with who you are and Sign out.
+     Closes on outside click, Escape, or after choosing. */
+  /* A steady, non-purple colour per person (same email → same colour). */
+  var AVATAR_TONES = ['green', 'blue', 'orange', 'pink'];
+  function avatarTone(email) {
+    var n = 0, e = String(email || '');
+    for (var i = 0; i < e.length; i++) n = (n * 31 + e.charCodeAt(i)) >>> 0;
+    return AVATAR_TONES[n % AVATAR_TONES.length];
+  }
+  function ProfileMenu(p) {
+    var _o = useState(false), open = _o[0], setOpen = _o[1];
+    var box = useRef(null), btn = useRef(null);
+    useEffect(function () {
+      if (!open) return;
+      function away(e) { if (box.current && !box.current.contains(e.target)) setOpen(false); }
+      function esc(e) { if (e.key === 'Escape') { setOpen(false); if (btn.current) btn.current.focus(); } }
+      document.addEventListener('mousedown', away);
+      document.addEventListener('keydown', esc);
+      return function () { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+    }, [open]);
+    var name = fullName(p.email);
+    return html`<div class="ig-profile" ref=${box}>
+      <button ref=${btn} type="button" class="ig-profile-btn" aria-haspopup="menu" aria-expanded=${open}
+        aria-label=${fill(C.nav.profile, { name: name })} onClick=${function () { setOpen(!open); }}>
+        <${Avatar} className=${'ig-avatar is-' + avatarTone(p.email)} initials=${name[0]} size=${32} />
+        <svg class="ig-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      ${open ? html`<div class="ig-menu" role="menu">
+        <div class="ig-menu-who">
+          <span class="body-md-medium">${name}</span>
+          <span class="body-sm-regular ig-muted">${p.email}</span>
+          ${p.isCurator ? html`<span class="body-sm-medium ig-menu-role">${C.nav.curator}</span>` : null}
+        </div>
+        <button type="button" role="menuitem" class="ig-menu-item body-md-regular" autofocus
+          onClick=${function () { setOpen(false); p.onSignOut(); }}>${C.nav.signOut}</button>
+      </div>` : null}
+    </div>`;
+  }
+
   /* ---------- top bar ---------- */
   function TopBar(p) {
     var r = p.route;
-    function nav(key, label, extra) {
+    function nav(key, label, extra, ariaLabel) {
       var on = r === key || (key === 'home' && r === 'create');
       return html`<${Button} key=${key} size="sm" variant=${on ? 'secondary' : 'ghost'} onClick=${function () { go(key); }}
-        aria-current=${on ? 'page' : undefined}>${label}${extra || ''}<//>`;
+        aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel}>${label}${extra || ''}<//>`;
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
       <a class="ig-brand" href="#/"><span class="ig-brand-mark" aria-hidden="true"></span><span class="heading-xs">${C.brand}</span></a>
@@ -178,10 +224,11 @@
       <nav class="ig-nav" aria-label="Main">
         ${nav('home', C.nav.library)}
         ${nav('mywork', C.nav.mywork, p.dot ? html`<span class="ig-dot" aria-label="Updated"></span>` : null)}
-        ${p.isCurator ? nav('review', C.nav.review, p.pending ? ' · ' + p.pending : '') : null}
+        ${p.isCurator ? nav('review', C.nav.review,
+          p.pending ? html`<${CounterBadge} className="ig-count" count=${p.pending} color="red" size="sm" />` : null,
+          p.pending ? fill(C.nav.reviewWaiting, { n: p.pending }) : undefined) : null}
       </nav>
-      <div class="ig-user"><span class="body-sm-regular">${person(p.email)}</span>
-        <${Button} size="sm" variant="link" onClick=${p.onSignOut}>${C.nav.signOut}<//></div>
+      <${ProfileMenu} email=${p.email} isCurator=${p.isCurator} onSignOut=${p.onSignOut} />
     </div></header>`;
   }
 

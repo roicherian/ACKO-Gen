@@ -3,7 +3,9 @@
    {x} marks a value filled in at run time. */
 window.IcongenCopy = {
   brand: 'Icongen',
-  nav: { library: 'Library', mywork: 'My work', review: 'Review', signOut: 'Sign out' },
+  nav: { library: 'Library', mywork: 'My work', review: 'Review', signOut: 'Sign out',
+         profile: 'Account menu for {name}', curator: 'Curator',
+         reviewWaiting: 'Review, {n} waiting' },
   searchPlaceholder: 'What do you need? e.g. car with a shield',
 
   signIn: {
