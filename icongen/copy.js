@@ -38,6 +38,8 @@ window.IcongenCopy = {
     partsBody: 'Tick others to swap or add parts, then use Combine these below.',
     closeMatches: 'Close matches',
     tickOwn: 'Or tick your own parts below',
+    moreParts: 'Parts to combine',
+    morePartsBody: 'Tick up to {max} to make your own mix',
     noneTitle: 'Nothing in the library yet. Want me to make one?',
     noneBody: 'No approved visual for “{words}”.',
     noneBodyMatches: 'No approved visual for “{words}”. Close matches are below.',

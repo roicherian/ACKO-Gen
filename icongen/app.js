@@ -69,11 +69,20 @@
     var s = stem(w);
     return it.terms.some(function (t) { return t === s || (s.length >= 4 && t.indexOf(s) === 0); });
   }
+  // Take one from each word's list in turn, so "car coins" shows a car, a coin, a car…
+  function mix(lists) {
+    var out = [], i = 0, left = true;
+    while (left) {
+      left = false;
+      lists.forEach(function (a) { if (i < a.length) { left = true; if (out.indexOf(a[i]) < 0) out.push(a[i]); } });
+      i++;
+    }
+    return out;
+  }
   function classify(q, items) {
     var ws = queryWords(q);
     if (!ws.length) return null;
     var exact = items.filter(function (it) { return ws.every(function (w) { return hits(it, w); }); });
-    if (exact.length) return { type: 'exact', items: exact, ws: ws };
     var per = ws.map(function (w) {
       // The best part for a word: its name says the word outright, then a core
       // library subject, then the plainest (shortest) name.
@@ -86,6 +95,12 @@
     });
     var found = [];
     per.forEach(function (a) { a.forEach(function (it) { if (found.indexOf(it) < 0) found.push(it); }); });
+    // A ready-made match comes first, but with two or more words the single
+    // parts ("car", "coins") still show below so people can combine their own.
+    if (exact.length) {
+      return { type: 'exact', items: exact, ws: ws,
+        more: ws.length > 1 ? mix(per).filter(function (it) { return exact.indexOf(it) < 0; }) : [] };
+    }
     if (per.every(function (a) { return a.length; })) {
       var parts = [];
       per.forEach(function (a) { if (parts.indexOf(a[0]) < 0) parts.push(a[0]); });
@@ -282,7 +297,7 @@
     if (p.error) {
       return html`<div class="ig-empty"><b class="body-lg-medium">${C.home.offline}</b><${Button} variant="secondary" onClick=${p.onRetry}>${C.home.retry}<//></div>`;
     }
-    var head = null, shown;
+    var head = null, shown, more = [];
     if (!r) {
       shown = items.filter(inCat);
       head = html`<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
@@ -291,6 +306,7 @@
       head = html`<div class="ig-between"><div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
         <p class="body-md-regular ig-muted">${shown.length ? C.search.foundNext : fill(C.search.foundNoneInCat, { cat: cat })}</p></div>
         <${Button} variant="secondary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div>`;
+      more = r.more.filter(inCat);
     } else if (r.type === 'partial') {
       shown = r.found.filter(inCat);
       head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
@@ -316,6 +332,10 @@
           onClick=${function () { p.setCat(c); }} />`; })}</div>
       ${head}
       ${shown.length ? html`<div class="ig-grid">${shown.map(function (it) {
+        return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
+          onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
+      ${more.length ? html`<div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.moreParts}</h2><span class="body-sm-regular ig-muted">${fill(C.search.morePartsBody, { max: MAX_PARTS })}</span></div>
+        <div class="ig-grid">${more.map(function (it) {
         return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
           onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
     </div>`;
