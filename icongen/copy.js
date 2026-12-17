@@ -44,6 +44,16 @@ window.IcongenCopy = {
     makeNew: 'Make a new one',
   },
 
+  downloadSize: {
+    title: 'Download',
+    size: 'Size',
+    sizes: [
+      { px: 500, tag: '1x · 500 × 500', note: 'UI, web, app' },
+      { px: 1000, tag: '2x · 1000 × 1000', note: 'Large screens, slides' },
+    ],
+    hint: 'Transparent PNG. Same visual, resized and optimised.',
+  },
+
   tile: { select: 'Select {name}', unselect: 'Unselect {name}', download: 'Download {name}', open: 'Open {name}' },
 
   drawer: {

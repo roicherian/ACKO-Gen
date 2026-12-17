@@ -468,6 +468,23 @@
   }
 
   /* ---------- My work ---------- */
+  /* ---------- download size (v1's 1x / 2x picker) ---------- */
+  function DownloadDialog(p) {
+    var d = p.data, D = C.downloadSize;
+    var _b = useState(0), busy = _b[0], setBusy = _b[1];
+    function pick(px) {
+      setBusy(px);
+      API.download(d.url, d.name, px).then(function () { if (d.after) d.after(); p.onClose(); })
+        .catch(p.onError).then(function () { setBusy(0); });
+    }
+    return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="sm" title=${D.title}>
+      <div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
+        <span class="label-sm-semibold ig-muted">${D.size}</span>
+        <div class="ig-dl-sizes">${D.sizes.map(function (s) {
+          return html`<button key=${s.px} type="button" class="ig-dl-size" disabled=${!!busy} aria-busy=${busy === s.px}
+            onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span></button>`; })}</div>
+        <span class="body-sm-regular ig-muted">${D.hint}</span></div><//>`;
+  }
   function WorkCard(p) {
     return html`<div class="ig-card">
       <div class="ig-card-img"><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />
@@ -613,6 +630,7 @@
     var _data = useState({ loading: true, error: false, items: [], categories: [], history: [], collection: [], state: {} }), data = _data[0], setData = _data[1];
     var _ws = useState(EMPTY_WS), ws = _ws[0], setWs = _ws[1];
     var _ap = useState(null), approveData = _ap[0], setApproveData = _ap[1];
+    var _dl = useState(null), dl = _dl[0], setDl = _dl[1];
     var _toasts = useState([]), toasts = _toasts[0], setToasts = _toasts[1];
     var _seen = useState(function () { try { return +localStorage.getItem('icongen.seenImproved') || 0; } catch (e) { return 0; } }), seen = _seen[0], setSeen = _seen[1];
     var isCurator = !!(sess && sess.permission === 'Admin');
@@ -703,8 +721,9 @@
         setData(function (d) { var st = Object.assign({}, d.state); st[id] = Object.assign({ usedAt: Date.now(), usedHow: how }, st[id]); return Object.assign({}, d, { state: st }); });
       }).catch(function (e) { console.warn('mark used', e); });
     }
-    function downloadItem(it) { API.download(it.url, it.name).catch(fail); if (it.kind !== 'library') markUsed(it.id, 'download'); }
-    function downloadRow(row) { API.download(row.imageUrl, E.keywordName(row.prompt) || 'icongen').catch(fail); markUsed(row.id, 'download'); }
+    function askDownload(url, name, after) { setDl({ url: url, name: name, after: after }); }
+    function downloadItem(it) { askDownload(it.url, it.name, it.kind !== 'library' ? function () { markUsed(it.id, 'download'); } : null); }
+    function downloadRow(row) { askDownload(row.imageUrl, E.keywordName(row.prompt) || 'icongen', function () { markUsed(row.id, 'download'); }); }
     function setSaved(id, saved, title) {
       return API.setSaved(id, saved, title).then(function () {
         setData(function (d) {
@@ -796,7 +815,7 @@
     var main;
     if (data.error === 'access') main = html`<div class="ig-empty"><b class="body-lg-medium">${C.errors.noAccess}</b></div>`;
     else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} items=${data.items} onGenerate=${runGenerate} onChange=${runChange}
-      onDownloadVersion=${function (v) { API.download(v.url, E.keywordName(v.prompt) || 'icongen').catch(fail); markUsed(v.id, 'download'); setWs(Object.assign({}, ws, { used: true })); }}
+      onDownloadVersion=${function (v) { askDownload(v.url, E.keywordName(v.prompt) || 'icongen', function () { markUsed(v.id, 'download'); setWs(function (cur) { return Object.assign({}, cur, { used: true }); }); }); }}
       onCollectVersion=${function (v) { collect(v.id, E.keywordName(v.prompt) || 'Visual'); setWs(Object.assign({}, ws, { used: true })); }}
       onApproveVersion=${function (v) {
         var orig = ws.reviewRow, row = byId[v.id] || { id: v.id, prompt: v.prompt };
@@ -842,6 +861,7 @@
       <${Dialog} open=${expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${C.signIn.againBody}>
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
       <//>
+      <${DownloadDialog} data=${dl} onClose=${function () { setDl(null); }} onError=${fail} />
       <${ApproveDialog} data=${approveData} categories=${data.categories} onClose=${function () { setApproveData(null); }} onSave=${saveApprove} />
       <${Toasts} items=${toasts} onDismiss=${function (id) { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }} />
     <//>`;

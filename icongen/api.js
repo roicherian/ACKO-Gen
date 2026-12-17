@@ -170,13 +170,33 @@
     }, 60000);
   }
 
-  async function download(url, name) {
+  // Same as v1: shrink to `px` on the longest edge, halving first so thin
+  // strokes survive, and keep the transparency (PNG). Never upscales.
+  async function resizePng(blob, px) {
+    var img = await createImageBitmap(blob);
+    var w = img.width, h = img.height;
+    if (!w || !h) throw new Error('Could not read the image size.');
+    if (Math.max(w, h) <= px) return blob;
+    var scale = px / Math.max(w, h), tw = Math.round(w * scale), th = Math.round(h * scale);
+    function draw(src, cw, ch) {
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, cw, ch); return c;
+    }
+    var cur = draw(img, w, h);
+    while (w > tw * 2) { w = Math.max(tw, Math.round(w / 2)); h = Math.max(th, Math.round(h / 2)); cur = draw(cur, w, h); }
+    cur = draw(cur, tw, th);
+    return new Promise(function (ok, bad) { cur.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not resize the image.')); }, 'image/png'); });
+  }
+
+  async function download(url, name, px) {
     var res = await go(url, { signal: timeout(30000) });
     if (!res.ok) throw new Error('Download failed (' + res.status + ').');
     var blob = await res.blob();
+    if (px) blob = await resizePng(blob, px);
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = (name || 'icongen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + '.png';
+    a.download = (name || 'icongen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + (px ? '-' + px + 'px' : '') + '.png';
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
