@@ -253,8 +253,8 @@
         <${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></button>
       <button class="ig-tick" aria-pressed=${on} aria-disabled=${blocked} title=${blocked ? fill(C.limit.full, { max: MAX_PARTS }) : null}
         aria-label=${fill(on ? C.tile.unselect : C.tile.select, { name: it.name })}
-        onClick=${function () { p.onToggle(it); }}>✓</button>
-      <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function () { p.onDownload(it); }}>↓</button>
+        onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onToggle(it); }}>✓</button>
+      <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(it); }}>↓</button>
       <span class="ig-cap label-sm-regular">${it.name}</span></div>`;
   }
 

@@ -71,10 +71,11 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-tick:hover, .ig-dl:hover { background: var(--brandSurfaceSubtle); }
 .ig-tick:focus-visible, .ig-dl:focus-visible { outline: 2px solid var(--brandSelectionDefault); outline-offset: 2px; }
 .ig-tick { left: var(--spacing8); } .ig-dl { right: var(--spacing8); }
-.ig-tile:hover .ig-tick, .ig-tile:hover .ig-dl, .ig-tile:focus-within .ig-tick, .ig-tile:focus-within .ig-dl, .ig-selecting .ig-tick { opacity: 1; }
+/* Keyboard focus shows the buttons; a mouse click leaving focus behind does not. */
+.ig-tile:hover .ig-tick, .ig-tile:hover .ig-dl, .ig-tile:has(:focus-visible) .ig-tick, .ig-tile:has(:focus-visible) .ig-dl, .ig-selecting .ig-tick { opacity: 1; }
 .ig-tile.is-on .ig-tick { opacity: 1; background: var(--brandSelectionDefault); border-color: var(--brandSelectionDefault); color: var(--brandSelectionOnSelection, #fff); }
 .ig-cap { color: var(--textSecondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; transition: opacity .15s; }
-.ig-tile:hover .ig-cap, .ig-tile:focus-within .ig-cap, .ig-tile.is-on .ig-cap { opacity: 1; }
+.ig-tile:hover .ig-cap, .ig-tile:has(:focus-visible) .ig-cap, .ig-tile.is-on .ig-cap { opacity: 1; }
 @media (hover: none) { .ig-tick, .ig-dl, .ig-cap { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ig-tick, .ig-dl, .ig-cap, .ig-tile-open, .ig-tile-open img { transition: none; } .ig-tile:hover .ig-tile-open img { transform: none; } }
 
