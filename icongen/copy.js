@@ -48,8 +48,8 @@ window.IcongenCopy = {
     title: 'Download',
     size: 'Size',
     sizes: [
-      { px: 500, tag: '1x · 500 × 500', note: 'UI, web, app' },
-      { px: 1000, tag: '2x · 1000 × 1000', note: 'Large screens, slides' },
+      { px: 500, tag: '500 × 500 px', note: 'UI, web, app' },
+      { px: 1000, tag: '1000 × 1000 px', note: 'Large screens, slides' },
     ],
     hint: 'Transparent PNG. Same visual, resized and optimised.',
   },
