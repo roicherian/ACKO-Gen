@@ -17,7 +17,7 @@ button { font-family: inherit; }
 .ig-top { position: sticky; top: 0; z-index: 20; background: var(--surfacePagePrimary); border-bottom: 1px solid var(--borderDefaultSoft); }
 .ig-top .ig-wrap { display: flex; align-items: center; gap: var(--spacing16); padding-top: var(--spacing10); padding-bottom: var(--spacing10); flex-wrap: wrap; }
 .ig-brand { display: flex; align-items: center; gap: var(--spacing8); text-decoration: none; color: var(--textPrimary); }
-.ig-brand-mark { width: 28px; height: 28px; border-radius: var(--radiusMd); background: var(--brandSelectionDefault); }
+.ig-brand-mark { width: 28px; height: 28px; border-radius: var(--radiusMd); background: var(--brandSelectionDefault); object-fit: cover; display: block; flex: none; }
 .ig-search { flex: 1 1 320px; min-width: 0; }
 .ig-search .ig-search-in { width: 100%; }
 .ig-nav { display: flex; gap: var(--spacing4); align-items: center; }
@@ -141,3 +141,6 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 @keyframes ig-sp { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ig-spin { animation: none; } }
 @media (max-width: 640px) { .ig-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--spacing16)); padding: 0 var(--spacing16); } .ig-chips > * { flex: none; } }
+
+/* Style 03 settings inside More options */
+.ig-settings { display: grid; grid-template-columns: 1fr; gap: var(--spacing12); }

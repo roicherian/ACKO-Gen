@@ -7,7 +7,7 @@
   var DS = window.ACKODesignSystem_cdd7cc;
   var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
       Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
-      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge;
+      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown;
   var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
 
   /* ---------- small helpers ---------- */
@@ -155,7 +155,7 @@
       <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
     </form>`;
     return html`<div class="ig-signin"><${Card} variant="primary"><form class="ig-stack" style=${{ padding: 'var(--spacing24)' }} onSubmit=${submit}>
-      <div class="ig-brand"><span class="ig-brand-mark"></span><span class="heading-sm">${C.brand}</span></div>
+      <div class="ig-brand"><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-sm">${C.brand}</span></div>
       <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${C.signIn.body}</p></div>
       ${field}
       <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
@@ -216,7 +216,7 @@
         aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel}>${label}${extra || ''}<//>`;
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
-      <a class="ig-brand" href="#/"><span class="ig-brand-mark" aria-hidden="true"></span><span class="heading-xs">${C.brand}</span></a>
+      <a class="ig-brand" href="#/"><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
       <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
         <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
           value=${p.q} onChange=${function (e) { p.setQ(e.target.value); if (r !== 'home') go('home'); }} />
@@ -357,6 +357,42 @@
     if (ref.group === 'semantic') return C.create.roles.badge;
     return i === 0 ? C.create.roles.subject : C.create.roles.extra;
   }
+  /* ---------- Style 03 settings (v1's advanced panel) ---------- */
+  function wsOpts(w) { return Object.assign({}, E.defaults(), w.opts || {}); }
+  function Settings(p) {
+    var w = p.ws, o = wsOpts(w), S = C.create.settings;
+    function set(k, v) { var n = Object.assign({}, o); n[k] = v; p.setWs(Object.assign({}, w, { opts: n })); }
+    var subjects = E.controlOptions('canonical_subject');
+    var subjUrls = subjects.filter(function (s) { return s.url; }).map(function (s) { return s.url; });
+    var attached = subjects.find(function (s) { return s.url && w.refs.some(function (r) { return r.url === s.url; }); });
+    var subjValue = attached ? attached.value : (o.canonical_subject === 'none' ? 'none' : 'auto');
+    function setSubject(v) {
+      var keep = w.refs.filter(function (r) { return subjUrls.indexOf(r.url) < 0; });
+      var pick = subjects.find(function (s) { return s.value === v; });
+      var n = Object.assign({}, o, { canonical_subject: pick && pick.url ? 'auto' : v });
+      if (pick && pick.url) {
+        var it = p.items.find(function (x) { return x.url === pick.url; }) ||
+          { id: 'canon:' + pick.value, url: pick.url, name: pick.label, label: pick.label, group: 'core', category: '' };
+        keep = [it].concat(keep);
+      }
+      p.setWs(Object.assign({}, w, { refs: keep, opts: n }));
+    }
+    function dd(key, label, helper) {
+      return html`<${Dropdown} label=${label} helperText=${helper} value=${o[key]}
+        options=${E.controlOptions(key)} onChange=${function (v) { set(key, v); }} />`;
+    }
+    var changed = !!w.opts && Object.keys(E.defaults()).some(function (k) { return w.opts[k] !== E.defaults()[k]; });
+    return html`<div class="ig-settings">
+      ${dd('visual_angle', S.facing, fill(S.rimHint, { side: E.rimSide(o.visual_angle) }))}
+      ${dd('badge_emphasis', S.badge)}
+      ${dd('partial_section', S.framing)}
+      ${dd('rim_intensity', S.rim)}
+      ${dd('human_treatment', S.people)}
+      <${Dropdown} label=${S.subject} helperText=${S.subjectHint} value=${subjValue}
+        options=${subjects.map(function (s) { return { value: s.value, label: s.label }; })} onChange=${setSubject} />
+      ${changed ? html`<div><${Button} size="xs" variant="ghost" onClick=${function () { p.setWs(Object.assign({}, w, { opts: null })); }}>${S.reset}<//></div>` : null}
+    </div>`;
+  }
   function Create(p) {
     var w = p.ws, cur = w.versions[w.cur];
     var _c = useState(''), change = _c[0], setChange = _c[1];
@@ -383,6 +419,7 @@
             onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />
           <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
+              <${Settings} ws=${w} setWs=${p.setWs} items=${p.items} />
               <label class="ig-check body-sm-regular"><input type="checkbox" checked=${!w.useLib}
                 onChange=${function (e) { p.setWs(Object.assign({}, w, { useLib: !e.target.checked })); }} /> ${C.create.noLibrary}</label>
               <span class="helper-sm-regular ig-muted">${C.create.fixed}</span></div></details>
@@ -554,7 +591,7 @@
   }
 
   /* ---------- app ---------- */
-  var EMPTY_WS = { mode: 'generate', refs: [], text: '', useLib: true, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
+  var EMPTY_WS = { mode: 'generate', refs: [], text: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
 
   function App() {
     var _s = useState(undefined), sess = _s[0], setSess = _s[1];
@@ -686,6 +723,7 @@
           refs = E.autoPicks(w.text).map(function (pk) { return { url: pk.url, name: pk.label, label: pk.label, group: pk.group }; });
         }
         E.setRefs(refs.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
+        E.setOptions(wsOpts(w));
         var text = w.text.trim() || refs.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }));
@@ -703,6 +741,7 @@
       var w = ws, base = w.versions[w.cur];
       setWs(Object.assign({}, w, { status: 'working' }));
       try {
+        E.setOptions(wsOpts(w));
         var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
         var b64 = await API.generateImage(full, [{ image: base.url, text: '' }]);

@@ -1421,5 +1421,32 @@ window.IcongenEngine = {
   labelTerms: function (label) { return style03LabelTerms(label); },
   badgeSuggestions: function () { return STYLE03 ? (STYLE03.badge_suggestions || []) : []; },
   stopwords: ICON_NAME_STOPWORDS,
+  // Style 03 settings (v1's advanced panel). Option lists come from the rulebook.
+  options: function () { return Object.assign({}, style03State); },
+  defaults: function () {
+    if (!STYLE03) return {};
+    var c = STYLE03.controls;
+    return { canonical_subject: c.canonical_subject.default, visual_angle: c.visual_angle.default,
+      rim_intensity: c.rim_intensity.default, badge_emphasis: c.semantic_badge.fields.emphasis.default,
+      partial_section: c.partial_section.default, human_treatment: c.human_treatment.default };
+  },
+  controlOptions: function (key) {
+    if (!STYLE03) return [];
+    var c = STYLE03.controls;
+    var ctl = key === 'badge_emphasis' ? c.semantic_badge.fields.emphasis : c[key];
+    return ((ctl && ctl.options) || []).map(function (o) { return { value: o.value, label: o.label, url: o.url || '' }; });
+  },
+  // Call after setRefs: the canonical subject is read from the attached parts,
+  // so only "New subject" (no canonical) is taken from here.
+  setOptions: function (o) {
+    if (!STYLE03 || !o) return;
+    ['visual_angle', 'rim_intensity', 'badge_emphasis', 'partial_section', 'human_treatment'].forEach(function (k) {
+      if (o[k]) style03State[k] = o[k];
+    });
+    if (o.canonical_subject === 'none' && style03State.canonical_subject === 'auto') style03State.canonical_subject = 'none';
+  },
+  rimSide: function (angle) {
+    return STYLE03 ? (STYLE03.derived.rim_side.map[angle] || 'left') : 'left';
+  },
 };
 })();
