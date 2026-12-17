@@ -36,6 +36,8 @@ window.IcongenCopy = {
     foundNoneInCat: 'None of them are in {cat}. Try All.',
     partsTitle: 'We have {parts}. We’ve ticked them for you.',
     partsBody: 'Tick others to swap or add parts, then use Combine these below.',
+    partsNoneTitle: 'Nothing ticked. Make a new one instead?',
+    partsNoneBody: 'I’ll still use {parts} from the library where they fit. You can also upload your own reference.',
     closeMatches: 'Close matches',
     tickOwn: 'Or tick your own parts below',
     moreParts: 'Parts to combine',

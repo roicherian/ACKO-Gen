@@ -365,8 +365,11 @@
       head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-offer-parts">${r.parts.map(function (x, i) {
             return html`<${R.Fragment} key=${x.id}>${i ? html`<span class="heading-sm ig-muted">+</span>` : null}<div class="ig-thumb"><${Img} src=${x.url} thumb=${x.thumb} alt=${x.name} /></div><//>`; })}</div>
-          <div class="ig-offer-text"><b class="heading-xs">${fill(C.search.partsTitle, { parts: listParts(r.parts) })}</b>
-            <span class="body-md-regular ig-muted">${C.search.partsBody}</span></div></div><//>
+          ${sel.length ? html`<div class="ig-offer-text"><b class="heading-xs">${fill(C.search.partsTitle, { parts: listParts(r.parts) })}</b>
+            <span class="body-md-regular ig-muted">${C.search.partsBody}</span></div>`
+          : html`<div class="ig-offer-text"><b class="heading-xs">${C.search.partsNoneTitle}</b>
+            <span class="body-md-regular ig-muted">${fill(C.search.partsNoneBody, { parts: listParts(r.parts) })}</span></div>
+            <${Button} variant="primary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//>`}</div><//>
         <div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2><span class="body-sm-regular ig-muted">${C.search.tickOwn}</span></div></div>`;
     } else {
       shown = r.found.filter(inCat);
@@ -532,7 +535,12 @@
       e.target.value = '';
       if (!f) return;
       readUpload(f).then(function (it) {
-        p.setWs(function (cur) { return cur.refs.length >= MAX_PARTS ? cur : Object.assign({}, cur, { refs: cur.refs.concat([it]) }); });
+        // An uploaded reference is recreated in S3 style by default; untick to add it as an element instead.
+        p.setWs(function (cur) {
+          if (cur.refs.length >= MAX_PARTS) return cur;
+          var first = !cur.refs.some(function (r) { return r.upload; });
+          return Object.assign({}, cur, { refs: cur.refs.concat([it]) }, first ? { recreate: true } : {});
+        });
       }).catch(function (err) { p.onError(err); });
     }
     return html`<div class="ig-stack">
