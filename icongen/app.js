@@ -326,9 +326,9 @@
     var n = p.items.length;
     return html`<div class="ig-tray" role="region" aria-label="Selected visuals">
       <div class="ig-row">${p.items.slice(0, 5).map(function (it) { return html`<div key=${it.id} class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div>`; })}</div>
-      <span class="label-md-medium">${fill(C.tray.selected, { n: n, max: MAX_PARTS })}</span>
-      <${Button} variant="primary" size="sm" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//>
-      <${Button} variant="ghost" size="sm" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
+      <span class="heading-xs ig-tray-count">${fill(C.tray.selected, { n: n, max: MAX_PARTS })}</span>
+      <${Button} variant="primary" size="lg" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//>
+      <${Button} variant="ghost" size="lg" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
   }
 
   function DetailDrawer(p) {

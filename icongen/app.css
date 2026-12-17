@@ -88,9 +88,16 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-offer-text { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: var(--spacing4); }
 
 /* tray */
-.ig-tray { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--spacing16); z-index: 30; background: var(--surfaceCardDefault); border: 1px solid var(--borderDefaultSoft); box-shadow: var(--shadowL); border-radius: var(--radius3xl); padding: var(--spacing8) var(--spacing8) var(--spacing8) var(--spacing16); display: flex; align-items: center; gap: var(--spacing12); max-width: calc(100% - 32px); flex-wrap: wrap; }
-.ig-tray .ig-thumb { width: 36px; height: 36px; border-radius: var(--radiusMd); }
-.ig-tray .ig-thumb img { padding: 2px; }
+/* Selection bar: big and purple-edged so it can't be missed. */
+.ig-tray { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--spacing24, 24px); z-index: 30; background: var(--surfaceCardDefault); border: var(--borderHairline, 1px) solid var(--brandSelectionDefault); box-shadow: var(--shadowL), 0 16px 40px -12px color-mix(in srgb, var(--brandSelectionDefault) 55%, transparent); border-radius: var(--radius3xl); padding: var(--spacing12) var(--spacing12) var(--spacing12) var(--spacing16); display: flex; align-items: center; gap: var(--spacing16); max-width: calc(100% - 32px); flex-wrap: wrap; animation: ig-tray-in .25s var(--easingStandard, ease) both; }
+.ig-tray .ig-thumb { width: 56px; height: 56px; border-radius: var(--radiusLg); }
+.ig-tray .ig-thumb img { padding: 4px; }
+.ig-tray-count { white-space: nowrap; }
+@keyframes ig-tray-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .ig-tray { animation: none; } }
+@media (max-width: 520px) { .ig-tray .ig-thumb { width: 40px; height: 40px; } .ig-tray { gap: var(--spacing8); } }
+/* Room under the grid so the bar never hides the last row. */
+.ig-selecting { padding-bottom: 120px; }
 
 /* drawer content */
 .ig-preview { background: var(--surfacePageSecondary, var(--surfaceCardMuted)); border-radius: var(--brandRadiusCard); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
