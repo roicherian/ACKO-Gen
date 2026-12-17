@@ -115,8 +115,12 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 /* cards in My work / Review */
 .ig-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--spacing16); }
 .ig-card { display: flex; flex-direction: column; gap: var(--spacing8); min-width: 0; }
-.ig-card-img { position: relative; aspect-ratio: 1; border-radius: var(--radiusXl); background: var(--surfaceCardDefault); border: 1px solid var(--borderDefaultSoft); overflow: hidden; }
-.ig-card-img img { width: 100%; height: 100%; object-fit: contain; padding: var(--spacing8); }
+/* Same look as library tiles: no box until hover. */
+.ig-card-img { position: relative; aspect-ratio: 1; border-radius: var(--radiusXl); background: transparent; border: 1px solid transparent; overflow: hidden; transition: background-color .2s var(--easingStandard, ease), box-shadow .2s var(--easingStandard, ease); }
+.ig-card-img img { width: 100%; height: 100%; object-fit: contain; padding: var(--spacing8); transition: transform .25s var(--easingStandard, ease); }
+.ig-card:hover .ig-card-img { background: var(--surfaceCardDefault); box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--brandSelectionDefault) 45%, transparent); }
+.ig-card:hover .ig-card-img img { transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .ig-card-img, .ig-card-img img { transition: none; } .ig-card:hover .ig-card-img img { transform: none; } }
 .ig-card-tag { position: absolute; left: 50%; bottom: var(--spacing8); transform: translateX(-50%); }
 .ig-card-meta { display: flex; justify-content: space-between; gap: var(--spacing6); align-items: center; min-width: 0; }
 .ig-card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
