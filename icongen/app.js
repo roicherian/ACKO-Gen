@@ -43,6 +43,9 @@
       onError=${function () { if (src !== p.src) setSrc(p.src); }} />`;
   }
 
+  /* Combine takes at most this many visuals, everywhere parts can be picked. */
+  var MAX_PARTS = 3;
+
   /* ---------- search ---------- */
   var FORMAT_WORDS = ['icon', 'icons', 'illustration', 'illustrations', 'visual', 'visuals', 'image', 'images',
     '3d', 'style', 'style3', 'style03', 's3', '03', '3', 'acko', 'picture', 'graphic'];
@@ -86,6 +89,7 @@
     if (per.every(function (a) { return a.length; })) {
       var parts = [];
       per.forEach(function (a) { if (parts.indexOf(a[0]) < 0) parts.push(a[0]); });
+      parts = parts.slice(0, MAX_PARTS);
       return { type: 'partial', parts: parts, found: found, ws: ws };
     }
     return { type: 'none', found: found, ws: ws, missing: ws.filter(function (w, i) { return !per[i].length; }) };
@@ -243,11 +247,12 @@
 
   /* ---------- library home ---------- */
   function Tile(p) {
-    var it = p.item, on = p.selected;
-    return html`<div class=${'ig-tile' + (on ? ' is-on' : '')}>
+    var it = p.item, on = p.selected, blocked = !on && p.full;
+    return html`<div class=${'ig-tile' + (on ? ' is-on' : '') + (blocked ? ' is-blocked' : '')}>
       <button class="ig-tile-open" onClick=${function () { p.onOpen(it); }} aria-label=${fill(C.tile.open, { name: it.name })}>
         <${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></button>
-      <button class="ig-tick" aria-pressed=${on} aria-label=${fill(on ? C.tile.unselect : C.tile.select, { name: it.name })}
+      <button class="ig-tick" aria-pressed=${on} aria-disabled=${blocked} title=${blocked ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+        aria-label=${fill(on ? C.tile.unselect : C.tile.select, { name: it.name })}
         onClick=${function () { p.onToggle(it); }}>✓</button>
       <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function () { p.onDownload(it); }}>↓</button>
       <span class="ig-cap label-sm-regular">${it.name}</span></div>`;
@@ -311,7 +316,7 @@
           onClick=${function () { p.setCat(c); }} />`; })}</div>
       ${head}
       ${shown.length ? html`<div class="ig-grid">${shown.map(function (it) {
-        return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} onOpen=${p.onOpen}
+        return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
           onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
     </div>`;
   }
@@ -321,7 +326,7 @@
     var n = p.items.length;
     return html`<div class="ig-tray" role="region" aria-label="Selected visuals">
       <div class="ig-row">${p.items.slice(0, 5).map(function (it) { return html`<div key=${it.id} class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div>`; })}</div>
-      <span class="label-md-medium">${fill(C.tray.selected, { n: n })}</span>
+      <span class="label-md-medium">${fill(C.tray.selected, { n: n, max: MAX_PARTS })}</span>
       <${Button} variant="primary" size="sm" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//>
       <${Button} variant="ghost" size="sm" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
   }
@@ -339,7 +344,8 @@
           <${Button} variant="primary" onClick=${function () { p.onDownload(it); }}>${C.drawer.download}<//>
           <${Button} variant="secondary" onClick=${function () { p.onCollect(it); }} disabled=${p.saved}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div>
         <div class="ig-row">
-          <${Button} variant="secondary" onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
+          <${Button} variant="secondary" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+            onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
           <${Button} variant="ghost" onClick=${function () { p.onVariation(it); }}>${C.drawer.variation}<//></div>
         ${like.length ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h3 class="heading-xs ig-h1">${C.drawer.moreLike}</h3>
           <div class="ig-mini-grid">${like.map(function (x) {
@@ -373,17 +379,20 @@
     var w = p.ws, o = wsOpts(w), S = C.create.settings;
     function set(k, v) { var n = Object.assign({}, o); n[k] = v; p.setWs(Object.assign({}, w, { opts: n })); }
     var subjects = E.controlOptions('canonical_subject');
-    var subjUrls = subjects.filter(function (s) { return s.url; }).map(function (s) { return s.url; });
-    var attached = subjects.find(function (s) { return s.url && w.refs.some(function (r) { return r.url === s.url; }); });
+    // The main subject is the first part (in part order) that is a library subject.
+    var firstSubj = w.refs.find(function (r) { return subjects.some(function (s) { return s.url && s.url === r.url; }); });
+    var attached = firstSubj ? subjects.find(function (s) { return s.url === firstSubj.url; }) : null;
     var subjValue = attached ? attached.value : (o.canonical_subject === 'none' ? 'none' : 'auto');
     function setSubject(v) {
-      var keep = w.refs.filter(function (r) { return subjUrls.indexOf(r.url) < 0; });
+      // Swap only the current main subject; other parts stay.
+      var keep = attached ? w.refs.filter(function (r) { return r.url !== attached.url; }) : w.refs.slice();
       var pick = subjects.find(function (s) { return s.value === v; });
       var n = Object.assign({}, o, { canonical_subject: pick && pick.url ? 'auto' : v });
       if (pick && pick.url) {
         var it = p.items.find(function (x) { return x.url === pick.url; }) ||
           { id: 'canon:' + pick.value, url: pick.url, name: pick.label, label: pick.label, group: 'core', category: '' };
-        keep = [it].concat(keep);
+        // Full: the new subject takes the last part's place rather than going over the limit.
+        keep = [it].concat(keep).slice(0, MAX_PARTS);
       }
       p.setWs(Object.assign({}, w, { refs: keep, opts: n }));
     }
@@ -417,7 +426,9 @@
       <div class=${'ig-ws' + (refine ? ' is-solo' : '')}>
         ${refine ? null : html`<${Card} variant="primary"><div class="ig-panel" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-between"><span class="label-md-semibold">${w.mode === 'combine' ? C.create.parts : C.create.references}</span>
-            <${Button} size="sm" variant="secondary" onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
+            <${Button} size="sm" variant="secondary" disabled=${w.refs.length >= MAX_PARTS} title=${w.refs.length >= MAX_PARTS ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
+          ${w.refs.length >= MAX_PARTS ? html`<span class="helper-sm-regular ig-muted">${fill(C.limit.full, { max: MAX_PARTS })}</span>` : null}
           <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}>${w.refs.length ? w.refs.map(function (r, i) {
             return html`<div key=${r.id + i} class="ig-ref"><div class="ig-thumb"><${Img} src=${r.url} thumb=${r.thumb} alt="" /></div>
               <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i)} · ${r.category}</span></div>
@@ -464,7 +475,7 @@
         onClose=${function () { setPicker(null); }}
         onChoose=${function (it) {
           var refs = w.refs.slice();
-          if (picker.index >= 0) refs[picker.index] = it; else refs.push(it);
+          if (picker.index >= 0) refs[picker.index] = it; else if (refs.length < MAX_PARTS) refs.push(it);
           setRefs(refs); setPicker(null); }} />
     </div>`;
   }
@@ -723,7 +734,10 @@
     }, [r, dot, latestImproved]);
 
     /* actions */
-    function toggleSel(it) { setSel(function (s) { return s.indexOf(it.id) >= 0 ? s.filter(function (x) { return x !== it.id; }) : s.concat([it.id]); }); }
+    function toggleSel(it) {
+      if (sel.indexOf(it.id) < 0 && sel.length >= MAX_PARTS) { toast(fill(C.limit.full, { max: MAX_PARTS })); return; }
+      setSel(function (s) { return s.indexOf(it.id) >= 0 ? s.filter(function (x) { return x !== it.id; }) : s.concat([it.id]).slice(0, MAX_PARTS); });
+    }
     function markUsed(id, how) {
       if (!id || String(id).indexOf('lib:') === 0) return;
       var row = byId[id];
@@ -748,7 +762,7 @@
       return setSaved(id, true, title).then(function () { markUsed(id, 'collection'); toast(fill(C.mywork.added, { name: title })); }).catch(fail);
     }
     function startCreate(mode, refs, text, extra) {
-      setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: refs, text: text }, extra || {}));
+      setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: (refs || []).slice(0, MAX_PARTS), text: text }, extra || {}));
       setDetail(null); setSel([]); go('create');
     }
     function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }
@@ -783,7 +797,7 @@
       try {
         var refs = w.refs.slice();
         if (!refs.length && w.useLib) {
-          refs = E.autoPicks(w.text).map(function (pk) { return { url: pk.url, name: pk.label, label: pk.label, group: pk.group }; });
+          refs = E.autoPicks(w.text).slice(0, MAX_PARTS).map(function (pk) { return { url: pk.url, name: pk.label, label: pk.label, group: pk.group }; });
         }
         E.setRefs(refs.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
         E.setOptions(wsOpts(w));
@@ -884,7 +898,7 @@
         onGo=${function () {
           if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
           else startCreate('generate', selItems, selItems[0].name); }} />` : null}
-      <${DetailDrawer} item=${detail} items=${data.items} selected=${detail && sel.indexOf(detail.id) >= 0} saved=${detail && !!savedIds[detail.id]}
+      <${DetailDrawer} item=${detail} items=${data.items} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
         onCollect=${function (it) { collect(it.id, it.name); }}
         onVariation=${function (it) { startCreate('generate', [it], it.name); }} />

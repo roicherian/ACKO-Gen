@@ -163,3 +163,7 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-dl-size:disabled { cursor: progress; opacity: .6; }
 .ig-dl-size[aria-busy="true"] { opacity: 1; border-color: var(--brandSelectionDefault); }
 @media (max-width: 420px) { .ig-dl-sizes { grid-template-columns: 1fr; } }
+
+/* Combine limit reached: unticked tiles can't be ticked. */
+.ig-tile.is-blocked .ig-tick { opacity: .35 !important; cursor: not-allowed; border-color: var(--borderDefaultSoft); color: var(--textSecondary); box-shadow: none; }
+.ig-tile.is-blocked .ig-tick:hover { background: var(--surfaceCardDefault); }

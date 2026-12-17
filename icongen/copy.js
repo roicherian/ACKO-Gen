@@ -73,7 +73,9 @@ window.IcongenCopy = {
     moreLike: 'More like this',
   },
 
-  tray: { selected: '{n} selected', combine: 'Combine these', variation: 'Make a variation', clear: 'Clear' },
+  limit: { full: 'You can combine up to {max} visuals. Remove one to add another.' },
+
+  tray: { selected: '{n} of {max} selected', combine: 'Combine these', variation: 'Make a variation', clear: 'Clear' },
 
   create: {
     combineTitle: 'Combine',
