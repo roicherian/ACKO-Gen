@@ -63,6 +63,29 @@
       return it || { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
     });
   }
+  /* An uploaded image becomes a part. It stays in the browser (a data URL) and
+     goes straight to the model, so nothing is stored. Scaled to fit 1024 px and
+     sent as WebP (keeps transparency) so the request stays small. */
+  function readUpload(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type || '')) return reject(new Error(C.create.uploadBad));
+      if (file.size > 12 * 1024 * 1024) return reject(new Error(C.create.uploadBig));
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var data = c.toDataURL('image/webp', 0.9);
+        if (data.indexOf('data:image/webp') !== 0) data = c.toDataURL('image/png');
+        resolve({ id: 'upload:' + Date.now(), url: data, name: (file.name || 'Image').replace(/\.[a-z0-9]+$/i, ''),
+          group: 'upload', category: '', upload: true });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error(C.create.uploadFail)); };
+      img.src = url;
+    });
+  }
   /* The same visual never goes in twice (matched by its file). */
   function uniqRefs(refs) {
     var seen = {};
@@ -422,9 +445,10 @@
 
   /* ---------- create (Combine / Generate / Refine) ---------- */
   function roleOf(ref, i, refs) {
+    if (ref.upload) return C.create.uploadRole;
     if (ref.group === 'semantic') return C.create.roles.badge;
-    // The subject is the first part that isn't a badge.
-    var first = (refs || []).findIndex(function (r) { return r.group !== 'semantic'; });
+    // The subject is the first library part that isn't a badge.
+    var first = (refs || []).findIndex(function (r) { return r.group !== 'semantic' && !r.upload; });
     return i === (first < 0 ? 0 : first) ? C.create.roles.subject : C.create.roles.extra;
   }
   /* ---------- Style 03 settings (v1's advanced panel) ---------- */
@@ -500,22 +524,41 @@
     var title = refine ? C.create.refineTitle : w.mode === 'combine' ? C.create.combineTitle : C.create.generateTitle;
     var sub = refine ? C.create.refineSub : w.mode === 'combine' ? C.create.combineSub : C.create.generateSub;
     function setRefs(refs) { p.setWs(Object.assign({}, w, { refs: refs })); }
+    var fileRef = useRef(null);
+    var hasUpload = w.refs.some(function (r) { return r.upload; });
+    var full = w.refs.length >= MAX_PARTS;
+    function onFile(e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      readUpload(f).then(function (it) {
+        p.setWs(function (cur) { return cur.refs.length >= MAX_PARTS ? cur : Object.assign({}, cur, { refs: cur.refs.concat([it]) }); });
+      }).catch(function (err) { p.onError(err); });
+    }
     return html`<div class="ig-stack">
       <div class="ig-between"><div><h1 class="heading-lg ig-h1">${title}</h1><p class="body-md-regular ig-muted">${sub}</p></div>
         <${Button} variant="ghost" onClick=${function () { go(refine ? 'review' : 'home'); }}>${refine ? C.create.backReview : C.create.back}<//></div>
       <div class=${'ig-ws' + (refine ? ' is-solo' : '')}>
         ${refine ? null : html`<${Card} variant="primary"><div class="ig-panel" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-between"><span class="label-md-semibold">${w.mode === 'combine' ? C.create.parts : C.create.references}</span>
-            <${Button} size="sm" variant="secondary" disabled=${w.refs.length >= MAX_PARTS} title=${w.refs.length >= MAX_PARTS ? fill(C.limit.full, { max: MAX_PARTS }) : null}
-              onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
+            <div class="ig-row" style=${{ gap: 'var(--spacing8)' }}>
+              <${Button} size="sm" variant="ghost" disabled=${full} title=${full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+                onClick=${function () { fileRef.current && fileRef.current.click(); }}>${C.create.upload}<//>
+              <${Button} size="sm" variant="secondary" disabled=${full} title=${full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+                onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
+            <input ref=${fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange=${onFile} /></div>
           ${w.refs.length >= MAX_PARTS ? html`<span class="helper-sm-regular ig-muted">${fill(C.limit.full, { max: MAX_PARTS })}</span>` : null}
           <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}>${w.refs.length ? w.refs.map(function (r, i) {
             return html`<div key=${r.id + i} class="ig-ref"><div class="ig-thumb"><${Img} src=${r.url} thumb=${r.thumb} alt="" /></div>
-              <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i, w.refs)} · ${r.category}</span></div>
-              <${Button} size="xs" variant="ghost" onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>
+              <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i, w.refs)}${r.category ? ' · ' + r.category : ''}</span></div>
+              ${r.upload ? null : html`<${Button} size="xs" variant="ghost" onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>`}
               <${Button} size="xs" variant="ghost" aria-label=${fill(C.create.remove, { name: r.name })}
                 onClick=${function () { setRefs(w.refs.filter(function (_, j) { return j !== i; })); }}>✕<//></div>`; })
             : html`<p class="body-sm-regular ig-muted">${w.useLib ? C.create.noRefsAuto : C.create.noRefsOff}</p>`}</div>
+          ${hasUpload ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing4)' }}>
+            <label class="ig-check body-sm-medium"><input type="checkbox" checked=${!!w.recreate}
+              onChange=${function (e) { p.setWs(Object.assign({}, w, { recreate: e.target.checked })); }} /> ${C.create.recreate}</label>
+            <span class="helper-sm-regular ig-muted">${C.create.recreateHint}</span></div>` : null}
           <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} value=${w.text}
             onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />
           <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
@@ -878,7 +921,9 @@
       setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
       try {
         var refs = w.refs.slice();
-        if (w.useLib) {
+        var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
+        // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
+        if (w.useLib && !recreating) {
           // Library first: things the text names that the picked parts don't
           // already cover ("car" next to a picked heart) come from the library too.
           var added = libraryFill(refs, w.text, data.items);
@@ -888,11 +933,13 @@
             if (w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
           }
         }
-        E.setRefs(refs.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
+        var lib = refs.filter(function (x) { return !x.upload; });
+        E.setRefs(lib.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
+        E.setOutside(refs.length > lib.length, recreating);
         E.setOptions(wsOpts(w));
-        var text = w.text.trim() || refs.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
+        var text = w.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
-        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: E.refNote(x.group, x.label || x.name) }; }), setStage);
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : E.refNote(x.group, x.label || x.name) }; }), setStage);
         // Show it now; saving carries on behind it.
         var tmp = showUnsaved(b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
@@ -905,6 +952,7 @@
       var w = ws, base = w.versions[w.cur];
       setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: Date.now() }));
       try {
+        E.setOutside(false, false);
         E.setOptions(wsOpts(w));
         var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
@@ -947,7 +995,7 @@
     var selItems = sel.map(function (id) { return libById[id]; }).filter(Boolean);
     var main;
     if (data.error === 'access') main = html`<div class="ig-empty"><b class="body-lg-medium">${C.errors.noAccess}</b></div>`;
-    else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} items=${data.items} onGenerate=${runGenerate} onChange=${runChange}
+    else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} items=${data.items} onError=${fail} onGenerate=${runGenerate} onChange=${runChange}
       onDownloadVersion=${function (v) { askDownload(v.url, E.keywordName(v.prompt) || 'icongen', function () { markUsed(v.id, 'download'); setWs(function (cur) { return Object.assign({}, cur, { used: true }); }); }); }}
       onCollectVersion=${function (v) { collect(v.id, E.keywordName(v.prompt) || 'Visual'); setWs(Object.assign({}, ws, { used: true })); }}
       onApproveVersion=${function (v) {

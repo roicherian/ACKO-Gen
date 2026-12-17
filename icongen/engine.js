@@ -1409,6 +1409,28 @@ window.IcongenEngine = {
   get settings() { return STYLE03; },
   get manifest() { return STYLE03_MANIFEST; },
   setApproved: function (items) { iconApprovedCache = items || []; },
+  // An image the user uploaded (not from the library). Its note and the
+  // recreation rule are the same ones v1 uses for "Add Reference".
+  setOutside: function (present, recreate) {
+    imagenReferences.custom = present ? { label: 'upload' } : null;
+    recreateFromReference = !!(present && recreate);
+  },
+  outsideNote: function () {
+    if (recreateFromReference) {
+      return 'RECREATION SOURCE: this image defines WHAT to depict. Reproduce its concept, '
+        + 'its subject, the number of separate elements, their individual proportions and '
+        + 'relative sizes, how they are arranged and overlap, and the direction everything '
+        + 'faces — exactly as they are in this image. Only the rendering changes: rebuild it '
+        + 'in ACKO Style 03. Do not reinterpret it, simplify it, re-compose it, drop or add '
+        + 'elements, or substitute a different version of the same idea.';
+    }
+    return 'ATTACHED ELEMENT: this image is an element to INCLUDE in the icon, not '
+      + 'background inspiration and not a style sample. Draw it into the scene, keeping '
+      + 'its own outline, internal design, proportions and colours as supplied, and put '
+      + 'it where the instruction says. Rebuild it in ACKO Style 03 so its materials, '
+      + 'lighting and detail match the rest of the icon. Do not substitute a different '
+      + 'symbol for it, redesign it, merge it into another object, or leave it out.';
+  },
   setRefs: function (refs) { style03LibraryRefs = (refs || []).map(function (r) { return Object.assign({ source: 'library' }, r); }); syncCanonicalFromRefs(); },
   autoPicks: function (scene) { return style03AutoPicks(scene); },
   buildPrompt: function (scene) { return buildIconPrompt(scene); },
