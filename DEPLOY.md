@@ -11,7 +11,7 @@ while preserving the real request path, so the file's own `self.path`-based
 dispatch decides what each request does, same as it always has.
 
 Persistent state (users, characters, shared history, generated images) lives
-in **Neon Postgres** and **Supabase Storage**, not local disk — nothing here
+in **Postgres** (Supabase; any Postgres works, e.g. AWS RDS/Aurora later) and **Supabase Storage**, not local disk — nothing here
 depends on any particular host's filesystem.
 
 ## 1. Import the project
@@ -27,7 +27,7 @@ In the project's **Settings → Environment Variables**:
 
 | Key | Value |
 |---|---|
-| `DATABASE_URL` | your Neon Postgres connection string |
+| `DATABASE_URL` | your Postgres connection string (Supabase: Project Settings → Database → Connection string → "Transaction pooler", URI form) |
 | `SUPABASE_PROJECT_URL` | `https://<project-ref>.supabase.co` |
 | `SUPABASE_S3_ENDPOINT` | from Supabase Project Settings → Storage → S3 Connection |
 | `SUPABASE_S3_REGION` | from the same S3 Connection panel |

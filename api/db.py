@@ -46,8 +46,8 @@ def get_conn():
     connection on that cold start)."""
     if not DATABASE_URL:
         raise RuntimeError(
-            "DATABASE_URL is not configured. Create a free Neon Postgres database "
-            "and set its connection string as DATABASE_URL."
+            "DATABASE_URL is not configured. Set it to the connection string of a "
+            "Postgres database (Supabase, AWS RDS/Aurora, Neon - any Postgres works)."
         )
     wrapped = getattr(_local, "conn", None)
     if wrapped is None or wrapped._conn.closed:

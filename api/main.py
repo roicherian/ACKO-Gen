@@ -1051,9 +1051,28 @@ class handler(BaseHTTPRequestHandler):
         self.send_cors()
         self.end_headers()
 
+    def _db_unavailable(self, err):
+        """The database could not be reached (e.g. a hosting quota was hit). Say so clearly instead of a bare 500."""
+        print(f"  DATABASE UNAVAILABLE: {err}")
+        try:
+            self.send_json(503, {"error": "The service is temporarily unavailable (its database can't be reached). "
+                                          "Please try again in a little while."})
+        except Exception:
+            pass
+
     def do_GET(self):
         try:
-            _ensure_initialized()
+            try:
+                _ensure_initialized()
+            except Exception as init_err:
+                # The page itself and its static files need no database, so keep serving them; only
+                # data requests fail, with a readable message.
+                p = self.path.split("?", 1)[0]
+                static = (p in ("/", "/generate.html", "/auth/config") or p.startswith(("/Skills/", "/assets/", "/PixaGen%20Logo/", "/PixaGen Logo/"))
+                          or p.rsplit(".", 1)[-1].lower() in ("png", "svg", "webp", "jpg", "jpeg", "ico", "css", "js", "woff", "woff2", "txt", "json"))
+                if not static:
+                    self._db_unavailable(init_err)
+                    return
             self._do_GET_inner()
         except Exception as e:
             # Last-resort safety net: whatever broke, make sure this request gets
@@ -1477,7 +1496,11 @@ class handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         try:
-            _ensure_initialized()
+            try:
+                _ensure_initialized()
+            except Exception as init_err:
+                self._db_unavailable(init_err)
+                return
             self._do_POST_inner()
         except Exception as e:
             print(f"  ERROR handling POST {self.path}: {e}")
