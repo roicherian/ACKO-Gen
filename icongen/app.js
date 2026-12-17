@@ -471,7 +471,7 @@
   function WorkCard(p) {
     return html`<div class="ig-card">
       <div class="ig-card-img"><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />
-        <span class="ig-card-tag"><${Badge} variant="outline" color=${p.tagColor || 'grey'} size="sm">${p.tag}<//></span></div>
+        ${p.tag ? html`<span class="ig-card-tag"><${Badge} variant="outline" color=${p.tagColor || 'grey'} size="sm">${p.tag}<//></span>` : null}</div>
       <div class="ig-card-meta"><span class="ig-card-name label-md-medium" title=${p.name}>${p.name}</span>
         <${Badge} color=${p.statusColor} size="sm">${p.status}<//></div>
       <div class="ig-row">${p.actions}</div></div>`;
@@ -498,7 +498,7 @@
       var st = row.approved ? { label: C.mywork.status.library, color: 'green' }
         : imp ? { label: C.mywork.status.improved, color: 'green' } : { label: C.mywork.status.kept, color: 'grey' };
       return { id: c.id, url: row.imageUrl, name: E.displayName(row) && E.keywordName(E.displayName(row)) || 'Visual',
-        tag: imp ? C.mywork.label.improved : row.approved && row.email !== me ? C.mywork.label.library : C.mywork.label.mine,
+        tag: imp ? C.mywork.label.improved : row.approved && row.email !== me ? C.mywork.label.library : '',
         status: st.label, color: st.color, row: row, imp: imp };
     }).filter(Boolean);
     return html`<div class="ig-stack">
@@ -511,7 +511,7 @@
       <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.generations}</h2>
         ${mine.length ? html`<div class="ig-cards">${mine.slice(0, shown).map(function (r) {
           var st = statusOf(r);
-          return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=${C.mywork.label.mine}
+          return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=''
             tagColor="purple" status=${st.label} statusColor=${st.color}
             actions=${html`<${Button} size="xs" variant="secondary" onClick=${function () { p.onDownloadRow(r); }}>${C.mywork.download}<//>`} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
