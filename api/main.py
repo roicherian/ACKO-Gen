@@ -1324,14 +1324,15 @@ class handler(BaseHTTPRequestHandler):
             try:
                 data = json.loads(self.rfile.read(length) or b"{}")
                 px = int(data.get("px", 0))
+                fmt = str(data.get("format", "png")).lower()
             except Exception:
                 self.send_json(400, {"error": "Invalid request body."})
                 return
-            if px not in (500, 1000):
-                self.send_json(400, {"error": "Size must be 500 or 1000."})
+            if px not in (500, 1000) or fmt not in ("png", "webp"):
+                self.send_json(400, {"error": "Size must be 500 or 1000, format PNG or WebP."})
                 return
             try:
-                body = blob_store.icongen_download_png(str(data.get("url", "")), px)
+                body = blob_store.icongen_download_png(str(data.get("url", "")), px, fmt)
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
@@ -1339,7 +1340,7 @@ class handler(BaseHTTPRequestHandler):
                 self.send_json(502, {"error": "Couldn't prepare the download. Try again."})
                 return
             self.send_response(200)
-            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Type", "image/webp" if fmt == "webp" else "image/png")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
             self.send_cors()

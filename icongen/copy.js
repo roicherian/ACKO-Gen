@@ -46,12 +46,18 @@ window.IcongenCopy = {
 
   downloadSize: {
     title: 'Download',
+    format: 'Format',
+    formats: [
+      { value: 'webp', label: 'WebP', hint: 'Transparent WebP. Smallest file, for web and app screens.' },
+      { value: 'png', label: 'PNG', hint: 'Transparent PNG. Full quality, for Figma, slides, email and editing.' },
+    ],
     size: 'Size',
     sizes: [
       { px: 500, tag: '500 × 500 px', note: 'UI, web, app' },
       { px: 1000, tag: '1000 × 1000 px', note: 'Large screens, slides' },
     ],
-    hint: 'Transparent PNG. Same visual, resized and optimised.',
+    // Typical file sizes, measured on Style 03 visuals.
+    approx: { webp: { 500: 'about 35 KB', 1000: 'about 90 KB' }, png: { 500: 'about 180 KB', 1000: 'about 600 KB' } },
   },
 
   tile: { select: 'Select {name}', unselect: 'Unselect {name}', download: 'Download {name}', open: 'Open {name}' },

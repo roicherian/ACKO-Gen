@@ -172,7 +172,7 @@
 
   // Same as v1: shrink to `px` on the longest edge, halving first so thin
   // strokes survive, and keep the transparency (PNG). Never upscales.
-  async function resizePng(blob, px) {
+  async function resizePng(blob, px, type) {
     var img = await createImageBitmap(blob);
     var w = img.width, h = img.height;
     if (!w || !h) throw new Error('Could not read the image size.');
@@ -186,33 +186,35 @@
     var cur = draw(img, w, h);
     while (w > tw * 2) { w = Math.max(tw, Math.round(w / 2)); h = Math.max(th, Math.round(h / 2)); cur = draw(cur, w, h); }
     cur = draw(cur, tw, th);
-    return new Promise(function (ok, bad) { cur.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not resize the image.')); }, 'image/png'); });
+    return new Promise(function (ok, bad) { cur.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not resize the image.')); }, type || 'image/png', 0.85); });
   }
 
   // Resized and losslessly optimised on the server (~40% smaller, same pixels).
   // If that fails, fall back to resizing here so the download still works.
-  async function optimised(url, px) {
+  async function optimised(url, px, fmt) {
     if (expired()) throw signInAgain();
     var res = await go('/api/icongen/download', { method: 'POST', signal: timeout(60000),
       headers: { 'Content-Type': 'application/json', 'x-session-token': token() },
-      body: JSON.stringify({ url: url, px: px }) });
+      body: JSON.stringify({ url: url, px: px, format: fmt || 'png' }) });
     if (res.status === 401) throw signInAgain();
     if (!res.ok) throw new Error(await errorText(res));
     return res.blob();
   }
 
-  async function download(url, name, px) {
+  async function download(url, name, px, fmt) {
     var blob = null;
-    if (px) { try { blob = await optimised(url, px); } catch (e) { if (e && e.expired) throw e; blob = null; } }
+    if (px) { try { blob = await optimised(url, px, fmt); } catch (e) { if (e && e.expired) throw e; blob = null; } }
     if (!blob) {
       var res = await go(url, { signal: timeout(30000) });
       if (!res.ok) throw new Error('Download failed (' + res.status + ').');
       blob = await res.blob();
-      if (px) blob = await resizePng(blob, px);
+      if (px) blob = await resizePng(blob, px, fmt === 'webp' ? 'image/webp' : 'image/png');
     }
+    // Name it by what actually came back (a browser without WebP gives PNG).
+    var ext = /webp/.test(blob.type) ? '.webp' : '.png';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = (name || 'icongen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + (px ? '-' + px + 'px' : '') + '.png';
+    a.download = (name || 'icongen').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() + (px ? '-' + px + 'px' : '') + ext;
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

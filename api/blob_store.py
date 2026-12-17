@@ -121,10 +121,10 @@ def thumb_key(key):
     return f"thumbs/{key}.webp"
 
 
-def icongen_download_png(url, px):
-    """A visual from this bucket, shrunk to `px` on its longest edge and saved
-    as a losslessly optimised PNG (same pixels, ~40% smaller than a browser's
-    PNG). Only reads keys in our own bucket, never an arbitrary URL."""
+def icongen_download_png(url, px, fmt="png"):
+    """A visual from this bucket, shrunk to `px` on its longest edge. PNG is
+    losslessly optimised (same pixels); WebP is quality 85 with alpha, ~85%
+    smaller, for screens. Only reads keys in our own bucket."""
     import io
     from PIL import Image
     prefix = public_url("")
@@ -138,7 +138,10 @@ def icongen_download_png(url, px):
     if max(im.size) > px:
         im.thumbnail((px, px), Image.LANCZOS)
     out = io.BytesIO()
-    im.save(out, "PNG", optimize=True)
+    if fmt == "webp":
+        im.save(out, "WEBP", quality=85, method=4)
+    else:
+        im.save(out, "PNG", optimize=True)
     return out.getvalue()
 
 

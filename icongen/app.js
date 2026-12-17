@@ -7,7 +7,8 @@
   var DS = window.ACKODesignSystem_cdd7cc;
   var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
       Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
-      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown;
+      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown,
+      ToggleGroup = DS.ToggleGroup, ToggleGroupItem = DS.ToggleGroupItem;
   var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
 
   /* ---------- small helpers ---------- */
@@ -470,21 +471,30 @@
 
   /* ---------- My work ---------- */
   /* ---------- download size (v1's 1x / 2x picker) ---------- */
+  var FORMAT_KEY = 'icongen_download_format';
   function DownloadDialog(p) {
     var d = p.data, D = C.downloadSize;
     var _b = useState(0), busy = _b[0], setBusy = _b[1];
+    var _f = useState(function () { try { return localStorage.getItem(FORMAT_KEY) === 'png' ? 'png' : 'webp'; } catch (e) { return 'webp'; } });
+    var fmt = _f[0], setFmtState = _f[1];
+    function setFmt(v) { if (!v) return; setFmtState(v); try { localStorage.setItem(FORMAT_KEY, v); } catch (e) {} }
+    var fmtInfo = D.formats.find(function (f) { return f.value === fmt; }) || D.formats[0];
     function pick(px) {
       setBusy(px);
-      API.download(d.url, d.name, px).then(function () { if (d.after) d.after(); p.onClose(); })
+      API.download(d.url, d.name, px, fmt).then(function () { if (d.after) d.after(); p.onClose(); })
         .catch(p.onError).then(function () { setBusy(0); });
     }
     return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="sm" title=${D.title}>
       <div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
+        <span class="label-sm-semibold ig-muted" id="ig-dl-format">${D.format}</span>
+        <${ToggleGroup} type="single" stretch value=${fmt} onValueChange=${setFmt} aria-labelledby="ig-dl-format">
+          ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${!!busy}>${f.label}<//>`; })}<//>
         <span class="label-sm-semibold ig-muted">${D.size}</span>
         <div class="ig-dl-sizes">${D.sizes.map(function (s) {
           return html`<button key=${s.px} type="button" class="ig-dl-size" disabled=${!!busy} aria-busy=${busy === s.px}
-            onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span></button>`; })}</div>
-        <span class="body-sm-regular ig-muted">${D.hint}</span></div><//>`;
+            onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span>
+            <span class="helper-sm-regular ig-muted">${D.approx[fmt][s.px]}</span></button>`; })}</div>
+        <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span></div><//>`;
   }
   function WorkCard(p) {
     return html`<div class="ig-card">

@@ -52,6 +52,10 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-muted { color: var(--textSecondary); margin: 0; }
 .ig-h1 { margin: 0; }
 .ig-chips { display: flex; gap: var(--spacing8); flex-wrap: wrap; }
+/* Same treatment as the tile buttons: selected is solid purple, hover turns purple. */
+.ig-chips .acko-chip { transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s; }
+.ig-chips .acko-chip.acko-chip-selected { --acko-chip-bg: var(--brandSelectionDefault); --acko-chip-border: var(--brandSelectionDefault); --acko-chip-fg: var(--brandSelectionOnSelection, #fff); box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--brandSelectionDefault) 50%, transparent); }
+.ig-chips .acko-chip:hover:not(:disabled, .acko-chip-selected), .ig-chips .acko-chip:focus-visible:not(.acko-chip-selected) { border-color: var(--brandSelectionDefault); color: var(--brandSelectionDefault); background: var(--surfaceCardDefault); }
 
 /* library grid: just the visuals; name, tick and download on hover */
 .ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--spacing24) var(--spacing16); }
@@ -62,7 +66,8 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-tile:hover .ig-tile-open, .ig-tile-open:focus-visible { background: var(--surfaceCardDefault); box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--brandSelectionDefault) 45%, transparent); }
 .ig-tile:hover .ig-tile-open img, .ig-tile-open:focus-visible img { transform: scale(1.08); }
 .ig-tile.is-on .ig-tile-open { border: 2px solid var(--brandSelectionDefault); background: var(--surfaceCardDefault); }
-.ig-tick, .ig-dl { position: absolute; top: var(--spacing8); width: 30px; height: 30px; border-radius: var(--radiusFull); border: 1px solid var(--borderDefaultSoft); background: var(--surfaceCardDefault); color: var(--textSecondary); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s; padding: 0; font-size: 14px; }
+.ig-tick, .ig-dl { position: absolute; top: var(--spacing8); width: 34px; height: 34px; border-radius: var(--radiusFull); border: 1.5px solid var(--brandSelectionDefault); background: var(--surfaceCardDefault); color: var(--brandSelectionDefault); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity .15s, background-color .15s, color .15s; padding: 0; font-size: 16px; font-weight: 700; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--brandSelectionDefault) 50%, transparent); }
+.ig-tick:hover, .ig-dl:hover, .ig-tick:focus-visible, .ig-dl:focus-visible { background: var(--brandSelectionDefault); color: var(--brandSelectionOnSelection, #fff); }
 .ig-tick { left: var(--spacing8); } .ig-dl { right: var(--spacing8); }
 .ig-tile:hover .ig-tick, .ig-tile:hover .ig-dl, .ig-tile:focus-within .ig-tick, .ig-tile:focus-within .ig-dl, .ig-selecting .ig-tick { opacity: 1; }
 .ig-tile.is-on .ig-tick { opacity: 1; background: var(--brandSelectionDefault); border-color: var(--brandSelectionDefault); color: var(--brandSelectionOnSelection, #fff); }
