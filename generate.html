@@ -10490,15 +10490,19 @@ function renderGallery(kind) {
     const gar = pgSizeInfo(it.ratio, it.res).ar || 1;
     const editedTag = it.isEdit ? `<span class="gcard-edited-tag">${esc(it.badge || 'Edited')}</span>` : '';
     const plainImg = it.kind === 'generate' && !isVideoItem(it);
-    return `<div class="gcard pg-gtile" style="--pg-ar:${gar}" title="Click to open and edit" onclick="pgOpenGalleryImage('${it.id}','${kind}')">
+    return `<div class="gcard pg-gtile" style="--pg-ar:${gar}" title="${plainImg ? 'Click to view full size · use the edit button to edit' : 'Click to open and edit'}" onclick="${plainImg ? 'pgOpenGalleryFull' : 'pgOpenGalleryImage'}('${it.id}','${kind}')">
       ${mediaTag}
       ${editedTag}
       ${creator ? `<div class="gcard-creator" title="Created by ${esc(creator)}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-profile"/></svg>${esc(creator)}</div>` : ''}
       ${tags.length ? `<div class="gcard-tags">${tags.map(t => `<span class="gcard-tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="gcard-actions" onclick="event.stopPropagation()">
-        <button class="gact" title="View full size" aria-label="View full size" onclick="pgOpenGalleryFull('${it.id}','${kind}')">
+        ${plainImg
+          ? `<button class="gact" title="Edit image" aria-label="Edit image" onclick="pgOpenGalleryImage('${it.id}','${kind}')">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg>
+        </button>`
+          : `<button class="gact" title="View full size" aria-label="View full size" onclick="pgOpenGalleryFull('${it.id}','${kind}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>
-        </button>
+        </button>`}
         ${it.kind === 'icon' && currentPermission === 'Admin'
           ? `<button class="gact${it.approved ? ' on' : ''}" title="${it.approved ? 'Approved — click to un-approve' : 'Approve for the Style 03 library'}" onclick="cardToggleApproved('${it.id}','${kind}',this)">
                <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg>
@@ -15292,6 +15296,18 @@ function pgOpenFullView(list, startIdx = 0) {
   $('pgFvClose').focus();
 }
 
+// Clicking a finished image in the chat opens it full size; the arrows / ← → keys step through the other finished
+// images shown next to it (the latest version of each).
+function pgOpenChatTileFull(tile) {
+  const row = tile.parentElement;
+  const tiles = row ? Array.from(row.querySelectorAll('.imagen-thread-tile.is-pickable')) : [tile];
+  const list = tiles.map((t, n) => {
+    const im = t.querySelector('img');
+    return { src: im ? im.src : '', label: t.classList.contains('is-edited-tile') ? 'Edited image' : `Image ${n + 1}` };
+  });
+  pgOpenFullView(list, Math.max(0, tiles.indexOf(tile)));
+}
+
 const PG_RING_FADE_MS = 2200;
 function buildImagenResultTile(entry, idx, isEditTile) {
   const src = entry.results[idx];
@@ -15310,21 +15326,22 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       ring.addEventListener('animationend', () => ring.remove());
       tile.appendChild(ring);
     }
-    if (entry.status === 'ready') {
+    // A finished image is usable straight away, even while the rest of the batch is still being made.
+    if (entry.status === 'ready' || entry.status === 'generating') {
       tile.classList.add('is-pickable');
-      tile.title = 'Click to open and edit · use the expand button for full size';
-      tile.onclick = () => openImagenEditWorkspace(entry.id, idx);
+      tile.title = 'Click to view full size · use the edit button to edit';
+      tile.onclick = () => pgOpenChatTileFull(tile);
 
       const tileActions = document.createElement('div');
       tileActions.className = 'imagen-thread-tile-actions';
       tileActions.onclick = (e) => e.stopPropagation();
-      const viewOne = document.createElement('button');
+      const viewOne = document.createElement('button');   // the "edit" button (was the full-size one — clicking the image now does that)
       viewOne.type = 'button';
       viewOne.className = 'gact';
-      viewOne.title = 'View full size';
-      viewOne.setAttribute('aria-label', 'View full size');
-      viewOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>';
-      viewOne.onclick = () => pgOpenFullView(entry.results.map((r, n) => ({ src: r, label: isEditTile ? 'Edited image' : `Image ${n + 1}` })), idx);
+      viewOne.title = 'Edit image';
+      viewOne.setAttribute('aria-label', 'Edit image');
+      viewOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg>';
+      viewOne.onclick = () => openImagenEditWorkspace(entry.id, idx);
       const favOne = document.createElement('button');
       favOne.type = 'button';
       const favId = entry.resultIds && entry.resultIds[idx];
@@ -15924,9 +15941,10 @@ function pgEntriesForGroup(group) {
 // Gallery: clicking an image opens it exactly like in the chat — the same edit screen (Retouch / Comment / Erase,
 // resize, versions, prompts). The chat it came from is loaded behind it so edits keep landing in that chat.
 function pgOpenGalleryFull(id, kind) {
-  const ids = (LB_SEQUENCES[kind] || []).slice();
-  const list = ids.map(i => findItem(i)).filter(Boolean).map(it => ({ src: resolveItemImageSrc(it) || it.src, label: it.isEdit ? 'Edited image' : 'Image' }));
-  const start = Math.max(0, ids.findIndex(i => String(i) === String(id)));
+  // Only stills go in the full-size strip (a video can't be shown in an <img>).
+  const items = (LB_SEQUENCES[kind] || []).map(i => findItem(i)).filter(it => it && !isVideoItem(it));
+  const list = items.map(it => ({ src: resolveItemImageSrc(it) || it.src, label: it.isEdit ? 'Edited image' : 'Image' }));
+  const start = Math.max(0, items.findIndex(it => String(it.id) === String(id)));
   if (list.length) pgOpenFullView(list, start);
 }
 function pgOpenGalleryImage(id, fromView) {
