@@ -19,6 +19,9 @@ approved assets.
 - **Database:** the Postgres inside the Supabase project (Mumbai), copied from
   the local database on 16 Dec (row-level security on, so Supabase's web API
   can't read it). Vercel uses the transaction pooler (port 6543).
+- **Short link:** `ICONGEN_HOME=1` (Vercel, Production) makes the bare address
+  redirect to `/icongen.html`. Without it, `/` is the shared generate.html, as
+  on Roy's site. `/generate.html` works either way.
 - **Settings:** in Vercel → Environment Variables; the source file is
   `vercel-settings.env` (git-ignored). Imagen/Vehiclegen keys are not set there.
 - **One database for both:** since 16 Dec the local server's `.env`
