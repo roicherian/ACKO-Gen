@@ -15364,10 +15364,7 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       delOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>';
       delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
       tileActions.appendChild(viewOne);
-      pgSizeActionButtons({
-        dims: () => ({ w: img.naturalWidth || 0, h: img.naturalHeight || 0 }),
-        run: (spec) => { openImagenEditWorkspace(entry.id, idx); pgRunSizeCommand(spec); },
-      }).forEach(b => tileActions.appendChild(b));
+      // Upscale / change dimensions live only in the edit section, not on the chat tile.
       tileActions.appendChild(favOne);
       tileActions.appendChild(dlOne);
       tileActions.appendChild(delOne);
