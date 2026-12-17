@@ -169,7 +169,7 @@
       return html`<${Button} key=${key} size="sm" variant=${on ? 'secondary' : 'ghost'} onClick=${function () { go(key); }}
         aria-current=${on ? 'page' : undefined}>${label}${extra || ''}<//>`;
     }
-    return html`<header class="ig-top"><div class="ig-wrap">
+    return html`<header class="ig-top"><div class="ig-wrap is-wide">
       <a class="ig-brand" href="#/"><span class="ig-brand-mark" aria-hidden="true"></span><span class="heading-xs">${C.brand}</span></a>
       <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
         <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
@@ -735,7 +735,7 @@
       <${TopBar} route=${r} q=${q} setQ=${setQ} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
         onSignOut=${function () { API.logout(); setSess(null); }} />
-      <main class="ig-main"><div class="ig-wrap">${main}</div></main>
+      <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
       ${r === 'home' ? html`<${Tray} items=${selItems} onClear=${function () { setSel([]); }}
         onGo=${function () {
           if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));

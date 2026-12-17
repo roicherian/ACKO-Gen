@@ -8,6 +8,9 @@ button { font-family: inherit; }
 /* Text fields already show focus on their rounded design-system border, so the inner box gets no outline. */
 .acko-text-input-el:focus-visible, .acko-textarea-el:focus-visible { outline: none; }
 .ig-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--spacing32); }
+/* Grids (library, My work) and the top bar use the whole window, like Pinterest:
+   more columns on wider screens instead of empty sides. Forms keep 1200px. */
+.ig-wrap.is-wide { max-width: none; padding: 0 clamp(var(--spacing16), 3vw, var(--spacing48, 48px)); }
 @media (max-width: 760px) { .ig-wrap { padding: 0 var(--spacing16); } }
 
 /* top bar */
