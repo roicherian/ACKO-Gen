@@ -1996,6 +1996,33 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"ok": True, "id": hist_id, "tags": saved})
             return
 
+        # Gallery category (Car, Bike, Health, …) — shared like tags, so any signed-in user can correct it.
+        if self.path == "/api/history/category":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            hist_id = str(data.get("id", "")).strip()
+            if not hist_id:
+                self.send_json(400, {"error": "Missing image id."})
+                return
+            try:
+                saved = history_store.set_category(hist_id, data.get("category"))
+            except ValueError as e:
+                self.send_json(400, {"error": str(e)})
+                return
+            if saved is None:
+                self.send_json(404, {"error": "No such history item."})
+                return
+            self.send_json(200, {"ok": True, "id": hist_id, "category": saved})
+            return
+
         # Any signed-in user can send feedback — not gated by IMAGE_GEN_ALLOWED,
         # since reporting a problem (e.g. "I can't get access") shouldn't require
         # the access this is about. Every Admin sees the shared list below.

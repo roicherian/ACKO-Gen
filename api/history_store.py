@@ -63,6 +63,9 @@ def init_db():
         # Editable tags (JSON list of short lowercase words). NULL = never edited, so the app keeps
         # showing the tags it derives from the prompt; an edited image stores exactly what was chosen.
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS tags TEXT",
+        # Gallery category (car, bike, health, life, travel, general). NULL = never set by a person,
+        # so the app keeps sorting the image from its prompt (old images get a category that way too).
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS category TEXT",
     ):
         conn.execute(ddl)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
@@ -94,6 +97,7 @@ def _row_to_dict(row):
         "mime": row["mime"],
         "title": (row["title"] if "title" in row else None) or "",
         "tags": _parse_tags(row["tags"]) if "tags" in row else None,
+        "category": (row["category"] if "category" in row else None) or None,
         "approved": bool(row["approved"]) if "approved" in row else False,
         "approvedBy": row["approved_by"] if "approved_by" in row else None,
         "ts": row["created_at"],
@@ -130,6 +134,21 @@ def set_tags(row_id, tags):
     cur = conn.execute("UPDATE history SET tags = %s WHERE id = %s", (json.dumps(cleaned), row_id))
     conn.commit()
     return cleaned if cur.rowcount > 0 else None
+
+
+CATEGORIES = ("car", "bike", "health", "life", "travel", "general")
+
+
+def set_category(row_id, category):
+    """Set one image's Gallery category. Returns the saved value, or None if there is no such row.
+    Raises ValueError for a category that isn't on the list."""
+    category = str(category or "").strip().lower()
+    if category not in CATEGORIES:
+        raise ValueError("Pick one of: " + ", ".join(c.capitalize() for c in CATEGORIES) + ".")
+    conn = db.get_conn()
+    cur = conn.execute("UPDATE history SET category = %s WHERE id = %s", (category, row_id))
+    conn.commit()
+    return category if cur.rowcount > 0 else None
 
 
 def set_title(row_id, title):

@@ -4077,6 +4077,21 @@ html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
 .pg-notif.is-pulse { animation: pgNotifPulse 1.6s ease-out 2; }
 @keyframes pgNotifPulse { 0% { box-shadow: 0 0 0 2px var(--pg-canvas, #fff), 0 0 0 2px rgba(229,72,77,.5); } 100% { box-shadow: 0 0 0 2px var(--pg-canvas, #fff), 0 0 0 9px rgba(229,72,77,0); } }
 @media (prefers-reduced-motion: reduce) { .pg-notif.is-pulse { animation: none; } }
+/* Gallery categories: filter chips, tile label, picker in the tag editor */
+.pg-cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 18px; }
+.pg-cat-chips:empty { display: none; }
+.pg-cat-chip { height: 32px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border-radius: 999px; border: 1px solid var(--u-chip-border, rgba(0,0,0,.15)); background: var(--u-chip-bg, #fff);
+  color: var(--u-chip-text, #7a787d); font: 400 13px/18px var(--font-family); transition: border-color .15s, color .15s; }
+.pg-cat-chip:hover { border-color: var(--u-chip-hover-border, rgba(0,0,0,.3)); color: var(--u-chip-hover-text, #1c1c28); }
+.pg-cat-chip.active { border-color: var(--u-chip-sel-border, rgba(153,116,249,.56)); color: var(--u-chip-sel-text, #6841e6); font-weight: 500; background: var(--u-chip-sel-bg, #fff); }
+.pg-cat-chip:focus-visible { outline: 2px solid var(--u-field-border-focus, #7f5dee); outline-offset: 2px; }
+.pg-cat-chip .pg-cat-n { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .7; }
+.pg-cat-chip[disabled] { opacity: .45; cursor: default; }
+html.pg[data-theme] .gcard-tag.gcard-cat { background: var(--u-badge-purple-bg, #ece8fb); color: var(--u-badge-purple-text, #4a32b5); }
+.pg-tagedit-label { font: 600 13px/18px var(--font-family); color: var(--pg-text, #1c1c28); margin: 4px 0 8px; }
+.pg-tagedit-label span { font-weight: 400; color: var(--pg-muted, #6b6b80); }
+.pg-cat-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 /* Tag editor + "Already in the Gallery" suggestions */
 .pg-tagedit-card { width: min(520px, 100%); }
 .pg-tag-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; min-height: 48px; border-radius: 12px; border: 1px solid var(--pg-card-border, #e5e5ee); background: var(--pg-canvas, #f7f7fb); }
@@ -6128,6 +6143,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-magnifier"/></svg>
       <input type="search" id="historySearch" placeholder="Search by prompt, tag, model, ratio…" oninput="renderGallery('history')">
     </div>
+    <div class="pg-cat-chips" id="historyCats" role="group" aria-label="Filter by category"></div>
     <div class="gallery-grid" id="historyGrid"></div>
   </div>
 
@@ -10345,6 +10361,7 @@ function mapServerHistoryItem(row) {
     product: row.product || 'general',
     title: row.title || '',
     tags: Array.isArray(row.tags) ? row.tags : null,   // null = never edited, so tags are derived from the prompt
+    category: row.category || null,                    // null = never set by a person, so it is guessed from the prompt
     approved: !!row.approved,
     approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
@@ -10658,6 +10675,52 @@ function itemMatchesQuery(item, q) {
   return haystack.includes(q);
 }
 
+// Gallery categories. One fixed list; a person can set an image's category, and
+// until then it is guessed from the prompt, so older images sort themselves too.
+const PG_CATEGORIES = [
+  { id: 'car', label: 'Car' }, { id: 'bike', label: 'Bike' }, { id: 'health', label: 'Health' },
+  { id: 'life', label: 'Life' }, { id: 'travel', label: 'Travel' }, { id: 'general', label: 'General' },
+];
+const PG_CATEGORY_WORDS = {
+  bike:   /\b(bikes?|motorbikes?|motorcycles?|scooters?|scooty|two[- ]wheelers?|bikers?|riders?|riding a bike|helmets?)\b/g,
+  car:    /\b(cars?|sedans?|suvs?|hatchbacks?|vehicles?|driving|drivers?|garages?|mechanics?|steering|windshield|parking|fastag|car insurance|motor insurance|four[- ]wheelers?)\b/g,
+  health: /\b(health|healthcare|hospitals?|doctors?|nurses?|clinics?|medical|medicines?|patients?|surgery|ambulances?|stethoscopes?|pharmacy|wellness|illness|sick|checkups?|check-ups?)\b/g,
+  life:   /\b(life insurance|life cover|term insurance|term plan|term life|retirement|nominee|legacy|family protection|protect (?:their|his|her|the) family|financial security)\b/g,
+  travel: /\b(travel(?:s|ling|ler|lers|ing|er|ers)?|airports?|flights?|airplanes?|aeroplanes?|planes?|trips?|vacations?|holidays?|luggage|suitcases?|passports?|tourists?|visas?|boarding|backpack(?:ing|er|ers)?)\b/g,
+};
+function pgCategoryLabel(id) { const c = PG_CATEGORIES.find(c => c.id === id); return c ? c.label : 'General'; }
+function pgGuessCategory(item) {
+  const text = [item.prompt, item.title, Array.isArray(item.tags) ? item.tags.join(' ') : '',
+    item.vehicle ? [item.vehicle.type, item.vehicle.make, item.vehicle.model].filter(Boolean).join(' ') : ''].join(' ').toLowerCase();
+  let best = 'general', bestHits = 0;
+  for (const id of ['car', 'bike', 'health', 'life', 'travel']) {   // order breaks ties
+    const hits = (text.match(PG_CATEGORY_WORDS[id]) || []).length;
+    if (hits > bestHits) { best = id; bestHits = hits; }
+  }
+  if (best === 'general' && (item.kind === 'vehicle' || item.product === 'motor')) return 'car';
+  return best;
+}
+function pgItemCategory(item) {
+  if (!item) return 'general';
+  if (item.category && PG_CATEGORIES.some(c => c.id === item.category)) return item.category;
+  if (!item._catGuess || item._catGuessFor !== item.prompt) { item._catGuess = pgGuessCategory(item); item._catGuessFor = item.prompt; }
+  return item._catGuess;
+}
+let historyCategory = 'all';
+function setHistoryCategory(cat) {
+  historyCategory = cat;
+  renderGallery('history');
+}
+function pgRenderCategoryChips(items) {
+  const wrap = document.getElementById('historyCats');
+  if (!wrap) return;
+  if (!items.length) { wrap.innerHTML = ''; return; }
+  const counts = {};
+  items.forEach(it => { if (!it.removed) { const c = pgItemCategory(it); counts[c] = (counts[c] || 0) + 1; } });
+  const chip = (id, label, n) => `<button type="button" class="pg-cat-chip${historyCategory === id ? ' active' : ''}" aria-pressed="${historyCategory === id}"${!n && historyCategory !== id ? ' disabled' : ''} onclick="setHistoryCategory('${id}')">${esc(label)}<span class="pg-cat-n">${n}</span></button>`;
+  wrap.innerHTML = chip('all', 'All', items.length) + PG_CATEGORIES.map(c => chip(c.id, c.label, counts[c.id] || 0)).join('');
+}
+
 function setHistoryFilter(filter) {
   historyFilter = filter;
   document.querySelectorAll('.history-tab').forEach(el => {
@@ -10689,7 +10752,12 @@ function renderGallery(kind) {
     allItems = allItems.filter(it => it.product === 'motor');
   }
 
-  const items = query ? allItems.filter(it => itemMatchesQuery(it, query)) : allItems;
+  let items = query ? allItems.filter(it => itemMatchesQuery(it, query)) : allItems;
+  if (kind === 'history') {
+    // Chip counts follow the search, so they always say what a click will show.
+    pgRenderCategoryChips(items);
+    if (historyCategory !== 'all') items = items.filter(it => pgItemCategory(it) === historyCategory);
+  }
   LB_SEQUENCES[kind] = items.filter(it => !it.removed).map(it => it.id);
 
   countEl.textContent = allItems.length ? `${items.length} of ${allItems.length} image${allItems.length !== 1 ? 's' : ''}` : '';
@@ -10714,6 +10782,14 @@ function renderGallery(kind) {
       <div class="empty-title">${failed ? 'Library could not be loaded' : e.title}</div>
       <div class="empty-desc">${failed ? esc(HISTORY_LOAD_ERROR) : e.desc}</div>
       <button class="empty-cta" onclick="navigateTo('generate')">Open Imagen</button>
+    </div></div>`;
+    return;
+  }
+  if (!items.length && kind === 'history' && historyCategory !== 'all' && !query) {
+    grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
+      <div class="empty-title">Nothing in ${esc(pgCategoryLabel(historyCategory))} yet</div>
+      <div class="empty-desc">Open an image's tag button to put it in this category.</div>
+      <button class="empty-cta" onclick="setHistoryCategory('all')">Show all images</button>
     </div></div>`;
     return;
   }
@@ -10750,13 +10826,13 @@ function renderGallery(kind) {
       ${mediaTag}
       ${editedTag}
       ${creator ? `<div class="gcard-creator" title="Created by ${esc(creator)}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-profile"/></svg>${esc(creator)}</div>` : ''}
-      ${tags.length ? `<div class="gcard-tags">${tags.map(t => `<span class="gcard-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="gcard-tags"><span class="gcard-tag gcard-cat" title="Category">${esc(pgCategoryLabel(pgItemCategory(it)))}</span>${tags.map(t => `<span class="gcard-tag">${esc(t)}</span>`).join('')}</div>
       <div class="gcard-actions" onclick="event.stopPropagation()">
         ${plainImg
           ? `<button class="gact" title="Edit image" aria-label="Edit image" onclick="pgOpenGalleryImage('${it.id}','${kind}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg>
         </button>
-        <button class="gact" title="Edit tags" aria-label="Edit tags" onclick="pgOpenTagEditor('${it.id}')">
+        <button class="gact" title="Category and tags" aria-label="Category and tags" onclick="pgOpenTagEditor('${it.id}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-tag"/></svg>
         </button>`
           : `<button class="gact" title="View full size" aria-label="View full size" onclick="pgOpenGalleryFull('${it.id}','${kind}')">
@@ -11318,20 +11394,39 @@ function pgOpenTagEditor(id) {
   let tags = (Array.isArray(item.tags) ? item.tags : deriveTags({ ...item, tags: null }).map(t => t.toLowerCase()).filter(t => !/^\d+:\d+$/.test(t) && t !== String(item.model || '').toLowerCase())).slice(0, 12);
   const el = document.createElement('div');
   el.className = 'pg-collpick pg-tagedit'; el.id = 'pgTagEdit';
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Edit tags');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Category and tags');
+  const startCat = pgItemCategory(item);
+  let cat = startCat;
+  const startTags = JSON.stringify(tags);
   el.innerHTML = `
     <div class="pg-collpick-card pg-tagedit-card">
       <div class="pg-collpick-head">
-        <div><div class="pg-collpick-title">Tags</div>
-        <div class="pg-collpick-sub">Press Enter or comma to add a tag. Tags help everyone find this image, and appear as suggestions while typing a prompt.</div></div>
+        <div><div class="pg-collpick-title">Category and tags</div>
+        <div class="pg-collpick-sub">The category sorts this image in the Gallery for everyone. Tags help people search, and appear as suggestions while typing a prompt.</div></div>
         <button type="button" class="pg-collpick-x" aria-label="Close" id="pgTagClose"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>
       </div>
+      <div class="pg-tagedit-label">Category${item.category ? '' : ' <span>· picked from the prompt, change it if it’s wrong</span>'}</div>
+      <div class="pg-cat-pick" id="pgCatPick" role="radiogroup" aria-label="Category"></div>
+      <div class="pg-tagedit-label">Tags <span>· press Enter or comma to add one</span></div>
       <div class="pg-tag-box" id="pgTagBox"></div>
       <div class="pg-tag-sugg" id="pgTagSugg"></div>
-      <div class="pg-collpick-foot"><span id="pgTagNote"></span><button type="button" class="pg-collpick-btn" id="pgTagSave">Save tags</button></div>
+      <div class="pg-collpick-foot"><span id="pgTagNote"></span><button type="button" class="pg-collpick-btn" id="pgTagSave">Save</button></div>
     </div>`;
   document.body.appendChild(el);
   const box = el.querySelector('#pgTagBox'), sugg = el.querySelector('#pgTagSugg'), note = el.querySelector('#pgTagNote'), save = el.querySelector('#pgTagSave');
+  const catPick = el.querySelector('#pgCatPick');
+  const drawCats = () => {
+    catPick.innerHTML = '';
+    PG_CATEGORIES.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'pg-cat-chip' + (c.id === cat ? ' active' : '');
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(c.id === cat));
+      b.textContent = c.label;
+      b.onclick = () => { cat = c.id; drawCats(); };
+      catPick.appendChild(b);
+    });
+  };
+  drawCats();
   const norm = (t) => String(t || '').replace(/#/g, ' ').split(/\s+/).filter(Boolean).join(' ').trim().toLowerCase().slice(0, 30);
   const add = (t) => { t = norm(t); if (t && !tags.includes(t) && tags.length < 12) { tags.push(t); draw(); } };
   const draw = () => {
@@ -11359,12 +11454,18 @@ function pgOpenTagEditor(id) {
   save.onclick = async () => {
     const inp = el.querySelector('#pgTagInput'); if (inp && inp.value.trim()) add(inp.value);
     save.disabled = true; note.textContent = 'Saving…';
-    try {
-      const res = await fetch('/api/history/tags', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: JSON.stringify({ id, tags }) });
+    const post = async (url, body) => {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-      item.tags = data.tags || tags;
+      return data;
+    };
+    try {
+      // Only send what changed: saving the guessed tags unchanged would freeze them.
+      if (cat !== startCat) { const d = await post('/api/history/category', { id, category: cat }); item.category = d.category || cat; }
+      if (JSON.stringify(tags) !== startTags || Array.isArray(item.tags)) { const d = await post('/api/history/tags', { id, tags }); item.tags = d.tags || tags; }
       pgCloseTagEditor();
+      if (cat !== startCat) { try { pgToast('Moved to ' + pgCategoryLabel(cat)); } catch (e) { /* toast optional */ } }
       ['history', 'favourites', 'collections'].forEach(k => { const v = document.getElementById('view-' + k); if (v && v.style.display !== 'none') { try { renderGallery(k); } catch (e) { /* ignore */ } } });
       try { pgGallerySuggestRefresh(); } catch (e) { /* composer not ready */ }
     } catch (err) { note.textContent = 'Could not save: ' + err.message; save.disabled = false; }
