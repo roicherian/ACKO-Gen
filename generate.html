@@ -9250,7 +9250,7 @@ function chatStyleDescribe(st, meta) {
     palette,
     depthOfField: dof,
     environment: env,
-    people: 'candid, natural expressions and behaviour, eyes on what they are doing',
+    people: 'candid, natural behaviour and genuine, readable expressions that fit the moment, eyes on what they are doing',
     mood: `${exposure}, ${grade}, ${saturation}`,
   };
 }
@@ -13968,7 +13968,7 @@ const WIDE_SHOT_RULE = 'WIDE SHOT: frame the whole scene from a distance so the 
 const COMPOSITION_RULE = 'The subject the scene names is the clear focal point — sharpest focus, best light, strongest position. Add background people only where the place would really have them: a few in public or busy places (streets, hospitals, airports, malls, cafes, offices, parks), going about their own business at varied depths, smaller and softly blurred, never competing with the subject; one or two in semi-public places; none in private or isolated places or product shots. No crowds unless asked, no filler people, no busy place left oddly empty.';
 
 // How every person in the frame — main or background — looks and behaves.
-const HUMAN_BEHAVIOUR_RULE = 'Everyone looks like a real person caught mid-moment, not posing: relaxed, situation-appropriate expressions, no forced smiles or blank stares. Gaze follows the activity — the person they talk to, the road ahead, the task in hand — never the camera unless the scene is a portrait or asks for it, and background people never look at it. Relaxed, believable posture and hands; every background person different and doing something plausible, no repeated faces or poses.';
+const HUMAN_BEHAVIOUR_RULE = 'Everyone looks like a real person caught mid-moment, not posing: relaxed, situation-appropriate expressions, no forced smiles or blank stares. Faces show genuine, readable emotion in the eyes, brows and mouth; smiles reach the eyes. Gaze follows the activity — the person they talk to, the road ahead, the task in hand — never the camera unless the scene is a portrait or asks for it, and background people never look at it. Relaxed, believable posture and hands; every background person different and doing something plausible, no repeated faces or poses.';
 
 // Without characters the background stays plain.
 const BACKGROUND_RULE_OBJECT = 'Keep the background minimal, clean and uncluttered — softly blurred, with only the few elements the context genuinely needs.';
@@ -15475,8 +15475,8 @@ function buildPrompt(scene) {
 const R2_FIDELITY = 'Follow the prompt exactly: subject, activity, location, weather, time of day and objects as written, nothing unrelated added. Fill gaps with natural, context-fitting choices; never trade accuracy for aesthetics.';
 const R2_CAMERA_AUTO = 'Camera chosen by the scene, as a professional photographer would: wide for environment, medium for everyday interaction, close-up only when expression or product detail matters; realistic lens and perspective, balanced composition, no awkward cropping.';
 const R2_COMPOSITION = 'The main subject is the clear focal point — sharpest, best lit, separated from the background; nothing competes with it. Background people only where the place really has them: a few at varied depths in public spaces (streets, hospitals, airports, malls, cafes, offices, parks), one or two in semi-public ones, none in homes, private rooms or product shots. They stay secondary and soft, varied in look and pose, doing believable things, not looking at the camera. No crowds or filler people.';
-const R2_HUMAN = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. Gaze follows the action (the person spoken to, the road when driving, the task at hand); direct eye contact only for a portrait. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
-const R2_HUMAN_CAMERA_GAZE = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. The main subject looks into the camera, as the scene asks; background people never do. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_HUMAN = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. Faces show real, readable emotion that fits the moment (focus, relief, warmth, amusement, mild concern) in the eyes, brows and mouth; smiles reach the eyes with natural crinkles; each person reacts a little differently, never a vacant or frozen look. Gaze follows the action (the person spoken to, the road when driving, the task at hand); direct eye contact only for a portrait. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
+const R2_HUMAN_CAMERA_GAZE = 'Everyone is a real person in an authentic moment: relaxed, situation-appropriate expression with natural asymmetry; no forced smile or blank stare. Faces show real, readable emotion that fits the moment (focus, relief, warmth, amusement, mild concern) in the eyes, brows and mouth; smiles reach the eyes with natural crinkles; each person reacts a little differently, never a vacant or frozen look. The main subject looks into the camera, as the scene asks; background people never do. Relaxed, believable posture, natural hands, true proportions; no mannequin poses.';
 const R2_INDIAN = 'Where the scene has Indian characters: authentic contemporary Indian skin tones and features, a modern understated middle-class look, age-appropriate styling, no heavy makeup or beauty-filter finish, and no two people looking alike.';
 const R2_REALISM = 'Premium photographic realism: visible skin pores, real eye catchlights, realistic hair, true fabric folds, natural material wear, believable shadows and reflections, optical depth of field, subtle grain. Never plastic, waxy, airbrushed or doll-like skin, over-sharpening or synthetic textures.';
 const R2_REALISM_OBJECT = 'Premium photographic realism: real material texture, wear and imperfections, believable shadows and reflections, optical depth of field, subtle grain; never illustrated, synthetic or uncannily perfect.';
@@ -15487,8 +15487,8 @@ const R2_PROPS = 'Only objects the prompt names or the activity needs — no def
 const R2_FINISH = 'The finish of an art-directed commercial campaign: distinctive composition, strong visual hierarchy, authentic storytelling, consistent quality — intentional and sophisticated, never generic stock, overused poses or over-cinematic.';
 const R2_ANATOMY = 'Correct anatomy: two arms, two legs, five fingers per hand, no extra, duplicated or fused limbs. No garbled text, logos, watermarks or competitor branding.';
 const R2_NO_CHARACTERS = 'No characters — no people, no human figures, no hands, no faces anywhere in the frame. Object, product or environment only, with room to breathe.';
-const R2_AVOID = 'Avoid: stock-photo or AI look, CGI, 3D, illustration, plastic skin, forced smiles, blank stares, stiff poses, repeated faces, crowds, clutter, random props, flat or harsh light, oversaturation, orange grading, unnatural bokeh, warped objects, watermarks, over-cinematic effects.';
-const R2_NEG = 'generic stock photography, artificial AI aesthetics, CGI, 3D renders, illustration, plastic skin, waxy faces, airbrushed complexion, forced smiles, blank stares, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
+const R2_AVOID = 'Avoid: stock-photo or AI look, CGI, 3D, illustration, plastic skin, forced smiles, blank stares, emotionless or frozen faces, stiff poses, repeated faces, crowds, clutter, random props, flat or harsh light, oversaturation, orange grading, unnatural bokeh, warped objects, watermarks, over-cinematic effects.';
+const R2_NEG = 'generic stock photography, artificial AI aesthetics, CGI, 3D renders, illustration, plastic skin, waxy faces, airbrushed complexion, forced smiles, blank stares, vacant emotionless faces, identical frozen smiles, exaggerated expressions, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
 
 // Which negative list goes with the active preset.
 function activeNegative() { return state.artRule === 'rule2' ? R2_NEG : DEFAULT_NEG; }
@@ -15572,8 +15572,8 @@ function buildPromptRule2(scene) {
     [R2_ANATOMY, 0],
     [R2_LIGHT_CORE, 0],
     [R2_ENV, 1],
-    [chat ? 'Light adapts to this scene while keeping the chat look above.' : `${s.light}. ${R2_LIGHT}`, 1],
-    [R2_REALISM, 2],
+    [R2_REALISM, 1],   // real skin and eyes matter most for believable faces, so it outranks the extra light notes
+    [chat ? 'Light adapts to this scene while keeping the chat look above.' : `${s.light}. ${R2_LIGHT}`, 2],
     [R2_AVOID, 3],
     [R2_INDIAN, 3],
     [R2_PROPS, 4],
