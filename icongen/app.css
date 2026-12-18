@@ -181,3 +181,11 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 /* Combine limit reached: unticked tiles can't be ticked. */
 .ig-tile.is-blocked .ig-tick { opacity: .35 !important; cursor: not-allowed; border-color: var(--borderDefaultSoft); color: var(--textSecondary); box-shadow: none; }
 .ig-tile.is-blocked .ig-tick:hover { background: var(--surfaceCardDefault); }
+
+/* Visual preview (library click): image left, actions right. */
+.acko-dialog.ig-view { max-width: min(960px, calc(100vw - 32px)); width: 100%; }
+.ig-view-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--spacing24); align-items: start; }
+.ig-view-img { aspect-ratio: 1; }
+.ig-view-side { gap: var(--spacing24); }
+.ig-view-more { gap: var(--spacing8); border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing12); }
+@media (max-width: 760px) { .ig-view-body { grid-template-columns: minmax(0, 1fr); } .ig-view-img { max-width: 360px; width: 100%; justify-self: center; } }

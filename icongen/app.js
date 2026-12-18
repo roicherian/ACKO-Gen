@@ -407,27 +407,32 @@
       <${Button} variant="ghost" size="lg" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
   }
 
-  function DetailDrawer(p) {
-    var it = p.item;
-    if (!it) return html`<${Drawer} open=${false} onClose=${p.onClose} side="right" size="md"><div></div><//>`;
-    var like = p.items.filter(function (x) { return x.category === it.category && x.id !== it.id; }).slice(0, 6);
+  /* Clicking a library visual: a big preview on the left; download and
+     "use this visual for a prompt" on the right. */
+  function VisualPreview(p) {
+    var it = p.item, V = C.preview;
+    var _t = useState(''), text = _t[0], setText = _t[1];
+    useEffect(function () { setText(''); }, [it && it.id]);
+    if (!it) return null;
     var on = p.selected;
-    return html`<${Drawer} open=${true} onClose=${p.onClose} side="right" size="md" title=${it.name} description=${it.category} scrollable>
-      <div class="ig-stack">
-        <div class="ig-preview"><${Img} src=${it.url} alt=${it.name} full /></div>
-        <div><${Badge} color="green" size="md">${C.drawer.approved}<//></div>
-        <div class="ig-row">
-          <${Button} variant="primary" onClick=${function () { p.onDownload(it); }}>${C.drawer.download}<//>
-          <${Button} variant="secondary" onClick=${function () { p.onCollect(it); }} disabled=${p.saved}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div>
-        <div class="ig-row">
-          <${Button} variant="secondary" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
-            onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
-          <${Button} variant="ghost" onClick=${function () { p.onVariation(it); }}>${C.drawer.variation}<//></div>
-        ${like.length ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h3 class="heading-xs ig-h1">${C.drawer.moreLike}</h3>
-          <div class="ig-mini-grid">${like.map(function (x) {
-            return html`<div key=${x.id} class="ig-tile"><button class="ig-tile-open" onClick=${function () { p.onOpen(x); }} aria-label=${fill(C.tile.open, { name: x.name })}>
-              <${Img} src=${x.url} thumb=${x.thumb} alt=${x.name} /></button><span class="ig-cap label-sm-regular" style=${{ opacity: 1 }}>${x.name}</span></div>`; })}</div></div>` : null}
-      </div><//>`;
+    return html`<${Dialog} open=${true} onClose=${p.onClose} size="xl" className="ig-view" title=${it.name} description=${it.category}>
+      <div class="ig-view-body">
+        <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
+        <div class="ig-stack ig-view-side">
+          <div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
+            <h3 class="heading-xs ig-h1">${V.download}</h3>
+            <${DownloadOptions} idPrefix="ig-view-dl" url=${it.url} name=${it.name} after=${p.afterDownload} onError=${p.onError} /></div>
+          <form class="ig-stack" style=${{ gap: 'var(--spacing12)' }}
+            onSubmit=${function (e) { e.preventDefault(); p.onVariation(it, text.trim()); }}>
+            <h3 class="heading-xs ig-h1">${V.useTitle}</h3>
+            <${Textarea} label=${V.promptLabel} helperText=${V.promptHelp} placeholder=${V.promptPlaceholder} value=${text}
+              onChange=${function (e) { setText(e.target.value); }} rows=${3} />
+            <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
+          <div class="ig-row ig-view-more">
+            <${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
+            <${Button} size="sm" variant="ghost" onClick=${function () { p.onCollect(it); }} disabled=${p.saved}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div>
+        </div></div><//>`;
   }
 
   /* ---------- library picker (Create: add / swap a part) ---------- */
@@ -615,29 +620,35 @@
   /* ---------- My work ---------- */
   /* ---------- download size (v1's 1x / 2x picker) ---------- */
   var FORMAT_KEY = 'icongen_download_format';
-  function DownloadDialog(p) {
-    var d = p.data, D = C.downloadSize;
+  /* Format + size picker. Used by the download dialog and the visual preview. */
+  function DownloadOptions(p) {
+    var D = C.downloadSize;
     var _b = useState(0), busy = _b[0], setBusy = _b[1];
     var _f = useState(function () { try { return localStorage.getItem(FORMAT_KEY) === 'png' ? 'png' : 'webp'; } catch (e) { return 'webp'; } });
     var fmt = _f[0], setFmtState = _f[1];
     function setFmt(v) { if (!v) return; setFmtState(v); try { localStorage.setItem(FORMAT_KEY, v); } catch (e) {} }
     var fmtInfo = D.formats.find(function (f) { return f.value === fmt; }) || D.formats[0];
+    var fid = p.idPrefix || 'ig-dl';
     function pick(px) {
       setBusy(px);
-      API.download(d.url, d.name, px, fmt).then(function () { if (d.after) d.after(); p.onClose(); })
+      API.download(p.url, p.name, px, fmt).then(function () { if (p.after) p.after(); if (p.onDone) p.onDone(); })
         .catch(p.onError).then(function () { setBusy(0); });
     }
-    return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="sm" title=${D.title}>
-      <div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
-        <span class="label-sm-semibold ig-muted" id="ig-dl-format">${D.format}</span>
-        <${ToggleGroup} type="single" stretch value=${fmt} onValueChange=${setFmt} aria-labelledby="ig-dl-format">
+    return html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
+        <span class="label-sm-semibold ig-muted" id=${fid + '-format'}>${D.format}</span>
+        <${ToggleGroup} type="single" stretch value=${fmt} onValueChange=${setFmt} aria-labelledby=${fid + '-format'}>
           ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${!!busy}>${f.label}<//>`; })}<//>
         <span class="label-sm-semibold ig-muted">${D.size}</span>
         <div class="ig-dl-sizes">${D.sizes.map(function (s) {
           return html`<button key=${s.px} type="button" class="ig-dl-size" disabled=${!!busy} aria-busy=${busy === s.px}
             onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span>
             <span class="helper-sm-regular ig-muted">${D.approx[fmt][s.px]}</span></button>`; })}</div>
-        <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span></div><//>`;
+        <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span></div>`;
+  }
+  function DownloadDialog(p) {
+    var d = p.data;
+    return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="sm" title=${C.downloadSize.title}>
+      ${d ? html`<${DownloadOptions} url=${d.url} name=${d.name} after=${d.after} onDone=${p.onClose} onError=${p.onError} />` : null}<//>`;
   }
   function WorkCard(p) {
     return html`<div class="ig-card">
@@ -1044,10 +1055,11 @@
         onGo=${function () {
           if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
           else startCreate('generate', selItems, selItems[0].name); }} />` : null}
-      <${DetailDrawer} item=${detail} items=${data.items} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
-        onClose=${function () { setDetail(null); }} onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
+      <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
+        onClose=${function () { setDetail(null); }} onToggle=${toggleSel} onError=${fail}
+        afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
-        onVariation=${function (it) { startCreate('generate', [it], it.name); }} />
+        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : it.name); }} />
       <${Dialog} open=${expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${C.signIn.againBody}>
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
       <//>

@@ -67,6 +67,15 @@ window.IcongenCopy = {
 
   tile: { select: 'Select {name}', unselect: 'Unselect {name}', download: 'Download {name}', open: 'Open {name}' },
 
+  preview: {
+    download: 'Download',
+    useTitle: 'Use this visual for a prompt',
+    promptLabel: 'What should change?',
+    promptPlaceholder: 'e.g. with a green tick badge, or facing left',
+    promptHelp: 'Optional. Leave empty for a fresh take on the same visual.',
+    createVariation: 'Create variation',
+  },
+
   drawer: {
     approved: 'Approved',
     download: 'Download',
