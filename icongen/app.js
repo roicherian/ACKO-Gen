@@ -430,8 +430,8 @@
             <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
           <div class="ig-row ig-view-more">
             <${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
-              onClick=${function () { p.onToggle(it); }}>${on ? C.drawer.selected : C.drawer.useInCombine}<//>
-            <${Button} size="sm" variant="ghost" onClick=${function () { p.onCollect(it); }} disabled=${p.saved}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div>
+              onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>
+            <${Button} size="sm" variant="ghost" onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div>
         </div></div><//>`;
   }
 
@@ -1056,7 +1056,21 @@
           if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
           else startCreate('generate', selItems, selItems[0].name); }} />` : null}
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
-        onClose=${function () { setDetail(null); }} onToggle=${toggleSel} onError=${fail}
+        onClose=${function () { setDetail(null); }} onError=${fail}
+        onCombine=${function (it, add) {
+          // Adding closes the preview so the bottom bar (and Combine these) is in view.
+          if (add) {
+            if (sel.length >= MAX_PARTS) { toast(fill(C.limit.full, { max: MAX_PARTS })); return; }
+            var left = MAX_PARTS - sel.length - 1;
+            setSel(function (s) { return s.indexOf(it.id) >= 0 ? s : s.concat([it.id]).slice(0, MAX_PARTS); });
+            setDetail(null);
+            toast(left > 0 ? fill(C.drawer.addedCombine, { more: left }) : C.drawer.addedCombineFull);
+          } else {
+            setSel(function (s) { return s.filter(function (x) { return x !== it.id; }); });
+            toast(C.drawer.removedCombine);
+          }
+        }}
+        onUncollect=${function (it) { setSaved(it.id, false).then(function () { toast(fill(C.drawer.removedCollection, { name: it.name })); }).catch(fail); }}
         afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
         onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : it.name); }} />
