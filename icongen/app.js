@@ -297,7 +297,7 @@
         aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel}>${label}${extra || ''}<//>`;
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
-      <a class="ig-brand" href="#/"><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
+      <a class="ig-brand" href="#/" aria-label=${C.homeLabel} onClick=${function (e) { e.preventDefault(); p.onHome(); }}><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
       <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
         <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
           value=${p.q} onChange=${function (e) { p.setQ(e.target.value); if (r !== 'home') go('home'); }} />
@@ -1035,7 +1035,8 @@
       onMakeNew=${function (text) { startCreate('generate', [], text); }} />`;
 
     return html`<${R.Fragment}>
-      <${TopBar} route=${r} q=${q} setQ=${setQ} email=${sess.email} isCurator=${isCurator} dot=${dot}
+      <${TopBar} route=${r} q=${q} setQ=${setQ}
+        onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
         onSignOut=${function () { API.logout(); setSess(null); }} />
       <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
