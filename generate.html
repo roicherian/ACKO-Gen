@@ -4957,6 +4957,22 @@ html.pg .imagen-brush-bar .imagen-pill-btn.is-on { background:var(--pg-primary-b
 .ie-cm-x:hover { opacity:1; background:rgba(127,127,127,.2); }
 .imagen-edit-preview-img-wrap #imagenEditDraftCanvas.is-comment { cursor:copy; }
 .ie-stage-wrap { position:relative; }
+/* Edit tools: one segmented control — Comment (default) · Brush · Select */
+.ie-seg { display:inline-flex; gap:2px; padding:3px; border-radius:999px; background:var(--pg-canvas, #f1f1f3); border:1px solid var(--u-field-border, rgba(0,0,0,.08)); }
+.ie-seg-btn { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--pg-muted, #4b4a4f); font:500 13.5px/1 var(--font-family); cursor:pointer; transition:background .15s, color .15s; }
+.ie-seg-btn .ie-ico svg { width:16px; height:16px; }
+.ie-seg-btn:hover { color:var(--pg-text, #0f0f10); }
+.ie-seg-btn.is-on { background:var(--u-btn-primary-bg, #491ba5); color:var(--u-btn-primary-text, #fff); box-shadow:0 1px 3px rgba(20,16,40,.18); }
+.ie-seg-btn:focus-visible { outline:2px solid var(--u-field-border-focus, #7f5dee); outline-offset:2px; }
+/* While an edit / upscale / cut-out runs: the image dims under a spinner and the tools pause */
+.ie-applying { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-radius:inherit;
+  background:rgba(255,255,255,.62); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); color:var(--pg-text, #0f0f10); text-align:center; }
+.ie-applying[hidden] { display:none; }
+.ie-applying-spin { width:40px; height:40px; border-radius:50%; border:3px solid rgba(127,93,238,.22); border-top-color:var(--u-btn-primary-bg, #491ba5); animation:spin .8s linear infinite; }
+.ie-applying-label { font:600 15px/20px var(--font-family); }
+.ie-applying-time { font:400 12.5px/16px var(--font-family); color:var(--pg-muted, #6b6b80); min-height:16px; }
+body.ie-busy .ie-bar, body.ie-busy .ie-stage-actions, body.ie-busy #imagenEditInstructions { pointer-events:none; opacity:.55; }
+@media (prefers-reduced-motion: reduce) { .ie-applying-spin { animation-duration:2.4s; } }
 .ie-zoom { position:absolute; top:8px; right:8px; z-index:12; display:flex; align-items:center; gap:2px; padding:2px; border-radius:10px;
   background:var(--u-menu-bg, var(--pg-menu-bg, #fff)); border:1px solid var(--u-menu-border, var(--pg-menu-border, rgba(0,0,0,.1))); box-shadow:0 2px 8px rgba(0,0,0,.16); }
 .ie-zoom-panel { display:flex; gap:2px; }
@@ -5502,6 +5518,11 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <div class="imagen-edit-prev" id="imagenEditPrev"></div>
           <div class="imagen-compare-col-title" id="imagenEditActiveLabel" hidden></div>
           <div class="ie-stage-wrap">
+          <div class="ie-applying" id="ieApplying" hidden role="status" aria-live="polite">
+            <span class="ie-applying-spin" aria-hidden="true"></span>
+            <span class="ie-applying-label" id="ieApplyingLabel">Applying your edit…</span>
+            <span class="ie-applying-time" id="ieApplyingTime"></span>
+          </div>
           <div class="imagen-edit-stage" id="imagenEditStage">
             <div class="imagen-edit-preview-img-wrap"><img id="imagenEditPreviewImg" alt="Selected image"><canvas id="imagenEditMaskCanvas" aria-label="Paint over the area to change"></canvas><div class="edit-brush-cursor" id="imagenEditBrushCursor"></div></div>
           </div>
@@ -5516,10 +5537,12 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           </div>
           <div class="ie-size-status" id="imagenSizeStatus" role="status" aria-live="polite"></div>
           <div class="ie-bar" id="imagenBrushBar">
-            <div class="ie-dd"><button type="button" class="ie-btn" id="ieModeBtn" onclick="ieToggleMenu('mode', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieModeIco"></span><span id="ieModeLbl">Retouch</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuMode" role="listbox" hidden></div></div>
-            <div class="ie-dd" id="ieToolDd"><button type="button" class="ie-btn" id="ieToolBtn" onclick="ieToggleMenu('tool', event)" aria-haspopup="listbox"><span class="ie-ico" id="ieToolIco"></span><span id="ieToolLbl">Brush</span><svg class="ni ie-chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg></button><div class="ie-menu" id="ieMenuTool" role="listbox" hidden></div></div>
+            <div class="ie-seg" role="radiogroup" aria-label="Edit tool" id="ieSeg">
+              <button type="button" class="ie-seg-btn" data-ie-pick="comment" role="radio" aria-checked="true" onclick="iePick('comment')" title="Comment (C) — drop numbered notes on the image"><span class="ie-ico" data-ie-icon="comment"></span><span>Comment</span></button>
+              <button type="button" class="ie-seg-btn" data-ie-pick="brush" role="radio" aria-checked="false" onclick="iePick('brush')" title="Brush (B) — paint over the part to change"><span class="ie-ico" data-ie-icon="brush"></span><span>Brush</span></button>
+              <button type="button" class="ie-seg-btn" data-ie-pick="rect" role="radio" aria-checked="false" onclick="iePick('rect')" title="Select (S) — drag a box around the part to change"><span class="ie-ico" data-ie-icon="rect"></span><span>Select</span></button>
+            </div>
             <label class="ie-size" id="ieSizeWrap">Size <input type="range" id="imagenBrushSize" min="8" max="90" value="34" oninput="ieSetBrushSize(this.value)"></label>
-            <button type="button" class="ie-btn ie-btn-sq" id="imagenToolEraser" onclick="ieSetTool('eraser')" title="Eraser — rub out marks"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-eraser"/></svg></button>
             <button type="button" class="ie-btn" id="ieUndoBtn" onclick="ieUndo()" disabled title="Undo (⌘/Ctrl+Z)">Undo</button>
             <button type="button" class="ie-btn" id="imagenClearMarks" onclick="ieClearMarks()" disabled>Clear</button>
           </div>
@@ -17040,7 +17063,7 @@ const IE_ICONS = {
   rect: '<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke-dasharray="3 2.5"/></svg>',
   comment: '<svg viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z"/></svg>',
 };
-const IE_MODES = [{ id: 'retouch', label: 'Retouch', key: 'M' }, { id: 'comment', label: 'Comment', key: 'C' }, { id: 'erase', label: 'Erase', key: 'X' }];
+const IE_MODES = [{ id: 'comment', label: 'Comment', key: 'C' }, { id: 'retouch', label: 'Retouch', key: '' }];   // tools shown: Comment · Brush · Select (Brush/Select = retouch)
 const IE_SEL_TOOLS = [{ id: 'brush', label: 'Brush', key: 'B' }, { id: 'rect', label: 'Select', key: 'S' }];
 const IE_ZOOM_STEPS = [1, 1.5, 2, 3];
 const IE_HELP = {
@@ -17051,7 +17074,7 @@ const IE_HELP = {
 const IE_ERASE_NOTE = 'MARKUP REFERENCE: the same image as the SOURCE, with translucent red marks over the object(s) to REMOVE. Delete exactly what is under the marks and rebuild that area as natural background (continue the surrounding textures, perspective, lighting and grain). Never reproduce the marks; every other pixel must stay identical to the SOURCE image.';
 const IE_SEL_FILL = 'rgba(255,45,85,0.55)', IE_MAX_CANVAS = 1280;
 
-let ieMode = 'retouch', ieSel = 'brush', ieZoom = 1;
+let ieMode = 'comment', ieSel = 'brush', ieZoom = 1;   // Comment is the default tool
 let ieBrushSize = 34, ieEraser = false, ieDrawing = false, ieLast = null, ieDraft = null;
 const ieHas = { mask: false };
 const ieHist = { mask: [] };
@@ -17238,7 +17261,6 @@ function ieSyncButtons() {
   const eraser = document.getElementById('imagenToolEraser'); if (eraser) eraser.classList.toggle('is-on', ieEraser);
   const cm = ieMode === 'comment';
   const sz = document.getElementById('ieSizeWrap'); if (sz) sz.style.display = (!cm && (ieEraser || ieSel === 'brush')) ? '' : 'none';
-  const td = document.getElementById('ieToolDd'); if (td) td.style.display = cm ? 'none' : '';
   const d = ieDraftCanvas();
   if (d) {
     const round = !cm && (ieEraser || ieSel === 'brush');
@@ -17311,8 +17333,6 @@ function ieSetMode(id) {
   if (!IE_MODES.some(m => m.id === id)) return;
   ieMode = id; ieDraft = null; ieDrawRedraw();
   const m = IE_MODES.find(x => x.id === id);
-  document.getElementById('ieModeLbl').textContent = m.label;
-  document.getElementById('ieModeIco').innerHTML = IE_ICONS[id];
   ieRefreshToolBtn();
   const help = document.getElementById('ieModeHelp'); if (help) help.textContent = IE_HELP[id];
   const ta = document.getElementById('imagenEditInstructions');
@@ -17325,15 +17345,24 @@ function ieSetMode(id) {
   if (ieCmOpen >= 0) ieCmCloseEditor(true);
   ieRenderComments();
 }
+// The segmented control shows the tool in use: Comment, or Brush / Select (which mark an area to retouch).
 function ieRefreshToolBtn() {
-  const t = IE_SEL_TOOLS.find(x => x.id === ieSel) || IE_SEL_TOOLS[0];
-  document.getElementById('ieToolLbl').textContent = t.label;
-  document.getElementById('ieToolIco').innerHTML = IE_ICONS[t.id];
+  const cur = ieMode === 'comment' ? 'comment' : ieSel;
+  document.querySelectorAll('#ieSeg .ie-seg-btn').forEach(b => {
+    const ico = b.querySelector('[data-ie-icon]'); if (ico && !ico.innerHTML) ico.innerHTML = IE_ICONS[ico.dataset.ieIcon] || '';
+    const on = b.dataset.iePick === cur;
+    b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on));
+  });
+}
+function iePick(id) {
+  if (id === 'comment') { ieSetMode('comment'); return; }
+  if (ieMode !== 'retouch') ieSetMode('retouch');
+  ieSetTool(id);
 }
 function ieSetTool(t) {
   if (t === 'eraser') { ieEraser = !ieEraser; ieSyncButtons(); return; }
   if (!IE_SEL_TOOLS.some(x => x.id === t)) return;
-  ieDraft = null; ieDrawRedraw(); ieSel = t;
+  ieDraft = null; ieDrawRedraw(); ieSel = t; ieEraser = false;
   ieRefreshToolBtn(); ieSyncButtons();
 }
 function ieSetBrushSize(v) { ieBrushSize = Number(v) || 34; ieUpdateCursorSize(); }
@@ -17430,10 +17459,9 @@ function ieKeyHandler(e) {
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (e.key === 'Escape') { ieDraft = null; ieDrawRedraw(); ieCloseMenus(); if (ieCmOpen >= 0) ieCmCloseEditor(true); return; }
-  const mode = IE_MODES.find(m => m.key.toLowerCase() === k);
-  if (mode) { ieSetMode(mode.id); return; }
+  if (k === 'c') { iePick('comment'); return; }
   const tool = IE_SEL_TOOLS.find(x => x.key.toLowerCase() === k);
-  if (tool) ieSetTool(tool.id);
+  if (tool) iePick(tool.id);
 }
 
 // ── build what is sent with an edit ────────────────────────────────────────────────────────────────────
@@ -17612,9 +17640,23 @@ function ieSizeStatus(msg, isErr) {
   el.classList.toggle('is-err', !!isErr);
 }
 let ieSizeBusy = false;
-function ieSizeSetBusy(on) {
+function ieSizeSetBusy(on, label) {
   ieSizeBusy = on;
   document.querySelectorAll('[data-size-act]').forEach(b => { b.disabled = on; });
+  ieShowBusy(on, label || 'Working on your image…');
+}
+// Loading state on the edit page: spinner over the image with a running timer; tools pause meanwhile.
+let ieBusyTimer = null;
+function ieShowBusy(on, label) {
+  const el = document.getElementById('ieApplying'); if (!el) return;
+  clearInterval(ieBusyTimer); ieBusyTimer = null;
+  document.body.classList.toggle('ie-busy', !!on);
+  el.hidden = !on;
+  if (!on) return;
+  document.getElementById('ieApplyingLabel').textContent = label || 'Applying your edit…';
+  const t = document.getElementById('ieApplyingTime'), started = Date.now();
+  const tick = () => { const sec = Math.round((Date.now() - started) / 1000); t.textContent = sec < 3 ? 'This usually takes under a minute' : `${sec}s`; };
+  tick(); ieBusyTimer = setInterval(tick, 1000);
 }
 function ieRefreshSizeCard() {   // shows the real pixel size beside the image
   const { w, h } = ieNatural();
@@ -17696,7 +17738,7 @@ async function ieUpscale(factor) {
   const { w, h } = ieNatural();
   if (!st.originalSrc || !w) return;
   if (Math.max(w, h) * factor > 16000) { ieSizeStatus('That would be larger than the upscaler allows — try 2×.', true); return; }
-  ieSizeSetBusy(true);
+  ieSizeSetBusy(true, `Upscaling ${factor}×…`);
   ieSizeStatus('Starting the upscale…');
   try {
     const image = await urlToDataUri(st.originalSrc);
@@ -17736,7 +17778,7 @@ async function ieMakeTransparent() {
   if (ieSizeBusy) return;
   const st = imagenEditState;
   if (!st.originalSrc) return;
-  ieSizeSetBusy(true);
+  ieSizeSetBusy(true, 'Removing the background…');
   ieSizeStatus('Removing the background…');
   try {
     const src = st.originalSrc;
@@ -17784,7 +17826,7 @@ async function ieResizeTo(tw, th, opts = {}) {
   if (tw < 64 || tw > 8192 || th < 64 || th > 8192) { ieSizeStatus('Size must be between 64 and 8192 px on each side.', true); return; }
   if (tw === w && th === h) { ieSizeStatus('The image is already that size.', true); return; }
   if (Math.abs(tw / th - w / h) > 0.02) return ieReframeTo(tw, th, opts);   // a new shape → re-create the image in it
-  ieSizeSetBusy(true);
+  ieSizeSetBusy(true, 'Resizing…');
   ieSizeStatus('Resizing…');
   try {
     const dataUri = await urlToDataUri(st.originalSrc);   // avoids a tainted canvas for remote images
@@ -17832,7 +17874,7 @@ async function ieReframeTo(tw, th, opts = {}) {
   const sceneEl = document.getElementById('sceneInput');
   const prevScene = sceneEl.value, prevRatio = ratioSel.value, prevRes = resSel.value;
   const prevGeneratedRef = imagenReferences.generated;
-  ieSizeSetBusy(true);
+  ieSizeSetBusy(true, `Re-creating the image in ${ratio}…`);
   ieSizeStatus(`Re-creating the image in ${ratio}… this can take a moment.`);
   try {
     ratioSel.value = opt.value; resSel.value = res;
@@ -18080,6 +18122,7 @@ async function applyImagenEdit() {
   const originalLabel = btn.textContent;
   btn.disabled = true;
   btn.textContent = 'Applying edit…';
+  ieShowBusy(true, 'Applying your edit…');
   const sceneEl = document.getElementById('sceneInput');
   const prevScene = sceneEl.value;
   const prevGeneratedRef = imagenReferences.generated;
@@ -18129,6 +18172,7 @@ async function applyImagenEdit() {
     onSceneInput();
     btn.disabled = false;
     btn.textContent = originalLabel;
+    ieShowBusy(false);
   }
 }
 
