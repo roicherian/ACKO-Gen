@@ -72,6 +72,7 @@ import collection_store
 import feedback_store
 import mailer
 import chat_style_store
+import collection_folders
 
 PORT = int(os.environ.get("PORT", 3458))
 MAGNIFIC_BASE = "https://api.magnific.com"
@@ -570,6 +571,7 @@ def _ensure_initialized():
     collection_store.init_db()
     feedback_store.init_db()
     chat_style_store.init_db()
+    collection_folders.init_db()
     init_mcp_rate_table()
     if not SESSION_SECRET:
         # Same import-time-safety reasoning as above: this must not raise until
@@ -1303,6 +1305,15 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"style": chat_style_store.get(session_id)})
             return
 
+        # This person's named collections (folders), each with its image ids.
+        if path_no_query == "/api/collection-folders":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            self.send_json(200, {"folders": collection_folders.list_for(email)})
+            return
+
         if path_no_query == "/api/history":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             if not ok:
@@ -1891,9 +1902,53 @@ class handler(BaseHTTPRequestHandler):
             # Best-effort: a stale bookmark is harmless, a failed delete is not.
             try:
                 collection_store.remove_item_everywhere(hist_id)
+                collection_folders.remove_item_everywhere(hist_id)
             except Exception as e:
                 print(f"[collections] cleanup after delete failed: {e}")
             self.send_json(200, {"ok": True})
+            return
+
+        # Named collections (folders): create / rename / delete / add images / remove an image.
+        # Each call is checked against the signed-in user — nobody can touch someone else's collection.
+        if self.path.startswith("/api/collection-folders/"):
+            action = self.path.split("?", 1)[0].rsplit("/", 1)[-1]
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            folder_id = str(data.get("id", "")).strip()
+            try:
+                if action == "create":
+                    folder = collection_folders.create(email, data.get("name"))
+                    ids = data.get("itemIds")
+                    if isinstance(ids, list) and ids:
+                        collection_folders.add_items(email, folder["id"], ids)
+                        folder["itemIds"] = [str(x) for x in ids]
+                    self.send_json(200, {"ok": True, "folder": folder})
+                elif action == "rename":
+                    self.send_json(200, {"ok": True, "id": folder_id, "name": collection_folders.rename(email, folder_id, data.get("name"))})
+                elif action == "delete":
+                    collection_folders.delete(email, folder_id)
+                    self.send_json(200, {"ok": True})
+                elif action == "add":
+                    ids = data.get("itemIds")
+                    if not isinstance(ids, list):
+                        raise ValueError("itemIds must be a list.")
+                    collection_folders.add_items(email, folder_id, ids)
+                    self.send_json(200, {"ok": True})
+                elif action == "remove":
+                    collection_folders.remove_item(email, folder_id, data.get("itemId", ""))
+                    self.send_json(200, {"ok": True})
+                else:
+                    self.send_json(404, {"error": "Unknown collection action."})
+            except ValueError as e:
+                self.send_json(400, {"error": str(e)})
             return
 
         # Tags are shared across the library, so any signed-in user can fix them on any image.

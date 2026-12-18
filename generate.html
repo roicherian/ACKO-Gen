@@ -3952,6 +3952,36 @@ html.pg .gcard.pg-gtile .gcard-actions .gact.on .ni { fill: #e5384f !important; 
 .gcard.pg-gtile:has(.gcard-edited-tag) .gcard-tags { bottom: 34px; }
 html.pg .gcard.pg-gtile .gcard-tags { opacity: 0; transition: opacity .15s; z-index: 2; }
 html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
+/* Named collections */
+.pg-coll-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 8px; flex-wrap: wrap; }
+.pg-coll-actions .pg-coll-btn { margin: 0; }
+.pg-coll-actions [hidden], .pg-coll-back[hidden] { display: none !important; }
+.pg-coll-back { display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; padding: 0; margin: 0 0 4px -4px; cursor: pointer; color: var(--u-toggle-on, #6841e6); font: 500 13px/18px var(--font-family); }
+.pg-coll-back .ni { width: 16px; height: 16px; }
+.pg-coll-back:hover { text-decoration: underline; }
+.gallery-grid.pg-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-content: start; }
+.pg-folder-card { cursor: pointer; border-radius: 16px; padding: 10px; background: var(--pg-card, #fff); border: 1px solid var(--pg-card-border, #e5e5ee); transition: border-color .15s, box-shadow .15s; outline-offset: 2px; }
+.pg-folder-card:hover, .pg-folder-card:focus-visible { border-color: var(--u-toggle-on, #6841e6); box-shadow: 0 6px 20px rgba(60,40,140,.12); }
+.pg-folder-thumbs { display: flex; gap: 3px; height: 112px; border-radius: 10px; overflow: hidden; background: var(--pg-canvas, #f4f4f8); align-items: center; justify-content: center; color: var(--pg-muted, #8a8aa0); }
+.pg-folder-thumbs img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; }
+.pg-folder-thumbs .ni { width: 38px; height: 38px; }
+.pg-folder-name { font: 600 15px/20px var(--font-family); margin: 10px 2px 0; color: var(--pg-text, #1c1c28); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-folder-meta { font: 400 12.5px/18px var(--font-family); color: var(--pg-muted, #6b6b80); margin: 0 2px 2px; }
+.pg-folder-hint { grid-column: 1 / -1; padding: 8px 4px; font: 400 13px/20px var(--font-family); color: var(--pg-muted, #6b6b80); }
+.pg-name-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pg-card-border, #d8d8e6); background: var(--pg-canvas, #f7f7fb); color: inherit; font: 400 15px/20px var(--font-family); outline: none; }
+.pg-name-input:focus, .pg-chooser-new input:focus { border-color: var(--u-toggle-on, #6841e6); box-shadow: 0 0 0 3px rgba(104,65,230,.15); }
+.pg-name-err { min-height: 18px; font: 400 12.5px/18px var(--font-family); color: #d1343a; }
+.pg-chooser-list { display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow: auto; }
+.pg-chooser-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--pg-card-border, #e5e5ee); background: transparent; color: inherit; cursor: pointer; font: 500 14px/20px var(--font-family); }
+.pg-chooser-row:hover { background: var(--pg-hover, rgba(0,0,0,.04)); }
+.pg-chooser-row.is-on { border-color: var(--u-toggle-on, #6841e6); background: rgba(104,65,230,.07); }
+.pg-chooser-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--pg-card-border, #c9c9dc); display: grid; place-items: center; color: transparent; flex: none; }
+.pg-chooser-check .ni { width: 14px; height: 14px; }
+.pg-chooser-row.is-on .pg-chooser-check { background: var(--u-toggle-on, #6841e6); border-color: var(--u-toggle-on, #6841e6); color: #fff; }
+.pg-chooser-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-chooser-count { color: var(--pg-muted, #6b6b80); font-weight: 400; font-size: 12.5px; }
+.pg-chooser-new { display: flex; gap: 8px; }
+.pg-chooser-new input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--pg-card-border, #d8d8e6); background: var(--pg-canvas, #f7f7fb); color: inherit; font: 400 14px/20px var(--font-family); outline: none; }
 /* Notification badge: unreviewed feedback (Admin nav item + Admin → Feedback tab) */
 .pg-notif { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 8px; border-radius: 9px;
   background: #e5484d; color: #fff; font: 700 11px/18px var(--font-family); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--pg-canvas, #fff); }
@@ -5991,13 +6021,30 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
   <div id="view-collections" class="gallery-view" style="display:none">
     <div class="gallery-head">
       <div>
-        <div class="gallery-title">Collections</div>
+        <button type="button" class="pg-coll-back" id="collectionsBack" onclick="pgCollectionsBack()" hidden>
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-left"/></svg>All collections
+        </button>
+        <div class="gallery-title" id="collectionsTitle">Collections</div>
         <div class="gallery-sub" id="collectionsCount"></div>
       </div>
-      <button class="btn-clear pg-coll-add-btn" id="collectionsAddBtn" onclick="pgOpenCollectionPicker()" title="Add images from the Gallery to your Collections">
-        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>
-        Add images
-      </button>
+      <div class="pg-coll-actions">
+        <button class="btn-clear pg-coll-btn" id="collectionsNewBtn" onclick="pgNewCollection()" title="Create a new collection">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg>
+          New collection
+        </button>
+        <button class="btn-clear pg-coll-btn" id="collectionsAddBtn" onclick="pgOpenCollectionPicker()" title="Add images from the Gallery to this collection" hidden>
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>
+          Add images
+        </button>
+        <button class="btn-clear pg-coll-btn" id="collectionsRenameBtn" onclick="pgRenameCollection()" hidden>
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg>
+          Rename
+        </button>
+        <button class="btn-clear pg-coll-btn" id="collectionsDeleteBtn" onclick="pgDeleteCollection()" hidden>
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>
+          Delete
+        </button>
+      </div>
       <button class="btn-clear" id="collectionsClearBtn" onclick="clearGallery('collections')" style="display:none">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>
         Clear all
@@ -10108,6 +10155,7 @@ function navigateTo(view, opts) {
   if (view === 'icon' || view === 'vehicle') view = 'generate';   // Icon is coming soon; Vehicle is hidden for now
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
   if (view === 'tokens' && currentPermission !== 'Admin') view = 'generate';   // API keys are for Admins only
+  if (view === 'collections' && !(opts && opts.keepCollection)) pgCollView = null;   // the nav item opens the folder list
   currentNavView = view;
   if (!(opts && opts.fromHistory) && location.hash !== '#' + view) history.pushState({ view }, '', '#' + view);
   try { closeImagenHistory(); } catch (e) { /* defined later */ }
@@ -10336,6 +10384,7 @@ async function refreshCollectionsCache({ rerender = true } = {}) {
     if (res.ok) COLLECTIONS_CACHE = (await res.json()).items || [];
   } catch (e) { console.warn('Could not load your saved icons', e); }
   await migrateLocalIconCollections();
+  await pgLoadCollectionFolders();
   if (rerender) refreshOpenView();
   return COLLECTIONS_CACHE;
 }
@@ -10522,9 +10571,14 @@ function renderGallery(kind) {
   // Favourites/Collections hold thin {id,cachedTitle,cachedTs} refs — resolve
   // each against the shared history cache; a missing id renders as a small
   // "Image removed" placeholder instead of a broken/blank card.
+  if (kind === 'collections') {
+    pgSyncCollectionsHeader();
+    if (pgCollView === null) { pgRenderCollectionFolders(grid, countEl, clearBtn); return; }
+    grid.classList.remove('pg-folder-grid');
+  }
   let allItems = kind === 'history'
     ? storeGet(kind)
-    : storeGet(kind).map(ref => findItem(ref.id) || { id: ref.id, removed: true, cachedTitle: ref.cachedTitle, ts: ref.cachedTs });
+    : (kind === 'collections' ? pgCollectionRefsForView() : storeGet(kind)).map(ref => findItem(ref.id) || { id: ref.id, removed: true, cachedTitle: ref.cachedTitle, ts: ref.cachedTs });
 
   // Apply history filter (Imagen = all, Vechilegen = motor only)
   if (kind === 'history' && historyFilter === 'motor') {
@@ -10535,8 +10589,17 @@ function renderGallery(kind) {
   LB_SEQUENCES[kind] = items.filter(it => !it.removed).map(it => it.id);
 
   countEl.textContent = allItems.length ? `${items.length} of ${allItems.length} image${allItems.length !== 1 ? 's' : ''}` : '';
-  clearBtn.style.display = (allItems.length && kind !== 'history') ? '' : 'none';
+  clearBtn.style.display = (allItems.length && kind !== 'history' && (kind !== 'collections' || pgCollView === 'saved')) ? '' : 'none';
 
+  if (!allItems.length && kind === 'collections' && pgCollView && pgCollView !== 'saved') {
+    grid.innerHTML = `<div class="gallery-empty"><div class="empty-view-content">
+      <div class="empty-icon">${EMPTY_STATES.collections.icon}</div>
+      <div class="empty-title">This collection is empty</div>
+      <div class="empty-desc">Add images from the Gallery, or use the bookmark button on any image you generate.</div>
+      <button class="empty-cta" onclick="pgOpenCollectionPicker()">Add images</button>
+    </div></div>`;
+    return;
+  }
   if (!allItems.length) {
     const e = EMPTY_STATES[kind];
     // Same reasoning as the icon gallery: a load that failed is not an
@@ -10569,7 +10632,7 @@ function renderGallery(kind) {
       </div>`;
     }
     const fav = inStore('favourites', it.id);
-    const coll = inStore('collections', it.id);
+    const coll = pgInAnyCollection(it.id);
     const tags = deriveTags(it).slice(0, 3);
     const creator = displayNameFromEmail(it.email);
     const mediaTag = isVideoItem(it)
@@ -10603,7 +10666,7 @@ function renderGallery(kind) {
         <button class="gact${fav ? ' on' : ''}" title="Favourite" onclick="cardToggle('favourites','${it.id}','${kind}',this)">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-heart"/></svg>
         </button>
-        <button class="gact${coll ? ' on' : ''}" title="Add to Collection" onclick="cardToggle('collections','${it.id}','${kind}',this)">
+        <button class="gact${coll ? ' on' : ''}" data-coll-id="${it.id}" title="Add to a collection" aria-label="Add to a collection" onclick="pgOpenCollectionChooser('${it.id}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>
         </button>
         <button class="gact" title="Download" aria-label="Download" onclick="startDownload(findItem('${it.id}'))">
@@ -11214,22 +11277,241 @@ document.addEventListener('click', (e) => {
   if (el && !el.hidden && !el.contains(e.target) && e.target.id !== 'sceneInput') el.hidden = true;
 });
 
+
+/* ── Named collections (folders) ───────────────────────────────────────────────────────────────────────
+   Each person can make any number of named collections and put any Gallery image into any of them. The older single
+   list lives on as a built-in "Saved" collection (id 'saved'), so nothing already saved is lost. */
+let COLLECTION_FOLDERS = [];   // [{ id, name, createdAt, itemIds: [...] }]  — this person's, from the server
+let pgCollView = null;         // null = the list of collections, 'saved' = the built-in one, otherwise a folder id
+
+function pgFolderById(id) { return COLLECTION_FOLDERS.find(f => f.id === id) || null; }
+function pgFolderHas(fid, id) { const f = pgFolderById(fid); return !!f && f.itemIds.includes(id); }
+function pgInAnyCollection(id) { return inStore('collections', id) || COLLECTION_FOLDERS.some(f => f.itemIds.includes(id)); }
+function pgCollectionRefsForView() {
+  if (pgCollView === 'saved') return storeGet('collections');
+  const f = pgFolderById(pgCollView);
+  return f ? f.itemIds.map(id => ({ id, cachedTitle: '', cachedTs: null })) : [];
+}
+
+async function pgFoldersApi(action, body) {
+  const res = await fetch('/api/collection-folders/' + action, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: JSON.stringify(body || {}),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+async function pgLoadCollectionFolders() {
+  if (!getSessionToken()) return COLLECTION_FOLDERS;
+  try {
+    const res = await fetch('/api/collection-folders', { headers: { 'x-session-token': getSessionToken() } });
+    if (res.ok) COLLECTION_FOLDERS = (await res.json()).folders || [];
+  } catch (e) { console.warn('Could not load your collections', e); }
+  return COLLECTION_FOLDERS;
+}
+
+// Add / remove one image (optimistic; if the server refuses, reload the truth and say so).
+function pgFolderSet(fid, id, on) {
+  if (fid === 'saved') {
+    const item = findItem(id); if (!item) return;
+    if (inStore('collections', id) !== on) toggleStore('collections', item);
+    return;
+  }
+  const f = pgFolderById(fid); if (!f) return;
+  const has = f.itemIds.includes(id);
+  if (on && !has) f.itemIds.unshift(id); else if (!on && has) f.itemIds = f.itemIds.filter(x => x !== id); else return;
+  pgFoldersApi(on ? 'add' : 'remove', on ? { id: fid, itemIds: [id] } : { id: fid, itemId: id })
+    .catch(async (e) => { alert('Could not update the collection: ' + e.message); await pgLoadCollectionFolders(); pgCollectionsChanged(); });
+}
+function pgFolderAddMany(fid, ids) {
+  const f = pgFolderById(fid); if (!f) return;
+  const fresh = ids.filter(id => !f.itemIds.includes(id));
+  if (!fresh.length) return;
+  f.itemIds = [...fresh, ...f.itemIds];
+  pgFoldersApi('add', { id: fid, itemIds: fresh })
+    .catch(async (e) => { alert('Could not add to the collection: ' + e.message); await pgLoadCollectionFolders(); pgCollectionsChanged(); });
+}
+// Bring every visible collection button / view in line after something changed.
+function pgCollectionsChanged() {
+  document.querySelectorAll('[data-coll-id]').forEach(b => {
+    const id = b.dataset.collId; if (!id) return;
+    b.classList.toggle('on', pgInAnyCollection(id));
+  });
+  const v = document.getElementById('view-collections');
+  if (v && v.style.display !== 'none') { try { renderGallery('collections'); } catch (e) { /* not ready */ } }
+}
+
+/* A small modal that asks for a name. Resolves to the trimmed name, or null if cancelled. */
+function pgPromptName({ title, sub, initial = '', cta = 'Save', placeholder = 'e.g. Hospital shots' }) {
+  return new Promise(resolve => {
+    const old = document.getElementById('pgNameDlg'); if (old) old.remove();
+    const el = document.createElement('div');
+    el.className = 'pg-collpick'; el.id = 'pgNameDlg';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `<div class="pg-collpick-card pg-tagedit-card">
+      <div class="pg-collpick-head"><div><div class="pg-collpick-title"></div><div class="pg-collpick-sub"></div></div>
+        <button type="button" class="pg-collpick-x" aria-label="Close"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button></div>
+      <input type="text" class="pg-name-input" maxlength="40" autocomplete="off">
+      <div class="pg-name-err" role="alert"></div>
+      <div class="pg-collpick-foot"><span></span><button type="button" class="pg-collpick-btn"></button></div></div>`;
+    document.body.appendChild(el);
+    el.querySelector('.pg-collpick-title').textContent = title;
+    el.querySelector('.pg-collpick-sub').textContent = sub || '';
+    const inp = el.querySelector('input'), btn = el.querySelector('.pg-collpick-btn'), err = el.querySelector('.pg-name-err');
+    inp.value = initial; inp.placeholder = placeholder; btn.textContent = cta;
+    const done = (v) => { document.removeEventListener('keydown', onKey, true); el.remove(); resolve(v); };
+    const submit = () => { const v = inp.value.replace(/\s+/g, ' ').trim(); if (!v) { err.textContent = 'Please enter a name.'; inp.focus(); return; } done(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } };
+    document.addEventListener('keydown', onKey, true);
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
+    btn.onclick = submit;
+    el.querySelector('.pg-collpick-x').onclick = () => done(null);
+    el.addEventListener('click', (e) => { if (e.target === el) done(null); });
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  });
+}
+
+async function pgCreateFolder(name, itemIds) {
+  const { folder } = await pgFoldersApi('create', { name, itemIds: itemIds || [] });
+  COLLECTION_FOLDERS.push(folder);
+  return folder;
+}
+async function pgNewCollection() {
+  const name = await pgPromptName({ title: 'New collection', sub: 'Give your collection a name. You can add images to it afterwards.', cta: 'Create' });
+  if (!name) return;
+  try { const f = await pgCreateFolder(name); pgCollView = f.id; pgCollectionsChanged(); }
+  catch (e) { alert('Could not create the collection: ' + e.message); }
+}
+async function pgRenameCollection() {
+  const f = pgFolderById(pgCollView); if (!f) return;
+  const name = await pgPromptName({ title: 'Rename collection', initial: f.name, cta: 'Save' });
+  if (!name || name === f.name) return;
+  try { await pgFoldersApi('rename', { id: f.id, name }); f.name = name; pgCollectionsChanged(); }
+  catch (e) { alert('Could not rename the collection: ' + e.message); }
+}
+async function pgDeleteCollection() {
+  const f = pgFolderById(pgCollView); if (!f) return;
+  if (!confirm(`Delete the collection “${f.name}”? The ${f.itemIds.length} image${f.itemIds.length === 1 ? '' : 's'} in it stay in the Gallery.`)) return;
+  try { await pgFoldersApi('delete', { id: f.id }); COLLECTION_FOLDERS = COLLECTION_FOLDERS.filter(x => x.id !== f.id); pgCollView = null; pgCollectionsChanged(); }
+  catch (e) { alert('Could not delete the collection: ' + e.message); }
+}
+function pgCollectionsBack() { pgCollView = null; renderGallery('collections'); }
+function pgOpenFolder(id) { pgCollView = id; renderGallery('collections'); }
+
+function pgSyncCollectionsHeader() {
+  const $ = (id) => document.getElementById(id);
+  const inFolder = pgCollView !== null, real = inFolder && pgCollView !== 'saved';
+  const f = real ? pgFolderById(pgCollView) : null;
+  if (real && !f) { pgCollView = null; return pgSyncCollectionsHeader(); }   // it was deleted elsewhere
+  $('collectionsTitle').textContent = !inFolder ? 'Collections' : (real ? f.name : 'Saved');
+  $('collectionsBack').hidden = !inFolder;
+  $('collectionsNewBtn').hidden = inFolder;
+  $('collectionsAddBtn').hidden = !inFolder;
+  $('collectionsRenameBtn').hidden = !real;
+  $('collectionsDeleteBtn').hidden = !real;
+}
+
+// The list of collections: one card per folder, each with a few preview thumbnails.
+function pgRenderCollectionFolders(grid, countEl, clearBtn) {
+  clearBtn.style.display = 'none';
+  const savedRefs = storeGet('collections');
+  const cards = [];
+  if (savedRefs.length || !COLLECTION_FOLDERS.length) cards.push({ id: 'saved', name: 'Saved', ids: savedRefs.map(r => r.id), builtin: true });
+  COLLECTION_FOLDERS.forEach(f => cards.push({ id: f.id, name: f.name, ids: f.itemIds }));
+  countEl.textContent = `${cards.length} collection${cards.length === 1 ? '' : 's'}`;
+  grid.innerHTML = '';
+  grid.classList.add('pg-folder-grid');
+  cards.forEach(c => {
+    const thumbs = c.ids.map(id => findItem(id)).filter(it => it && it.src && !isVideoItem(it)).slice(0, 3);
+    const card = document.createElement('div');
+    card.className = 'pg-folder-card'; card.tabIndex = 0; card.setAttribute('role', 'button');
+    card.innerHTML = `<div class="pg-folder-thumbs">${thumbs.length
+      ? thumbs.map(t => `<img src="${esc(t.src)}" alt="" loading="lazy">`).join('')
+      : '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg>'}</div>
+      <div class="pg-folder-name"></div><div class="pg-folder-meta"></div>`;
+    card.querySelector('.pg-folder-name').textContent = c.name;
+    card.querySelector('.pg-folder-meta').textContent = `${c.ids.length} image${c.ids.length === 1 ? '' : 's'}${c.builtin ? ' · built-in' : ''}`;
+    card.classList.toggle('has-thumbs', thumbs.length > 0);
+    card.onclick = () => pgOpenFolder(c.id);
+    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pgOpenFolder(c.id); } };
+    grid.appendChild(card);
+  });
+  if (!COLLECTION_FOLDERS.length) {
+    const hint = document.createElement('div');
+    hint.className = 'pg-folder-hint';
+    hint.innerHTML = 'Make a collection for each project or theme: <b>New collection</b>, then add images from the bookmark button on any image.';
+    grid.appendChild(hint);
+  }
+}
+
+/* The bookmark button on any image: choose which collections it belongs to, or start a new one. */
+function pgOpenCollectionChooser(id) {
+  const item = findItem(id); if (!item) return;
+  pgCloseCollectionChooser();
+  const el = document.createElement('div');
+  el.className = 'pg-collpick pg-tagedit'; el.id = 'pgCollChooser';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add to a collection');
+  el.innerHTML = `<div class="pg-collpick-card pg-tagedit-card">
+    <div class="pg-collpick-head"><div><div class="pg-collpick-title">Add to a collection</div>
+      <div class="pg-collpick-sub">Tick the collections this image belongs to.</div></div>
+      <button type="button" class="pg-collpick-x" aria-label="Close"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button></div>
+    <div class="pg-chooser-list" id="pgChooserList"></div>
+    <form class="pg-chooser-new" id="pgChooserNew"><input type="text" maxlength="40" placeholder="New collection name…" autocomplete="off"><button type="submit" class="pg-collpick-btn">Create &amp; add</button></form>
+    <div class="pg-name-err" id="pgChooserErr" role="alert"></div></div>`;
+  document.body.appendChild(el);
+  const list = el.querySelector('#pgChooserList'), err = el.querySelector('#pgChooserErr');
+  const draw = () => {
+    list.innerHTML = '';
+    const rows = [{ id: 'saved', name: 'Saved', count: storeGet('collections').length, has: inStore('collections', id) }]
+      .concat(COLLECTION_FOLDERS.map(f => ({ id: f.id, name: f.name, count: f.itemIds.length, has: f.itemIds.includes(id) })));
+    rows.forEach(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pg-chooser-row' + (r.has ? ' is-on' : '');
+      b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(r.has));
+      b.innerHTML = '<span class="pg-chooser-check"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg></span><span class="pg-chooser-name"></span><span class="pg-chooser-count"></span>';
+      b.querySelector('.pg-chooser-name').textContent = r.name;
+      b.querySelector('.pg-chooser-count').textContent = String(r.count);
+      b.onclick = () => { pgFolderSet(r.id, id, !r.has); draw(); pgCollectionsChanged(); };
+      list.appendChild(b);
+    });
+  };
+  el.querySelector('#pgChooserNew').onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = e.target.querySelector('input'); const name = inp.value.replace(/\s+/g, ' ').trim();
+    if (!name) { err.textContent = 'Type a name for the new collection.'; return; }
+    err.textContent = '';
+    try { await pgCreateFolder(name, [id]); inp.value = ''; draw(); pgCollectionsChanged(); }
+    catch (ex) { err.textContent = ex.message; }
+  };
+  el.querySelector('.pg-collpick-x').onclick = pgCloseCollectionChooser;
+  el.addEventListener('click', (e) => { if (e.target === el) pgCloseCollectionChooser(); });
+  el._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseCollectionChooser(); } };
+  document.addEventListener('keydown', el._onKey, true);
+  draw();
+}
+function pgCloseCollectionChooser() {
+  const el = document.getElementById('pgCollChooser'); if (!el) return;
+  document.removeEventListener('keydown', el._onKey, true); el.remove();
+}
+
 /* Collections → "Add images": pick any number of Gallery images and add them in one go. */
+function pgInTarget(id) { return pgCollView && pgCollView !== 'saved' ? pgFolderHas(pgCollView, id) : inStore('collections', id); }
 function pgCollectionPickerItems() {
   return (storeGet('history') || []).filter(it => it && it.src && !isVideoItem(it) && it.kind !== 'icon' && it.kind !== 'vehicle');
 }
 function pgOpenCollectionPicker() {
+  if (pgCollView === null) return;   // pick a collection first
   pgCloseCollectionPicker();
   const items = pgCollectionPickerItems().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const picked = new Set();
   const el = document.createElement('div');
   el.className = 'pg-collpick'; el.id = 'pgCollPick';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add images to Collections');
+  const targetName = pgCollView === 'saved' ? 'Saved' : ((pgFolderById(pgCollView) || {}).name || 'Collections');
   el.innerHTML = `
     <div class="pg-collpick-card">
       <div class="pg-collpick-head">
-        <div><div class="pg-collpick-title">Add images to Collections</div>
-        <div class="pg-collpick-sub">Pick images from the Gallery. Ones already in Collections are marked.</div></div>
+        <div><div class="pg-collpick-title"></div>
+        <div class="pg-collpick-sub">Pick images from the Gallery. Ones already in this collection are marked.</div></div>
         <button type="button" class="pg-collpick-x" aria-label="Close" onclick="pgCloseCollectionPicker()"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>
       </div>
       <div class="gallery-search pg-collpick-search"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-magnifier"/></svg>
@@ -11241,11 +11523,12 @@ function pgOpenCollectionPicker() {
       </div>
     </div>`;
   document.body.appendChild(el);
+  el.querySelector('.pg-collpick-title').textContent = `Add images to “${targetName}”`;
   const grid = el.querySelector('#pgCollPickGrid'), countEl = el.querySelector('#pgCollPickCount'), addBtn = el.querySelector('#pgCollPickAdd');
   const sync = () => {
     countEl.textContent = picked.size ? `${picked.size} selected` : 'Nothing selected';
     addBtn.disabled = !picked.size;
-    addBtn.textContent = picked.size ? `Add ${picked.size} to Collections` : 'Add to Collections';
+    addBtn.textContent = picked.size ? `Add ${picked.size} to “${targetName}”` : 'Add images';
   };
   const draw = () => {
     const q = (el.querySelector('#pgCollPickSearch').value || '').trim().toLowerCase();
@@ -11253,7 +11536,7 @@ function pgOpenCollectionPicker() {
     grid.innerHTML = '';
     if (!shown.length) { grid.innerHTML = '<div class="pg-collpick-empty">No images match.</div>'; return; }
     shown.forEach(it => {
-      const already = inStore('collections', it.id);
+      const already = pgInTarget(it.id);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'pg-collpick-item' + (already ? ' is-in' : '') + (picked.has(it.id) ? ' is-picked' : '');
@@ -11266,7 +11549,8 @@ function pgOpenCollectionPicker() {
   };
   el.querySelector('#pgCollPickSearch').oninput = draw;
   addBtn.onclick = () => {
-    picked.forEach(id => { const it = findItem(id); if (it && !inStore('collections', id)) toggleStore('collections', it); });
+    if (pgCollView && pgCollView !== 'saved') pgFolderAddMany(pgCollView, [...picked]);
+    else picked.forEach(id => { const it = findItem(id); if (it && !inStore('collections', id)) toggleStore('collections', it); });
     pgCloseCollectionPicker();
     try { renderGallery('collections'); } catch (e) { /* view not ready */ }
   };
@@ -11284,6 +11568,7 @@ function pgCloseCollectionPicker() {
 }
 
 function dismissRemovedRef(kind, id) {
+  if (kind === 'collections' && pgCollView && pgCollView !== 'saved') { pgFolderSet(pgCollView, id, false); renderGallery('collections'); return; }
   storeSet(kind, storeGet(kind).filter(x => x.id !== id));
   renderGallery(kind);
 }
@@ -13028,6 +13313,8 @@ function clearSession() {
   // Saved icons belong to the account, not the browser — drop the cache so the
   // next person to sign in here doesn't see the previous one's collection.
   COLLECTIONS_CACHE = [];
+  COLLECTION_FOLDERS = [];
+  pgCollView = null;
   collectionsMigrated = false;
 }
 
@@ -15744,19 +16031,15 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       const collOne = document.createElement('button');
       collOne.type = 'button';
       const collId = entry.resultIds && entry.resultIds[idx];
-      const inColl = !!collId && inStore('collections', collId);
-      collOne.className = 'gact' + (inColl ? ' on' : '');
-      collOne.title = inColl ? 'Remove from Collections' : 'Add to Collections';
-      collOne.setAttribute('aria-pressed', String(inColl));
+      collOne.className = 'gact' + (collId && pgInAnyCollection(collId) ? ' on' : '');
+      collOne.dataset.collId = collId || '';
+      collOne.title = 'Add to a collection';
+      collOne.setAttribute('aria-label', 'Add to a collection');
       collOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>';
       collOne.onclick = () => {
         const hid = entry.resultIds && entry.resultIds[idx];
-        const item = hid && findItem(hid);
-        if (!item) { collOne.title = 'Still saving — try again in a moment'; return; }
-        const on = toggleStore('collections', item);
-        collOne.classList.toggle('on', on);
-        collOne.title = on ? 'Remove from Collections' : 'Add to Collections';
-        collOne.setAttribute('aria-pressed', String(on));
+        if (!hid || !findItem(hid)) { collOne.title = 'Still saving — try again in a moment'; return; }
+        pgOpenCollectionChooser(hid);
       };
       tileActions.appendChild(favOne);
       tileActions.appendChild(collOne);
