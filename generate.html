@@ -2475,6 +2475,18 @@ body.studio-ui .btn-gen.stopping { background: linear-gradient(135deg, var(--red
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .login-btn { margin-top: 20px; }
+.pg-access { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pg-access.hidden { display: none; }
+.pg-access-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 16px; background: rgba(127,93,238,.12); color: var(--u-btn-primary-bg, #491ba5); }
+.pg-access-ico .ni { width: 26px; height: 26px; stroke: currentColor; fill: none; }
+.pg-access-ico.is-sent { background: #3ecf8e; color: #0b2a1b; }
+.pg-access-title { font: 700 20px/26px var(--font-family); color: var(--ink, #0f0f10); }
+.pg-access-text { margin: 8px 0 14px; font: 400 14px/21px var(--font-family); color: var(--muted, #6b6b80); max-width: 320px; }
+.pg-access-email { padding: 6px 12px; border-radius: 999px; background: var(--pg-canvas, #f1f1f3); font: 500 13px/18px var(--font-family); color: var(--ink, #0f0f10); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-access .login-btn { width: 100%; }
+.pg-access-check.hidden { display: none; }
+.pg-access-switch { margin-top: 14px; border: 0; background: none; padding: 4px; color: var(--muted, #6b6b80); font: 500 13px/18px var(--font-family); text-decoration: underline; cursor: pointer; }
+.pg-access-switch:hover { color: var(--ink, #0f0f10); }
 .login-btn svg { width: 17px; height: 17px; }
 .login-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-btn-hover, 0 4px 8px rgba(0,0,0,.3)); }
 .login-btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -5315,6 +5327,17 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-arrowright"/></svg>
       </button>
     </div>
+    <!-- Signed in, but no access yet: ask an Admin for it -->
+    <div id="accessRequestView" class="pg-access hidden" aria-live="polite">
+      <div class="pg-access-ico" id="pgAccessIco"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-lock"/></svg></div>
+      <div class="pg-access-title" id="pgAccessTitle">You don't have access yet</div>
+      <p class="pg-access-text" id="pgAccessText">PixaGen is open to ACKO team members with access. Send a request and an Admin will review it.</p>
+      <div class="pg-access-email" id="pgAccessEmail"></div>
+      <div class="login-error" id="pgAccessError"></div>
+      <button class="login-btn" id="pgAccessBtn" onclick="pgRequestAccess()"><span>Request access</span></button>
+      <button class="login-btn pg-access-check hidden" id="pgAccessCheckBtn" onclick="pgCheckAccessAgain()"><span>Check again</span></button>
+      <button type="button" class="pg-access-switch" onclick="signOut()">Use a different account</button>
+    </div>
   </div>
 </div>
 
@@ -5334,7 +5357,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-image-mountain"/></svg>
         Image
       </a>
-      <a class="nav-item" href="#" data-view="vehicle" id="vehicleNavItem" onclick="navigateTo('vehicle');return false">
+      <a class="nav-item hidden" href="#" data-view="vehicle" id="vehicleNavItem" aria-hidden="true" tabindex="-1" onclick="navigateTo('vehicle');return false">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-car"/></svg>
         Vehicle
       </a>
@@ -10196,7 +10219,13 @@ function clearVehicleGalleryFilters() {
   renderVehicleGallery();
 }
 
-const NAV_VIEWS = ['generate', 'icon', 'collections', 'history', 'favourites', 'tokens', 'admin'];
+// 'vehicle' is hidden from the sidebar for now but still opens from a direct link: /generate.html#vehicle
+const NAV_VIEWS = ['generate', 'vehicle', 'icon', 'collections', 'history', 'favourites', 'tokens', 'admin'];
+// Open the page named in the link (#vehicle, #collections, …) once someone is signed in.
+function pgOpenStartView() {
+  const v = (location.hash || '').slice(1);
+  if (NAV_VIEWS.includes(v) && v !== 'generate') navigateTo(v, { fromHistory: true });   // admin no-ops if not an Admin
+}
 window.addEventListener('popstate', () => {
   const v = (location.hash || '').slice(1);
   navigateTo(NAV_VIEWS.includes(v) ? v : 'generate', { fromHistory: true });
@@ -13611,10 +13640,7 @@ async function handleGoogleCredentialResponse(response) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Google sign-in failed.');
     setSession(data.token, data.email);
-    applyPermission(data.permission);
-    hideLoginGate(data.email);
-    refreshHistoryCache();
-    refreshCollectionsCache({ rerender: false });
+    pgEnterApp(data);
   } catch (e) {
     errEl.textContent = e.message;
   }
@@ -13643,10 +13669,7 @@ async function submitLogin() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Sign-in failed.');
     setSession(data.token, data.email);
-    applyPermission(data.permission);
-    hideLoginGate(data.email);
-    refreshHistoryCache();
-    refreshCollectionsCache({ rerender: false });
+    pgEnterApp(data);
   } catch (e) {
     errEl.textContent = e.message.includes('fetch')
       ? 'Could not reach the local proxy. Is proxy.py running?'
@@ -13657,8 +13680,72 @@ async function submitLogin() {
   }
 }
 
+// ── Access request (signed in, but 'No access') ─────────────────────────────
+// Someone without access never reaches the app: the sign-in card shows "Request access" instead,
+// and once sent, "Request sent" with a way to check again after an Admin approves.
+function pgShowAccessRequest(email, pending) {
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('loginFormView').classList.add('hidden');
+  document.getElementById('accessRequestView').classList.remove('hidden');
+  document.getElementById('pgAccessEmail').textContent = email || getSessionEmail() || '';
+  document.getElementById('pgAccessError').textContent = '';
+  pgSetAccessSent(!!pending);
+}
+function pgSetAccessSent(sent) {
+  document.getElementById('pgAccessIco').classList.toggle('is-sent', sent);
+  document.querySelector('#pgAccessIco use').setAttribute('href', sent ? '#ni-check' : '#ni-lock');
+  document.getElementById('pgAccessTitle').textContent = sent ? 'Request sent' : "You don't have access yet";
+  document.getElementById('pgAccessText').textContent = sent
+    ? "An Admin will review your request. Once it's approved, tap Check again to start using PixaGen."
+    : 'PixaGen is open to ACKO team members with access. Send a request and an Admin will review it.';
+  document.getElementById('pgAccessBtn').classList.toggle('hidden', sent);
+  document.getElementById('pgAccessCheckBtn').classList.toggle('hidden', !sent);
+}
+function pgHideAccessRequest() {
+  document.getElementById('accessRequestView').classList.add('hidden');
+}
+async function pgRequestAccess() {
+  const btn = document.getElementById('pgAccessBtn'), err = document.getElementById('pgAccessError');
+  err.textContent = ''; btn.disabled = true;
+  try {
+    const res = await fetch(proxyUrl('/api/access/request'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: '{}' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    if (data.permission && data.permission !== 'No access') { checkSession(); return; }   // access was granted meanwhile
+    pgSetAccessSent(true);
+  } catch (e) {
+    err.textContent = 'Could not send the request: ' + e.message;
+  } finally { btn.disabled = false; }
+}
+async function pgCheckAccessAgain() {
+  const btn = document.getElementById('pgAccessCheckBtn'), err = document.getElementById('pgAccessError');
+  btn.disabled = true; err.textContent = '';
+  try {
+    const res = await fetch(proxyUrl('/auth/session'), { headers: { 'x-session-token': getSessionToken() } });
+    const data = await res.json();
+    if (!data.valid) { signOut(); return; }
+    if (data.permission === 'No access') { err.textContent = 'Not approved yet — please check again a little later.'; return; }
+    checkSession();
+  } catch (e) {
+    err.textContent = 'Could not check right now: ' + e.message;
+  } finally { btn.disabled = false; }
+}
+// One place that decides what a freshly signed-in person sees.
+function pgEnterApp(data, { full } = {}) {
+  applyPermission(data.permission);
+  if (data.permission === 'No access') { pgShowAccessRequest(data.email, data.requestPending); return false; }
+  pgHideAccessRequest();
+  hideLoginGate(data.email);
+  if (full) { loadCharacterLibrary(); refreshDailyUsage(); }
+  refreshHistoryCache();
+  refreshCollectionsCache({ rerender: false });
+  pgOpenStartView();
+  return true;
+}
+
 function signOut() {
   clearSession();
+  pgHideAccessRequest();
   showLoginGate();
   showLoginForm();
 }
@@ -13678,14 +13765,7 @@ async function checkSession() {
     });
     const data = await res.json();
     if (data.valid) {
-      applyPermission(data.permission);
-      hideLoginGate(data.email);
-      loadCharacterLibrary();
-      refreshHistoryCache();
-      refreshCollectionsCache({ rerender: false });
-      refreshDailyUsage();
-      const startView = (location.hash || '').slice(1);
-      if (NAV_VIEWS.includes(startView) && startView !== 'generate') navigateTo(startView, { fromHistory: true }); // admin no-ops if not an Admin
+      pgEnterApp(data, { full: true });
     } else {
       clearSession();
       showLoginGate();

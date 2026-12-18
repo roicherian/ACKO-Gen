@@ -1226,7 +1226,9 @@ class handler(BaseHTTPRequestHandler):
         if self.path == "/auth/session":
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             permission = user_store.get_permission(email) if ok else None
-            self.send_json(200, {"valid": ok, "email": email, "permission": permission})
+            u = user_store.get_user(email) if ok else None
+            self.send_json(200, {"valid": ok, "email": email, "permission": permission,
+                                 "requestPending": bool(u and u.get("requestPending"))})
             return
 
         # Admin-only: list users whose access request is awaiting a decision.
@@ -1597,8 +1599,20 @@ class handler(BaseHTTPRequestHandler):
             token = make_session(email)
             self.send_json(200, {
                 "token": token, "email": email, "expiresIn": SESSION_TTL_SECONDS,
-                "permission": user["permission"],
+                "permission": user["permission"], "requestPending": user["requestPending"],
             })
+            return
+
+        # Someone signed in without access asks an Admin for it (shows under Admin → Pending Requests).
+        if self.path == "/api/access/request":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            user_store.get_or_create_user(email)
+            user_store.mark_pending(email)   # only from 'No access'; a second request keeps the first date
+            u = user_store.get_user(email) or {}
+            self.send_json(200, {"ok": True, "permission": u.get("permission"), "requestPending": bool(u.get("requestPending"))})
             return
 
         # Google Sign-In — the browser's Google Identity Services button hands
@@ -1627,7 +1641,7 @@ class handler(BaseHTTPRequestHandler):
             token = make_session(email)
             self.send_json(200, {
                 "token": token, "email": email, "expiresIn": SESSION_TTL_SECONDS,
-                "permission": user["permission"],
+                "permission": user["permission"], "requestPending": user["requestPending"],
             })
             return
 
