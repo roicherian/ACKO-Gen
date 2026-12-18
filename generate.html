@@ -3970,6 +3970,38 @@ html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
 .pg-folder-hint { grid-column: 1 / -1; padding: 8px 4px; font: 400 13px/20px var(--font-family); color: var(--pg-muted, #6b6b80); }
 .pg-name-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pg-card-border, #d8d8e6); background: var(--pg-canvas, #f7f7fb); color: inherit; font: 400 15px/20px var(--font-family); outline: none; }
 .pg-name-input:focus, .pg-chooser-new input:focus { border-color: var(--u-toggle-on, #6841e6); box-shadow: 0 0 0 3px rgba(104,65,230,.15); }
+/* Admin → Feedback list: unread rows stand out, any row opens the full feedback */
+.pg-fbrow { cursor: pointer; }
+.pg-fbrow.is-read td { color: var(--muted); }
+.pg-fbrow:not(.is-read) .pg-fbrow-from { font-weight: 700; color: var(--text); }
+.pg-fbrow-from { display: flex; align-items: center; gap: 8px; }
+.pg-fbrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--u-field-border-focus, #7f5dee); flex: none; }
+.pg-fbrow.is-read .pg-fbrow-dot { visibility: hidden; }
+.pg-fbrow-msg { max-width: 420px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.pg-fbrow:not(.is-read) .pg-fbrow-msg { color: var(--text); }
+.pg-fb-stars-txt { white-space: nowrap; color: var(--u-field-border-focus, #7f5dee); letter-spacing: 1px; }
+.pg-fb-stars-txt .off { opacity: .25; }
+.pg-fb-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font: 600 11.5px/1 var(--font-family); white-space: nowrap; }
+.pg-fb-pill.new { background: rgba(127,93,238,.12); color: var(--u-btn-primary-bg, #491ba5); }
+.pg-fb-pill.read { background: var(--pg-canvas, #f1f1f3); color: var(--muted, #7a787d); }
+/* Admin → Feedback: one feedback opened */
+.pg-fbd .pg-fb-card { width: min(560px, calc(100vw - 32px)); padding: 24px; text-align: left; }
+.pg-fbd-head { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
+.pg-fbd-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: rgba(127,93,238,.14); color: var(--u-btn-primary-bg, #491ba5); font: 700 16px/1 var(--font-family); }
+.pg-fbd-who { min-width: 0; }
+.pg-fbd-name { font: 700 16px/22px var(--font-family); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-fbd-meta { font: 400 12.5px/18px var(--font-family); color: var(--pg-muted, #7a787d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-fbd-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; }
+.pg-fbd-row .pg-fb-stars-txt { font-size: 20px; }
+.pg-fbd-msg { padding: 16px 18px; border-radius: 16px; background: var(--pg-canvas, #f1f1f3); font: 400 15px/23px var(--font-family); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
+.pg-fbd-msg.is-empty { color: var(--pg-muted, #7a787d); font-style: italic; }
+.pg-fbd-actions { display: flex; gap: 10px; margin-top: 20px; }
+.pg-fbd-actions .pg-fb-submit { flex: 1; height: 46px; border-radius: 14px; font-size: 15px; }
+.pg-fbd-sec { flex: 1; height: 46px; border-radius: 14px; border: 1px solid var(--u-field-border, rgba(0,0,0,.12)); background: transparent; color: inherit; font: 600 15px/20px var(--font-family); cursor: pointer; }
+.pg-fbd-sec:hover { background: var(--pg-hover, rgba(0,0,0,.04)); }
+.pg-fbd-del { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 14px; border: 1px solid var(--u-field-border, rgba(0,0,0,.12)); background: transparent; color: var(--pg-muted, #7a787d); cursor: pointer; }
+.pg-fbd-del:hover { color: #d1343a; border-color: #d1343a; background: rgba(209,52,58,.06); }
+.pg-fbd-del .ni { width: 18px; height: 18px; }
 /* Feedback dialog */
 .pg-fb-card { position: relative; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 44px 24px 24px; border-radius: 28px;
   background: var(--pg-card, #fff); color: var(--pg-text, #0f0f10); border: 1px solid var(--pg-card-border, rgba(0,0,0,.06)); box-shadow: 0 24px 60px rgba(20,16,40,.25); }
@@ -6173,7 +6205,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
     <div id="adminPanel-feedback" class="hidden">
       <div class="admin-empty hidden" id="adminFeedbackEmpty">No feedback yet.</div>
       <table class="admin-table hidden" id="adminFeedbackTable">
-        <thead><tr><th>From</th><th>Rating</th><th>Message</th><th>Sent</th><th></th><th></th></tr></thead>
+        <thead><tr><th>From</th><th>Rating</th><th>Feedback</th><th>Sent</th><th>Status</th><th></th></tr></thead>
         <tbody id="adminFeedbackBody"></tbody>
       </table>
     </div>
@@ -10779,12 +10811,19 @@ function pgStartFeedbackBadgeWatch() {
   pgFeedbackBadgeTimer = setInterval(() => { if (!document.hidden) pgRefreshFeedbackBadge(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pgRefreshFeedbackBadge(); });
 }
+let PG_ADMIN_FEEDBACK = [];
+function pgFbStarsHtml(r) {
+  return r ? `<span class="pg-fb-stars-txt" title="${r} out of 5">${'★'.repeat(r)}<span class="off">${'★'.repeat(5 - r)}</span></span>` : '<span class="admin-email-muted">No rating</span>';
+}
+function pgFbLabel(f) { return f.category && f.category !== 'other' ? (FEEDBACK_CATEGORY_LABEL[f.category] || '') : ''; }
+
 function renderAdminFeedback(feedback) {
-  pgSetFeedbackBadge((feedback || []).filter(f => !f.resolved).length);
+  PG_ADMIN_FEEDBACK = feedback || [];
+  pgSetFeedbackBadge(PG_ADMIN_FEEDBACK.filter(f => !f.resolved).length);
   const empty = document.getElementById('adminFeedbackEmpty');
   const table = document.getElementById('adminFeedbackTable');
   const body = document.getElementById('adminFeedbackBody');
-  if (!feedback || !feedback.length) {
+  if (!PG_ADMIN_FEEDBACK.length) {
     empty.classList.remove('hidden');
     table.classList.add('hidden');
     body.innerHTML = '';
@@ -10792,49 +10831,123 @@ function renderAdminFeedback(feedback) {
   }
   empty.classList.add('hidden');
   table.classList.remove('hidden');
-  body.innerHTML = feedback.map(f => `
-    <tr style="${f.resolved ? 'opacity:.55' : ''}">
-      <td class="admin-email-muted">${esc(f.email)}</td>
-      <td style="white-space:nowrap" title="${f.rating ? f.rating + ' out of 5' : 'No rating'}">${f.rating ? '★'.repeat(f.rating) + '<span style="opacity:.3">' + '★'.repeat(5 - f.rating) + '</span>' : '—'}</td>
-      <td style="white-space:pre-wrap;max-width:420px">${f.category && f.category !== 'other' ? '<strong>' + esc(FEEDBACK_CATEGORY_LABEL[f.category] || '') + ':</strong> ' : ''}${f.message ? esc(f.message) : '<span class="admin-email-muted">(no note)</span>'}</td>
+  body.innerHTML = PG_ADMIN_FEEDBACK.map(f => {
+    const tag = pgFbLabel(f);
+    return `
+    <tr class="pg-fbrow${f.resolved ? ' is-read' : ''}" tabindex="0" data-fb-id="${esc(f.id)}" title="Open this feedback">
+      <td><span class="pg-fbrow-from"><span class="pg-fbrow-dot" aria-hidden="true"></span><span class="admin-email-muted">${esc(f.email)}</span></span></td>
+      <td>${pgFbStarsHtml(f.rating)}</td>
+      <td><div class="pg-fbrow-msg">${tag ? '<strong>' + esc(tag) + ':</strong> ' : ''}${f.message ? esc(f.message) : '<span class="admin-email-muted">(no note)</span>'}</div></td>
       <td class="admin-email-muted">${fmtDate(f.createdAt)}</td>
-      <td><button class="admin-grant-btn" onclick="toggleFeedbackResolved('${f.id}', ${!f.resolved})">${f.resolved ? 'Reopen' : 'Mark reviewed'}</button></td>
-      <td><button class="admin-delete-btn" title="Delete" onclick="deleteFeedbackAdmin('${f.id}', this)">
+      <td>${f.resolved ? '<span class="pg-fb-pill read">Read</span>' : '<span class="pg-fb-pill new">New</span>'}</td>
+      <td><button class="admin-delete-btn" title="Delete" aria-label="Delete this feedback" data-fb-del="${esc(f.id)}">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>
       </button></td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('.pg-fbrow').forEach(tr => {
+    tr.onclick = (e) => {
+      const del = e.target.closest('[data-fb-del]');
+      if (del) { e.stopPropagation(); deleteFeedbackAdmin(del.dataset.fbDel, del); return; }
+      pgOpenFeedbackDetail(tr.dataset.fbId);
+    };
+    tr.onkeydown = (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); pgOpenFeedbackDetail(tr.dataset.fbId); } };
+  });
 }
 
+// Mark one feedback read / unread. Updates the list straight away; goes back if the server says no.
 async function toggleFeedbackResolved(id, resolved) {
+  const f = PG_ADMIN_FEEDBACK.find(x => x.id === id);
+  const before = f ? f.resolved : null;
+  if (f) { f.resolved = resolved; renderAdminFeedback(PG_ADMIN_FEEDBACK); }
   try {
     await adminFetch('/admin/feedback/resolve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, resolved }),
     });
-    const { feedback } = await adminFetch('/admin/feedback');
-    renderAdminFeedback(feedback);
+    return true;
   } catch (e) {
+    if (f) { f.resolved = before; renderAdminFeedback(PG_ADMIN_FEEDBACK); }
     alert('Could not update feedback: ' + e.message);
+    return false;
   }
 }
 
 async function deleteFeedbackAdmin(id, btn) {
-  if (!confirm('Delete this feedback permanently?')) return;
-  btn.disabled = true;
+  if (!confirm('Delete this feedback permanently? This cannot be undone.')) return false;
+  if (btn) btn.disabled = true;
   try {
     await adminFetch('/admin/feedback/delete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     });
-    const { feedback } = await adminFetch('/admin/feedback');
-    renderAdminFeedback(feedback);
+    renderAdminFeedback(PG_ADMIN_FEEDBACK.filter(x => x.id !== id));
+    pgToast('Feedback deleted');
+    return true;
   } catch (e) {
     alert('Could not delete feedback: ' + e.message);
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
+    return false;
   }
+}
+
+// Open one feedback: who sent it, when, the rating and the full note — with Mark as read / unread and Delete.
+function pgOpenFeedbackDetail(id) {
+  const f = PG_ADMIN_FEEDBACK.find(x => x.id === id); if (!f) return;
+  pgCloseFeedbackDetail();
+  const el = document.createElement('div');
+  el.className = 'adv-overlay open pg-fbd'; el.id = 'pgFbDetail';
+  const name = (typeof fullNameFromEmail === 'function' && fullNameFromEmail(f.email)) || f.email;
+  const tag = pgFbLabel(f);
+  el.innerHTML = `
+    <div class="pg-fb-card" role="dialog" aria-modal="true" aria-labelledby="pgFbdName">
+      <button type="button" class="pg-fb-x" aria-label="Close"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>
+      <div class="pg-fbd-head">
+        <div class="pg-fbd-avatar" aria-hidden="true"></div>
+        <div class="pg-fbd-who"><div class="pg-fbd-name" id="pgFbdName"></div><div class="pg-fbd-meta"></div></div>
+      </div>
+      <div class="pg-fbd-row">${pgFbStarsHtml(f.rating)}${tag ? `<span class="pg-fb-pill read">${esc(tag)}</span>` : ''}<span class="pg-fb-pill" id="pgFbdState"></span></div>
+      <div class="pg-fbd-msg${f.message ? '' : ' is-empty'}"></div>
+      <div class="pg-fbd-actions">
+        <button type="button" class="pg-fb-submit" id="pgFbdRead"></button>
+        <button type="button" class="pg-fbd-del" id="pgFbdDel" title="Delete this feedback" aria-label="Delete this feedback"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg></button>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  el.querySelector('.pg-fbd-avatar').textContent = (name || '?').trim().charAt(0).toUpperCase();
+  el.querySelector('.pg-fbd-name').textContent = name;
+  el.querySelector('.pg-fbd-meta').textContent = `${f.email} · ${fmtDate(f.createdAt)}`;
+  el.querySelector('.pg-fbd-msg').textContent = f.message || 'No note — only a rating was sent.';
+  const readBtn = el.querySelector('#pgFbdRead'), state = el.querySelector('#pgFbdState');
+  const sync = () => {
+    readBtn.textContent = f.resolved ? 'Mark as unread' : 'Mark as read';
+    readBtn.className = f.resolved ? 'pg-fbd-sec' : 'pg-fb-submit';
+    state.className = 'pg-fb-pill ' + (f.resolved ? 'read' : 'new');
+    state.textContent = f.resolved ? 'Read' : 'New';
+  };
+  sync();
+  readBtn.onclick = async () => {
+    const to = !f.resolved;
+    readBtn.disabled = true;
+    const ok = await toggleFeedbackResolved(f.id, to);
+    readBtn.disabled = false;
+    if (!ok) return;
+    if (to) { pgToast('Marked as read'); pgCloseFeedbackDetail(); }
+    else { pgToast('Marked as unread'); sync(); }
+  };
+  el.querySelector('#pgFbdDel').onclick = async (e) => { if (await deleteFeedbackAdmin(f.id, e.currentTarget)) pgCloseFeedbackDetail(); };
+  el.querySelector('.pg-fb-x').onclick = pgCloseFeedbackDetail;
+  el.addEventListener('click', (e) => { if (e.target === el) pgCloseFeedbackDetail(); });
+  el._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseFeedbackDetail(); } };
+  document.addEventListener('keydown', el._onKey, true);
+  readBtn.focus();
+}
+function pgCloseFeedbackDetail() {
+  const el = document.getElementById('pgFbDetail'); if (!el) return;
+  document.removeEventListener('keydown', el._onKey, true);
+  el.remove();
 }
 
 // ─── FEEDBACK (self-service — any signed-in user) ──────────────────────────────
