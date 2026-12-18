@@ -133,11 +133,15 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
 
 # ── File-size targets for generated images ──────────────────────────────────────
 # 1K (long side up to ~1600 px): the file should land between 1.5 MB and 2 MB.
-# 2K (long side up to ~3300 px): the file must stay at or under 3.5 MB.
+# 2K (long side up to ~3300 px): a 2K PNG is often 6–9 MB. It is re-encoded as a
+#   high-quality JPEG (quality 88–95, full colour detail, no chroma subsampling)
+#   aiming for about 2 MB. Quality never drops below 88 to hit the target, so the
+#   picture looks the same as the original; a busy image may land a little over.
 # Bigger images (4K) and pictures with transparency are left exactly as generated.
 _MB = 1_000_000   # decimal megabytes, the stricter reading of the caps
 SIZE_1K_MIN, SIZE_1K_MAX = int(1.5 * _MB), int(2.0 * _MB)
-SIZE_2K_MAX = int(3.5 * _MB)
+SIZE_2K_TARGET = int(2.0 * _MB)
+Q_2K_MIN, Q_2K_MAX = 88, 95
 
 
 def fit_image_size(raw_bytes, mime="image/png"):
@@ -155,13 +159,18 @@ def fit_image_size(raw_bytes, mime="image/png"):
         if long_side <= 1600:
             tier, cap, floor = "1K", SIZE_1K_MAX, SIZE_1K_MIN
         elif long_side <= 3300:
-            tier, cap, floor = "2K", SIZE_2K_MAX, 0
+            tier = "2K"
         else:
             return raw_bytes, mime, f"{w}x{h}: no size limit for this resolution"
         has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        if has_alpha and im.mode == "RGBA":
+            # Many generators send an alpha channel that is fully opaque; only real transparency counts.
+            has_alpha = im.getchannel("A").getextrema()[0] < 255
         if has_alpha:
             return raw_bytes, mime, f"{tier}: has transparency, kept as generated"
         n = len(raw_bytes)
+        if tier == "2K":
+            return _fit_2k(im, raw_bytes, mime)
         if n <= cap:
             note = f"{tier}: {n / _MB:.2f} MB already within limit"
             if floor and n < floor:
@@ -190,6 +199,40 @@ def fit_image_size(raw_bytes, mime="image/png"):
         return data, "image/jpeg", f"{tier}: {n / _MB:.2f} MB -> {len(data) / _MB:.2f} MB (JPEG q{q})"
     except Exception as ex:   # never block a save on the size step
         return raw_bytes, mime, f"size step skipped: {ex}"
+
+
+def _fit_2k(im, raw_bytes, mime):
+    """2K: smallest file that still looks like the original. Largest JPEG quality in
+    Q_2K_MIN..Q_2K_MAX that fits SIZE_2K_TARGET; if none fits, Q_2K_MIN (quality wins).
+    A JPEG that is already small is kept as is — re-encoding a JPEG only loses detail."""
+    import io as _io
+    n = len(raw_bytes)
+    is_jpeg = (mime or "").lower() in ("image/jpeg", "image/jpg") or (im.format or "").upper() == "JPEG"
+    if is_jpeg and n <= SIZE_2K_TARGET:
+        return raw_bytes, mime, f"2K: {n / _MB:.2f} MB JPEG already small, kept as generated"
+    rgb = im.convert("RGB")
+
+    def enc(q):
+        buf = _io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=q, subsampling=0, optimize=True, progressive=True)
+        return buf.getvalue()
+
+    best = None
+    lo, hi = Q_2K_MIN, Q_2K_MAX
+    while lo <= hi:   # ~3 encodes
+        mid = (lo + hi) // 2
+        data = enc(mid)
+        if len(data) <= SIZE_2K_TARGET:
+            best = (mid, data)
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    if best is None:
+        best = (Q_2K_MIN, enc(Q_2K_MIN))
+    q, data = best
+    if len(data) >= n:
+        return raw_bytes, mime, f"2K: {n / _MB:.2f} MB, re-encoding would not make it smaller"
+    return data, "image/jpeg", f"2K: {n / _MB:.2f} MB -> {len(data) / _MB:.2f} MB (JPEG q{q})"
 
 
 MAGNIFIC_KEY = os.environ.get("MAGNIFIC_KEY", "")

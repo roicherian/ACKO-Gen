@@ -19066,6 +19066,12 @@ async function persistImageDataForHistory(imageData, opts = {}) {
           localUrl: saved.url,
           url: persisted.imageData.url || saved.url,
         };
+        // The server shrank the file (a 2K PNG becomes a high-quality JPEG). Drop the original
+        // bytes so downloads and edits use the saved copy, the same file a reload would give.
+        if (saved.mime && saved.mime !== saveMime) {
+          persisted.imageData = { ...persisted.imageData, b64: undefined, mime: saved.mime, url: saved.url };
+          persisted.sourceUrl = saved.url;
+        }
       }
     }
   } catch (e) {
