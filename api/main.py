@@ -1917,14 +1917,17 @@ class handler(BaseHTTPRequestHandler):
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
-            # Email a copy to the tool owner. Best-effort: the feedback is already saved, so a mail problem
-            # is only logged and never shown to the user.
-            try:
-                mail_ok, mail_note = mailer.send_feedback_email(email, fb_category.strip().lower() or "other", fb_message.strip())
-                if not mail_ok:
-                    _log_gen_debug(f"feedback email not sent: {mail_note}")
-            except Exception as ex:
-                _log_gen_debug(f"feedback email error: {ex}")
+            # Feedback stays inside the tool: Admins read it under Admin → Feedback. Emailing a copy is OFF
+            # until FEEDBACK_EMAIL_ENABLED=true is set (plus the SMTP_* settings and FEEDBACK_EMAIL_TO — see
+            # DEPLOY.md). When on, it is best-effort: the feedback is already saved, so a mail problem is
+            # only logged and never shown to the user.
+            if os.environ.get("FEEDBACK_EMAIL_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
+                try:
+                    mail_ok, mail_note = mailer.send_feedback_email(email, fb_category.strip().lower() or "other", fb_message.strip())
+                    if not mail_ok:
+                        _log_gen_debug(f"feedback email not sent: {mail_note}")
+                except Exception as ex:
+                    _log_gen_debug(f"feedback email error: {ex}")
             self.send_json(200, {"ok": True})
             return
 
