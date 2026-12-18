@@ -5334,7 +5334,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-image-mountain"/></svg>
         Image
       </a>
-      <a class="nav-item hidden" href="#" data-view="vehicle" id="vehicleNavItem" aria-hidden="true" tabindex="-1" onclick="navigateTo('vehicle');return false">
+      <a class="nav-item" href="#" data-view="vehicle" id="vehicleNavItem" onclick="navigateTo('vehicle');return false">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-car"/></svg>
         Vehicle
       </a>
@@ -10204,7 +10204,7 @@ window.addEventListener('popstate', () => {
 
 function navigateTo(view, opts) {
   pgEditReturnView = null; try { pgSyncBackLabel(); } catch (e) { /* not ready */ }
-  if (view === 'icon' || view === 'vehicle') view = 'generate';   // Icon is coming soon; Vehicle is hidden for now
+  if (view === 'icon') view = 'generate';   // Icon generation is coming soon — not open yet
   if (view === 'admin' && currentPermission !== 'Admin') return; // client-side convenience only — server enforces this regardless
   if (view === 'tokens' && currentPermission !== 'Admin') view = 'generate';   // API keys are for Admins only
   if (view === 'collections' && !(opts && opts.keepCollection)) pgCollView = null;   // the nav item opens the folder list
