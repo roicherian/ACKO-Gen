@@ -15689,6 +15689,40 @@ const R2_NO_CHARACTERS = 'No characters — no people, no human figures, no hand
 const R2_AVOID = 'Avoid: stock-photo or AI look, CGI, 3D, illustration, plastic skin, forced smiles, blank stares, emotionless or frozen faces, stiff poses, repeated faces, crowds, clutter, random props, flat or harsh light, oversaturation, orange grading, unnatural bokeh, warped objects, watermarks, over-cinematic effects.';
 const R2_NEG = 'generic stock photography, artificial AI aesthetics, CGI, 3D renders, illustration, plastic skin, waxy faces, airbrushed complexion, forced smiles, blank stares, vacant emotionless faces, identical frozen smiles, exaggerated expressions, unnatural eye contact, stiff poses, looking at camera unnecessarily, distorted anatomy, extra fingers, fused limbs, duplicated people, unnatural hands, repetitive faces, artificial crowds, cluttered compositions, random props, flat lighting, harsh artificial shadows, oversaturated colours, excessive orange grading, unnatural bokeh, warped objects, distorted screens, garbled text, visible logos, watermarks, competitor branding, exaggerated cinematic effects';
 
+// "Transparent" in the prompt → a real transparent PNG. Image models cannot make an alpha channel (asked for
+// one, they paint a fake grey-and-white checkerboard), so the picture is made on a plain studio backdrop and the
+// backdrop is then removed (remove.bg), leaving true alpha. "A transparent glass bottle" is about the object, not
+// the background, so a material right after the word does not count unless the background is also named.
+const PG_TRANSPARENT_OBJECTS = 'glass|glasses|plastic|water|window|windows|bottle|bottles|umbrella|raincoat|film|sheet|cover|case|wrap|screen|visor|shield|liquid|ice|jar|container|bag|box|door|doors|wall|walls|roof|panel|panels|fabric|curtain|curtains|veil|acrylic|resin|crystal|cup|mug|tumbler|vase|bubble|tube';
+function pgWantsTransparent(text) {
+  const t = String(text || '').toLowerCase();
+  if (/\b(no|without( an?| any)?|remove( the)?|removed|minus) (back ?ground|bg)\b|\bbackground[- ]?(free|less|removed)\b|\bcut[- ]?out\b|\balpha (channel|background|png)\b/.test(t)) return true;
+  if (!/\btransparen(t|cy)\b/.test(t)) return false;
+  if (/\btransparen(t|cy)\b[^.,;]{0,25}\b(back ?ground|bg|png|backdrop)\b|\b(back ?ground|bg|backdrop)\b[^.,;]{0,25}\btransparen(t|cy)\b|\bwith transparency\b|\btransparent png\b/.test(t)) return true;
+  return !new RegExp('\\btransparent\\s+(' + PG_TRANSPARENT_OBJECTS + ')\\b').test(t);
+}
+// The scene text without the transparency wording, so the model never tries to draw "transparent".
+function pgStripTransparentWords(text) {
+  return String(text || '')
+    .replace(/\b(on|with|in|against|over)?\s*(an?\s+)?(fully\s+|completely\s+|true\s+)?transparent\s+(png\s+)?(back ?ground|bg|backdrop)s?\b/gi, ' ')
+    .replace(/\b(as\s+)?(an?\s+)?transparent\s+png\b|\bpng\b/gi, ' ')
+    .replace(/\b(with\s+)?(no|without( an?| any)?)\s+(back ?ground|bg)\b|\b(remove|removed)\s+(the\s+)?(back ?ground|bg)\b|\bbackground[- ]?(free|less|removed)\b|\bwith transparency\b/gi, ' ')
+    // a bare "transparent" goes, but "transparent glass" (the object's material) stays
+    .replace(new RegExp('\\b(and\\s+)?transparent\\b(?!\\s+(' + PG_TRANSPARENT_OBJECTS + ')\\b)', 'gi'), ' ')
+    .replace(/\s+([,.;])/g, '$1').replace(/([,.;])\s*([,.;])+/g, '$1').replace(/\s{2,}/g, ' ')
+    .replace(/^[\s,.;]+|[\s,;]+$/g, '').replace(/^of\s+/i, '').trim();
+}
+// "Make it transparent", "remove the background" — a request about an existing picture, with nothing new to draw.
+function pgIsBareTransparentCommand(text) {
+  if (!pgWantsTransparent(text)) return false;
+  const rest = pgStripTransparentWords(text).toLowerCase()
+    .replace(/\b(make|made|turn|convert|change|set|give|can|could|you|pls|please|now|also|just|it|this|that|these|them|the|image|images|picture|pic|photo|background|backdrop|bg|into|to|a|an|as|with|and|remove|cut|out|png|one|last|latest|same)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, '');
+  return !rest;
+}
+const R2_CUTOUT = 'BACKGROUND — this photo will be cut out into a transparent PNG: the subject stands alone on a plain, seamless, evenly lit light-grey studio backdrop and nothing else. No scenery, room, furniture, floor line, horizon, background people, text, frame, or checkerboard / transparency-grid pattern. The whole subject is fully in frame with clear empty space on every side, nothing cropped at the edges; crisp clean outline with separated hair strands; soft even light so no hard shadow falls on the backdrop.';
+const R2_CUTOUT_NEG = ', checkerboard pattern, transparency grid, grey and white squares, scenery, room interior, busy background, cropped subject, cast shadow on backdrop';
+
 // Which negative list goes with the active preset.
 function activeNegative() { return state.artRule === 'rule2' ? R2_NEG : DEFAULT_NEG; }
 
@@ -15716,25 +15750,27 @@ function buildPromptRule2(scene) {
     '16:9': '16:9 widescreen', '9:16': '9:16 vertical', '1:1': '1:1 square', '4:5': '4:5 portrait',
     '4:3': '4:3', '3:4': '3:4 portrait', '3:2': '3:2', '2:1': '2:1 wide banner',
   }[ratioLabel] || `${ratioLabel} format`;
-  const scenePick = pickScene(s, scene);
+  const cutout = pgWantsTransparent(scene);         // "transparent" → plain backdrop now, background removed after
+  const scenePick = cutout ? '' : pickScene(s, scene);
   const settingLine = scenePick ? `Setting: ${scenePick}.` : '';
   const chat = chatStylePromptClause(chatStyleActive());
-  const cleanScene = pgStripPreamble(scene);
+  const cleanScene = cutout ? pgStripTransparentWords(pgStripPreamble(scene)) : pgStripPreamble(scene);
 
   if (state.noCharacters) {
     return fitPromptParts([
-      [`Premium commercial still-life photograph, ${FRAME}, neatly arranged on a clean background.`, 0],
+      [cutout ? `Premium commercial product cut-out photograph, ${FRAME}, the object isolated on a plain studio backdrop.` : `Premium commercial still-life photograph, ${FRAME}, neatly arranged on a clean background.`, 0],
       [scene ? `The scene, depicted exactly as written: ${cleanScene || scene}.` : 'An object, product or environment relevant to the ACKO brand context.', 0],
       [settingLine, 0],
       [R2_FIDELITY, 0],
       [camera, 0],
       [chat, 0],
       [R2_NO_CHARACTERS, 0],
+      [cutout ? R2_CUTOUT : '', 0],
       [R2_LIGHT_CORE, 0],
       [chat ? '' : `${s.light}. ${R2_LIGHT}`, 1],
       [R2_REALISM_OBJECT, 2],
       [R2_AVOID, 3],
-      [R2_ENV, 4],
+      [cutout ? '' : R2_ENV, 4],
       [R2_PROPS, 4],
       [R2_FINISH, 5],
     ]);
@@ -15759,18 +15795,20 @@ function buildPromptRule2(scene) {
   const asksCamGaze = /(look(?:s|ing)?\s+(?:at|into|straight into|directly at)\s+(?:the\s+)?camera|facing the camera|\bportrait\b|\bheadshot\b|\bselfie\b)/i.test(scene || '');
 
   return fitPromptParts([
-    [`Premium commercial photograph, ${FRAME}, shot like an original, art-directed campaign photograph with a planned composition and a tidy, uncluttered background.`, 0],
+    [cutout
+      ? `Premium commercial cut-out photograph, ${FRAME}, shot like an art-directed campaign photograph of the subject isolated on a plain studio backdrop.`
+      : `Premium commercial photograph, ${FRAME}, shot like an original, art-directed campaign photograph with a planned composition and a tidy, uncluttered background.`, 0],
     [sceneLine, 0],
     [settingLine, 0],
     [R2_FIDELITY, 0],
     [camera, 0],
-    [R2_COMPOSITION, 0],
+    [cutout ? R2_CUTOUT : R2_COMPOSITION, 0],
     [`Main subject's mood, where it fits the scene: ${mood}.` + characterClause, 0],
     [asksCamGaze ? R2_HUMAN_CAMERA_GAZE : R2_HUMAN, 0],
     [chat, 0],
     [R2_ANATOMY, 0],
     [R2_LIGHT_CORE, 0],
-    [R2_ENV, 1],
+    [cutout ? '' : R2_ENV, 1],
     [R2_REALISM, 1],   // real skin and eyes matter most for believable faces, so it outranks the extra light notes
     [chat ? 'Light adapts to this scene while keeping the chat look above.' : `${s.light}. ${R2_LIGHT}`, 2],
     [R2_AVOID, 3],
@@ -15794,7 +15832,7 @@ function pgAuditPrompt(prompt, ctx = {}) {
     if (!has(R2_FIDELITY.slice(0, 40))) issues.push('Rule 2: scene-fidelity rule is missing.');
     if (!has(R2_LIGHT_CORE.slice(0, 30))) issues.push('Rule 2: light and colour-tone rule is missing.');
     if (!noChars) {
-      if (!has(R2_COMPOSITION.slice(0, 40))) issues.push('Rule 2: composition rule is missing.');
+      if (!has(R2_COMPOSITION.slice(0, 40)) && !has(R2_CUTOUT.slice(0, 40))) issues.push('Rule 2: composition rule is missing.');
       if (!has(R2_HUMAN.slice(0, 30))) issues.push('Rule 2: human-behaviour rule is missing.');
       if (!has(R2_ANATOMY.slice(0, 30))) issues.push('Rule 2: anatomy rule is missing.');
     }
@@ -18210,6 +18248,12 @@ async function applyImagenEdit() {
     await pgRunSizeCommand(sizeSpec);
     return;
   }
+  if (userText && !ieHas[ieLayerKey()] && !(ieCmActive() && ieComments.length) && pgIsBareTransparentCommand(userText)) {
+    // "make it transparent" → cut the background out of this picture; re-drawing it would change it
+    document.getElementById('imagenEditInstructions').value = '';
+    await ieMakeTransparent();
+    return;
+  }
   let composed;
   try { composed = await ieComposeEdit(userText); }   // what to send for the current mode (Retouch / Erase / Move / Annotate)
   catch (e) { alert(e && e.message ? e.message : 'Could not prepare the edit.'); return; }
@@ -18295,6 +18339,14 @@ async function generate() {
       await pgRunSizeCommand(sizeSpec);
       return;
     }
+    const cutTgt = pgIsBareTransparentCommand(scene) && pgSizeTargetEntry();
+    if (cutTgt) {   // "make it transparent" → remove the background of the latest picture (opened on the edit page)
+      const sceneBox = document.getElementById('sceneInput');
+      sceneBox.value = ''; try { onSceneInput(); } catch (e) { /* composer not ready */ }
+      openImagenEditWorkspace(cutTgt.entry.id, cutTgt.idx);
+      await ieMakeTransparent();
+      return;
+    }
   }
   if (!scene && !recreateOnly) {
     alert(genMode === 'vehicle'
@@ -18362,6 +18414,9 @@ async function generate() {
     const seed      = seedRaw ? parseInt(seedRaw) : undefined;
     let negPrompt   = (document.getElementById('negPrompt') || {}).value || activeNegative();
     if (state.noCharacters) negPrompt += ', people, person, human figure, face, hands, characters, mascot, animal';
+    // "Transparent" in the prompt: made on a plain backdrop, then the backdrop is removed (see pgWantsTransparent).
+    const wantTransparent = genMode === 'generate' && !isIconMode() && pgWantsTransparent(scene);
+    if (wantTransparent) negPrompt += R2_CUTOUT_NEG;
 
     // Vehicle prompts are locked to buildVehiclePrompt() — never send a hand-edited scene.
     let prompt;
@@ -18433,6 +18488,7 @@ async function generate() {
       vehicle: vehicleMeta,
       batchId: Date.now(),
       sessionId: isTrueImagenHome() ? imagenChatSessionId : null,
+      transparent: wantTransparent,
     };
 
     if (isTrueImagenHome()) {
@@ -18497,7 +18553,9 @@ async function generate() {
         imagenThreadFailEntry(currentImagenThreadEntryId, detail.slice(0, 160));
       }
     }
-    if (successes) {
+    if (successes && lastGenMeta.cutoutError) {
+      setStatus('err', `${successes} of ${num} completed, but the background could not be removed (${String(lastGenMeta.cutoutError).slice(0, 80)}). Open the image and use “Make transparent” to try again.`);
+    } else if (successes) {
       setStatus('done', `${successes} of ${num} completed`);
       // Point at refining rather than regenerating: Generate always makes a new
       // icon, so without this the obvious next move loses what just worked.
@@ -18573,6 +18631,12 @@ async function runGeneration(model, prompt, negPrompt, ratio, res, guidance, see
       imageData = await doAsync(model, prompt, negPrompt, ratio, res, guidance, seed, idx, options);
     } else {
       imageData = await doSync(model, prompt, negPrompt, ratio, guidance, seed);
+    }
+    if (!state.cancelRequested && lastGenMeta.transparent && imageData) {
+      setStatus('working', 'Removing the background…');
+      const cut = await pgMakeTransparent(imageData);
+      if (cut && cut.imageData) imageData = { ...cut.imageData, cutout: true };
+      else lastGenMeta.cutoutError = (cut && cut.error) || 'unknown error';
     }
     if (!state.cancelRequested) await showImage(idx, imageData, pendingId);
   } catch(e) {
@@ -19153,7 +19217,8 @@ async function showImage(idx, imageData, pendingId) {
     batchId: lastGenMeta.batchId || null,
     sessionId: lastGenMeta.sessionId || null,
     ts: Date.now(),
-    bgRemoved: false,
+    bgRemoved: !!(imageData && imageData.cutout),
+    isCutout: !!(imageData && imageData.cutout),
     badge: imagenEditApplyInFlight ? 'Edited' : 'Original',
     isEdit: !!imagenEditApplyInFlight,
     variantOf: (imagenEditApplyInFlight && imagenEditSource.hid) || undefined,
