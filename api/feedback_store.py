@@ -24,6 +24,7 @@ def init_db():
             resolved   BOOLEAN NOT NULL DEFAULT FALSE
         )
     """)
+    conn.execute("ALTER TABLE feedback ADD COLUMN IF NOT EXISTS rating INTEGER")   # 1-5 stars; NULL on older feedback
     conn.execute("CREATE INDEX IF NOT EXISTS idx_feedback_created_at ON feedback(created_at DESC)")
     conn.commit()
 
@@ -39,17 +40,24 @@ def _row_to_dict(row):
         "email": row["email"],
         "category": row["category"],
         "message": row["message"],
+        "rating": row.get("rating") if hasattr(row, "get") else None,
         "createdAt": row["created_at"],
         "resolved": row["resolved"],
     }
 
 
-def create_feedback(email, message, category="other"):
-    """Always succeeds for a non-empty message. Raises ValueError otherwise —
+def create_feedback(email, message, category="other", rating=None):
+    """Needs a star rating (1-5) or a written note, usually both. Raises ValueError otherwise —
     the caller turns that into a 400, same convention as character_store."""
     message = (message or "").strip()
-    if not message:
-        raise ValueError("Feedback message is required.")
+    try:
+        rating = int(rating) if rating not in (None, "") else None
+    except (TypeError, ValueError):
+        rating = None
+    if rating is not None and not 1 <= rating <= 5:
+        raise ValueError("The rating must be between 1 and 5 stars.")
+    if not message and rating is None:
+        raise ValueError("Please rate your experience or write a note.")
     category = (category or "other").strip().lower()
     if category not in VALID_CATEGORIES:
         category = "other"
@@ -57,9 +65,9 @@ def create_feedback(email, message, category="other"):
     created_at = int(time.time() * 1000)
     conn = db.get_conn()
     conn.execute(
-        "INSERT INTO feedback (id, email, category, message, created_at, resolved) "
-        "VALUES (%s, %s, %s, %s, %s, FALSE)",
-        (row_id, email, category, message[:4000], created_at),
+        "INSERT INTO feedback (id, email, category, message, created_at, resolved, rating) "
+        "VALUES (%s, %s, %s, %s, %s, FALSE, %s)",
+        (row_id, email, category, message[:4000], created_at, rating),
     )
     conn.commit()
     return row_id

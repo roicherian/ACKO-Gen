@@ -1999,7 +1999,7 @@ class handler(BaseHTTPRequestHandler):
             fb_message = str(data.get("message", ""))
             fb_category = str(data.get("category", "other"))
             try:
-                feedback_store.create_feedback(email, fb_message, category=fb_category)
+                feedback_store.create_feedback(email, fb_message, category=fb_category, rating=data.get("rating"))
             except ValueError as e:
                 self.send_json(400, {"error": str(e)})
                 return
@@ -2009,7 +2009,7 @@ class handler(BaseHTTPRequestHandler):
             # only logged and never shown to the user.
             if os.environ.get("FEEDBACK_EMAIL_ENABLED", "").strip().lower() in ("1", "true", "yes", "on"):
                 try:
-                    mail_ok, mail_note = mailer.send_feedback_email(email, fb_category.strip().lower() or "other", fb_message.strip())
+                    mail_ok, mail_note = mailer.send_feedback_email(email, fb_category.strip().lower() or "other", (f"Rating: {data.get('rating')}/5\n\n" if data.get("rating") else "") + (fb_message.strip() or "(no note)"))
                     if not mail_ok:
                         _log_gen_debug(f"feedback email not sent: {mail_note}")
                 except Exception as ex:

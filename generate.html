@@ -3970,6 +3970,43 @@ html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
 .pg-folder-hint { grid-column: 1 / -1; padding: 8px 4px; font: 400 13px/20px var(--font-family); color: var(--pg-muted, #6b6b80); }
 .pg-name-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--pg-card-border, #d8d8e6); background: var(--pg-canvas, #f7f7fb); color: inherit; font: 400 15px/20px var(--font-family); outline: none; }
 .pg-name-input:focus, .pg-chooser-new input:focus { border-color: var(--u-toggle-on, #6841e6); box-shadow: 0 0 0 3px rgba(104,65,230,.15); }
+/* Feedback dialog */
+.pg-fb-card { position: relative; width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 44px 24px 24px; border-radius: 28px;
+  background: var(--pg-card, #fff); color: var(--pg-text, #0f0f10); border: 1px solid var(--pg-card-border, rgba(0,0,0,.06)); box-shadow: 0 24px 60px rgba(20,16,40,.25); }
+.pg-fb-x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--pg-muted, #7a787d); cursor: pointer; }
+.pg-fb-x:hover { background: var(--pg-hover, rgba(0,0,0,.05)); color: var(--pg-text, #0f0f10); }
+.pg-fb-x .ni { width: 18px; height: 18px; }
+.pg-fb-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pg-fb-body.hidden { display: none; }
+.pg-fb-stars { display: flex; gap: 10px; margin-bottom: 22px; }
+.pg-fb-star { width: 38px; height: 38px; padding: 0; border: 0; background: transparent; cursor: pointer; color: var(--u-field-border-hover, #d6d6dc); transition: transform .12s ease, color .12s ease; }
+.pg-fb-star svg { width: 100%; height: 100%; fill: currentColor; }
+.pg-fb-star:hover { transform: scale(1.1); }
+.pg-fb-star.on { color: var(--u-field-border-focus, #7f5dee); }
+.pg-fb-star:focus-visible { outline: 2px solid var(--u-field-border-focus, #7f5dee); outline-offset: 2px; border-radius: 8px; }
+.pg-fb-title { margin: 0; font: 700 22px/28px var(--font-family); }
+.pg-fb-sub { margin: 8px 0 22px; max-width: 340px; font: 400 15px/22px var(--font-family); color: var(--pg-muted, #4b4a4f); }
+.pg-fb-note { width: 100%; min-height: 72px; resize: none; padding: 16px 18px; border-radius: 16px; border: 1.5px solid transparent; background: var(--pg-canvas, #f1f1f3); color: inherit;
+  font: 400 15px/22px var(--font-family); outline: none; text-align: left; transition: border-color .15s, background .15s; }
+.pg-fb-note::placeholder { color: var(--u-field-placeholder, #8f8e92); }
+.pg-fb-note:focus { border-color: var(--u-field-border-focus, #7f5dee); background: var(--u-field-bg, #fff); }
+.pg-fb-err { min-height: 18px; width: 100%; margin: 6px 0 4px; font: 400 12.5px/18px var(--font-family); color: #d1343a; text-align: left; }
+.pg-fb-submit { width: 100%; height: 52px; border: 0; border-radius: 16px; background: var(--u-btn-primary-bg, #491ba5); color: var(--u-btn-primary-text, #fff); font: 600 16px/20px var(--font-family); cursor: pointer; transition: background .15s; }
+.pg-fb-submit:hover:not(:disabled) { background: var(--u-btn-primary-bg-hover, #40198f); }
+.pg-fb-submit:disabled { background: var(--u-btn-disabled-bg, #efeff0); color: var(--u-btn-disabled-text, #cccbcd); cursor: not-allowed; }
+.pg-fb-done { padding-top: 8px; }
+.pg-fb-done-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 18px; background: #3ecf8e; color: #0b2a1b; }
+.pg-fb-done-ico .ni { width: 28px; height: 28px; stroke: currentColor; fill: none; }
+.pg-fb-done .pg-fb-sub { margin-bottom: 26px; }
+.pg-toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px); z-index: 10000; max-width: min(440px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 12px; border-radius: 14px; opacity: 0; pointer-events: none;
+  background: #1c1c28; color: #fff; box-shadow: 0 12px 32px rgba(20,16,40,.3); font: 500 13.5px/19px var(--font-family);
+  transition: opacity .18s ease, transform .18s ease; }
+.pg-toast.is-in { opacity: 1; transform: translate(-50%, 0); }
+.pg-toast-ico { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #3ecf8e; color: #0b2a1b; }
+.pg-toast-ico .ni { width: 14px; height: 14px; stroke: currentColor; fill: none; }
+.pg-toast-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pg-toast { transition: none; } }
 .pg-name-err { min-height: 18px; font: 400 12.5px/18px var(--font-family); color: #d1343a; }
 .pg-chooser-list { display: flex; flex-direction: column; gap: 4px; max-height: 280px; overflow: auto; }
 .pg-chooser-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--pg-card-border, #e5e5ee); background: transparent; color: inherit; cursor: pointer; font: 500 14px/20px var(--font-family); }
@@ -3979,8 +4016,14 @@ html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
 .pg-chooser-check .ni { width: 14px; height: 14px; }
 .pg-chooser-row.is-on .pg-chooser-check { background: var(--u-toggle-on, #6841e6); border-color: var(--u-toggle-on, #6841e6); color: #fff; }
 .pg-chooser-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-chooser-row:not(.is-on) .pg-chooser-check { display: none; }   /* a tick only marks collections the image is already in */
 .pg-chooser-count { color: var(--pg-muted, #6b6b80); font-weight: 400; font-size: 12.5px; }
 .pg-chooser-new { display: flex; gap: 8px; }
+.pg-chooser-new[hidden] { display: none; }
+.pg-chooser-add { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--pg-card-border, #c9c9dc); background: transparent; color: var(--u-toggle-on, #6841e6); cursor: pointer; font: 600 14px/20px var(--font-family); }
+.pg-chooser-add:hover { background: rgba(104,65,230,.07); }
+.pg-chooser-add .ni { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+.pg-chooser-add[hidden] { display: none; }
 .pg-chooser-new input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--pg-card-border, #d8d8e6); background: var(--pg-canvas, #f7f7fb); color: inherit; font: 400 14px/20px var(--font-family); outline: none; }
 /* Notification badge: unreviewed feedback (Admin nav item + Admin → Feedback tab) */
 .pg-notif { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 8px; border-radius: 9px;
@@ -6130,7 +6173,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
     <div id="adminPanel-feedback" class="hidden">
       <div class="admin-empty hidden" id="adminFeedbackEmpty">No feedback yet.</div>
       <table class="admin-table hidden" id="adminFeedbackTable">
-        <thead><tr><th>From</th><th>Category</th><th>Message</th><th>Sent</th><th></th><th></th></tr></thead>
+        <thead><tr><th>From</th><th>Rating</th><th>Message</th><th>Sent</th><th></th><th></th></tr></thead>
         <tbody id="adminFeedbackBody"></tbody>
       </table>
     </div>
@@ -6637,41 +6680,25 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
 
 <!-- FEEDBACK MODAL -->
 <div class="adv-overlay" id="feedbackOverlay" onclick="if(event.target===this)closeFeedbackModal()">
-  <div class="adv-modal">
-    <div id="feedbackFormView">
-      <div class="adv-modal-head">
-        <div class="adv-modal-title">Send Feedback</div>
-        <button class="btn-close" onclick="closeFeedbackModal()">
-          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg>
-        </button>
-      </div>
-      <div class="adv-section">
-        <div class="adv-sec-title">What's this about?</div>
-        <div class="pills-row" id="feedbackCategoryPills">
-          <div class="apill on" data-val="bug" onclick="selectFeedbackCategory(this)">Bug</div>
-          <div class="apill" data-val="idea" onclick="selectFeedbackCategory(this)">Idea</div>
-          <div class="apill" data-val="other" onclick="selectFeedbackCategory(this)">Other</div>
-        </div>
-      </div>
-      <div class="adv-section">
-        <label class="adv-label">Your feedback</label>
-        <textarea id="feedbackMessage" class="edit-textarea" style="min-height:140px" placeholder="What's working, what's broken, what would help — this goes straight to the Admins."></textarea>
-        <div class="edit-note" id="feedbackNote"></div>
-        <button class="adv-save" id="feedbackSubmitBtn" onclick="submitFeedback()">
-          <span id="feedbackSubmitLabel">Send Feedback</span>
-        </button>
-      </div>
-    </div>
-    <div id="feedbackSuccessView" class="feedback-success hidden">
-      <button class="btn-close feedback-success-close" onclick="closeFeedbackModal()">
-        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg>
+  <div class="pg-fb-card" role="dialog" aria-modal="true" aria-labelledby="pgFbTitle">
+    <button type="button" class="pg-fb-x" onclick="closeFeedbackModal()" aria-label="Close">
+      <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg>
+    </button>
+    <div id="feedbackFormView" class="pg-fb-body">
+      <div class="pg-fb-stars" id="pgFbStars" role="radiogroup" aria-label="Your rating"><button type="button" class="pg-fb-star" data-v="1" role="radio" aria-checked="false" aria-label="1 star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></svg></button><button type="button" class="pg-fb-star" data-v="2" role="radio" aria-checked="false" aria-label="2 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></svg></button><button type="button" class="pg-fb-star" data-v="3" role="radio" aria-checked="false" aria-label="3 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></svg></button><button type="button" class="pg-fb-star" data-v="4" role="radio" aria-checked="false" aria-label="4 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></svg></button><button type="button" class="pg-fb-star" data-v="5" role="radio" aria-checked="false" aria-label="5 stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.109 3.74827C11.48 3.02035 12.52 3.02035 12.891 3.74827L15.0785 8.04068C15.2237 8.32559 15.4964 8.52388 15.8122 8.57418L20.5671 9.33145C21.373 9.45981 21.6941 10.4474 21.1178 11.0252L17.7138 14.4383C17.4883 14.6644 17.3844 14.9846 17.4341 15.3001L18.1843 20.0635C18.3114 20.8702 17.4703 21.4808 16.7426 21.1102L12.4539 18.9254C12.1687 18.7801 11.8313 18.7801 11.5461 18.9254L7.25744 21.1102C6.52978 21.4808 5.68864 20.8702 5.8157 20.0635L6.56599 15.3001C6.61567 14.9846 6.51172 14.6644 6.28622 14.4383L2.88222 11.0252C2.30595 10.4474 2.62708 9.45981 3.43299 9.33145L8.18787 8.57418C8.50367 8.52388 8.77637 8.32559 8.92156 8.04068L11.109 3.74827Z"/></svg></button></div>
+      <h2 class="pg-fb-title" id="pgFbTitle">We need your feedback</h2>
+      <p class="pg-fb-sub">Please share what is working, what is broken and what would make the tool better.</p>
+      <textarea id="feedbackMessage" class="pg-fb-note" rows="2" maxlength="4000" placeholder="Write your feedback" aria-label="Your feedback (optional)"></textarea>
+      <div class="pg-fb-err" id="feedbackNote" role="alert"></div>
+      <button type="button" class="pg-fb-submit" id="feedbackSubmitBtn" onclick="submitFeedback()" disabled>
+        <span id="feedbackSubmitLabel">Submit</span>
       </button>
-      <svg class="feedback-success-icon" viewBox="0 0 64 64" fill="none">
-        <circle cx="32" cy="32" r="19" stroke="var(--green-400)" stroke-width="3"/>
-        <path d="M24 33l5.5 5.5L41 26" stroke="var(--green-400)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="feedback-success-title">Thanks! Your feedback has been sent.</div>
-      <button class="adv-save" onclick="closeFeedbackModal()">Got it</button>
+    </div>
+    <div id="feedbackSuccessView" class="pg-fb-body pg-fb-done hidden">
+      <div class="pg-fb-done-ico"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg></div>
+      <h2 class="pg-fb-title">Thank you!</h2>
+      <p class="pg-fb-sub">Your feedback has been sent to the team.</p>
+      <button type="button" class="pg-fb-submit" onclick="closeFeedbackModal()">Done</button>
     </div>
   </div>
 </div>
@@ -10768,8 +10795,8 @@ function renderAdminFeedback(feedback) {
   body.innerHTML = feedback.map(f => `
     <tr style="${f.resolved ? 'opacity:.55' : ''}">
       <td class="admin-email-muted">${esc(f.email)}</td>
-      <td>${esc(FEEDBACK_CATEGORY_LABEL[f.category] || 'Other')}</td>
-      <td style="white-space:pre-wrap;max-width:420px">${esc(f.message)}</td>
+      <td style="white-space:nowrap" title="${f.rating ? f.rating + ' out of 5' : 'No rating'}">${f.rating ? '★'.repeat(f.rating) + '<span style="opacity:.3">' + '★'.repeat(5 - f.rating) + '</span>' : '—'}</td>
+      <td style="white-space:pre-wrap;max-width:420px">${f.category && f.category !== 'other' ? '<strong>' + esc(FEEDBACK_CATEGORY_LABEL[f.category] || '') + ':</strong> ' : ''}${f.message ? esc(f.message) : '<span class="admin-email-muted">(no note)</span>'}</td>
       <td class="admin-email-muted">${fmtDate(f.createdAt)}</td>
       <td><button class="admin-grant-btn" onclick="toggleFeedbackResolved('${f.id}', ${!f.resolved})">${f.resolved ? 'Reopen' : 'Mark reviewed'}</button></td>
       <td><button class="admin-delete-btn" title="Delete" onclick="deleteFeedbackAdmin('${f.id}', this)">
@@ -10811,33 +10838,52 @@ async function deleteFeedbackAdmin(id, btn) {
 }
 
 // ─── FEEDBACK (self-service — any signed-in user) ──────────────────────────────
-let feedbackCategory = 'bug';
+let pgFbRating = 0;
+
+function pgFbPaint(n) {   // fill the first n stars
+  document.querySelectorAll('#pgFbStars .pg-fb-star').forEach(b => {
+    const v = +b.dataset.v;
+    b.classList.toggle('on', v <= n);
+    b.setAttribute('aria-checked', String(v === pgFbRating));
+  });
+}
+function pgFbSetRating(n) {
+  pgFbRating = n;
+  pgFbPaint(n);
+  document.getElementById('feedbackSubmitBtn').disabled = !n;
+  document.getElementById('feedbackNote').textContent = '';
+}
+(function pgFbWire() {
+  const box = document.getElementById('pgFbStars'); if (!box) return;
+  box.querySelectorAll('.pg-fb-star').forEach(b => {
+    b.addEventListener('click', () => pgFbSetRating(+b.dataset.v));
+    b.addEventListener('mouseenter', () => pgFbPaint(+b.dataset.v));
+  });
+  box.addEventListener('mouseleave', () => pgFbPaint(pgFbRating));
+})();
 
 function openFeedbackModal() {
   document.getElementById('feedbackOverlay').classList.add('open');
-  setTimeout(() => document.getElementById('feedbackMessage')?.focus(), 50);
+  document.getElementById('feedbackMessage').value = '';
   document.getElementById('feedbackNote').textContent = '';
+  pgFbSetRating(0);
   document.getElementById('feedbackFormView').classList.remove('hidden');
   document.getElementById('feedbackSuccessView').classList.add('hidden');
+  setTimeout(() => { const f = document.querySelector('#pgFbStars .pg-fb-star'); if (f) f.focus(); }, 50);
 }
 function closeFeedbackModal() {
   document.getElementById('feedbackOverlay').classList.remove('open');
 }
-function selectFeedbackCategory(el) {
-  el.parentElement.querySelectorAll('.apill').forEach(p => p.classList.remove('on'));
-  el.classList.add('on');
-  feedbackCategory = el.dataset.val;
-}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('feedbackOverlay').classList.contains('open')) closeFeedbackModal();
+});
 
 async function submitFeedback() {
   const textarea = document.getElementById('feedbackMessage');
   const note = document.getElementById('feedbackNote');
   const btn = document.getElementById('feedbackSubmitBtn');
+  if (!pgFbRating) { note.textContent = 'Tap a star to rate your experience.'; return; }
   const message = textarea.value.trim();
-  if (!message) {
-    note.textContent = 'Please write something before sending.';
-    return;
-  }
   btn.disabled = true;
   const label = document.getElementById('feedbackSubmitLabel');
   const prevLabel = label.textContent;
@@ -10846,7 +10892,7 @@ async function submitFeedback() {
     const res = await fetch('/api/feedback/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
-      body: JSON.stringify({ message, category: feedbackCategory }),
+      body: JSON.stringify({ message, category: 'other', rating: pgFbRating }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
@@ -10856,7 +10902,7 @@ async function submitFeedback() {
   } catch (e) {
     note.textContent = 'Could not send: ' + e.message;
   } finally {
-    btn.disabled = false;
+    btn.disabled = !pgFbRating;
     label.textContent = prevLabel;
   }
 }
@@ -11303,16 +11349,33 @@ async function pgLoadCollectionFolders() {
   return COLLECTION_FOLDERS;
 }
 
+// Small "Saved" notification at the bottom of the screen (role=status so screen readers announce it).
+let pgToastTimer = null;
+function pgToast(msg) {
+  let el = document.getElementById('pgToast');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'pgToast'; el.className = 'pg-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<span class="pg-toast-ico"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg></span><span class="pg-toast-msg"></span>';
+    document.body.appendChild(el);
+  }
+  el.querySelector('.pg-toast-msg').textContent = msg;
+  void el.offsetWidth;
+  el.classList.add('is-in');
+  clearTimeout(pgToastTimer);
+  pgToastTimer = setTimeout(() => el.classList.remove('is-in'), 2600);
+}
+
 // Add / remove one image (optimistic; if the server refuses, reload the truth and say so).
 function pgFolderSet(fid, id, on) {
   if (fid === 'saved') {
     const item = findItem(id); if (!item) return;
-    if (inStore('collections', id) !== on) toggleStore('collections', item);
+    if (inStore('collections', id) !== on) { toggleStore('collections', item); pgToast(on ? 'Saved to “Saved”' : 'Removed from “Saved”'); }
     return;
   }
   const f = pgFolderById(fid); if (!f) return;
   const has = f.itemIds.includes(id);
   if (on && !has) f.itemIds.unshift(id); else if (!on && has) f.itemIds = f.itemIds.filter(x => x !== id); else return;
+  pgToast(on ? `Saved to “${f.name}”` : `Removed from “${f.name}”`);
   pgFoldersApi(on ? 'add' : 'remove', on ? { id: fid, itemIds: [id] } : { id: fid, itemId: id })
     .catch(async (e) => { alert('Could not update the collection: ' + e.message); await pgLoadCollectionFolders(); pgCollectionsChanged(); });
 }
@@ -11321,6 +11384,7 @@ function pgFolderAddMany(fid, ids) {
   const fresh = ids.filter(id => !f.itemIds.includes(id));
   if (!fresh.length) return;
   f.itemIds = [...fresh, ...f.itemIds];
+  pgToast(fresh.length === 1 ? `Saved to “${f.name}”` : `${fresh.length} images saved to “${f.name}”`);
   pgFoldersApi('add', { id: fid, itemIds: fresh })
     .catch(async (e) => { alert('Could not add to the collection: ' + e.message); await pgLoadCollectionFolders(); pgCollectionsChanged(); });
 }
@@ -11404,7 +11468,7 @@ function pgSyncCollectionsHeader() {
   $('collectionsDeleteBtn').hidden = !real;
 }
 
-// The list of collections: one card per folder, each with a few preview thumbnails.
+// The list of collections: one card per folder, the cover is the image added most recently.
 function pgRenderCollectionFolders(grid, countEl, clearBtn) {
   clearBtn.style.display = 'none';
   const savedRefs = storeGet('collections');
@@ -11415,7 +11479,7 @@ function pgRenderCollectionFolders(grid, countEl, clearBtn) {
   grid.innerHTML = '';
   grid.classList.add('pg-folder-grid');
   cards.forEach(c => {
-    const thumbs = c.ids.map(id => findItem(id)).filter(it => it && it.src && !isVideoItem(it)).slice(0, 3);
+    const thumbs = c.ids.map(id => findItem(id)).filter(it => it && it.src && !isVideoItem(it)).slice(0, 1);   // newest-added image is the folder's cover
     const card = document.createElement('div');
     card.className = 'pg-folder-card'; card.tabIndex = 0; card.setAttribute('role', 'button');
     card.innerHTML = `<div class="pg-folder-thumbs">${thumbs.length
@@ -11446,10 +11510,11 @@ function pgOpenCollectionChooser(id) {
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add to a collection');
   el.innerHTML = `<div class="pg-collpick-card pg-tagedit-card">
     <div class="pg-collpick-head"><div><div class="pg-collpick-title">Add to a collection</div>
-      <div class="pg-collpick-sub">Tick the collections this image belongs to.</div></div>
+      <div class="pg-collpick-sub">Pick a collection to save this image to.</div></div>
       <button type="button" class="pg-collpick-x" aria-label="Close"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button></div>
     <div class="pg-chooser-list" id="pgChooserList"></div>
-    <form class="pg-chooser-new" id="pgChooserNew"><input type="text" maxlength="40" placeholder="New collection name…" autocomplete="off"><button type="submit" class="pg-collpick-btn">Create &amp; add</button></form>
+    <button type="button" class="pg-chooser-add" id="pgChooserAdd"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-plus"/></svg>New collection</button>
+    <form class="pg-chooser-new" id="pgChooserNew" hidden><input type="text" maxlength="40" placeholder="Name your new collection…" autocomplete="off"><button type="submit" class="pg-collpick-btn">Create &amp; save</button></form>
     <div class="pg-name-err" id="pgChooserErr" role="alert"></div></div>`;
   document.body.appendChild(el);
   const list = el.querySelector('#pgChooserList'), err = el.querySelector('#pgChooserErr');
@@ -11463,7 +11528,11 @@ function pgOpenCollectionChooser(id) {
       b.innerHTML = '<span class="pg-chooser-check"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg></span><span class="pg-chooser-name"></span><span class="pg-chooser-count"></span>';
       b.querySelector('.pg-chooser-name').textContent = r.name;
       b.querySelector('.pg-chooser-count').textContent = String(r.count);
-      b.onclick = () => { pgFolderSet(r.id, id, !r.has); draw(); pgCollectionsChanged(); };
+      b.onclick = () => {
+        if (r.has) pgToast(`Already in “${r.name}”`);
+        else { pgFolderSet(r.id, id, true); pgCollectionsChanged(); }
+        pgCloseCollectionChooser();   // one click saves it and closes
+      };
       list.appendChild(b);
     });
   };
@@ -11472,9 +11541,11 @@ function pgOpenCollectionChooser(id) {
     const inp = e.target.querySelector('input'); const name = inp.value.replace(/\s+/g, ' ').trim();
     if (!name) { err.textContent = 'Type a name for the new collection.'; return; }
     err.textContent = '';
-    try { await pgCreateFolder(name, [id]); inp.value = ''; draw(); pgCollectionsChanged(); }
+    try { const nf = await pgCreateFolder(name, [id]); pgCollectionsChanged(); pgToast(`Saved to “${nf.name}”`); pgCloseCollectionChooser(); }
     catch (ex) { err.textContent = ex.message; }
   };
+  const addBtn = el.querySelector('#pgChooserAdd'), newForm = el.querySelector('#pgChooserNew');
+  addBtn.onclick = () => { addBtn.hidden = true; newForm.hidden = false; newForm.querySelector('input').focus(); };   // the name field shows only when creating
   el.querySelector('.pg-collpick-x').onclick = pgCloseCollectionChooser;
   el.addEventListener('click', (e) => { if (e.target === el) pgCloseCollectionChooser(); });
   el._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseCollectionChooser(); } };
@@ -11543,7 +11614,7 @@ function pgOpenCollectionPicker() {
   el.querySelector('#pgCollPickSearch').oninput = draw;
   addBtn.onclick = () => {
     if (pgCollView && pgCollView !== 'saved') pgFolderAddMany(pgCollView, [...picked]);
-    else picked.forEach(id => { const it = findItem(id); if (it && !inStore('collections', id)) toggleStore('collections', it); });
+    else { let n = 0; picked.forEach(id => { const it = findItem(id); if (it && !inStore('collections', id)) { toggleStore('collections', it); n++; } }); if (n) pgToast(n === 1 ? 'Saved to “Saved”' : `${n} images saved to “Saved”`); }
     pgCloseCollectionPicker();
     try { renderGallery('collections'); } catch (e) { /* view not ready */ }
   };
