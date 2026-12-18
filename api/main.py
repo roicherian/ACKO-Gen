@@ -62,6 +62,7 @@ load_env_file(os.path.join(
 import db
 import blob_store
 import user_store
+import seed_users
 import catalogue_db
 import catalogue_validation
 import catalogue_prompt_builder
@@ -565,6 +566,12 @@ def _ensure_initialized():
     bootstrap_admin_emails = sorted(set(DEFAULT_ADMIN_EMAILS) | {e.strip().lower() for e in os.environ.get("ADMIN_EMAILS", "").split(",") if e.strip()})
     if bootstrap_admin_emails:
         user_store.bootstrap_admins(bootstrap_admin_emails)
+    try:
+        # Starter access list (api/seed_users.py): runs once per database, only adds people
+        # who aren't already users. A problem here must never stop the site from starting.
+        seed_users.apply()
+    except Exception as e:
+        print(f"  [seed_users] skipped: {e}")
     catalogue_db.init_db()
     character_store.init_db()
     history_store.init_db()

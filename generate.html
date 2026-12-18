@@ -5507,13 +5507,6 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
           <span id="imagenResChipLabel">16:9</span>
           <svg class="pg-ico ic-settings-caret ni" width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-down"/></svg>
         </button>
-        <button type="button" class="imagen-chip" id="imagenTransparentChip"
-                onclick="pgToggleTransparent()" title="Transparent PNG — remove the background from each new image" aria-pressed="false">
-          <svg class="pg-ico ni" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-layers"/></svg>
-          <span class="pg-row-label" aria-hidden="true">Transparent PNG</span>
-          <span>Transparent</span>
-          <svg class="pg-ico ni pg-chip-tick" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-check"/></svg>
-        </button>
         <button type="button" class="imagen-settings-trigger" id="imagenSettingsTrigger"
                 onclick="pgOpenImagenAdvanced()" title="Advanced settings" aria-haspopup="dialog" aria-expanded="false">
           <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-settings"/></svg>
@@ -17474,6 +17467,34 @@ async function ieUpscale(factor) {
   }
 }
 
+// Remove the background of the image open on the edit page; the cut-out is added as a new version (transparent PNG).
+async function ieMakeTransparent() {
+  if (ieSizeBusy) return;
+  const st = imagenEditState;
+  if (!st.originalSrc) return;
+  ieSizeSetBusy(true);
+  ieSizeStatus('Removing the background…');
+  try {
+    const src = st.originalSrc;
+    let cut = null;
+    if (/^https?:\/\//i.test(src)) cut = await pgMakeTransparent({ url: src });
+    if (!cut || !cut.imageData) {   // a local/data image, or the link was not reachable → send the pixels
+      const dataUri = await urlToDataUri(src);
+      const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUri);
+      if (!m) throw new Error('Could not read the image.');
+      cut = await pgMakeTransparent({ b64: m[2], mime: m[1] });
+    }
+    if (!cut.imageData) throw new Error(cut.error || 'Could not remove the background.');
+    const { w, h } = ieNatural();
+    await ieAddDerived('Transparent background', cut.imageData, { w, h });
+    ieSizeStatus('');
+  } catch (e) {
+    ieSizeStatus('Transparent failed: ' + (e && e.message ? e.message : e), true);
+  } finally {
+    ieSizeSetBusy(false);
+  }
+}
+
 // Resample in steps of at most half, so big reductions stay sharp.
 function ieResample(img, tw, th) {
   let cw = img.naturalWidth || img.width, ch = img.naturalHeight || img.height;
@@ -17687,6 +17708,9 @@ function ieRenderStageActions() {
   box.appendChild(mk('gact', 'View full size', 'ni-fullscreen',
     () => pgOpenFullView(st.versions.map((x, n) => ({ src: x.src, label: x.label || (n === 0 ? 'Original' : 'Version ' + (n + 1)) })), st.active)));
   pgSizeActionButtons({ dims: ieNatural, run: (spec) => pgRunSizeCommand(spec) }).forEach(b => box.appendChild(b));
+  const tr = mk('gact', 'Make transparent — remove the background', 'ni-layers', ieMakeTransparent);
+  tr.dataset.sizeAct = 'transparent'; tr.disabled = ieSizeBusy;
+  box.appendChild(tr);
   const on = !!v.hid && inStore('favourites', v.hid);
   const fav = mk('gact' + (on ? ' on' : ''), on ? 'Remove from Favourites' : 'Add to Favourites', 'ni-heart', () => imagenThreadToggleFavourite(v.entryId, v.idx, fav));
   fav.setAttribute('aria-pressed', String(on));
@@ -18005,7 +18029,6 @@ async function generate() {
       vehicle: vehicleMeta,
       batchId: Date.now(),
       sessionId: isTrueImagenHome() ? imagenChatSessionId : null,
-      transparent: isTrueImagenHome() && pgTransparent && genMode === 'generate',
     };
 
     if (isTrueImagenHome()) {
@@ -18643,24 +18666,8 @@ async function persistImageDataForHistory(imageData, opts = {}) {
 }
 
 // ── Transparent PNG ─────────────────────────────────────────────────────────
-// A pill toggle on the Image page. While it is on, every new image goes through a
-// background-removal step before it is saved, so the chat, My Generations and the
-// downloads all hold the transparent PNG.
-let pgTransparent = false;
-try { pgTransparent = localStorage.getItem('pg_transparent_png') === '1'; } catch (e) { /* ignore */ }
-
-function pgSyncTransparentChip() {
-  const c = document.getElementById('imagenTransparentChip');
-  if (c) c.setAttribute('aria-pressed', pgTransparent ? 'true' : 'false');
-}
-function pgToggleTransparent() {
-  pgTransparent = !pgTransparent;
-  try { localStorage.setItem('pg_transparent_png', pgTransparent ? '1' : '0'); } catch (e) { /* ignore */ }
-  pgSyncTransparentChip();
-}
-document.addEventListener('DOMContentLoaded', pgSyncTransparentChip);
-pgSyncTransparentChip();
-
+// Lives in the edit section (the "Make transparent" button on the open image, see ieMakeTransparent).
+// pgMakeTransparent sends the picture through the background-removal step.
 // Returns { imageData } with the background removed, or { error } (the caller keeps the original).
 async function pgMakeTransparent(imageData) {
   const url = imageData && imageData.url && /^https?:\/\//i.test(imageData.url) ? imageData.url : '';
@@ -18688,14 +18695,6 @@ async function pgMakeTransparent(imageData) {
 }
 
 async function showImage(idx, imageData, pendingId) {
-  if (lastGenMeta && lastGenMeta.transparent && imageData) {
-    const cut = await pgMakeTransparent(imageData);
-    if (cut.imageData) imageData = cut.imageData;
-    else {
-      console.warn('Transparent PNG: kept the original —', cut.error);
-      try { setStatus('err', 'Could not remove the background, so the original image was kept. ' + (cut.error || '')); } catch (e) { /* ignore */ }
-    }
-  }
   const persisted = await persistImageDataForHistory(imageData, {
     meta: {
       prompt: lastGenMeta.prompt, full_prompt: lastGenMeta.fullPrompt,

@@ -166,6 +166,39 @@ def set_permission(email, new_permission, granted_by):
     return _row_to_dict(row)
 
 
+def seed_users(emails, permission, batch_name, granted_by="system:seed"):
+    """One-time grant for a starter list. Each person who is not already a user gets `permission`;
+    anyone already in the tool is left exactly as they are. A batch is recorded once it has run, so
+    an Admin's later changes (even removing someone) are never undone by running it again.
+    Returns (added, skipped); (0, 0) if this batch already ran on this database."""
+    if permission not in PERMISSION_LEVELS:
+        raise ValueError(f"Invalid permission level: {permission!r}")
+    conn = db.get_conn()
+    conn.execute("CREATE TABLE IF NOT EXISTS seed_batches (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)")
+    if conn.execute("SELECT 1 FROM seed_batches WHERE name = %s", (batch_name,)).fetchone():
+        conn.commit()
+        return 0, 0
+    added = skipped = 0
+    for raw in emails:
+        email = str(raw).strip().lower()
+        if not email or not any(email.endswith("@" + d) for d in ALLOWED_EMAIL_DOMAINS):
+            continue
+        if conn.execute("SELECT 1 FROM users WHERE email = %s", (email,)).fetchone():
+            skipped += 1
+            continue
+        now = now_iso()
+        conn.execute(
+            "INSERT INTO users (email, permission, request_pending, granted_at, granted_by, created_at) "
+            "VALUES (%s, %s, 0, %s, %s, %s)",
+            (email, permission, now, granted_by, now),
+        )
+        added += 1
+    conn.execute("INSERT INTO seed_batches (name, applied_at) VALUES (%s, %s) ON CONFLICT (name) DO NOTHING", (batch_name, now_iso()))
+    conn.commit()
+    _log(f"seeded {added} user(s) as {permission!r} ({skipped} already existed)")
+    return added, skipped
+
+
 def delete_user(email):
     """Admin action: permanently removes a user row (pending request or granted
     access alike). Raises ValueError for an unknown email — callers turn that
