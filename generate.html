@@ -3264,6 +3264,14 @@ html.pg .app .sidebar .sidebar-user-avatar svg,
 html.pg .app .sidebar .sidebar-user-email,
 html.pg .app .sidebar .sidebar-user-chevron { display: none; }
 html.pg .app .sidebar .sidebar-user-name { font: 600 13px/16px var(--font-family); color: var(--pg-text); }
+/* Account menu: name, email, divider, Sign out */
+.sidebar-menu-head { padding: 12px 14px 10px; }
+.sidebar-menu-name { font: 600 15px/20px var(--font-family); color: var(--pg-text, var(--text)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-menu-email { font: 400 13px/18px var(--font-family); color: var(--pg-text-2, var(--muted)); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-menu-sep { height: 1px; margin: 2px 12px 6px; background: var(--pg-card-border, var(--border-s)); }
+html.pg .sidebar-user-menu { padding: 6px; }
+html.pg .sidebar-user-menu .sidebar-signout { font: 500 14px/20px var(--font-family); color: var(--pg-text, var(--text)); padding: 10px 14px; border-radius: 10px; }
+html.pg .sidebar-user-menu .sidebar-signout:hover { background: var(--pg-hover, rgba(0,0,0,.05)); color: var(--pg-text, var(--text)); }
 html.pg .sidebar-user-menu {
   background: var(--pg-card); border: 1px solid var(--pg-card-border); border-radius: 14px; box-shadow: var(--shadow-xl);
 }
@@ -3944,6 +3952,70 @@ html.pg .gcard.pg-gtile .gcard-actions .gact.on .ni { fill: #e5384f !important; 
 .gcard.pg-gtile:has(.gcard-edited-tag) .gcard-tags { bottom: 34px; }
 html.pg .gcard.pg-gtile .gcard-tags { opacity: 0; transition: opacity .15s; z-index: 2; }
 html.pg .gcard.pg-gtile:hover .gcard-tags { opacity: 1; }
+/* Notification badge: unreviewed feedback (Admin nav item + Admin → Feedback tab) */
+.pg-notif { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 8px; border-radius: 9px;
+  background: #e5484d; color: #fff; font: 700 11px/18px var(--font-family); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--pg-canvas, #fff); }
+.pg-notif.hidden { display: none; }
+.nav-item .pg-notif { margin-left: auto; }
+.pg-notif.is-pulse { animation: pgNotifPulse 1.6s ease-out 2; }
+@keyframes pgNotifPulse { 0% { box-shadow: 0 0 0 2px var(--pg-canvas, #fff), 0 0 0 2px rgba(229,72,77,.5); } 100% { box-shadow: 0 0 0 2px var(--pg-canvas, #fff), 0 0 0 9px rgba(229,72,77,0); } }
+@media (prefers-reduced-motion: reduce) { .pg-notif.is-pulse { animation: none; } }
+/* Tag editor + "Already in the Gallery" suggestions */
+.pg-tagedit-card { width: min(520px, 100%); }
+.pg-tag-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; min-height: 48px; border-radius: 12px; border: 1px solid var(--pg-card-border, #e5e5ee); background: var(--pg-canvas, #f7f7fb); }
+.pg-tag-box input { flex: 1; min-width: 110px; border: 0; outline: 0; background: transparent; font: 400 14px/20px var(--font-family); color: inherit; padding: 4px 6px; }
+.pg-tag-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--u-chip-bg, #ece8fb); color: #4a32b5; font: 500 13px/18px var(--font-family); }
+.pg-tag-chip button { border: 0; background: transparent; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: inherit; padding: 0; }
+.pg-tag-chip button:hover { background: rgba(74,50,181,.15); }
+.pg-tag-chip .ni { width: 12px; height: 12px; }
+.pg-tag-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 0; }
+.pg-tag-sugg-label { font: 500 12px/18px var(--font-family); color: var(--pg-muted, #6b6b80); margin-right: 2px; }
+.pg-tag-sug { border: 1px dashed var(--pg-card-border, #cfcfe0); background: transparent; border-radius: 999px; padding: 2px 10px; font: 500 12.5px/18px var(--font-family); color: var(--pg-text, #1c1c28); cursor: pointer; }
+.pg-tag-sug:hover { background: var(--pg-hover, rgba(0,0,0,.05)); }
+.pg-gsuggest { position: fixed; z-index: 800; padding: 12px; border-radius: 16px; background: var(--pg-card, #fff); border: 1px solid var(--pg-card-border, #e5e5ee);
+  box-shadow: 0 12px 36px rgba(20,16,40,.16); color: var(--pg-text, #1c1c28); max-height: 60vh; overflow: auto; }
+.pg-gsuggest[hidden] { display: none; }
+.pg-gsuggest-head { display: flex; align-items: center; gap: 8px; font: 600 13px/18px var(--font-family); margin-bottom: 8px; }
+.pg-gsuggest-count { font-weight: 400; color: var(--pg-muted, #6b6b80); }
+.pg-gsuggest-x { margin-left: auto; border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: var(--pg-muted, #6b6b80); width: 24px; height: 24px; border-radius: 50%; }
+.pg-gsuggest-x:hover { background: var(--pg-hover, rgba(0,0,0,.06)); }
+.pg-gsuggest-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+.pg-gsuggest-item { position: relative; flex: 0 0 150px; cursor: pointer; border-radius: 12px; overflow: hidden; background: var(--pg-canvas, #f4f4f8); border: 1px solid var(--pg-card-border, #e5e5ee); outline-offset: 2px; }
+.pg-gsuggest-item img { display: block; width: 100%; height: 96px; object-fit: cover; }
+.pg-gsuggest-cap { display: block; padding: 6px 8px; font: 500 12px/16px var(--font-family); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-gsuggest-edit { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,255,255,.92); color: #333; display: grid; place-items: center; opacity: 0; transition: opacity .12s; }
+.pg-gsuggest-item:hover .pg-gsuggest-edit, .pg-gsuggest-item:focus-within .pg-gsuggest-edit { opacity: 1; }
+.pg-gsuggest-edit .ni { width: 14px; height: 14px; }
+.pg-gsuggest-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pg-gsuggest-tag { border: 0; border-radius: 999px; padding: 2px 10px; background: var(--u-chip-bg, #ece8fb); color: #4a32b5; font: 500 12.5px/18px var(--font-family); cursor: pointer; }
+.pg-gsuggest-tag:hover { filter: brightness(.96); }
+/* Collections → Add images picker */
+.pg-coll-add-btn { margin-left: auto; margin-right: 8px; }
+.pg-collpick { position: fixed; inset: 0; z-index: 9500; background: rgba(20,16,40,.45); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.pg-collpick-card { width: min(880px, 100%); max-height: min(720px, 100%); display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px;
+  background: var(--pg-card, #fff); border: 1px solid var(--pg-card-border, #e5e5ee); box-shadow: 0 24px 60px rgba(20,16,40,.25); color: var(--pg-text, #1c1c28); }
+.pg-collpick-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pg-collpick-title { font: 700 17px/22px var(--font-family); }
+.pg-collpick-sub { font: 400 13px/18px var(--font-family); color: var(--pg-muted, #6b6b80); margin-top: 2px; }
+.pg-collpick-x { border: 0; background: transparent; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; color: inherit; display: grid; place-items: center; }
+.pg-collpick-x:hover { background: var(--pg-hover, rgba(0,0,0,.06)); }
+.pg-collpick-x .ni { width: 18px; height: 18px; }
+.pg-collpick-search { margin: 0; max-width: none; }
+.pg-collpick-grid { flex: 1; min-height: 160px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }
+.pg-collpick-item { position: relative; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--pg-canvas, #f4f4f8); aspect-ratio: 4 / 3; }
+.pg-collpick-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pg-collpick-mark { position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: rgba(255,255,255,.92); color: #5b3fd0;
+  font: 600 11px/22px var(--font-family); text-align: center; opacity: 0; }
+.pg-collpick-item:hover .pg-collpick-mark { opacity: .7; }
+.pg-collpick-item.is-picked { border-color: var(--u-toggle-on, #6841e6); }
+.pg-collpick-item.is-picked .pg-collpick-mark { opacity: 1; background: var(--u-toggle-on, #6841e6); color: #fff; }
+.pg-collpick-item.is-in { cursor: default; }
+.pg-collpick-item.is-in img { opacity: .45; }
+.pg-collpick-item.is-in .pg-collpick-mark { opacity: 1; color: #555; }
+.pg-collpick-empty { grid-column: 1 / -1; padding: 40px 0; text-align: center; color: var(--pg-muted, #6b6b80); }
+.pg-collpick-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 13px/18px var(--font-family); color: var(--pg-muted, #6b6b80); }
+.pg-collpick-btn { border: 0; border-radius: 999px; padding: 10px 20px; font: 600 14px/18px var(--font-family); background: var(--u-toggle-on, #6841e6); color: #fff; cursor: pointer; }
+.pg-collpick-btn:disabled { opacity: .4; cursor: not-allowed; }
 html.pg .gallery-search-wrap,
 html.pg .vg-search-wrap {
   background: var(--pg-pill-muted) !important; border: 1px solid var(--pg-pill-border) !important;
@@ -5045,6 +5117,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
 <symbol id="ni-aspect-ratio" viewBox="0 0 24 24"><path d="M17 11V7.00004H13M11 17H7V13M17.6667 20.3333H6.33333C4.86057 20.3333 3.66667 19.1394 3.66667 17.6666V6.33329C3.66667 4.86053 4.86057 3.66663 6.33333 3.66663H17.6667C19.1394 3.66663 20.3333 4.86053 20.3333 6.33329V17.6666C20.3333 19.1394 19.1394 20.3333 17.6667 20.3333Z"/></symbol>
 <symbol id="ni-bolt" viewBox="0 0 24 24"><path d="M11.46 22.7947L18.9853 11.3667C19.2773 10.924 18.9587 10.3333 18.428 10.3333H11.9987L13.148 1.43068C13.1933 1.08001 12.7333 0.909342 12.5387 1.20534L5.01333 12.6333C4.72133 13.076 5.04 13.6667 5.57066 13.6667H12L10.8507 22.5693C10.8053 22.92 11.2653 23.0907 11.46 22.7947Z"/></symbol>
 <symbol id="ni-book-open" viewBox="0 0 24 24"><path d="M12 20.068C12.2267 20.068 12.452 20.008 12.6587 19.8893C13.516 19.3946 14.968 18.76 16.8467 18.7626C18.0453 18.764 19.0693 19.0253 19.8733 19.3426C20.7373 19.6826 21.6653 19.0226 21.6653 18.0933V5.98264C21.6653 5.51064 21.424 5.07597 21.0173 4.83597C20.168 4.33464 18.716 3.6853 16.8307 3.6853C14.3107 3.6853 12.5667 4.84797 11.9987 5.2613M12 20.068C11.7733 20.068 11.548 20.0079 11.3413 19.8892C10.484 19.3945 9.03199 18.7599 7.15332 18.7625C5.95465 18.7639 4.93066 19.0252 4.12666 19.3425C3.26266 19.6825 2.33466 19.0265 2.33466 18.0985C2.33466 14.6412 2.33466 8.13586 2.33466 5.97852C2.33466 5.50652 2.57599 5.07719 2.98266 4.83719C3.83199 4.33586 5.28399 3.68652 7.16932 3.68652C9.68932 3.68652 11.4333 4.84919 12.0013 5.26252V20.0679L12 20.068Z"/></symbol>
+<symbol id="ni-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01"/></symbol>
 <symbol id="ni-bookmarks" viewBox="0 0 24 24"><path d="M9.04138 2.66665C9.42405 2.45465 9.86405 2.33331 10.3334 2.33331H17.6667C19.14 2.33331 20.3334 3.52665 20.3334 4.99998V17.6666M16.3334 21.6666L10 17L3.66669 21.6666V8.99998C3.66669 7.52665 4.86002 6.33331 6.33335 6.33331H13.6667C15.14 6.33331 16.3334 7.52665 16.3334 8.99998V21.6666Z"/></symbol>
 <symbol id="ni-chat-lines" viewBox="0 0 24 24"><path d="M7 11H17M7 15H13M7 7H15M22 17C22 17.5304 21.7893 18.0391 21.4142 18.4142C21.0391 18.7893 20.5304 19 20 19H6.828C6.29761 19.0001 5.78899 19.2109 5.414 19.586L3.212 21.788C3.1127 21.8873 2.9862 21.9549 2.84849 21.9823C2.71077 22.0097 2.56803 21.9956 2.43831 21.9419C2.30858 21.8881 2.1977 21.7971 2.11969 21.6804C2.04167 21.5637 2.00002 21.4264 2 21.286V5C2 4.46957 2.21071 3.96086 2.58579 3.58579C2.96086 3.21071 3.46957 3 4 3H20C20.5304 3 21.0391 3.21071 21.4142 3.58579C21.7893 3.96086 22 4.46957 22 5V17Z"/></symbol>
 <symbol id="ni-chevron-down" viewBox="0 0 24 24"><path d="M4 8.00007L12 16L20 8"/></symbol>
@@ -5188,6 +5261,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <a class="nav-item hidden" href="#" data-view="admin" id="adminNavItem" onclick="navigateTo('admin');return false">
         <svg class="pg-ico ni" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-verify"/></svg>
         Admin
+        <span class="pg-notif hidden" id="adminNavBadge" role="status" aria-live="polite"></span>
       </a>
     </nav>
 
@@ -5202,6 +5276,11 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <svg class="sidebar-user-chevron ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-chevron-up"/></svg>
       </button>
       <div class="sidebar-user-menu hidden" id="sidebarUserMenu">
+        <div class="sidebar-menu-head">
+          <div class="sidebar-menu-name" id="sidebarMenuName"></div>
+          <div class="sidebar-menu-email" id="sidebarMenuEmail"></div>
+        </div>
+        <div class="sidebar-menu-sep" role="separator"></div>
         <div class="sidebar-theme-row hidden">
           <span class="sidebar-theme-label">
             <svg class="sidebar-theme-icon-sun ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-sun"/></svg>
@@ -5915,6 +5994,10 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
         <div class="gallery-title">Collections</div>
         <div class="gallery-sub" id="collectionsCount"></div>
       </div>
+      <button class="btn-clear pg-coll-add-btn" id="collectionsAddBtn" onclick="pgOpenCollectionPicker()" title="Add images from the Gallery to your Collections">
+        <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>
+        Add images
+      </button>
       <button class="btn-clear" id="collectionsClearBtn" onclick="clearGallery('collections')" style="display:none">
         <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-delete"/></svg>
         Clear all
@@ -5980,7 +6063,7 @@ html.pg body.imagen-home.imagen-thread-active .pg-newset-btn:hover { background:
       <div class="admin-tabs">
         <button class="admin-tab active" id="adminTabBtn-pending" onclick="switchAdminTab('pending')">Pending Requests</button>
         <button class="admin-tab" id="adminTabBtn-users" onclick="switchAdminTab('users')">All Users</button>
-        <button class="admin-tab" id="adminTabBtn-feedback" onclick="switchAdminTab('feedback')">Feedback</button>
+        <button class="admin-tab" id="adminTabBtn-feedback" onclick="switchAdminTab('feedback')">Feedback<span class="pg-notif hidden" id="feedbackTabBadge" role="status" aria-live="polite"></span></button>
       </div>
     </div>
 
@@ -10109,6 +10192,7 @@ function mapServerHistoryItem(row) {
     vehicle: row.vehicle || null,
     product: row.product || 'general',
     title: row.title || '',
+    tags: Array.isArray(row.tags) ? row.tags : null,   // null = never edited, so tags are derived from the prompt
     approved: !!row.approved,
     approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
@@ -10397,6 +10481,7 @@ function saveToHistory(item) {
 // ─── GALLERY RENDER ───────────────────────────────────────────────────────────
 const TAG_STOPWORDS = new Set(['the','a','an','and','or','with','for','of','in','on','at','to','from','by','is','are','their','his','her','she','he','they','it','its','this','that','image','generate','photo','picture']);
 function deriveTags(item) {
+  if (Array.isArray(item.tags)) return item.tags.map(t => t.charAt(0).toUpperCase() + t.slice(1));   // edited by a person
   const tags = [];
   if (item.model) tags.push(item.model);
   if (item.ratio) tags.push(item.ratio);
@@ -10503,6 +10588,9 @@ function renderGallery(kind) {
         ${plainImg
           ? `<button class="gact" title="Edit image" aria-label="Edit image" onclick="pgOpenGalleryImage('${it.id}','${kind}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg>
+        </button>
+        <button class="gact" title="Edit tags" aria-label="Edit tags" onclick="pgOpenTagEditor('${it.id}')">
+          <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-tag"/></svg>
         </button>`
           : `<button class="gact" title="View full size" aria-label="View full size" onclick="pgOpenGalleryFull('${it.id}','${kind}')">
           <svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-fullscreen"/></svg>
@@ -10578,7 +10666,38 @@ async function loadAdminData() {
 
 const FEEDBACK_CATEGORY_LABEL = { bug: 'Bug', idea: 'Idea', other: 'Other' };
 
+/* Unreviewed feedback → a red count on the Admin nav item and on Admin → Feedback (Admins only). */
+let pgFeedbackBadgeCount = 0, pgFeedbackBadgeTimer = null;
+function pgSetFeedbackBadge(n) {
+  const isAdmin = currentPermission === 'Admin';
+  n = isAdmin ? Math.max(0, n | 0) : 0;
+  const text = n > 99 ? '99+' : String(n);
+  [['adminNavBadge', 'unreviewed feedback'], ['feedbackTabBadge', 'unreviewed']].forEach(([id, what]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = n ? text : '';
+    el.setAttribute('aria-label', n ? `${n} ${what}` : '');
+    el.title = n ? `${n} feedback ${n === 1 ? 'item' : 'items'} to review` : '';
+    el.classList.toggle('hidden', !n);
+    if (n > pgFeedbackBadgeCount) { el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse'); }   // a new one arrived
+  });
+  pgFeedbackBadgeCount = n;
+}
+async function pgRefreshFeedbackBadge() {
+  if (currentPermission !== 'Admin' || !getSessionToken()) { pgSetFeedbackBadge(0); return; }
+  try {
+    const { feedback } = await adminFetch('/admin/feedback');
+    pgSetFeedbackBadge((feedback || []).filter(f => !f.resolved).length);
+  } catch (e) { /* keep the last count; try again next time */ }
+}
+function pgStartFeedbackBadgeWatch() {
+  pgRefreshFeedbackBadge();
+  if (pgFeedbackBadgeTimer) return;
+  pgFeedbackBadgeTimer = setInterval(() => { if (!document.hidden) pgRefreshFeedbackBadge(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pgRefreshFeedbackBadge(); });
+}
 function renderAdminFeedback(feedback) {
+  pgSetFeedbackBadge((feedback || []).filter(f => !f.resolved).length);
   const empty = document.getElementById('adminFeedbackEmpty');
   const table = document.getElementById('adminFeedbackTable');
   const body = document.getElementById('adminFeedbackBody');
@@ -10919,6 +11038,249 @@ function cardToggle(kind, id, currentView, btn) {
   // If we removed an item from the very list we're viewing, re-render to drop it
   if (currentView === kind && !on) renderGallery(currentView);
   else if (currentView !== kind) { /* just update counts if that view later opens */ }
+}
+
+/* ── Tags ──────────────────────────────────────────────────────────────────────────────────────────────
+   Every image shows tags (made from its prompt until someone edits them). The editor lets anyone add or remove
+   them; the result is saved on the shared image so everyone sees the same tags and the Gallery search uses them. */
+function pgOpenTagEditor(id) {
+  const item = findItem(id);
+  if (!item) return;
+  pgCloseTagEditor();
+  const auto = deriveTags({ ...item, tags: null }).map(t => t.toLowerCase()).filter(t => t !== String(item.model || '').toLowerCase() && t !== String(item.ratio || '').toLowerCase());
+  let tags = (Array.isArray(item.tags) ? item.tags : deriveTags({ ...item, tags: null }).map(t => t.toLowerCase()).filter(t => !/^\d+:\d+$/.test(t) && t !== String(item.model || '').toLowerCase())).slice(0, 12);
+  const el = document.createElement('div');
+  el.className = 'pg-collpick pg-tagedit'; el.id = 'pgTagEdit';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Edit tags');
+  el.innerHTML = `
+    <div class="pg-collpick-card pg-tagedit-card">
+      <div class="pg-collpick-head">
+        <div><div class="pg-collpick-title">Tags</div>
+        <div class="pg-collpick-sub">Press Enter or comma to add a tag. Tags help everyone find this image, and appear as suggestions while typing a prompt.</div></div>
+        <button type="button" class="pg-collpick-x" aria-label="Close" id="pgTagClose"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>
+      </div>
+      <div class="pg-tag-box" id="pgTagBox"></div>
+      <div class="pg-tag-sugg" id="pgTagSugg"></div>
+      <div class="pg-collpick-foot"><span id="pgTagNote"></span><button type="button" class="pg-collpick-btn" id="pgTagSave">Save tags</button></div>
+    </div>`;
+  document.body.appendChild(el);
+  const box = el.querySelector('#pgTagBox'), sugg = el.querySelector('#pgTagSugg'), note = el.querySelector('#pgTagNote'), save = el.querySelector('#pgTagSave');
+  const norm = (t) => String(t || '').replace(/#/g, ' ').split(/\s+/).filter(Boolean).join(' ').trim().toLowerCase().slice(0, 30);
+  const add = (t) => { t = norm(t); if (t && !tags.includes(t) && tags.length < 12) { tags.push(t); draw(); } };
+  const draw = () => {
+    box.innerHTML = '';
+    tags.forEach((t, i) => {
+      const chip = document.createElement('span'); chip.className = 'pg-tag-chip';
+      chip.innerHTML = `<span></span><button type="button" aria-label="Remove tag"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>`;
+      chip.firstChild.textContent = t;
+      chip.querySelector('button').onclick = () => { tags.splice(i, 1); draw(); };
+      box.appendChild(chip);
+    });
+    const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'pgTagInput'; inp.placeholder = tags.length ? 'Add a tag…' : 'Type a tag…'; inp.autocomplete = 'off'; inp.maxLength = 30;
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(inp.value); }
+      else if (e.key === 'Backspace' && !inp.value && tags.length) { tags.pop(); draw(); }
+    };
+    inp.onblur = () => { if (inp.value.trim()) add(inp.value); };
+    box.appendChild(inp);
+    const left = auto.filter(t => !tags.includes(t)).slice(0, 8);
+    sugg.innerHTML = left.length ? '<span class="pg-tag-sugg-label">Suggested</span>' : '';
+    left.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pg-tag-sug'; b.textContent = '+ ' + t; b.onclick = () => add(t); sugg.appendChild(b); });
+    save.disabled = false;
+    const f = box.querySelector('input'); if (f && document.activeElement === document.body) f.focus();
+  };
+  save.onclick = async () => {
+    const inp = el.querySelector('#pgTagInput'); if (inp && inp.value.trim()) add(inp.value);
+    save.disabled = true; note.textContent = 'Saving…';
+    try {
+      const res = await fetch('/api/history/tags', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: JSON.stringify({ id, tags }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      item.tags = data.tags || tags;
+      pgCloseTagEditor();
+      ['history', 'favourites', 'collections'].forEach(k => { const v = document.getElementById('view-' + k); if (v && v.style.display !== 'none') { try { renderGallery(k); } catch (e) { /* ignore */ } } });
+      try { pgGallerySuggestRefresh(); } catch (e) { /* composer not ready */ }
+    } catch (err) { note.textContent = 'Could not save: ' + err.message; save.disabled = false; }
+  };
+  el.querySelector('#pgTagClose').onclick = pgCloseTagEditor;
+  el.addEventListener('click', (e) => { if (e.target === el) pgCloseTagEditor(); });
+  el._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseTagEditor(); } };
+  document.addEventListener('keydown', el._onKey, true);
+  draw();
+  setTimeout(() => { const f = box.querySelector('input'); if (f) f.focus(); }, 30);
+}
+function pgCloseTagEditor() {
+  const el = document.getElementById('pgTagEdit');
+  if (!el) return;
+  document.removeEventListener('keydown', el._onKey, true);
+  el.remove();
+}
+
+/* ── "Already in the Gallery" suggestions while typing a prompt ───────────────────────────────────────── */
+const PG_SUGGEST_MIN_CHARS = 3;
+let pgSuggestTimer = null;
+function pgSuggestWords(text) {
+  const raw = String(text || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+  const words = raw.filter(w => !TAG_STOPWORDS.has(w));
+  return Array.from(new Set(words)).slice(-8);
+}
+function pgSuggestMatches(text) {
+  const words = pgSuggestWords(text);
+  if (!words.length) return { words, hits: [] };
+  const typing = !/\s$/.test(String(text || ''));          // the last word may still be half-typed -> prefix match
+  const lastWord = typing ? words[words.length - 1] : '';
+  const hits = [];
+  (storeGet('history') || []).forEach(it => {
+    if (!it || !it.src || isVideoItem(it) || it.kind !== 'generate' || it.isEdit) return;
+    const tagSet = new Set(deriveTags(it).map(t => t.toLowerCase()));
+    const promptWords = new Set(String(it.prompt || '').toLowerCase().match(/[a-z]{3,}/g) || []);
+    let score = 0, matched = 0; const matchedTags = [];
+    words.forEach(w => {
+      const prefix = w === lastWord;
+      const tagHit = tagSet.has(w) || (prefix && [...tagSet].some(t => t.startsWith(w)));
+      const promptHit = promptWords.has(w) || (prefix && [...promptWords].some(t => t.startsWith(w)));
+      if (tagHit) { score += 3; matched++; Array.from(tagSet).filter(t => t === w || (prefix && t.startsWith(w))).forEach(t => { if (!matchedTags.includes(t)) matchedTags.push(t); }); }
+      else if (promptHit) { score += 1; matched++; }
+    });
+    if (matched >= Math.min(2, words.length) && matched >= Math.ceil(words.length / 2)) hits.push({ it, score, matched, matchedTags });
+  });
+  hits.sort((a, b) => b.score - a.score || (b.it.ts || 0) - (a.it.ts || 0));
+  return { words, hits };
+}
+function pgGallerySuggestEl() {
+  let el = document.getElementById('pgGallerySuggest');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'pgGallerySuggest'; el.className = 'pg-gsuggest'; el.hidden = true;
+    el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Images already in the Gallery');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function pgGallerySuggestPosition() {
+  const el = document.getElementById('pgGallerySuggest'); const ta = document.getElementById('sceneInput');
+  if (!el || el.hidden || !ta) return;
+  const wrap = ta.closest('.prompt-wrap') || ta; const r = wrap.getBoundingClientRect();
+  el.style.left = Math.max(8, r.left) + 'px';
+  el.style.width = Math.min(r.width, window.innerWidth - 16) + 'px';
+  el.style.bottom = Math.max(8, window.innerHeight - r.top + 8) + 'px';
+}
+function pgGallerySuggestHide() { const el = document.getElementById('pgGallerySuggest'); if (el) el.hidden = true; }
+function pgGallerySuggestRefresh() {
+  const ta = document.getElementById('sceneInput');
+  const el = pgGallerySuggestEl();
+  const text = ta ? ta.value : '';
+  const generateVisible = !!ta && ta.offsetParent !== null && !document.body.classList.contains('imagen-edit-active');
+  if (!generateVisible || text.trim().length < PG_SUGGEST_MIN_CHARS) { el.hidden = true; return; }
+  const { hits } = pgSuggestMatches(text);
+  if (!hits.length) { el.hidden = true; return; }
+  const top = hits.slice(0, 4);
+  const tagChips = [];
+  top.forEach(h => h.matchedTags.forEach(t => { if (!tagChips.includes(t) && tagChips.length < 6) tagChips.push(t); }));
+  const esc2 = (v) => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.innerHTML = `
+    <div class="pg-gsuggest-head"><span>Already in the Gallery</span><span class="pg-gsuggest-count">${hits.length} match${hits.length === 1 ? '' : 'es'}</span>
+      <button type="button" class="pg-gsuggest-x" aria-label="Hide suggestions">&times;</button></div>
+    <div class="pg-gsuggest-row">${top.map((h, n) => `
+      <div class="pg-gsuggest-item" data-n="${n}" tabindex="0" role="button" title="${esc2(h.it.prompt || 'Image')}">
+        <img src="${esc2(h.it.src)}" alt="" loading="lazy">
+        <span class="pg-gsuggest-cap">${esc2((h.it.title || h.it.prompt || 'Image').slice(0, 48))}</span>
+        <button type="button" class="pg-gsuggest-edit" data-n="${n}" title="Edit this image" aria-label="Edit this image"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-edit"/></svg></button>
+      </div>`).join('')}</div>
+    ${tagChips.length ? `<div class="pg-gsuggest-tags">${tagChips.map(t => `<button type="button" class="pg-gsuggest-tag" data-tag="${esc2(t)}">#${esc2(t)}</button>`).join('')}</div>` : ''}`;
+  el.hidden = false;
+  const open = (n) => pgOpenFullView(top.map((h, i) => ({ src: h.it.src, label: h.it.title || `Match ${i + 1}` })), n);
+  el.querySelectorAll('.pg-gsuggest-item').forEach(card => {
+    const n = Number(card.dataset.n);
+    card.onclick = () => open(n);
+    card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(n); } };
+  });
+  el.querySelectorAll('.pg-gsuggest-edit').forEach(b => { b.onclick = (e) => { e.stopPropagation(); pgGallerySuggestHide(); pgOpenGalleryImage(top[Number(b.dataset.n)].it.id, 'generate'); }; });
+  el.querySelectorAll('.pg-gsuggest-tag').forEach(b => { b.onclick = () => {
+    pgGallerySuggestHide();
+    navigateTo('history');
+    const inp = document.getElementById('historySearch'); if (inp) { inp.value = b.dataset.tag; try { renderGallery('history'); } catch (e) { /* ignore */ } }
+  }; });
+  el.querySelector('.pg-gsuggest-x').onclick = pgGallerySuggestHide;
+  pgGallerySuggestPosition();
+}
+function pgGallerySuggestSchedule() {
+  clearTimeout(pgSuggestTimer);
+  pgSuggestTimer = setTimeout(() => { try { pgGallerySuggestRefresh(); } catch (e) { /* ignore */ } }, 220);
+}
+window.addEventListener('resize', pgGallerySuggestPosition);
+document.addEventListener('click', (e) => {
+  const el = document.getElementById('pgGallerySuggest');
+  if (el && !el.hidden && !el.contains(e.target) && e.target.id !== 'sceneInput') el.hidden = true;
+});
+
+/* Collections → "Add images": pick any number of Gallery images and add them in one go. */
+function pgCollectionPickerItems() {
+  return (storeGet('history') || []).filter(it => it && it.src && !isVideoItem(it) && it.kind !== 'icon' && it.kind !== 'vehicle');
+}
+function pgOpenCollectionPicker() {
+  pgCloseCollectionPicker();
+  const items = pgCollectionPickerItems().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const picked = new Set();
+  const el = document.createElement('div');
+  el.className = 'pg-collpick'; el.id = 'pgCollPick';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Add images to Collections');
+  el.innerHTML = `
+    <div class="pg-collpick-card">
+      <div class="pg-collpick-head">
+        <div><div class="pg-collpick-title">Add images to Collections</div>
+        <div class="pg-collpick-sub">Pick images from the Gallery. Ones already in Collections are marked.</div></div>
+        <button type="button" class="pg-collpick-x" aria-label="Close" onclick="pgCloseCollectionPicker()"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-x"/></svg></button>
+      </div>
+      <div class="gallery-search pg-collpick-search"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-magnifier"/></svg>
+        <input type="search" id="pgCollPickSearch" placeholder="Search by prompt or tag…" autocomplete="off"></div>
+      <div class="pg-collpick-grid" id="pgCollPickGrid"></div>
+      <div class="pg-collpick-foot">
+        <span id="pgCollPickCount">Nothing selected</span>
+        <button type="button" class="pg-collpick-btn" id="pgCollPickAdd" disabled>Add to Collections</button>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+  const grid = el.querySelector('#pgCollPickGrid'), countEl = el.querySelector('#pgCollPickCount'), addBtn = el.querySelector('#pgCollPickAdd');
+  const sync = () => {
+    countEl.textContent = picked.size ? `${picked.size} selected` : 'Nothing selected';
+    addBtn.disabled = !picked.size;
+    addBtn.textContent = picked.size ? `Add ${picked.size} to Collections` : 'Add to Collections';
+  };
+  const draw = () => {
+    const q = (el.querySelector('#pgCollPickSearch').value || '').trim().toLowerCase();
+    const shown = items.filter(it => itemMatchesQuery(it, q)).slice(0, 200);
+    grid.innerHTML = '';
+    if (!shown.length) { grid.innerHTML = '<div class="pg-collpick-empty">No images match.</div>'; return; }
+    shown.forEach(it => {
+      const already = inStore('collections', it.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-collpick-item' + (already ? ' is-in' : '') + (picked.has(it.id) ? ' is-picked' : '');
+      b.title = already ? 'Already in Collections' : (it.prompt || 'Image');
+      b.disabled = already;
+      b.innerHTML = `<img src="${it.src}" alt="" loading="lazy"><span class="pg-collpick-mark">${already ? 'In Collections' : '✓'}</span>`;
+      b.onclick = () => { if (picked.has(it.id)) picked.delete(it.id); else picked.add(it.id); b.classList.toggle('is-picked', picked.has(it.id)); sync(); };
+      grid.appendChild(b);
+    });
+  };
+  el.querySelector('#pgCollPickSearch').oninput = draw;
+  addBtn.onclick = () => {
+    picked.forEach(id => { const it = findItem(id); if (it && !inStore('collections', id)) toggleStore('collections', it); });
+    pgCloseCollectionPicker();
+    try { renderGallery('collections'); } catch (e) { /* view not ready */ }
+  };
+  el.addEventListener('click', (e) => { if (e.target === el) pgCloseCollectionPicker(); });
+  el._onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); pgCloseCollectionPicker(); } };
+  document.addEventListener('keydown', el._onKey, true);
+  draw(); sync();
+  el.querySelector('#pgCollPickSearch').focus();
+}
+function pgCloseCollectionPicker() {
+  const el = document.getElementById('pgCollPick');
+  if (!el) return;
+  document.removeEventListener('keydown', el._onKey, true);
+  el.remove();
 }
 
 function dismissRemovedRef(kind, id) {
@@ -12677,6 +13039,11 @@ function displayNameFromEmail(email) {
   const first = local.split(/[._-]/)[0] || local;
   return first ? first.charAt(0).toUpperCase() + first.slice(1).toLowerCase() : '';
 }
+// "roy.cherian@acko.tech" -> "Roy Cherian"
+function fullNameFromEmail(email) {
+  const local = String(email || '').split('@')[0];
+  return local.split(/[._-]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+}
 function hideLoginGate(email) {
   document.getElementById('loginOverlay').classList.add('hidden');
   const resolvedEmail = email || getSessionEmail();
@@ -12687,6 +13054,9 @@ function hideLoginGate(email) {
   const displayName = displayNameFromEmail(resolvedEmail);
   if (nameEl) nameEl.textContent = displayName;
   if (emailEl) emailEl.textContent = resolvedEmail;
+  const menuName = document.getElementById('sidebarMenuName'), menuEmail = document.getElementById('sidebarMenuEmail');
+  if (menuName) menuName.textContent = fullNameFromEmail(resolvedEmail);
+  if (menuEmail) menuEmail.textContent = resolvedEmail || '';
   if (avatarEl) avatarEl.textContent = (displayName || String(resolvedEmail || '?')).charAt(0).toUpperCase();   // first letter of the user, in the round
   if (btn) btn.title = resolvedEmail;
   const heroTitle = document.getElementById('imagenHeroTitle');
@@ -12734,6 +13104,7 @@ function applyPermission(permission) {
   currentPermission = permission;
   document.getElementById('adminNavItem').classList.toggle('hidden', permission !== 'Admin');
   document.getElementById('tokensNavItem').classList.toggle('hidden', permission !== 'Admin');   // API keys are for Admins only
+  if (permission === 'Admin') pgStartFeedbackBadgeWatch(); else pgSetFeedbackBadge(0);
   if (permission !== 'Admin' && (document.getElementById('view-admin').style.display !== 'none' || getComputedStyle(document.getElementById('view-tokens')).display !== 'none')) {
     navigateTo('generate');
   }
@@ -14866,6 +15237,7 @@ function copyEnhanced() {
 
 // ─── INPUT EVENTS ─────────────────────────────────────────────────────────────
 function onSceneInput() {
+  pgGallerySuggestSchedule();
   // Keep an already-built Enhanced prompt in step with what is being typed.
   try { updatePrompt(); } catch (e) { /* ignore */ }
   try { renderStyle03Matches(); } catch (e) { /* STYLE03 may not be loaded yet */ }
@@ -15369,7 +15741,25 @@ function buildImagenResultTile(entry, idx, isEditTile) {
       delOne.onclick = () => imagenThreadDeleteResult(entry.id, idx);
       tileActions.appendChild(viewOne);
       // Upscale / change dimensions live only in the edit section, not on the chat tile.
+      const collOne = document.createElement('button');
+      collOne.type = 'button';
+      const collId = entry.resultIds && entry.resultIds[idx];
+      const inColl = !!collId && inStore('collections', collId);
+      collOne.className = 'gact' + (inColl ? ' on' : '');
+      collOne.title = inColl ? 'Remove from Collections' : 'Add to Collections';
+      collOne.setAttribute('aria-pressed', String(inColl));
+      collOne.innerHTML = '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-bookmarks"/></svg>';
+      collOne.onclick = () => {
+        const hid = entry.resultIds && entry.resultIds[idx];
+        const item = hid && findItem(hid);
+        if (!item) { collOne.title = 'Still saving — try again in a moment'; return; }
+        const on = toggleStore('collections', item);
+        collOne.classList.toggle('on', on);
+        collOne.title = on ? 'Remove from Collections' : 'Add to Collections';
+        collOne.setAttribute('aria-pressed', String(on));
+      };
       tileActions.appendChild(favOne);
+      tileActions.appendChild(collOne);
       tileActions.appendChild(dlOne);
       tileActions.appendChild(delOne);
       tile.appendChild(tileActions);

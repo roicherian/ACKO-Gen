@@ -60,6 +60,9 @@ def init_db():
         # neither, so they keep showing as one card per generation.
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS session_id TEXT",
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS is_edit BOOLEAN NOT NULL DEFAULT FALSE",
+        # Editable tags (JSON list of short lowercase words). NULL = never edited, so the app keeps
+        # showing the tags it derives from the prompt; an edited image stores exactly what was chosen.
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS tags TEXT",
     ):
         conn.execute(ddl)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
@@ -90,10 +93,43 @@ def _row_to_dict(row):
         "imageUrl": row["image_url"],
         "mime": row["mime"],
         "title": (row["title"] if "title" in row else None) or "",
+        "tags": _parse_tags(row["tags"]) if "tags" in row else None,
         "approved": bool(row["approved"]) if "approved" in row else False,
         "approvedBy": row["approved_by"] if "approved_by" in row else None,
         "ts": row["created_at"],
     }
+
+
+def _parse_tags(raw):
+    if raw is None:
+        return None
+    try:
+        v = json.loads(raw)
+    except Exception:
+        return None
+    return [str(t) for t in v] if isinstance(v, list) else None
+
+
+def clean_tags(tags, max_tags=12, max_len=30):
+    """Lowercase, trimmed, de-duplicated, length-capped. Returns a list (possibly empty)."""
+    out, seen = [], set()
+    for t in (tags if isinstance(tags, list) else []):
+        t = " ".join(str(t).replace("#", " ").split()).strip().lower()[:max_len]
+        if t and t not in seen:
+            seen.add(t)
+            out.append(t)
+        if len(out) >= max_tags:
+            break
+    return out
+
+
+def set_tags(row_id, tags):
+    """Replace one image's tags. Returns the cleaned list, or None if there is no such row."""
+    cleaned = clean_tags(tags)
+    conn = db.get_conn()
+    cur = conn.execute("UPDATE history SET tags = %s WHERE id = %s", (json.dumps(cleaned), row_id))
+    conn.commit()
+    return cleaned if cur.rowcount > 0 else None
 
 
 def set_title(row_id, title):
