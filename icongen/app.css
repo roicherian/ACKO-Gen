@@ -186,6 +186,11 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .acko-dialog.ig-view { max-width: min(960px, calc(100vw - 32px)); width: 100%; }
 .ig-view-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--spacing24); align-items: start; }
 .ig-view-img { aspect-ratio: 1; }
-.ig-view-side { gap: var(--spacing24); }
-.ig-view-more { gap: var(--spacing8); border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing12); }
+.ig-view-side { gap: 0; }
+/* Two clear sections on the right: a proper header each, a hairline between. */
+.ig-view-sec { display: flex; flex-direction: column; gap: var(--spacing16); padding: var(--spacing24) 0; }
+.ig-view-sec:first-child { padding-top: 0; }
+.ig-view-sec + .ig-view-sec { border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); }
+.ig-view-sec > h3 { color: var(--textPrimary); }
+.ig-view-more { gap: var(--spacing8); padding-bottom: 0; border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing12); }
 @media (max-width: 760px) { .ig-view-body { grid-template-columns: minmax(0, 1fr); } .ig-view-img { max-width: 360px; width: 100%; justify-self: center; } }

@@ -419,12 +419,12 @@
       <div class="ig-view-body">
         <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
         <div class="ig-stack ig-view-side">
-          <div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
-            <h3 class="heading-xs ig-h1">${V.download}</h3>
-            <${DownloadOptions} idPrefix="ig-view-dl" url=${it.url} name=${it.name} after=${p.afterDownload} onError=${p.onError} /></div>
-          <form class="ig-stack" style=${{ gap: 'var(--spacing12)' }}
+          <section class="ig-view-sec" aria-labelledby="ig-view-h-dl">
+            <h3 class="heading-lg ig-h1" id="ig-view-h-dl">${V.download}</h3>
+            <${DownloadOptions} idPrefix="ig-view-dl" url=${it.url} name=${it.name} after=${p.afterDownload} onError=${p.onError} /></section>
+          <form class="ig-view-sec" aria-labelledby="ig-view-h-use"
             onSubmit=${function (e) { e.preventDefault(); p.onVariation(it, text.trim()); }}>
-            <h3 class="heading-xs ig-h1">${V.useTitle}</h3>
+            <h3 class="heading-lg ig-h1" id="ig-view-h-use">${V.useTitle}</h3>
             <${Textarea} label=${V.promptLabel} helperText=${V.promptHelp} placeholder=${V.promptPlaceholder} value=${text}
               onChange=${function (e) { setText(e.target.value); }} rows=${3} />
             <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
