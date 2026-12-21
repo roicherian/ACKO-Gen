@@ -89,15 +89,7 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 
 /* tray */
 /* Selection bar: big and purple-edged so it can't be missed. */
-.ig-tray { position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--spacing24, 24px); z-index: 30; background: var(--surfaceCardDefault); border: var(--borderHairline, 1px) solid var(--brandSelectionDefault); box-shadow: var(--shadowL), 0 16px 40px -12px color-mix(in srgb, var(--brandSelectionDefault) 55%, transparent); border-radius: var(--radius3xl); padding: var(--spacing12) var(--spacing12) var(--spacing12) var(--spacing16); display: flex; align-items: center; gap: var(--spacing16); max-width: calc(100% - 32px); flex-wrap: wrap; animation: ig-tray-in .25s var(--easingStandard, ease) both; }
-.ig-tray .ig-thumb { width: 56px; height: 56px; border-radius: var(--radiusLg); }
-.ig-tray .ig-thumb img { padding: 4px; }
-.ig-tray-count { white-space: nowrap; }
-@keyframes ig-tray-in { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@media (prefers-reduced-motion: reduce) { .ig-tray { animation: none; } }
-@media (max-width: 520px) { .ig-tray .ig-thumb { width: 40px; height: 40px; } .ig-tray { gap: var(--spacing8); } }
 /* Room under the grid so the bar never hides the last row. */
-.ig-selecting { padding-bottom: 120px; }
 
 /* drawer content */
 .ig-preview { background: var(--surfacePageSecondary, var(--surfaceCardMuted)); border-radius: var(--brandRadiusCard); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -194,3 +186,22 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-view-sec > h3 { color: var(--textPrimary); }
 .ig-view-more { gap: var(--spacing8); padding-bottom: 0; border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing12); }
 @media (max-width: 760px) { .ig-view-body { grid-template-columns: minmax(0, 1fr); } .ig-view-img { max-width: 360px; width: 100%; justify-self: center; } }
+
+/* Next-step card at the top of the library (replaces the floating tray). */
+.ig-next { padding: var(--spacing20) var(--spacing24); }
+.ig-next.is-on { box-shadow: inset 0 0 0 var(--borderHairline, 1px) var(--brandSelectionDefault); border-radius: var(--radius5xl); }
+.ig-thumb.is-slot { background: transparent; border: var(--borderHairline, 1px) dashed var(--borderDefault, #cfcfd6); }
+.ig-offer-actions { margin-left: auto; gap: var(--spacing8); flex-wrap: nowrap; }
+@media (max-width: 720px) { .ig-offer-actions { margin-left: 0; width: 100%; } }
+
+/* Nothing ticked: three numbered ways to use the tool. */
+.ig-steps { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing24); }
+.ig-step { display: flex; gap: var(--spacing12); align-items: flex-start; }
+.ig-step + .ig-step { border-left: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-left: var(--spacing24); }
+.ig-step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brandSurfaceSubtle); color: var(--brandSelectionDefault); }
+.ig-step-text { display: flex; flex-direction: column; gap: var(--spacing4); }
+.ig-step-text > div { margin-top: var(--spacing8); }
+@media (max-width: 860px) {
+  .ig-steps { grid-template-columns: minmax(0, 1fr); gap: var(--spacing16); }
+  .ig-step + .ig-step { border-left: 0; padding-left: 0; border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing16); }
+}

@@ -328,6 +328,11 @@
 
   function Home(p) {
     var items = p.items, cat = p.cat, sel = p.sel;
+    var selItems = sel.map(function (id) { return items.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    // Once something has been ticked, an empty selection means "start fresh" → offer Make a new one.
+    var _h = useState(false), had = _h[0], setHad = _h[1];
+    useEffect(function () { if (sel.length) setHad(true); }, [sel.length]);
+    useEffect(function () { setHad(sel.length > 0); }, [p.q]);
     var inCat = function (it) { return cat === 'All' || it.category === cat; };
     var r = useMemo(function () { return classify(p.q, items); }, [p.q, items]);
     var autoQ = useRef(null), autoSel = useRef(null);
@@ -351,29 +356,29 @@
       return html`<div class="ig-empty"><b class="body-lg-medium">${C.home.offline}</b><${Button} variant="secondary" onClick=${p.onRetry}>${C.home.retry}<//></div>`;
     }
     var head = null, shown, more = [];
+    function next(extra) {
+      return html`<${NextCard} items=${selItems} cleared=${had} onGo=${function () { p.onGo(selItems); }}
+        onClear=${function () { p.setSel([]); }} onMakeNew=${function () { p.onMakeNew(p.q); }} ...${extra || {}} />`;
+    }
     if (!r) {
       shown = items.filter(inCat);
-      head = html`<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
+      head = html`${next()}<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
     } else if (r.type === 'exact') {
       shown = r.items.filter(inCat);
-      head = html`<div class="ig-between"><div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
+      head = html`${sel.length ? next() : null}<div class="ig-between"><div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
         <p class="body-md-regular ig-muted">${shown.length ? C.search.foundNext : fill(C.search.foundNoneInCat, { cat: cat })}</p></div>
         <${Button} variant="secondary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div>`;
       more = r.more.filter(inCat);
     } else if (r.type === 'partial') {
       shown = r.found.filter(inCat);
-      head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
-          <div class="ig-offer-parts">${r.parts.map(function (x, i) {
-            return html`<${R.Fragment} key=${x.id}>${i ? html`<span class="heading-sm ig-muted">+</span>` : null}<div class="ig-thumb"><${Img} src=${x.url} thumb=${x.thumb} alt=${x.name} /></div><//>`; })}</div>
-          ${sel.length ? html`<div class="ig-offer-text"><b class="heading-xs">${fill(C.search.partsTitle, { parts: listParts(r.parts) })}</b>
-            <span class="body-md-regular ig-muted">${C.search.partsBody}</span></div>`
-          : html`<div class="ig-offer-text"><b class="heading-xs">${C.search.partsNoneTitle}</b>
-            <span class="body-md-regular ig-muted">${fill(C.search.partsNoneBody, { parts: listParts(r.parts) })}</span></div>
-            <${Button} variant="primary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//>`}</div><//>
+      var autoTicked = sel.join() === r.parts.map(function (x) { return x.id; }).join();
+      head = html`<div class="ig-stack">${sel.length
+          ? next(autoTicked ? { title: fill(C.search.partsTitle, { parts: listParts(r.parts) }), body: C.search.partsBody } : null)
+          : next({ cleared: true, title: C.search.partsNoneTitle, body: fill(C.search.partsNoneBody, { parts: listParts(r.parts) }) })}
         <div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2><span class="body-sm-regular ig-muted">${C.search.tickOwn}</span></div></div>`;
     } else {
       shown = r.found.filter(inCat);
-      head = html`<div class="ig-stack"><${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
+      head = html`<div class="ig-stack">${sel.length ? next() : null}<${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-thumb is-new" aria-hidden="true">+</div>
           <div class="ig-offer-text"><b class="heading-xs">${C.search.noneTitle}</b>
             <span class="body-md-regular ig-muted">${fill(r.found.length ? C.search.noneBodyMatches : C.search.noneBody, { words: r.missing.join(', ') })}</span></div>
@@ -397,14 +402,39 @@
     </div>`;
   }
 
-  function Tray(p) {
-    if (!p.items.length) return null;
-    var n = p.items.length;
-    return html`<div class="ig-tray" role="region" aria-label="Selected visuals">
-      <div class="ig-row">${p.items.slice(0, 5).map(function (it) { return html`<div key=${it.id} class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div>`; })}</div>
-      <span class="heading-xs ig-tray-count">${fill(C.tray.selected, { n: n, max: MAX_PARTS })}</span>
-      <${Button} variant="primary" size="lg" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//>
-      <${Button} variant="ghost" size="lg" onClick=${p.onClear}>${C.tray.clear}<//></div>`;
+  /* The card at the top of the library. It says what to do next:
+     nothing ticked yet → how to start; something ticked → Make a variation /
+     Combine these; everything unticked again → Make a new one. */
+  function NextCard(p) {
+    var n = p.items.length, X = C.next;
+    var thumbs = html`<div class="ig-offer-parts">${Array.from({ length: MAX_PARTS }).map(function (_, i) {
+      var it = p.items[i];
+      return html`<${R.Fragment} key=${i}>${i ? html`<span class="heading-sm ig-muted" aria-hidden="true">+</span>` : null}
+        ${it ? html`<div class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div>`
+          : html`<div class="ig-thumb is-slot" aria-hidden="true"></div>`}<//>`; })}</div>`;
+    var body;
+    if (n) {
+      body = html`${thumbs}
+        <div class="ig-offer-text"><b class="heading-md">${p.title || fill(C.tray.selected, { n: n, max: MAX_PARTS })}</b>
+          <span class="body-md-regular ig-muted">${p.body || (n >= MAX_PARTS ? X.full : fill(n > 1 ? X.some : X.one, { more: MAX_PARTS - n }))}</span></div>
+        <div class="ig-row ig-offer-actions">
+          <${Button} variant="ghost" onClick=${p.onClear}>${C.tray.clear}<//>
+          <${Button} variant="primary" size="lg" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//></div>`;
+    } else if (p.cleared) {
+      body = html`<div class="ig-thumb is-new" aria-hidden="true">+</div>
+        <div class="ig-offer-text"><b class="heading-md">${p.title || X.clearedTitle}</b>
+          <span class="body-md-regular ig-muted">${p.body || fill(X.clearedBody, { max: MAX_PARTS })}</span></div>
+        <div class="ig-row ig-offer-actions"><${Button} variant="primary" size="lg" onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>`;
+    } else {
+      // Nothing ticked yet: the three ways to use Icongen, side by side.
+      body = html`<ol class="ig-steps">${X.steps.map(function (st, i) {
+        return html`<li key=${i} class="ig-step">
+          <span class="ig-step-n label-md-semibold" aria-hidden="true">${i + 1}</span>
+          <div class="ig-step-text"><b class="heading-md">${st.title}</b>
+            <span class="body-md-regular ig-muted">${fill(st.body, { max: MAX_PARTS })}</span>
+            ${i === 2 ? html`<div><${Button} size="sm" variant="secondary" onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>` : null}</div></li>`; })}</ol>`;
+    }
+    return html`<${Card} variant="primary"><div class=${'ig-offer ig-next' + (n ? ' is-on' : '')} role="region" aria-label=${C.tray.region || 'Next step'} aria-live="polite">${body}</div><//>`;
   }
 
   /* Clicking a library visual: a big preview on the left; download and
@@ -792,6 +822,7 @@
     var _cat = useState('All'), cat = _cat[0], setCat = _cat[1];
     var _sel = useState([]), sel = _sel[0], setSel = _sel[1];
     var _det = useState(null), detail = _det[0], setDetail = _det[1];
+    var _hk = useState(0), homeKey = _hk[0], setHomeKey = _hk[1];
     var _data = useState({ loading: true, error: false, items: [], categories: [], history: [], collection: [], state: {} }), data = _data[0], setData = _data[1];
     var _ws = useState(EMPTY_WS), ws = _ws[0], setWs = _ws[1];
     var _ap = useState(null), approveData = _ap[0], setApproveData = _ap[1];
@@ -1040,21 +1071,20 @@
       onDelete=${function (row) { API.remove(row.id).then(function () { toast(C.review.deleted); load(); }).catch(fail); }}
       onEditItem=${function (it) { setApproveData({ kind: 'edit', item: it, title: C.review.editTitle, button: C.review.save,
         name: it.name, category: it.category, words: ((data.edits || {})[it.key] || {}).words || '' }); }} />`;
-    else main = html`<${Home} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
+    else main = html`<${Home} key=${homeKey} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
       sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
       onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
-      onMakeNew=${function (text) { startCreate('generate', [], text); }} />`;
+      onMakeNew=${function (text) { startCreate('generate', [], text); }}
+      onGo=${function (its) {
+        if (its.length > 1) startCreate('combine', its, q.trim() || its.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
+        else startCreate('generate', its, its[0].name); }} />`;
 
     return html`<${R.Fragment}>
       <${TopBar} route=${r} q=${q} setQ=${setQ}
-        onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
+        onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); setHomeKey(function (k) { return k + 1; }); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
         onSignOut=${function () { API.logout(); setSess(null); }} />
       <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
-      ${r === 'home' ? html`<${Tray} items=${selItems} onClear=${function () { setSel([]); }}
-        onGo=${function () {
-          if (selItems.length > 1) startCreate('combine', selItems, q.trim() || selItems.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
-          else startCreate('generate', selItems, selItems[0].name); }} />` : null}
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
         onCombine=${function (it, add) {
