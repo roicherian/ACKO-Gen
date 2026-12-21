@@ -98,6 +98,29 @@ function style03UsesConceptualCamera(scene) {
   return classes.includes(inferSubjectClass(scene));
 }
 
+/**
+ * Back views. HARD RULE 05 is about the face turned to the camera: the rim
+ * sits on the far, receding edge opposite it. For a back view that face is
+ * the subject's back, so "facing right" means the back is turned right and
+ * the rim goes on the left. Icongen-only; the shared settings stay as they are.
+ */
+const BACK_VIEW_RE = /\b(back[- ]?side|backside|back view|back[- ]facing|rear[- ]?(?:side|view|facing|angle|3\/4|three[- ]quarters?)|from (?:the )?(?:back|behind|rear)|seen from behind|facing away)\b/i;
+function style03IsBackView(scene) { return BACK_VIEW_RE.test(String(scene || '')); }
+function style03BackViewFragments(angle, rim) {
+  const RIM = rim.toUpperCase();
+  if (angle === 'straight') {
+    return {
+      camera: 'Straight-on rear view at approximately eye level: the camera looks directly at the subject\'s back, with no 3/4 turn. No high-angle isometric view, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective.',
+      angle: `The subject faces away from the viewer: its back faces the camera square-on, with at most a thin sliver of one side edge showing on the ${rim} for depth. Purple rim light from the ${RIM} side only, on that ${rim} edge — never on the back face itself.`,
+    };
+  }
+  const turned = angle === 'left' ? 'left' : 'right';
+  return {
+    camera: 'Rear 3/4 view at approximately eye level. The subject\'s back and one side are the dominant major exterior planes. No high-angle isometric view, no third major plane, no raised camera to expose the top, no wide-angle distortion, no dramatic perspective.',
+    angle: `The subject faces away from the viewer: its back is turned towards the camera and angled to the ${turned}. Purple rim light from the ${RIM} side only — on the far edge receding away from the camera, opposite the back face. Never colour the back face itself purple.`,
+  };
+}
+
 /** HARD RULE 05 — rim side is always the opposite of the visual angle. */
 function style03RimSide() {
   if (!STYLE03) return 'left';
@@ -1279,10 +1302,13 @@ function buildIconPrompt(scene) {
   if (recreating) parts.push(style03RecreationFragment());
   // Straight swaps the front 3/4 camera for a front-on one; leaving the 3/4
   // fragment in would contradict the facing it asks for.
-  parts.push(style03UsesConceptualCamera(scene) ? c.camera.conceptual_fragment
+  const conceptual = style03UsesConceptualCamera(scene);
+  const back = !conceptual && style03IsBackView(scene) ? style03BackViewFragments(st.visual_angle, style03RimSide()) : null;
+  parts.push(conceptual ? c.camera.conceptual_fragment
+    : back ? back.camera
     : (st.visual_angle === 'straight' && c.camera.straight_fragment) ? c.camera.straight_fragment
     : c.camera.fragment);
-  parts.push(style03Opt(c.visual_angle, st.visual_angle).fragment);
+  parts.push(back ? back.angle : style03Opt(c.visual_angle, st.visual_angle).fragment);
   parts.push(style03Opt(c.rim_intensity, st.rim_intensity).fragment);
   parts.push(...style03LightingClauses());
 
@@ -1467,6 +1493,7 @@ window.IcongenEngine = {
     });
     if (o.canonical_subject === 'none' && style03State.canonical_subject === 'auto') style03State.canonical_subject = 'none';
   },
+  isBackView: function (scene) { return style03IsBackView(scene); },
   rimSide: function (angle) {
     return STYLE03 ? (STYLE03.derived.rim_side.map[angle] || 'left') : 'left';
   },

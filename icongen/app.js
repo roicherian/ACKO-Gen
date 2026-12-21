@@ -581,7 +581,7 @@
     }
     var changed = !!w.opts && Object.keys(E.defaults()).some(function (k) { return w.opts[k] !== E.defaults()[k]; });
     return html`<div class="ig-settings">
-      ${dd('visual_angle', S.facing, fill(S.rimHint, { side: E.rimSide(o.visual_angle) }))}
+      ${dd('visual_angle', S.facing, fill(E.isBackView(w.text) ? S.rimHintBack : S.rimHint, { side: E.rimSide(o.visual_angle) }))}
       ${dd('badge_emphasis', S.badge)}
       ${dd('partial_section', S.framing)}
       ${dd('rim_intensity', S.rim)}

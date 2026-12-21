@@ -148,6 +148,7 @@ window.IcongenCopy = {
     settings: {
       facing: 'Facing',
       rimHint: 'Purple rim light falls on the {side}. It follows the facing.',
+      rimHintBack: 'Back view: this is the way the back is turned. Purple rim light falls on the {side}, the far edge.',
       badge: 'Badge emphasis',
       framing: 'Framing',
       rim: 'Rim light',
