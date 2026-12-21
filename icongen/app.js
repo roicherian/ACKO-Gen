@@ -625,7 +625,16 @@
     var title = refine ? C.create.refineTitle : w.mode === 'combine' ? C.create.combineTitle : C.create.generateTitle;
     var sub = refine ? C.create.refineSub : w.mode === 'combine' ? C.create.combineSub : C.create.generateSub;
     function setRefs(refs) { p.setWs(Object.assign({}, w, { refs: refs })); }
-    var fileRef = useRef(null);
+    var fileRef = useRef(null), verRef = useRef(null);
+    // Keep the newest version in view as the strip grows under the buttons.
+    // Each edge fades only while versions are hidden past it.
+    function edgeFade() {
+      var el = verRef.current; if (!el) return;
+      el.classList.toggle('is-fade-l', el.scrollLeft > 1);
+      el.classList.toggle('is-fade-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    }
+    useEffect(function () { var el = verRef.current; if (el) el.scrollLeft = el.scrollWidth; edgeFade(); }, [w.versions.length]);
+    useEffect(function () { window.addEventListener('resize', edgeFade); return function () { window.removeEventListener('resize', edgeFade); }; }, []);
     var hasUpload = w.refs.some(function (r) { return r.upload; });
     var full = w.refs.length >= MAX_PARTS;
     // Warn once before spending: the description skips a picked part, or the
@@ -642,6 +651,10 @@
       if (issue && warnFor !== warnKey) { setWarnFor(warnKey); return; }
       setWarnFor(null);
       p.onGenerate();
+    }
+    function sendChange() {
+      if (!cur || !change.trim() || w.status === 'working' || cur.saving) return;
+      p.onChange(change.trim()); setChange('');
     }
     function onFile(e) {
       var f = e.target.files && e.target.files[0];
@@ -680,8 +693,16 @@
             <label class="ig-check body-sm-medium"><input type="checkbox" checked=${!!w.recreate}
               onChange=${function (e) { p.setWs(Object.assign({}, w, { recreate: e.target.checked })); }} /> ${C.create.recreate}</label>
             <span class="helper-sm-regular ig-muted">${C.create.recreateHint}</span></div>` : null}
-          <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} value=${w.text}
-            onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />
+          ${cur
+            // After a result, the same box asks what to change in it.
+            ? html`<form class="ig-stack" style=${{ gap: 'var(--spacing12)' }} onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
+                <${Textarea} label=${C.create.result} placeholder=${C.create.changePlaceholder} value=${change}
+                  onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'}
+                  onKeyDown=${function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChange(); } }} />
+                <${Button} type="submit" variant="primary" size="lg" fullWidth loading=${w.status === 'working'}
+                  disabled=${!change.trim() || !!cur.saving}>${C.create.change}<//></form>`
+            : html`<${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} value=${w.text}
+                onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />`}
           <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
               <${Settings} ws=${w} setWs=${p.setWs} items=${p.items} />
@@ -691,7 +712,8 @@
           ${warning ? (missing.length
             ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>`
             : html`<${Alert} variant="warning" title=${C.create.noLibTitle}>${C.create.noLibBody}<//>`) : null}
-          <${Button} variant="primary" size="lg" fullWidth loading=${w.status === 'working'} onClick=${onGenerate}>
+          <${Button} variant=${cur ? 'secondary' : 'primary'} size="lg" fullWidth loading=${!cur && w.status === 'working'}
+            disabled=${!!cur && w.status === 'working'} onClick=${onGenerate}>
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
         <div class="ig-stack">
@@ -700,21 +722,22 @@
             : cur ? html`<${Img} src=${cur.url} alt=${cur.prompt} full />`
             : html`<div class="ig-empty"><b class="body-lg-medium">${C.create.emptyTitle}</b><span class="body-sm-regular">${C.create.emptyBody}</span></div>`}</div><//>
           ${cur ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
-            <div class="ig-row"><span class="label-sm-semibold ig-muted">${C.create.versions}</span>
-              <div class="ig-versions">${w.versions.map(function (v, i) {
+            <div class="ig-result-bar">
+              <div class="ig-ver-label"><span class="label-sm-semibold ig-muted">${C.create.versions}</span></div>
+              <div class="ig-versions" ref=${verRef} onScroll=${edgeFade}>${w.versions.map(function (v, i) {
                 return html`<button key=${v.id} class=${'ig-ver' + (i === w.cur ? ' is-on' : '')} aria-label=${'v' + (i + 1)} title=${v.change || ''}
-                  onClick=${function () { p.setWs(Object.assign({}, w, { cur: i })); }}><${Img} src=${v.url} thumb=${E.thumbUrl(v.url)} alt="" /></button>`; })}</div></div>
-            <p class="body-md-medium" style=${{ margin: 0 }}>${C.create.result}</p>
-            <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); if (change.trim()) { p.onChange(change.trim()); setChange(''); } }}>
-              <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
-                onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
-              <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving}>${C.create.change}<//></form>
-            <div class="ig-row">${refine
-              ? html`<${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
-              : html`<${R.Fragment}><${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//>
-                  <${Button} variant="secondary" disabled=${!!cur.saving} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
-                  ${w.used ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}<//>`}
-              ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>` : null}</div>
+                  onClick=${function () { p.setWs(Object.assign({}, w, { cur: i })); }}><${Img} src=${v.url} thumb=${E.thumbUrl(v.url)} alt="" /></button>`; })}</div>
+              <div class="ig-row ig-result-actions">${refine
+                ? html`<${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
+                : html`<${R.Fragment}><${Button} variant="secondary" disabled=${!!cur.saving} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
+                    <${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//><//>`}</div></div>
+            ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>`
+              : w.used && !refine ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}
+            ${refine ? html`<${R.Fragment}><p class="body-md-medium" style=${{ margin: 0 }}>${C.create.result}</p>
+              <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
+                <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
+                  onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
+                <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving}>${C.create.change}<//></form><//>` : null}
           </div>` : null}
         </div>
       </div>

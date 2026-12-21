@@ -108,7 +108,7 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-stage { min-height: 420px; display: flex; align-items: center; justify-content: center; }
 .ig-stage img { width: min(420px, 100%); aspect-ratio: 1; object-fit: contain; }
 .ig-empty { display: flex; flex-direction: column; align-items: center; gap: var(--spacing6); text-align: center; color: var(--textSecondary); padding: var(--spacing40) var(--spacing16); }
-.ig-versions { display: flex; gap: var(--spacing8); flex-wrap: wrap; }
+.ig-versions { display: flex; gap: var(--spacing8); }
 .ig-ver { border: 1px solid var(--borderDefaultSoft); border-radius: var(--radiusLg); width: 56px; height: 56px; padding: 0; background: var(--surfaceCardDefault); cursor: pointer; overflow: hidden; }
 .ig-ver img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
 .ig-ver.is-on { border: 2px solid var(--brandSelectionDefault); }
@@ -210,3 +210,16 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-card-open { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: inherit; }
 .ig-card-open:focus-visible { outline: 2px solid var(--brandSelectionDefault); outline-offset: -2px; }
 .ig-card:hover .ig-dl, .ig-card:has(:focus-visible) .ig-dl { opacity: 1; }
+
+/* Under the result: Versions on the left, Collection + Download on the right.
+   A long strip of versions scrolls and fades out under the buttons. */
+.ig-result-bar { display: flex; align-items: center; gap: var(--spacing12); min-width: 0; }
+.ig-ver-label { flex: none; }
+.ig-result-bar .ig-versions { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.ig-result-bar .ig-versions.is-fade-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
+.ig-result-bar .ig-versions.is-fade-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px); mask-image: linear-gradient(to right, transparent, #000 56px); }
+.ig-result-bar .ig-versions.is-fade-l.is-fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+.ig-result-bar .ig-versions::-webkit-scrollbar { display: none; }
+.ig-result-bar .ig-ver { flex: none; }
+.ig-result-actions { flex: none; gap: var(--spacing8); }
+@media (max-width: 560px) { .ig-result-bar { flex-wrap: wrap; } .ig-result-bar .ig-versions { flex-basis: 100%; order: 2; } }
