@@ -55,13 +55,47 @@
     });
     var room = MAX_PARTS - refs.length;
     if (room <= 0) return [];
-    return E.autoPicks(text || '').filter(function (pk) {
-      if (urls[pk.url]) return false;
-      return (pk.hit || []).some(function (t) { return !have[stemT(String(t).toLowerCase())]; });
-    }).slice(0, room).map(function (pk) {
-      var it = (items || []).find(function (x) { return x.url === pk.url; });
-      return it || { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
+    items = items || [];
+    var out = [], covered = {};
+    function add(it, terms) {
+      if (urls[it.url]) return;
+      urls[it.url] = true; out.push(it);
+      terms.forEach(function (t) { covered[t] = true; });
+    }
+    E.autoPicks(text || '').forEach(function (pk) {
+      var hit = (pk.hit || []).map(function (t) { return stemT(String(t).toLowerCase()); });
+      if (!hit.some(function (t) { return !have[t] && !covered[t]; })) return;
+      var it = items.find(function (x) { return x.url === pk.url; }) ||
+        { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
+      // One word: the plainest library visual for it, as search shows it
+      // ("shield" → Shield, not Health Shield).
+      if (hit.length === 1) { var b = bestFor(pk.hit[0], items, true); if (b) it = b; }
+      add(it, hit);
     });
+    // Words the engine has no visual for use the library's own names and
+    // search words ("bike" → Scooter, whose search words say bike).
+    queryWords(text).forEach(function (w) {
+      var s = stem(w);
+      // "acko" means the logo, which the engine handles, never a visual that has ACKO in its name.
+      if (have[s] || covered[s] || GENERIC.has(w) || w === 'acko') return;
+      var b = bestFor(w, items, false);
+      if (b) add(b, [s]);
+    });
+    return out.slice(0, room);
+  }
+  /* The best library visual for one word, in search order: its name says the
+     word, then core subjects, then the plainest (shortest) name. With named,
+     only visuals whose name says the word; otherwise its name or search words
+     must say it outright. Logos and badges are left to the engine. */
+  function bestFor(w, items, named) {
+    var s = stem(String(w).toLowerCase());
+    var says = function (str) { return String(str || '').toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(s) >= 0; };
+    return items.filter(function (it) {
+      if (it.group === 'logo' || it.group === 'semantic') return false;
+      return named ? says(it.name) : (says(it.name) || says(it.words));
+    }).sort(function (a, b) {
+      return (says(a.name) ? 0 : 1) - (says(b.name) ? 0 : 1) || a.rank - b.rank || a.name.length - b.name.length;
+    })[0] || null;
   }
   /* Words typed together ("CarCar", "carshield") are split when every piece is
      a library word, so the library still finds them. "scar" stays as it is. */
