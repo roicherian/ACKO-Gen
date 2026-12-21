@@ -138,6 +138,8 @@ window.IcongenCopy = {
     noRefsOff: 'No references. Library is off; I’ll use the rules only.',
     describe: 'Describe it',
     describeHelp: 'Optional. A few words about what it shows.',
+    mismatchTitle: 'Your description doesn’t mention {names}.',
+    mismatchBody: 'The picked visual and your words may not match. Edit the description, or press Generate again to go ahead.',
     more: 'More options',
     noLibrary: 'Don’t use library',
     settings: {

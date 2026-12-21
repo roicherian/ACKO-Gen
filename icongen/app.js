@@ -7,7 +7,7 @@
   var DS = window.ACKODesignSystem_cdd7cc;
   var Button = DS.Button, Chip = DS.Chip, Badge = DS.Badge, Card = DS.Card, Drawer = DS.Drawer, Dialog = DS.Dialog,
       Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
-      Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown, Progress = DS.Progress,
+      Alert = DS.Alert, Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown, Progress = DS.Progress,
       ToggleGroup = DS.ToggleGroup, ToggleGroupItem = DS.ToggleGroupItem;
   var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
 
@@ -114,6 +114,29 @@
   function hits(it, w) {
     var s = stem(w);
     return it.terms.some(function (t) { return t === s || (s.length >= 4 && t.indexOf(s) === 0); });
+  }
+  // Library parts the description doesn't name. Each picked part must be
+  // mentioned by its name or one of its search words, or the parts and the
+  // description probably don't belong together. Empty text and uploads are exempt.
+  var GENERIC = new Set(['badge', 'icon', 'visual', 'logo', '3d']);
+  function unmentioned(refs, text, items) {
+    var ws = String(text || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+    if (!ws.length) return [];
+    return refs.filter(function (r) {
+      if (r.upload) return false;
+      var it = items.find(function (x) { return x.id === r.id; }) || r;
+      var terms = (it.name + ' ' + (it.words || '')).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+        .filter(function (t) { return t && !GENERIC.has(t) && !/^\d+$/.test(t); }).map(stem);
+      // "X-ray" also matches "xray" / "xrays".
+      var joined = String(it.name).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (joined.length > 3) terms.push(stem(joined));
+      if (!terms.length) return false;
+      return !ws.some(function (w) { return hits({ terms: terms }, w); });
+    });
+  }
+  function listNames(refs) {
+    var n = refs.map(function (r) { return '“' + r.name + '”'; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
   }
   // Take one from each word's list in turn, so "car coins" shows a car, a coin, a car…
   function mix(lists) {
@@ -565,6 +588,17 @@
     var fileRef = useRef(null);
     var hasUpload = w.refs.some(function (r) { return r.upload; });
     var full = w.refs.length >= MAX_PARTS;
+    // Warn once before spending when the description skips a picked part;
+    // pressing Generate again with the same text goes ahead.
+    var _wn = useState(null), warnFor = _wn[0], setWarnFor = _wn[1];
+    var missing = unmentioned(w.refs, w.text, p.items);
+    var warning = missing.length && warnFor === w.text.trim() + '|' + missing.map(function (r) { return r.id; }).join();
+    function onGenerate() {
+      var key = w.text.trim() + '|' + missing.map(function (r) { return r.id; }).join();
+      if (missing.length && warnFor !== key) { setWarnFor(key); return; }
+      setWarnFor(null);
+      p.onGenerate();
+    }
     function onFile(e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -610,7 +644,8 @@
               <label class="ig-check body-sm-regular"><input type="checkbox" checked=${!w.useLib}
                 onChange=${function (e) { p.setWs(Object.assign({}, w, { useLib: !e.target.checked })); }} /> ${C.create.noLibrary}</label>
               <span class="helper-sm-regular ig-muted">${C.create.fixed}</span></div></details>
-          <${Button} variant="primary" size="lg" fullWidth loading=${w.status === 'working'} onClick=${p.onGenerate}>
+          ${warning ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>` : null}
+          <${Button} variant="primary" size="lg" fullWidth loading=${w.status === 'working'} onClick=${onGenerate}>
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
         <div class="ig-stack">
