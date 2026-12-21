@@ -63,6 +63,45 @@
       return it || { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
     });
   }
+  /* Words typed together ("CarCar", "carshield") are split when every piece is
+     a library word, so the library still finds them. "scar" stays as it is. */
+  var vocabCache = { items: null, set: null };
+  function libVocab(items) {
+    if (vocabCache.items === items) return vocabCache.set;
+    var v = new Set();
+    (items || []).forEach(function (it) {
+      (it.name + ' ' + (it.words || '')).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).forEach(function (t) {
+        if (t.length >= 3 && !/^\d+$/.test(t)) { v.add(t); v.add(t.length > 3 ? t.replace(/(es|s)$/, '') : t); }
+      });
+    });
+    vocabCache = { items: items, set: v };
+    return v;
+  }
+  function splitJoined(text, items) {
+    var v = libVocab(items);
+    return String(text || '').replace(/[a-z0-9]+/gi, function (word) {
+      var w = word.toLowerCase();
+      if (w.length < 6 || v.has(w)) return word;
+      // Fewest pieces, each a library word of 3+ letters.
+      var best = [[]];
+      for (var i = 1; i <= w.length; i++) {
+        best[i] = null;
+        for (var j = Math.max(0, i - 20); j <= i - 3; j++) {
+          if (best[j] && v.has(w.slice(j, i)) && (!best[i] || best[j].length + 1 < best[i].length)) best[i] = best[j].concat([w.slice(j, i)]);
+        }
+      }
+      return best[w.length] && best[w.length].length > 1 ? best[w.length].join(' ') : word;
+    });
+  }
+  /* What a Generate press will send: the picked parts plus library fill. */
+  function planRefs(w, items) {
+    var refs = w.refs.slice(), text = splitJoined(w.text, items);
+    var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
+    var added = [];
+    // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
+    if (w.useLib && !recreating) added = libraryFill(refs, text, items);
+    return { refs: refs.concat(added), added: added, text: text, recreating: recreating };
+  }
   /* An uploaded image becomes a part. It stays in the browser (a data URL) and
      goes straight to the model, so nothing is stored. Scaled to fit 1024 px and
      sent as WebP (keeps transparency) so the request stays small. */
@@ -588,14 +627,18 @@
     var fileRef = useRef(null);
     var hasUpload = w.refs.some(function (r) { return r.upload; });
     var full = w.refs.length >= MAX_PARTS;
-    // Warn once before spending when the description skips a picked part;
-    // pressing Generate again with the same text goes ahead.
+    // Warn once before spending: the description skips a picked part, or the
+    // library adds nothing so it would be drawn from scratch. Pressing
+    // Generate again with the same text goes ahead.
     var _wn = useState(null), warnFor = _wn[0], setWarnFor = _wn[1];
     var missing = unmentioned(w.refs, w.text, p.items);
-    var warning = missing.length && warnFor === w.text.trim() + '|' + missing.map(function (r) { return r.id; }).join();
+    var plan = planRefs(w, p.items);
+    var noLib = w.useLib && !plan.recreating && !!w.text.trim() && !plan.refs.some(function (r) { return !r.upload; });
+    var issue = missing.length || noLib;
+    var warnKey = w.text.trim() + '|' + w.refs.map(function (r) { return r.id; }).join();
+    var warning = issue && warnFor === warnKey;
     function onGenerate() {
-      var key = w.text.trim() + '|' + missing.map(function (r) { return r.id; }).join();
-      if (missing.length && warnFor !== key) { setWarnFor(key); return; }
+      if (issue && warnFor !== warnKey) { setWarnFor(warnKey); return; }
       setWarnFor(null);
       p.onGenerate();
     }
@@ -644,7 +687,9 @@
               <label class="ig-check body-sm-regular"><input type="checkbox" checked=${!w.useLib}
                 onChange=${function (e) { p.setWs(Object.assign({}, w, { useLib: !e.target.checked })); }} /> ${C.create.noLibrary}</label>
               <span class="helper-sm-regular ig-muted">${C.create.fixed}</span></div></details>
-          ${warning ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>` : null}
+          ${warning ? (missing.length
+            ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>`
+            : html`<${Alert} variant="warning" title=${C.create.noLibTitle}>${C.create.noLibBody}<//>`) : null}
           <${Button} variant="primary" size="lg" fullWidth loading=${w.status === 'working'} onClick=${onGenerate}>
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
@@ -1005,24 +1050,14 @@
       var w = ws;
       setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
       try {
-        var refs = w.refs.slice();
-        var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
-        // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
-        if (w.useLib && !recreating) {
-          // Library first: things the text names that the picked parts don't
-          // already cover ("car" next to a picked heart) come from the library too.
-          var added = libraryFill(refs, w.text, data.items);
-          if (added.length) {
-            refs = refs.concat(added);
-            // Show what was used, so it can be swapped or removed next time.
-            if (w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
-          }
-        }
+        var plan = planRefs(w, data.items), refs = plan.refs, recreating = plan.recreating;
+        // Show what was used, so it can be swapped or removed next time.
+        if (plan.added.length && w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
         var lib = refs.filter(function (x) { return !x.upload; });
         E.setRefs(lib.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
         E.setOutside(refs.length > lib.length, recreating);
         E.setOptions(wsOpts(w));
-        var text = w.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
+        var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : E.refNote(x.group, x.label || x.name) }; }), setStage);
         // Show it now; saving carries on behind it.
