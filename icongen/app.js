@@ -378,7 +378,7 @@
   /* ---------- library home ---------- */
   function Tile(p) {
     var it = p.item, on = p.selected, blocked = !on && p.full;
-    return html`<div class=${'ig-tile' + (on ? ' is-on' : '') + (blocked ? ' is-blocked' : '')}>
+    return html`<div class=${'ig-tile' + (on ? ' is-on' : '') + (blocked ? ' is-blocked' : '')} onContextMenu=${menuHandler(p.onMenu, it)}>
       <button class="ig-tile-open" onClick=${function () { p.onOpen(it); }} aria-label=${fill(C.tile.open, { name: it.name })}>
         <${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></button>
       <button class="ig-tick" aria-pressed=${on} aria-disabled=${blocked} title=${blocked ? fill(C.limit.full, { max: MAX_PARTS }) : null}
@@ -386,6 +386,54 @@
         onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onToggle(it); }}>✓</button>
       <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(it); }}>↓</button>
       <span class="ig-cap label-sm-regular">${it.name}</span></div>`;
+  }
+
+  /* Right-click on a thumbnail opens Icongen's own menu. Shift + right-click
+     still gives the browser's menu. */
+  function menuHandler(onMenu, it) {
+    if (!onMenu) return null;
+    return function (e) { if (e.shiftKey) return; e.preventDefault(); onMenu(e, it); };
+  }
+  function ContextMenu(p) {
+    var m = p.menu, ref = useRef(null);
+    var _pos = useState({ left: m.x, top: m.y }), pos = _pos[0], setPos = _pos[1];
+    useEffect(function () {
+      var el = ref.current; if (!el) return;
+      // Keep it on screen.
+      var r = el.getBoundingClientRect(), pad = 8;
+      setPos({ left: Math.max(pad, Math.min(m.x, window.innerWidth - r.width - pad)),
+        top: Math.max(pad, Math.min(m.y, window.innerHeight - r.height - pad)) });
+      var first = el.querySelector('button:not(:disabled)'); if (first) first.focus();
+      function away(e) { if (!el.contains(e.target)) p.onClose(); }
+      function close() { p.onClose(); }
+      document.addEventListener('mousedown', away, true);
+      document.addEventListener('contextmenu', away, true);
+      window.addEventListener('scroll', close, true);
+      window.addEventListener('resize', close);
+      window.addEventListener('blur', close);
+      return function () {
+        document.removeEventListener('mousedown', away, true);
+        document.removeEventListener('contextmenu', away, true);
+        window.removeEventListener('scroll', close, true);
+        window.removeEventListener('resize', close);
+        window.removeEventListener('blur', close);
+      };
+    }, []);
+    function onKey(e) {
+      var btns = Array.prototype.slice.call(ref.current.querySelectorAll('button:not(:disabled)'));
+      var i = btns.indexOf(document.activeElement);
+      if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); p.onClose(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); btns[(i + 1) % btns.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); btns[(i - 1 + btns.length) % btns.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); btns[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); btns[btns.length - 1].focus(); }
+    }
+    return html`<div ref=${ref} class="ig-menu" role="menu" aria-label=${m.label} style=${{ left: pos.left + 'px', top: pos.top + 'px' }}
+      onKeyDown=${onKey} onContextMenu=${function (e) { e.preventDefault(); }}>
+      ${m.items.map(function (it, i) {
+        return html`<button key=${i} type="button" role="menuitem" class="ig-menu-item body-md-regular" disabled=${!!it.disabled}
+          title=${it.disabled ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+          onClick=${function () { p.onClose(); it.run(); }}>${it.label}</button>`; })}</div>`;
   }
 
   function Home(p) {
@@ -456,11 +504,11 @@
       ${head}
       ${shown.length ? html`<div class="ig-grid">${shown.map(function (it) {
         return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
-          onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
+          onToggle=${p.onToggle} onDownload=${p.onDownload} onMenu=${p.onMenu} />`; })}</div>` : null}
       ${more.length ? html`<div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.moreParts}</h2><span class="body-sm-regular ig-muted">${fill(C.search.morePartsBody, { max: MAX_PARTS })}</span></div>
         <div class="ig-grid">${more.map(function (it) {
         return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
-          onToggle=${p.onToggle} onDownload=${p.onDownload} />`; })}</div>` : null}
+          onToggle=${p.onToggle} onDownload=${p.onDownload} onMenu=${p.onMenu} />`; })}</div>` : null}
     </div>`;
   }
 
@@ -793,7 +841,7 @@
       + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   }
   function WorkCard(p) {
-    return html`<div class="ig-card">
+    return html`<div class="ig-card" onContextMenu=${menuHandler(p.onMenu, null)}>
       <div class="ig-card-img">${p.onOpen
         ? html`<button class="ig-card-open" aria-label=${fill(C.tile.open, { name: p.name })} onClick=${p.onOpen}><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} /></button>`
         : html`<${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />`}
@@ -842,7 +890,8 @@
           var st = statusOf(r);
           return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=''
             tagColor="purple" status=${st.label} statusColor=${st.color} date=${when(r.ts)}
-            onOpen=${function () { p.onViewRow(r); }} onDownload=${function () { p.onDownloadRow(r); }} />`; })}</div>`
+            onOpen=${function () { p.onViewRow(r); }} onDownload=${function () { p.onDownloadRow(r); }}
+            onMenu=${function (e) { p.onMenuRow(e, r); }} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
         ${mine.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
           ${fill(C.mywork.showMore, { n: mine.length - shown })}<//></div>` : null}</section>
@@ -851,6 +900,7 @@
           return html`<${WorkCard} key=${x.id} url=${x.url} name=${x.name} tag=${x.tag} tagColor=${x.imp ? 'purple' : 'grey'}
             status=${x.status} statusColor=${x.color} date=${x.row ? when(x.row.ts) : ''}
             onOpen=${function () { x.item ? p.onViewItem(x.item) : p.onViewRow(x.row); }}
+            onMenu=${function (e) { x.item ? p.onMenuItem(e, x.item) : p.onMenuRow(e, x.row); }}
             onDownload=${function () { x.item ? p.onDownloadItem(x.item) : p.onDownloadRow(x.row); }}
             actions=${html`<${R.Fragment}>
               ${x.imp ? html`<${Button} size="xs" variant="primary" onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
@@ -1057,6 +1107,51 @@
       setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: uniqRefs(refs).slice(0, MAX_PARTS), text: text }, extra || {}));
       setDetail(null); setSel([]); go('create');
     }
+    /* My own visual as a previewable item: same preview as the library, plus Edit; no Combine. */
+    function workItem(row) {
+      return { id: row.id, url: row.imageUrl, name: E.keywordName(row.prompt) || 'Visual', category: '', date: when(row.ts),
+        group: 'approved', kind: 'work', row: row };
+    }
+    // Opens it as the current version, so the change box edits this exact image.
+    function editRow(row) { startCreate('generate', [], row.prompt, { versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt }], cur: 0 }); }
+    /* Copy counts as using it (like Download), so a generation goes to Review. Library visuals don't. */
+    function copyImage(url, id) {
+      API.copyImage(url, 1000).then(function () { markUsed(id, 'copy'); toast(C.menu.copied, 'success'); })
+        .catch(function (e) { if (e && e.expired) return; console.warn('copy', e); toast(C.menu.copyFail, 'error'); });
+    }
+    function toggleSaved(id, name) {
+      if (savedIds[id]) setSaved(id, false).then(function () { toast(fill(C.drawer.removedCollection, { name: name })); }).catch(fail);
+      else collect(id, name);
+    }
+    /* ---------- right-click menu ---------- */
+    var _m = useState(null), menu = _m[0], setMenu = _m[1];
+    function openMenu(e, items, name) {
+      var x = e.clientX, y = e.clientY;
+      if (!x && !y) { var r = e.currentTarget.getBoundingClientRect(); x = r.left + 16; y = r.top + 16; } // keyboard: menu key / Shift+F10
+      setMenu({ x: x, y: y, items: items, label: fill(C.menu.label, { name: name }) });
+    }
+    function libMenu(it, inWork) {
+      var on = sel.indexOf(it.id) >= 0, M = C.menu;
+      return [
+        { label: M.open, run: function () { setDetail(it); } },
+        inWork ? null : { label: on ? M.unselect : M.select, disabled: !on && sel.length >= MAX_PARTS, run: function () { toggleSel(it); } },
+        { label: M.variation, run: function () { startCreate('generate', [it], it.name); } },
+        { label: M.download, run: function () { downloadItem(it); } },
+        { label: M.copy, run: function () { copyImage(it.url, it.id); } },
+        { label: savedIds[it.id] ? M.uncollect : M.collect, run: function () { toggleSaved(it.id, it.name); } },
+      ].filter(Boolean);
+    }
+    function workMenu(row) {
+      var it = workItem(row), M = C.menu;
+      return [
+        { label: M.open, run: function () { setDetail(it); } },
+        { label: M.edit, run: function () { editRow(row); } },
+        { label: M.usePrompt, run: function () { startCreate('generate', [it], it.name); } },
+        { label: M.download, run: function () { downloadRow(row); } },
+        { label: M.copy, run: function () { copyImage(row.imageUrl, row.id); } },
+        { label: savedIds[row.id] ? M.uncollect : M.collect, run: function () { toggleSaved(row.id, it.name); } },
+      ];
+    }
     function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }
 
     /* A new version is shown as soon as OpenAI returns it, marked as saving.
@@ -1161,11 +1256,9 @@
         openApprove(row, { namePrompt: orig && orig.prompt, improvedFrom: v.id !== (orig && orig.id) ? orig : null }); }} />`;
     else if (r === 'mywork') main = html`<${MyWork} email=${sess.email} history=${data.history} byId=${byId} libById=${libById} collection=${data.collection}
       improvedOf=${improvedOf} onDownloadRow=${downloadRow} onDownloadItem=${downloadItem}
-      onViewItem=${function (it) { setDetail(it); }}
-      onViewRow=${function (row) {
-        // My own visual: same preview as the library, plus Edit; no Combine (that's library parts only).
-        setDetail({ id: row.id, url: row.imageUrl, name: E.keywordName(row.prompt) || 'Visual', category: '', date: when(row.ts),
-          group: 'approved', kind: 'work', row: row }); }}
+      onViewItem=${function (it) { setDetail(it); }} onViewRow=${function (row) { setDetail(workItem(row)); }}
+      onMenuItem=${function (e, it) { openMenu(e, libMenu(it, true), it.name); }}
+      onMenuRow=${function (e, row) { openMenu(e, workMenu(row), workItem(row).name); }}
       onOpenRow=${function (row) { var it = libById[row.id]; if (it) setDetail(it); }}
       onUncollect=${function (id) { setSaved(id, false).catch(fail); }}
       onSwap=${function (oldId, imp) {
@@ -1187,6 +1280,7 @@
     else main = html`<${Home} key=${homeKey} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
       sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
       onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
+      onMenu=${function (e, it) { openMenu(e, libMenu(it, false), it.name); }}
       onMakeNew=${function (text) { startCreate('generate', [], text); }}
       onGo=${function (its) {
         if (its.length > 1) startCreate('combine', its, q.trim() || its.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
@@ -1200,9 +1294,7 @@
       <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
-        onEdit=${detail && detail.kind === 'work' ? function (it) {
-          // Opens it as the current version, so the Change box edits this exact image.
-          startCreate('generate', [], it.row.prompt, { versions: [{ id: it.row.id, url: it.url, prompt: it.row.prompt }], cur: 0 }); } : null}
+        onEdit=${detail && detail.kind === 'work' ? function (it) { editRow(it.row); } : null}
         onCombine=${detail && detail.kind === 'work' ? null : function (it, add) {
           // Adding closes the preview so the bottom bar (and Combine these) is in view.
           if (add) {
@@ -1224,6 +1316,7 @@
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
       <//>
       <${DownloadDialog} data=${dl} onClose=${function () { setDl(null); }} onError=${fail} />
+      ${menu ? html`<${ContextMenu} key=${menu.x + ',' + menu.y} menu=${menu} onClose=${function () { setMenu(null); }} />` : null}
       <${ApproveDialog} data=${approveData} categories=${data.categories} onClose=${function () { setApproveData(null); }} onSave=${saveApprove} />
       <${Toasts} items=${toasts} onDismiss=${function (id) { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }} />
     <//>`;

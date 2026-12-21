@@ -203,6 +203,33 @@
     return res.blob();
   }
 
+  /* Copy as a PNG (browsers can't put WebP on the clipboard). The clipboard
+     write starts straight away, inside the click, with the image to follow;
+     Safari refuses it otherwise. */
+  function copyImage(url, px) {
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) {
+      return Promise.reject(new Error('unsupported'));
+    }
+    var png = (async function () {
+      var blob = null;
+      try { blob = await optimised(url, px, 'png'); } catch (e) { if (e && e.expired) throw e; blob = null; }
+      if (!blob || blob.type !== 'image/png') {
+        var res = await go(url, { signal: timeout(30000) });
+        if (!res.ok) throw new Error('Copy failed (' + res.status + ').');
+        blob = await resizePng(await res.blob(), px, 'image/png');
+        // Never upscaled: a small source comes back as is, so make sure it's PNG.
+        if (blob.type !== 'image/png') blob = await toPng(blob);
+      }
+      return blob;
+    })();
+    return navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+  }
+  async function toPng(blob) {
+    var img = await createImageBitmap(blob), c = document.createElement('canvas');
+    c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
+    return new Promise(function (ok, bad) { c.toBlob(function (b) { b ? ok(b) : bad(new Error('Could not read the image.')); }, 'image/png'); });
+  }
+
   async function download(url, name, px, fmt) {
     var blob = null;
     if (px) { try { blob = await optimised(url, px, fmt); } catch (e) { if (e && e.expired) throw e; blob = null; } }
@@ -242,6 +269,6 @@
     reject: function (id, rejected) { return call('POST', '/admin/icongen/reject', { id: id, rejected: rejected }); },
     remove: function (id) { return call('POST', '/api/history/delete', { id: id }); },
     usage: function () { return call('GET', '/api/usage/today'); },
-    generateImage: generateImage, saveIcon: saveIcon, download: download,
+    generateImage: generateImage, saveIcon: saveIcon, download: download, copyImage: copyImage,
   };
 })();

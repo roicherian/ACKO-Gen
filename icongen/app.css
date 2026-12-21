@@ -223,3 +223,11 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-result-bar .ig-ver { flex: none; }
 .ig-result-actions { flex: none; gap: var(--spacing8); }
 @media (max-width: 560px) { .ig-result-bar { flex-wrap: wrap; } .ig-result-bar .ig-versions { flex-basis: 100%; order: 2; } }
+
+/* Right-click menu on thumbnails. */
+.ig-menu { position: fixed; z-index: 1000; min-width: 220px; padding: var(--spacing6); background: var(--surfaceCardDefault); border: 1px solid var(--borderDefaultSoft); border-radius: var(--radiusLg); box-shadow: 0 16px 40px -12px rgba(20, 10, 40, .28); display: flex; flex-direction: column; }
+.ig-menu-item { text-align: left; border: 0; background: transparent; color: var(--textPrimary); padding: var(--spacing8) var(--spacing12); border-radius: var(--radiusMd, 8px); cursor: pointer; font: inherit; }
+.ig-menu-item:hover:not(:disabled), .ig-menu-item:focus-visible { background: var(--brandSurfaceSubtle); color: var(--brandSelectionDefault); outline: none; }
+.ig-menu-item:disabled { color: var(--textDisabled, #9a98a6); cursor: not-allowed; }
+/* No text highlight when right-clicking a thumbnail. */
+.ig-tile, .ig-card-img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

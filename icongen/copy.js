@@ -67,6 +67,22 @@ window.IcongenCopy = {
 
   tile: { select: 'Select {name}', unselect: 'Unselect {name}', download: 'Download {name}', open: 'Open {name}' },
 
+  menu: {
+    label: 'Actions for {name}',
+    open: 'Open preview',
+    select: 'Select for Combine',
+    unselect: 'Unselect',
+    variation: 'Make a variation',
+    edit: 'Edit this visual',
+    usePrompt: 'Use for a prompt',
+    download: 'Download…',
+    copy: 'Copy image',
+    collect: 'Add to collection',
+    uncollect: 'Remove from collection',
+    copied: 'Copied as a PNG. Paste it into Figma, Slides or anywhere.',
+    copyFail: 'Couldn’t copy the image here. Use Download instead.',
+  },
+
   preview: {
     download: 'Download',
     useTitle: 'Use this visual for a prompt',
@@ -211,7 +227,7 @@ window.IcongenCopy = {
     title: 'Review',
     sub: 'Every visual a designer downloaded or added to a collection. Approve it, fix it first, or reject it.',
     tabs: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', library: 'Manage library' },
-    how: { download: 'Downloaded', collection: 'Added to a collection' },
+    how: { download: 'Downloaded', collection: 'Added to a collection', copy: 'Copied' },
     similar: 'Similar in library',
     similarBody: 'Looks like “{name}”. Reject it if it is a duplicate.',
     approve: 'Approve',
