@@ -507,7 +507,7 @@
     useEffect(function () { setText(''); }, [it && it.id]);
     if (!it) return null;
     var on = p.selected;
-    return html`<${Dialog} open=${true} onClose=${p.onClose} size="xl" className="ig-view" title=${it.name} description=${it.category}>
+    return html`<${Dialog} open=${true} onClose=${p.onClose} size="xl" className="ig-view" title=${it.name} description=${it.date || it.category}>
       <div class="ig-view-body">
         <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
         <div class="ig-stack ig-view-side">
@@ -521,8 +521,9 @@
               onChange=${function (e) { setText(e.target.value); }} rows=${3} />
             <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
           <div class="ig-row ig-view-more">
-            <${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
-              onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>
+            ${p.onEdit ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
+            ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>` : null}
             <${Button} size="sm" variant="ghost" onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div>
         </div></div><//>`;
   }
@@ -760,13 +761,26 @@
     return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="sm" title=${C.downloadSize.title}>
       ${d ? html`<${DownloadOptions} url=${d.url} name=${d.name} after=${d.after} onDone=${p.onClose} onError=${p.onError} />` : null}<//>`;
   }
+  /* "21 Dec 2026, 3:42 pm" */
+  function when(ts) {
+    var n = Number(ts);
+    if (!n) return '';
+    var d = new Date(n < 1e12 ? n * 1000 : n);
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ', '
+      + d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  }
   function WorkCard(p) {
     return html`<div class="ig-card">
-      <div class="ig-card-img"><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />
+      <div class="ig-card-img">${p.onOpen
+        ? html`<button class="ig-card-open" aria-label=${fill(C.tile.open, { name: p.name })} onClick=${p.onOpen}><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} /></button>`
+        : html`<${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />`}
+        ${p.onDownload ? html`<button class="ig-dl" aria-label=${fill(C.tile.download, { name: p.name })}
+          onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(); }}>↓</button>` : null}
         ${p.tag ? html`<span class="ig-card-tag"><${Badge} variant="outline" color=${p.tagColor || 'grey'} size="sm">${p.tag}<//></span>` : null}</div>
       <div class="ig-card-meta"><span class="ig-card-name label-md-medium" title=${p.name}>${p.name}</span>
         <${Badge} color=${p.statusColor} size="sm">${p.status}<//></div>
-      <div class="ig-row">${p.actions}</div></div>`;
+      ${p.date ? html`<span class="helper-sm-regular ig-muted">${p.date}</span>` : null}
+      ${p.actions ? html`<div class="ig-row">${p.actions}</div>` : null}</div>`;
   }
   function MyWork(p) {
     var me = p.email, byId = p.byId;
@@ -804,17 +818,18 @@
         ${mine.length ? html`<div class="ig-cards">${mine.slice(0, shown).map(function (r) {
           var st = statusOf(r);
           return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=''
-            tagColor="purple" status=${st.label} statusColor=${st.color}
-            actions=${html`<${Button} size="xs" variant="secondary" onClick=${function () { p.onDownloadRow(r); }}>${C.mywork.download}<//>`} />`; })}</div>`
+            tagColor="purple" status=${st.label} statusColor=${st.color} date=${when(r.ts)}
+            onOpen=${function () { p.onViewRow(r); }} onDownload=${function () { p.onDownloadRow(r); }} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
         ${mine.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
           ${fill(C.mywork.showMore, { n: mine.length - shown })}<//></div>` : null}</section>
       <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.collection}</h2>
         ${col.length ? html`<div class="ig-cards">${col.map(function (x) {
           return html`<${WorkCard} key=${x.id} url=${x.url} name=${x.name} tag=${x.tag} tagColor=${x.imp ? 'purple' : 'grey'}
-            status=${x.status} statusColor=${x.color}
+            status=${x.status} statusColor=${x.color} date=${x.row ? when(x.row.ts) : ''}
+            onOpen=${function () { x.item ? p.onViewItem(x.item) : p.onViewRow(x.row); }}
+            onDownload=${function () { x.item ? p.onDownloadItem(x.item) : p.onDownloadRow(x.row); }}
             actions=${html`<${R.Fragment}>
-              <${Button} size="xs" variant="secondary" onClick=${function () { x.item ? p.onDownloadItem(x.item) : p.onDownloadRow(x.row); }}>${C.mywork.download}<//>
               ${x.imp ? html`<${Button} size="xs" variant="primary" onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
               <${Button} size="xs" variant="ghost" aria-label=${C.mywork.remove} onClick=${function () { p.onUncollect(x.id); }}>✕<//><//>`} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noCollection}</p>`}</section>
@@ -1123,6 +1138,11 @@
         openApprove(row, { namePrompt: orig && orig.prompt, improvedFrom: v.id !== (orig && orig.id) ? orig : null }); }} />`;
     else if (r === 'mywork') main = html`<${MyWork} email=${sess.email} history=${data.history} byId=${byId} libById=${libById} collection=${data.collection}
       improvedOf=${improvedOf} onDownloadRow=${downloadRow} onDownloadItem=${downloadItem}
+      onViewItem=${function (it) { setDetail(it); }}
+      onViewRow=${function (row) {
+        // My own visual: same preview as the library, plus Edit; no Combine (that's library parts only).
+        setDetail({ id: row.id, url: row.imageUrl, name: E.keywordName(row.prompt) || 'Visual', category: '', date: when(row.ts),
+          group: 'approved', kind: 'work', row: row }); }}
       onOpenRow=${function (row) { var it = libById[row.id]; if (it) setDetail(it); }}
       onUncollect=${function (id) { setSaved(id, false).catch(fail); }}
       onSwap=${function (oldId, imp) {
@@ -1157,7 +1177,10 @@
       <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
-        onCombine=${function (it, add) {
+        onEdit=${detail && detail.kind === 'work' ? function (it) {
+          // Opens it as the current version, so the Change box edits this exact image.
+          startCreate('generate', [], it.row.prompt, { versions: [{ id: it.row.id, url: it.url, prompt: it.row.prompt }], cur: 0 }); } : null}
+        onCombine=${detail && detail.kind === 'work' ? null : function (it, add) {
           // Adding closes the preview so the bottom bar (and Combine these) is in view.
           if (add) {
             if (sel.length >= MAX_PARTS) { toast(fill(C.limit.full, { max: MAX_PARTS })); return; }

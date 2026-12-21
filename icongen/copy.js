@@ -74,6 +74,7 @@ window.IcongenCopy = {
     promptPlaceholder: 'e.g. with a green tick badge, or facing left',
     promptHelp: 'Optional. Leave empty for a fresh take on the same visual.',
     createVariation: 'Create variation',
+    edit: 'Edit this visual',
   },
 
   drawer: {
