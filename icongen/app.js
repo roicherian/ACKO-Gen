@@ -128,8 +128,11 @@
     });
   }
   /* What a Generate press will send: the picked parts plus library fill. */
+  /* The words a Generate press uses: what was typed, or, when the box is left
+     empty, the search words that opened it (the box shows an example instead). */
+  function wsText(w) { return String(w.text || '').trim() ? w.text : (w.seed || ''); }
   function planRefs(w, items) {
-    var refs = w.refs.slice(), text = splitJoined(w.text, items);
+    var refs = w.refs.slice(), text = splitJoined(wsText(w), items);
     var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
     var added = [];
     // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
@@ -663,7 +666,7 @@
     }
     var changed = !!w.opts && Object.keys(E.defaults()).some(function (k) { return w.opts[k] !== E.defaults()[k]; });
     return html`<div class="ig-settings">
-      ${dd('visual_angle', S.facing, fill(E.isBackView(w.text) ? S.rimHintBack : S.rimHint, { side: E.rimSide(o.visual_angle) }))}
+      ${dd('visual_angle', S.facing, fill(E.isBackView(wsText(w)) ? S.rimHintBack : S.rimHint, { side: E.rimSide(o.visual_angle) }))}
       ${dd('badge_emphasis', S.badge)}
       ${dd('partial_section', S.framing)}
       ${dd('rim_intensity', S.rim)}
@@ -723,11 +726,11 @@
     // library adds nothing so it would be drawn from scratch. Pressing
     // Generate again with the same text goes ahead.
     var _wn = useState(null), warnFor = _wn[0], setWarnFor = _wn[1];
-    var missing = unmentioned(w.refs, w.text, p.items);
+    var missing = unmentioned(w.refs, wsText(w), p.items);
     var plan = planRefs(w, p.items);
-    var noLib = w.useLib && !plan.recreating && !!w.text.trim() && !plan.refs.some(function (r) { return !r.upload; });
+    var noLib = w.useLib && !plan.recreating && !!wsText(w).trim() && !plan.refs.some(function (r) { return !r.upload; });
     var issue = missing.length || noLib;
-    var warnKey = w.text.trim() + '|' + w.refs.map(function (r) { return r.id; }).join();
+    var warnKey = wsText(w).trim() + '|' + w.refs.map(function (r) { return r.id; }).join();
     var warning = issue && warnFor === warnKey;
     function onGenerate() {
       if (issue && warnFor !== warnKey) { setWarnFor(warnKey); return; }
@@ -1014,7 +1017,7 @@
   }
 
   /* ---------- app ---------- */
-  var EMPTY_WS = { mode: 'generate', refs: [], text: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
+  var EMPTY_WS = { mode: 'generate', refs: [], text: '', seed: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
 
   function App() {
     var _s = useState(undefined), sess = _s[0], setSess = _s[1];
@@ -1169,7 +1172,7 @@
       return [
         { label: M.open, run: function () { setDetail(it); } },
         inWork ? null : { label: on ? M.unselect : M.select, disabled: !on && sel.length >= MAX_PARTS, run: function () { toggleSel(it); } },
-        { label: M.variation, run: function () { startCreate('generate', [it], it.name); } },
+        { label: M.variation, run: function () { startCreate('generate', [it], '', { seed: it.name }); } },
         { label: M.download, run: function () { downloadItem(it); } },
         { label: M.copy, run: function () { copyImage(it.url, it.id); } },
         { label: savedIds[it.id] ? M.uncollect : M.collect, run: function () { toggleSaved(it.id, it.name); } },
@@ -1315,10 +1318,10 @@
       sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
       onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
       onMenu=${function (e, it) { openMenu(e, libMenu(it, false), it.name); }}
-      onMakeNew=${function (text) { startCreate('generate', [], text); }}
+      onMakeNew=${function (text) { startCreate('generate', [], '', { seed: text }); }}
       onGo=${function (its) {
-        if (its.length > 1) startCreate('combine', its, q.trim() || its.map(function (x) { return x.name.toLowerCase(); }).join(' with '));
-        else startCreate('generate', its, its[0].name); }} />`;
+        if (its.length > 1) startCreate('combine', its, '', { seed: q.trim() || its.map(function (x) { return x.name.toLowerCase(); }).join(' with ') });
+        else startCreate('generate', its, '', { seed: its[0].name }); }} />`;
 
     return html`<${R.Fragment}>
       <${TopBar} route=${r} q=${q} setQ=${setQ}
@@ -1345,7 +1348,7 @@
         onUncollect=${function (it) { setSaved(it.id, false).then(function () { toast(fill(C.drawer.removedCollection, { name: it.name })); }).catch(fail); }}
         afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
-        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : it.name); }} />
+        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : '', text ? null : { seed: it.name }); }} />
       <${Dialog} open=${expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${C.signIn.againBody}>
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
       <//>

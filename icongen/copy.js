@@ -153,7 +153,7 @@ window.IcongenCopy = {
     remove: 'Remove {name}',
     noRefsAuto: 'No references. I’ll pick matches from the library when you generate.',
     noRefsOff: 'No references. Library is off; I’ll use the rules only.',
-    describe: 'What should it show, and where?',
+    describe: 'Describe the visual',
     describeHelp: 'Optional. Name each part and where it goes.',
     describePlaceholder: 'e.g. a car, with a bike on its right',
     mismatchTitle: 'Your description doesn’t mention {names}.',
