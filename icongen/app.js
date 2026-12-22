@@ -548,7 +548,7 @@
 
   /* The card at the top of the library. It says what to do next:
      nothing ticked yet → how to start; something ticked → Make a variation /
-     Combine these; everything unticked again → Make a new one. */
+     Generate with these; everything unticked again → Make a new one. */
   function NextCard(p) {
     var n = p.items.length, X = C.next;
     var thumbs = html`<div class="ig-offer-parts">${Array.from({ length: MAX_PARTS }).map(function (_, i) {
@@ -1330,7 +1330,7 @@
         onClose=${function () { setDetail(null); }} onError=${fail}
         onEdit=${detail && detail.kind === 'work' ? function (it) { editRow(it.row); } : null}
         onCombine=${detail && detail.kind === 'work' ? null : function (it, add) {
-          // Adding closes the preview so the bottom bar (and Combine these) is in view.
+          // Adding closes the preview so the bottom bar (and Generate with these) is in view.
           if (add) {
             if (sel.length >= MAX_PARTS) { toast(fill(C.limit.full, { max: MAX_PARTS })); return; }
             var left = MAX_PARTS - sel.length - 1;

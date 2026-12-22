@@ -36,7 +36,7 @@ window.IcongenCopy = {
     foundNext: 'Open one to download or vary it, or tick a few to combine. Not right? Make a new one.',
     foundNoneInCat: 'None of them are in {cat}. Try All.',
     partsTitle: 'We have {parts}. We’ve ticked them for you.',
-    partsBody: 'Tick others to swap or add parts, then press Combine these.',
+    partsBody: 'Tick others to swap or add parts, then press Generate with these.',
     partsNoneTitle: 'Nothing ticked. Make a new one instead?',
     partsNoneBody: 'I’ll still use {parts} from the library where they fit. You can also upload your own reference.',
     closeMatches: 'Close matches',
@@ -102,8 +102,8 @@ window.IcongenCopy = {
     useInCombine: 'Use in Combine',
     selected: '✓ Selected for Combine',
     removeCombine: 'Remove from Combine',
-    addedCombine: 'Added to Combine. Tick up to {more} more, then press Combine these.',
-    addedCombineFull: 'Added to Combine. Press Combine these to continue.',
+    addedCombine: 'Added to Combine. Tick up to {more} more, then press Generate with these.',
+    addedCombineFull: 'Added to Combine. Press Generate with these to continue.',
     removedCombine: 'Removed from Combine.',
     removedCollection: 'Removed “{name}” from your collection.',
     variation: 'Make a variation',
@@ -112,19 +112,19 @@ window.IcongenCopy = {
 
   limit: { full: 'You can combine up to {max} visuals. Remove one to add another.' },
 
-  tray: { selected: '{n} of {max} selected', combine: 'Combine these', variation: 'Make a variation', clear: 'Clear' },
+  tray: { selected: '{n} of {max} selected', combine: 'Generate with these', variation: 'Make a variation', clear: 'Clear' },
 
   // The card at the top of the library: what to do next.
   next: {
     // Shown when nothing is ticked: the three ways to use Icongen.
     steps: [
       { title: 'Search and find', body: 'Type what you need in the search bar. If it’s in the library, open it and download.' },
-      { title: 'Combine', body: 'Tick up to {max} visuals, then press Combine these to put them together as one.' },
+      { title: 'Combine', body: 'Tick up to {max} visuals, then press Generate with these to put them together as one.' },
       { title: 'Make a new one', body: 'Nothing fits? Describe it, add library parts or upload your own reference.' },
     ],
     one: 'Make a variation of this visual, or tick up to {more} more to combine them.',
-    some: 'Combine these into one visual, or tick {more} more.',
-    full: 'That’s the most you can combine. Press Combine these.',
+    some: 'Generate one visual from these, or tick {more} more.',
+    full: 'That’s the most you can combine. Press Generate with these.',
     clearedTitle: 'Nothing selected',
     clearedBody: 'Make a new one from a description, or tick up to {max} visuals to combine them.',
   },
