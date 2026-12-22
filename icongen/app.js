@@ -512,9 +512,11 @@
       head = html`${next()}<span class="body-md-regular ig-muted">${fill(cat === 'All' ? C.home.count : C.home.countIn, { n: shown.length, cat: cat })}</span>`;
     } else if (r.type === 'exact') {
       shown = r.items.filter(inCat);
-      head = html`${sel.length ? next() : null}<div class="ig-between"><div><h2 class="heading-sm ig-h1">${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}</h2>
-        <p class="body-md-regular ig-muted">${shown.length ? C.search.foundNext : fill(C.search.foundNoneInCat, { cat: cat })}</p></div>
-        <${Button} variant="secondary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div>`;
+      // Same card as Combine: the found visuals, what to do, and the way out.
+      head = sel.length ? next() : html`<${OfferCard} items=${r.items.slice(0, MAX_PARTS)}
+        title=${fill(C.search.found, { n: r.items.length, s: r.items.length > 1 ? 's' : '' })}
+        body=${shown.length ? (r.more.length ? C.search.foundNextParts : C.search.foundNext) : fill(C.search.foundNoneInCat, { cat: cat })}
+        action=${C.search.makeNew} onAction=${function () { p.onMakeNew(p.q); }} />`;
       more = r.more.filter(inCat);
     } else if (r.type === 'partial') {
       shown = r.found.filter(inCat);
@@ -525,11 +527,9 @@
         <div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2><span class="body-sm-regular ig-muted">${C.search.tickOwn}</span></div></div>`;
     } else {
       shown = r.found.filter(inCat);
-      head = html`<div class="ig-stack">${sel.length ? next() : null}<${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
-          <div class="ig-thumb is-new" aria-hidden="true">+</div>
-          <div class="ig-offer-text"><b class="heading-xs">${C.search.noneTitle}</b>
-            <span class="body-md-regular ig-muted">${fill(r.found.length ? C.search.noneBodyMatches : C.search.noneBody, { words: r.missing.join(', ') })}</span></div>
-          <${Button} variant="primary" onClick=${function () { p.onMakeNew(p.q); }}>${C.search.makeNew}<//></div><//>
+      head = html`<div class="ig-stack">${sel.length ? next() : html`<${OfferCard} items=${[]}
+          title=${C.search.noneTitle} body=${fill(r.found.length ? C.search.noneBodyMatches : C.search.noneBody, { words: r.missing.join(', ') })}
+          action=${C.search.makeNew} onAction=${function () { p.onMakeNew(p.q); }} />`}
         ${shown.length ? html`<h2 class="heading-xs ig-h1">${C.search.closeMatches}</h2>` : null}</div>`;
     }
     return html`<div class=${'ig-stack' + (sel.length ? ' ig-selecting' : '')}>
@@ -543,7 +543,7 @@
         return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
           onToggle=${p.onToggle} onDownload=${p.onDownload} onMenu=${p.onMenu} />`; })}</div>` : null}
       ${more.length ? html`<div class="ig-between"><h2 class="heading-xs ig-h1">${C.search.moreParts}</h2><span class="body-sm-regular ig-muted">${fill(C.search.morePartsBody, { max: MAX_PARTS })}</span></div>
-        <div class="ig-grid">${more.map(function (it) {
+        <div class="ig-grid ig-selecting">${more.map(function (it) {
         return html`<${Tile} key=${it.id} item=${it} selected=${sel.indexOf(it.id) >= 0} full=${sel.length >= MAX_PARTS} onOpen=${p.onOpen}
           onToggle=${p.onToggle} onDownload=${p.onDownload} onMenu=${p.onMenu} />`; })}</div>` : null}
     </div>`;
@@ -582,6 +582,21 @@
             ${i === 2 ? html`<div><${Button} size="sm" variant="secondary" onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>` : null}</div></li>`; })}</ol>`;
     }
     return html`<${Card} variant="primary"><div class=${'ig-offer ig-next' + (n ? ' is-on' : '')} role="region" aria-label=${C.tray.region || 'Next step'} aria-live="polite">${body}</div><//>`;
+  }
+
+  /* A search result card with the same look as the Combine card: up to three
+     visuals (or a "+" when nothing exists yet), a title, a line on what to do,
+     and one button on the right. */
+  function OfferCard(p) {
+    var its = p.items || [];
+    return html`<${Card} variant="primary"><div class="ig-offer ig-next is-on" role="region" aria-label=${p.title}>
+      ${its.length ? html`<div class="ig-offer-parts">${its.map(function (it, i) {
+        return html`<${R.Fragment} key=${it.id}>${i ? html`<span class="heading-sm ig-muted" aria-hidden="true">·</span>` : null}
+          <div class="ig-thumb"><${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></div><//>`; })}</div>`
+        : html`<div class="ig-thumb is-new" aria-hidden="true">+</div>`}
+      <div class="ig-offer-text"><b class="heading-md">${p.title}</b>
+        <span class="body-md-regular ig-muted">${p.body}</span></div>
+      <div class="ig-row ig-offer-actions"><${Button} variant=${its.length ? 'secondary' : 'primary'} size="lg" onClick=${p.onAction}>${p.action}<//></div></div><//>`;
   }
 
   /* Clicking a library visual: a big preview on the left; download and
