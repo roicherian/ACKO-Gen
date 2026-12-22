@@ -222,6 +222,22 @@ let STYLE03_MANIFEST = null;
  * The shared style03_icon_settings.json stays as it is.
  */
 const ICONGEN_LOCKS = {
+  Canonical_Abstract_Family: 'three faceless figures side by side, each a smooth sphere head on a rounded dome-shaped bust with no arms, the middle figure taller and the two outer figures smaller, all pale lavender-white with no face, hair or clothing, sheltered together under one purple umbrella canopy with eight curved panels, a small bead at each rib tip and a short shaft tip on top',
+  Canonical_Blood_test: 'one clear glass test tube standing slightly tilted, a white screw cap on top, dark red blood filling the lower two-thirds, a plain white label on the front of the tube, and one separate glossy dark-red blood drop floating beside it at mid height',
+  Canonical_Dash_camera: 'a boxy rectangular dash camera: a pale lavender-grey front face with one large round black lens ringed in silver, short horizontal grille slats on each side of the lens, a dark grey body side panel with vertical vent slots, and a dark grey mount arm rising from the top to a flat horizontal windscreen-mount bar',
+  Canonical_Emergency_siren: 'a glossy translucent red dome lit from inside, a white cross on its front, sitting on a round dark charcoal base that steps out to a wider foot',
+  Canonical_Gift_box_closed: 'a cube gift box with a pale lavender-white body and a slightly overhanging lid, one purple ribbon band running down the front and one down the side, crossing over the lid, and a purple bow with two loops sitting on top',
+  Canonical_Gift_box_opened: 'the same cube gift box with its lid lifted off and tilted above the box, the purple bow with two loops staying on the lid, purple ribbon bands down the box sides and across the lid, the open top of the box showing',
+  Canonical_Globe: 'a white sphere with soft mid-blue continents, slightly tilted, and two purple map pins with round heads and pointed tips stuck into its upper left and upper right',
+  Canonical_Medical_guide: 'a closed hardcover book standing upright and slightly turned, a lavender-white cover with a large pink-red cross in the upper centre and two short grey text lines below it, visible page edges down one side, and three coloured index tabs (purple, blue, green) sticking out of that edge',
+  Canonical_Missed_call: 'a classic telephone handset lying on a diagonal with the earpiece at the top and the mouthpiece at the bottom, white with lavender shading and small grille marks on each end, and a separate purple circular badge carrying a white number 1 floating beside the earpiece',
+  Canonical_Pap_smear: 'a soft pink-red anatomical cross-section, a brushed-silver duck-bill speculum with its two blades open inserted into it at an angle and its handle pointing up and out, and one long thin swab rod passing through the speculum',
+  Canonical_Parents: 'two faceless figures close together, each a smooth sphere head on a rounded dome-shaped bust with no arms, one clearly larger and taller than the other and slightly overlapping it, pale lavender-white with no face, hair or clothing',
+  Canonical_Scooter_green_badge: 'a white electric scooter in side three-quarter view with a black seat, a purple floorboard and trim, a round headlamp on the front, upright handlebars, and dark tyres on purple-tinted wheels; a separate green circular badge with a white tick floats above the rear of the scooter',
+  Canonical_Shield_Layered_2: 'two stacked shield layers: a large outer shield and a smaller raised inner shield face set in its centre, both plain soft white faces with no symbol, and a thick purple edge giving the outer shield its depth',
+  Canonical_Shield_Outlined: 'a single plain shield with a soft white face, a thin raised outline border running just inside its edge, no symbol on it, and a thick purple edge on one side giving it depth',
+  Canonical_Subscriptions: 'an open-top purple box tray with a white crown emblem on its front, holding a stack of white documents and cards with grey text lines standing up out of it',
+  Canonical_X_ray: 'a pale lavender-white abstract human torso with neck and shoulders but no face, and a dark rectangular X-ray panel across the chest showing the ribs and spine in light grey',
   Canonical_Hospital: 'a three-part building, not two blocks and not a single tower: a taller CENTRAL block with a flat cornice cap, a round white disc carrying a pink-red cross high on its front, one tall dark window divided into panes below the disc, and a flat entrance canopy over dark glass double doors with slim vertical handles; a LOWER WING on each side of it, each with its own flat cornice cap and one tall dark window divided into a grid by pale mullions; the left wing\'s deep side wall turned towards the viewer with a tall narrow dark window; the whole building on a shallow base band. Keep all three blocks, both wings and the canopy',
 };
 /** The Icongen-only lock for a core reference, found by its label ("Hospital"). */
@@ -1048,7 +1064,8 @@ function style03RefNote(group, label) {
     // People need the appearance clause; for buildings and objects it is noise
     // that dilutes the geometry instruction.
     const lock = name && style03CoreLockFor(name);
-    const person = /\b(person|people|man|men|woman|women|family|parents?|doctor|child|children|kids?|boy|girl|human|nurse|couple)\b/i.test(name || '');
+    const person = /\b(person|people|man|men|woman|women|family|parents?|doctor|child|children|kids?|boy|girl|human|nurse|couple)\b/i.test(name || '')
+      && !/faceless|no face/.test(lock || '');
     return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials'
       + (person ? ', detail level AND the same appearance: same face, hair, clothing and clothing colours.' : ' and detail level, block for block and part for part.')
       + (lock ? ` It is: ${lock}.` : '')
@@ -1287,7 +1304,7 @@ function buildIconPrompt(scene) {
   if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {
     // Icongen-only: the face/hair/clothing clause is for people; for buildings
     // and objects it only dilutes the geometry instruction.
-    const human = /^human/.test(canonical.subject_class || '');
+    const human = canonical.subject_class === 'human_realistic';
     parts.push(human ? c.canonical_subject.fragment_canonical
       : c.canonical_subject.fragment_canonical.replace(/,? and its appearance — the same face, hair, clothing and clothing colours as the reference/, ''));
     if (canonical.lock) parts.push(`Locked characteristics: ${canonical.lock}.`);
