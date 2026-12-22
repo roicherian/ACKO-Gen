@@ -760,8 +760,17 @@
     }
     function sendChange() {
       if (!cur || !change.trim() || w.status === 'working' || cur.saving) return;
-      p.onChange(change.trim()); setChange('');
+      sentRef.current = w.versions.length;
+      p.onChange(change.trim());
     }
+    // The change text stays in the box while it's being drawn; it clears once
+    // the new version arrives, and stays put if the change failed.
+    var sentRef = useRef(null);
+    useEffect(function () {
+      if (sentRef.current == null || w.status === 'working') return;
+      if (w.versions.length > sentRef.current) setChange('');
+      sentRef.current = null;
+    }, [w.status, w.versions.length]);
     function onFile(e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = '';
