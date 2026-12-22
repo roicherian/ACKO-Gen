@@ -43,6 +43,12 @@
       onError=${function () { if (src !== p.src) setSrc(p.src); }} />`;
   }
 
+  /* Model instructions for Change when library parts go along (not UI copy). */
+  var CHANGE_NOTES = {
+    base: 'THE IMAGE TO CHANGE: this is the version being edited. Keep its composition, camera, framing and everything the change does not mention.',
+    lib: 'This is the approved library version of that part. In the image to change, that part must look exactly like this reference; if it was drawn differently there, redraw it to match this reference.',
+    rule: 'One exception to keeping everything as it is: the library parts ({names}) must match their attached library references exactly. Where the image to change drew any of them differently, correct that part to match its reference, keeping its position, size and facing in the composition.',
+  };
   /* Combine takes at most this many visuals, everywhere parts can be picked. */
   var MAX_PARTS = 3;
   /* Library parts for what the text names but the picked parts don't cover. */
@@ -1261,7 +1267,15 @@
         E.setOptions(wsOpts(w));
         var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
-        var b64 = await API.generateImage(full, [{ image: base.url, text: '' }], setStage);
+        // The library parts go along too, so a version that drifted from them
+        // (an older, wrong hospital) is pulled back while the change is made.
+        var lib = w.useLib ? planRefs(w, data.items).refs.filter(function (x) { return !x.upload && x.url !== base.url; }) : [];
+        var images = [{ image: base.url, text: lib.length ? CHANGE_NOTES.base : '' }];
+        lib.forEach(function (x) {
+          images.push({ image: x.url, text: E.refNote(x.group, x.label || x.name) + ' ' + CHANGE_NOTES.lib });
+        });
+        if (lib.length) full += ' ' + fill(CHANGE_NOTES.rule, { names: lib.map(function (x) { return x.label || x.name; }).join(', ') });
+        var b64 = await API.generateImage(full, images, setStage);
         var prompt = basePrompt + ' — ' + change;
         var tmp = showUnsaved(b64, prompt, change);
         await saveVersion(tmp, b64, { prompt: prompt, fullPrompt: full, variantOf: base.id }, base.id);
