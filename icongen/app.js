@@ -783,7 +783,7 @@
                   onKeyDown=${function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChange(); } }} />
                 <${Button} type="submit" variant="primary" size="lg" fullWidth loading=${w.status === 'working'}
                   disabled=${!change.trim() || !!cur.saving}>${C.create.change}<//></form>`
-            : html`<${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} value=${w.text}
+            : html`<${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} placeholder=${C.create.describePlaceholder} value=${w.text}
                 onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />`}
           <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
