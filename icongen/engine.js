@@ -216,6 +216,21 @@ let STYLE03_MANIFEST = null;
  * the per-asset metadata in style03_icon_settings.json. Upload an asset and it
  * shows up here — no hardcoded list to fall out of step.
  */
+/**
+ * Icongen-only locks for canonical subjects whose shared lock is too vague to
+ * hold the model to the reference image. Written from the library image itself.
+ * The shared style03_icon_settings.json stays as it is.
+ */
+const ICONGEN_LOCKS = {
+  Canonical_Hospital: 'a three-part building, not two blocks and not a single tower: a taller CENTRAL block with a flat cornice cap, a round white disc carrying a pink-red cross high on its front, one tall dark window divided into panes below the disc, and a flat entrance canopy over dark glass double doors with slim vertical handles; a LOWER WING on each side of it, each with its own flat cornice cap and one tall dark window divided into a grid by pale mullions; the left wing\'s deep side wall turned towards the viewer with a tall narrow dark window; the whole building on a shallow base band. Keep all three blocks, both wings and the canopy',
+};
+/** The Icongen-only lock for a core reference, found by its label ("Hospital"). */
+function style03CoreLockFor(label) {
+  const want = String(label || '').toLowerCase();
+  const key = Object.keys(ICONGEN_LOCKS).find(k => style03LibLabel(k).toLowerCase() === want
+    || String(((STYLE03 && STYLE03.canonical_meta) || {})[k]?.label || '').toLowerCase() === want);
+  return key ? ICONGEN_LOCKS[key] : '';
+}
 function syncCanonicalOptionsFromManifest() {
   if (!STYLE03 || !STYLE03_MANIFEST) return;
   const meta = STYLE03.canonical_meta || {};
@@ -229,7 +244,7 @@ function syncCanonicalOptionsFromManifest() {
       status: 'CANONICAL',
       asset: name,
       url: v.ref || v.original || '',
-      lock: m.lock,
+      lock: ICONGEN_LOCKS[name] || m.lock,
       subject_class: m.subject_class,
       framing: m.framing,
       requires_keywords: m.requires_keywords,
@@ -1029,7 +1044,16 @@ function style03RefNote(group, label) {
       + style03RefNote('semantic_rules');
   }
   if (group === 'semantic_rules') group = 'semantic';
-  if (group === 'core') return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials, detail level AND the same appearance: same face, hair, clothing and clothing colours. Do not restyle, recolour or redesign any part of it.';
+  if (group === 'core') {
+    // People need the appearance clause; for buildings and objects it is noise
+    // that dilutes the geometry instruction.
+    const lock = name && style03CoreLockFor(name);
+    const person = /\b(person|people|man|men|woman|women|family|parents?|doctor|child|children|kids?|boy|girl|human|nurse|couple)\b/i.test(name || '');
+    return 'CANONICAL SUBJECT REFERENCE: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials'
+      + (person ? ', detail level AND the same appearance: same face, hair, clothing and clothing colours.' : ' and detail level, block for block and part for part.')
+      + (lock ? ` It is: ${lock}.` : '')
+      + ' Do not restyle, recolour, simplify or redesign any part of it, and do not swap it for a different version of the same kind of subject.';
+  }
   if (group === 'semantic') return 'APPROVED SEMANTIC BADGE (structural template): keep this badge\'s symbol, its internal construction, its proportions, its spacing and its semantic colour. Do not substitute a different symbol or a different colour. Keep this badge\'s own outline — if the asset is a shield it stays a shield; never add a circle, disc, rounded square, pill, frame or any other container around it. Repaint it in ACKO Style 03 rather than copying it flat, doming the shape the asset actually has. If the asset is a symbol sitting inside a container — a disc, shield or rounded square — dome that container so its face curves gently towards the viewer, with smooth gradient shading and the symbol raised above that face casting its own soft contact shadow, matching the badge in the approved scooter reference. If the asset is a bare symbol with no container at all — a plain cross, a rupee mark, a pair of arrows — then that symbol IS the badge: give its own arms and strokes the soft doming and gradient shading, and do not seat it on a disc, cushion, pill, plate or any other backing that is not in the asset. Keep it square-on to the viewer: no side wall, edge band or thickness turned towards the camera, and no tilt or rotation. Keep it straight, front-facing and viewer-facing, never tilted into the subject perspective. Place it as a separate floating badge in open space beside or in front of the subject — never printed, embossed or applied onto the subject\'s surface, and never as part of the subject\'s own design or branding.';
   if (group === 'approved') return 'APPROVED STYLE 03 ICON: reproduce this exact approved subject — the same silhouette, proportions, geometry, component placement, materials and detail level. It is already in Style 03, so reuse it rather than restyling, recolouring or redesigning any part of it.';
   if (group === 'logo') return 'ACKO LOGO — this is a trademark and must be reproduced EXACTLY as supplied: the same mark geometry, the same wordmark letterforms and spacing, the same proportions and the same colours. Do not redraw, restyle, re-letter, recolour, rotate, skew, add depth or shading to it, place it on a plaque or container, or treat it as a Style 03 object. Keep it flat, upright, square-on and unmodified, with clear space around it. If it cannot be reproduced exactly, leave it out rather than approximating it.';
@@ -1261,7 +1285,11 @@ function buildIconPrompt(scene) {
 
   const canonical = style03Opt(c.canonical_subject, st.canonical_subject);
   if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {
-    parts.push(c.canonical_subject.fragment_canonical);
+    // Icongen-only: the face/hair/clothing clause is for people; for buildings
+    // and objects it only dilutes the geometry instruction.
+    const human = /^human/.test(canonical.subject_class || '');
+    parts.push(human ? c.canonical_subject.fragment_canonical
+      : c.canonical_subject.fragment_canonical.replace(/,? and its appearance — the same face, hair, clothing and clothing colours as the reference/, ''));
     if (canonical.lock) parts.push(`Locked characteristics: ${canonical.lock}.`);
     parts.push(S.derived.no_invention.text);
   } else if (canonical.status === 'REFERENCE_DNA') {
