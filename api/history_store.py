@@ -66,6 +66,9 @@ def init_db():
         # Gallery category (car, bike, health, life, travel, general). NULL = never set by a person,
         # so the app keeps sorting the image from its prompt (old images get a category that way too).
         "ALTER TABLE history ADD COLUMN IF NOT EXISTS category TEXT",
+        # The reference images attached when this image was made (JSON list of
+        # {kind, label, url}), so the chat and history can show them beside it.
+        "ALTER TABLE history ADD COLUMN IF NOT EXISTS refs_json TEXT",
     ):
         conn.execute(ddl)
     conn.execute("CREATE INDEX IF NOT EXISTS idx_history_approved ON history(approved) WHERE approved")
@@ -98,10 +101,39 @@ def _row_to_dict(row):
         "title": (row["title"] if "title" in row else None) or "",
         "tags": _parse_tags(row["tags"]) if "tags" in row else None,
         "category": (row["category"] if "category" in row else None) or None,
+        "refs": _parse_refs(row["refs_json"]) if "refs_json" in row else [],
         "approved": bool(row["approved"]) if "approved" in row else False,
         "approvedBy": row["approved_by"] if "approved_by" in row else None,
         "ts": row["created_at"],
     }
+
+
+REF_KINDS = ("style", "character", "custom", "generated", "library")
+
+
+def clean_refs(refs, max_refs=16):
+    """Keep only well-formed references: a known kind, a short label and a public https URL."""
+    out = []
+    for r in (refs if isinstance(refs, list) else []):
+        if not isinstance(r, dict):
+            continue
+        url = str(r.get("url") or "").strip()
+        kind = str(r.get("kind") or "").strip().lower()
+        if not url.startswith("https://") or len(url) > 600 or kind not in REF_KINDS:
+            continue
+        out.append({"kind": kind, "label": str(r.get("label") or "")[:60], "url": url})
+        if len(out) >= max_refs:
+            break
+    return out
+
+
+def _parse_refs(raw):
+    if not raw:
+        return []
+    try:
+        return clean_refs(json.loads(raw))
+    except Exception:
+        return []
 
 
 def _parse_tags(raw):
@@ -164,23 +196,25 @@ def set_title(row_id, title):
 
 def add_history_row(email, image_url, mime, kind="generate", prompt="", full_prompt="",
                      model="", model_id="", ratio="", resolution="", batch_id=None,
-                     variant_of=None, product="", vehicle=None, session_id=None, is_edit=False):
+                     variant_of=None, product="", vehicle=None, session_id=None, is_edit=False, refs=None):
     """Indexes one generation. Always succeeds for valid input — the caller
     (main.py) wraps this in a best-effort try/except since a metadata-indexing
     hiccup must never break the actual image save that already happened."""
     row_id = uuid.uuid4().hex
     created_at = int(time.time() * 1000)
     vehicle_json = json.dumps(vehicle) if vehicle else None
+    refs = clean_refs(refs)
+    refs_json = json.dumps(refs) if refs else None
     conn = db.get_conn()
     conn.execute(
         "INSERT INTO history (id, email, prompt, full_prompt, model, model_id, ratio, "
         "resolution, kind, batch_id, variant_of, product, vehicle_json, image_url, mime, created_at, "
-        "session_id, is_edit) "
-        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+        "session_id, is_edit, refs_json) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
         (row_id, email or "", prompt or "", full_prompt or "", model or "", model_id or "",
          ratio or "", resolution or "", kind or "generate", batch_id, variant_of, product or "",
          vehicle_json, image_url, mime or "image/png", created_at,
-         (str(session_id)[:80] if session_id else None), bool(is_edit)),
+         (str(session_id)[:80] if session_id else None), bool(is_edit), refs_json),
     )
     conn.commit()
     return row_id

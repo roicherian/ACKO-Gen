@@ -155,3 +155,66 @@ def upload_icongen(data, mime, path_hint):
     """upload_bytes() for Icongen: same unique-key scheme, plus caching and
     a thumbnail."""
     return put_icongen_object(f"{path_hint}-{uuid.uuid4().hex[:12]}", data, mime)
+
+
+# ---------------------------------------------------------------------------
+# Imagen (generated, edited, cut-out images). Same idea as Icongen above:
+# a never-overwritten key, a year of browser caching, and a small preview at
+# thumbs/<key>.webp. Chat tiles, Gallery tiles and history cards show the
+# ~100 KB preview instead of the 1–8 MB original, which is what made the
+# previous generations slow to appear after signing in. The original is
+# still what the full-size view, edits and downloads use.
+# ---------------------------------------------------------------------------
+PREVIEW_PX = 800   # long side; sharp on a ~400 px tile at 2x
+
+
+def make_preview(data, px=PREVIEW_PX):
+    """WebP preview, long side px. Keeps real transparency (cut-outs)."""
+    import io
+    from PIL import Image
+    im = Image.open(io.BytesIO(data))
+    im.draft("RGB", (px, px))   # JPEG: decode at reduced size, much faster
+    has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+    im = im.convert("RGBA" if has_alpha else "RGB")
+    im.thumbnail((px, px), Image.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, "WEBP", quality=80, method=4)
+    return out.getvalue()
+
+
+def upload_generated(data, mime, path_hint):
+    """upload_bytes() for generated images: unique key, long-lived caching and,
+    for images, a preview. The preview is best-effort and never loses the image."""
+    key = f"{path_hint}-{uuid.uuid4().hex[:12]}"
+    client = _get_client()
+    client.put_object(Bucket=SUPABASE_BUCKET, Key=key, Body=data,
+                      ContentType=mime or "application/octet-stream",
+                      CacheControl=ICONGEN_CACHE_CONTROL)
+    if (mime or "").startswith("image/"):
+        try:
+            client.put_object(Bucket=SUPABASE_BUCKET, Key=thumb_key(key),
+                              Body=make_preview(data), ContentType="image/webp",
+                              CacheControl=ICONGEN_CACHE_CONTROL)
+        except Exception as e:
+            print(f"[imagen] preview failed for {key}: {e}")
+    return public_url(key)
+
+
+def ensure_preview(url):
+    """Make the preview for an image saved before previews existed. Returns the
+    preview URL, or None if the URL is not one of this bucket's images."""
+    key = key_from_url(url)
+    if not key or key.startswith("thumbs/") or not key.startswith("generated/"):
+        return None
+    client = _get_client()
+    tkey = thumb_key(key)
+    try:
+        client.head_object(Bucket=SUPABASE_BUCKET, Key=tkey)
+        return public_url(tkey)   # someone else already made it
+    except Exception:
+        pass
+    obj = client.get_object(Bucket=SUPABASE_BUCKET, Key=key)
+    data = obj["Body"].read()
+    client.put_object(Bucket=SUPABASE_BUCKET, Key=tkey, Body=make_preview(data),
+                      ContentType="image/webp", CacheControl=ICONGEN_CACHE_CONTROL)
+    return public_url(tkey)

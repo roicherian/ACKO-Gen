@@ -5125,6 +5125,15 @@ html.pg .imagen-thread-prompt-text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
 }
 html.pg .imagen-thread-prompt-card.is-expanded .imagen-thread-prompt-text { -webkit-line-clamp: unset; display: block; overflow: visible; }
+/* Reference images used for this generation, under its prompt */
+html.pg .imagen-thread-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+html.pg .imagen-thread-refs-label { flex-basis: 100%; font: 500 12px/16px var(--font-family); color: var(--pg-muted, #6b6b80); }
+html.pg .imagen-thread-ref { width: 44px; height: 44px; padding: 0; border: 1px solid var(--pg-card-border, #e5e5ee); border-radius: 8px;
+  overflow: hidden; cursor: zoom-in; background: var(--pg-canvas, #f7f7fb); transition: border-color .15s, transform .15s; }
+html.pg .imagen-thread-ref:hover { border-color: var(--u-field-border-focus, #7f5dee); transform: translateY(-1px); }
+html.pg .imagen-thread-ref:focus-visible { outline: 2px solid var(--u-field-border-focus, #7f5dee); outline-offset: 2px; }
+html.pg .imagen-thread-ref img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (prefers-reduced-motion: reduce) { html.pg .imagen-thread-ref { transition: none; } }
 html.pg .imagen-thread-prompt-more {
   display: none; margin: 6px 0 0 auto; padding: 0; border: 0; background: none; cursor: pointer;
   color: var(--pg-text); font: 500 13px/18px var(--font-family); text-decoration: underline;
@@ -9036,6 +9045,67 @@ async function getImagenReferenceImages() {
   return refs;
 }
 
+// ─── REFERENCES SHOWN WITH A GENERATION ─────────────────────────────────────
+// The references a person attached (style photo, character, their own reference, a Gallery image) are kept
+// with the images they were used for, so the chat and the history show them beside the prompt. Only what the
+// person picked is shown — never the edit screen's internal "selected image" or the chat-look references.
+function pgSnapshotRefs() {
+  const out = [];
+  const r = imagenReferences;
+  if (r.style && r.style.dataUri) out.push({ kind: 'style', label: 'Style reference', src: r.style.dataUri });
+  if (r.character) { const src = charPhotoUrl(r.character); if (src) out.push({ kind: 'character', label: r.character.name || 'Character', src }); }
+  if (r.custom && r.custom.dataUri) out.push({ kind: 'custom', label: r.custom.label || 'Reference', src: r.custom.dataUri });
+  if (r.generated && r.generated.src) {
+    const it = r.generated.id ? findItem(r.generated.id) : null;
+    out.push({ kind: 'generated', label: 'From Gallery', src: (it && it.src) || r.generated.src });
+  }
+  if (isIconMode()) style03LibraryRefs.forEach(x => out.push({ kind: 'library', label: x.label || 'Library', src: x.url }));
+  return out;
+}
+// A public web address for each reference, for saving with the image. A photo picked from the computer is
+// stored once as a small copy (long side 1024 px); the copy the model received is unchanged.
+const pgRefUploadCache = new Map();
+function pgPublicUrlOf(src) {
+  const s = String(src || '');
+  if (/^https:\/\//i.test(s)) return s;
+  const m = /[?&]url=([^&]+)/.exec(s);   // a same-origin proxy link → the address inside it
+  if (m) { try { const u = decodeURIComponent(m[1]); if (/^https:\/\//i.test(u)) return u; } catch (e) { /* not a link */ } }
+  return '';
+}
+async function pgUploadRefImage(dataUri) {
+  if (pgRefUploadCache.has(dataUri)) return pgRefUploadCache.get(dataUri);
+  const job = (async () => {
+    const img = await loadImageElement(dataUri);
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    const k = Math.min(1, 1024 / Math.max(w, h, 1));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
+    const res = await fetch('/api/refs/upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() },
+      body: JSON.stringify({ image_b64: c.toDataURL('image/webp', 0.85) }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || `Upload failed (${res.status})`);
+    return data.url;
+  })();
+  pgRefUploadCache.set(dataUri, job);
+  job.catch(() => pgRefUploadCache.delete(dataUri));   // a failed upload is tried again next time
+  return job;
+}
+async function pgPersistRefs(list) {
+  const out = await Promise.all((list || []).map(async (r) => {
+    try {
+      const url = /^data:image\//i.test(r.src) ? await pgUploadRefImage(r.src) : pgPublicUrlOf(r.src);
+      return url ? { kind: r.kind, label: r.label, url } : null;
+    } catch (e) { console.warn('Reference not saved with the image:', e); return null; }
+  }));
+  return out.filter(Boolean);
+}
+function pgRefsOfItems(items) {
+  const it = (items || []).find(x => x && Array.isArray(x.refs) && x.refs.length);
+  return it ? it.refs.map(r => ({ kind: r.kind, label: r.label, src: r.url || r.src })) : [];
+}
+
 // ─── CHAT-LEVEL VISUAL CONSISTENCY ───────────────────────────────────────────
 // Every Imagen chat keeps its own look, like one art director per chat:
 //
@@ -10357,6 +10427,7 @@ function mapServerHistoryItem(row) {
     title: row.title || '',
     tags: Array.isArray(row.tags) ? row.tags : null,   // null = never edited, so tags are derived from the prompt
     category: row.category || null,                    // null = never set by a person, so it is guessed from the prompt
+    refs: Array.isArray(row.refs) ? row.refs : [],     // reference images used for it: [{ kind, label, url }]
     approved: !!row.approved,
     approvedBy: row.approvedBy || '',
     batchId: row.batchId || null,
@@ -10409,6 +10480,37 @@ function style03ApprovedIcons() {
   return [...byId.values()].filter(it => it.approved && it.kind === 'icon');
 }
 
+// The last library list this browser saw, per account, so signing in shows previous generations at once
+// instead of waiting for the server. Only the list (prompts, links, settings) is kept — not the pictures, which
+// the browser caches itself. The long full prompt is left out to keep it small; the fresh list fills it back in.
+const PG_HISTORY_SNAPSHOT_KEY = 'acko_history_snapshot_v1';
+function pgSaveHistorySnapshot(rows) {
+  try {
+    const email = (getSessionEmail() || '').toLowerCase();
+    if (!email) return;
+    const slim = rows.slice(0, 400).map(r => { const o = { ...r }; delete o.fullPrompt; delete o.full_prompt; return o; });
+    localStorage.setItem(PG_HISTORY_SNAPSHOT_KEY, JSON.stringify({ email, ts: Date.now(), rows: slim }));
+  } catch (e) { /* storage full — the server list still works, just without the instant start */ }
+}
+function pgLoadHistorySnapshot(email) {
+  if (HISTORY_CACHE.length) return false;
+  try {
+    const snap = JSON.parse(localStorage.getItem(PG_HISTORY_SNAPSHOT_KEY) || 'null');
+    if (!snap || !Array.isArray(snap.rows) || !snap.rows.length) return false;
+    if (String(snap.email || '') !== String(email || '').toLowerCase()) return false;
+    HISTORY_CACHE = snap.rows.map(mapServerHistoryItem);
+    try { pgSyncHistoryFlag(); } catch (e) { /* defined later */ }
+    try { pgShowPreviousGenerations(); } catch (e) { /* Image page not ready */ }
+    return true;
+  } catch (e) { return false; }
+}
+// The previous-generations feed was drawn from the saved list; redraw it if the fresh list differs
+// (e.g. images made on another computer), but only while it is still just the feed on screen.
+function pgFeedSignature() {
+  return pgMyImagenHistory().slice(0, 40).map(it => it.id).join(',');
+}
+let pgFeedShownSig = '';
+
 async function refreshHistoryCache({ rerender = true } = {}) {
   refreshApprovedIcons();
   try {
@@ -10431,6 +10533,13 @@ async function refreshHistoryCache({ rerender = true } = {}) {
       }
       HISTORY_CACHE = rows.map(mapServerHistoryItem);
       HISTORY_LOAD_ERROR = '';
+      pgSaveHistorySnapshot(rows);
+      const b = document.body;
+      if (pgFeedShownSig && pgFeedShownSig !== pgFeedSignature() && !isGenerating
+        && imagenThreadEntries.length && imagenThreadEntries.every(e => String(e.id).startsWith('feed_'))
+        && !b.classList.contains('imagen-edit-active') && !b.classList.contains('imagen-history-active')) {
+        imagenThreadEntries = [];   // still only the feed on screen → rebuild it from the fresh list below
+      }
     } else if (res.status === 401) {
       HISTORY_LOAD_ERROR = 'You are signed out. Sign in again to see the library — nothing has been deleted.';
     } else if (res.status === 403) {
@@ -10813,7 +10922,7 @@ function renderGallery(kind) {
     const mediaTag = isVideoItem(it)
       ? `<video src="${it.src}" muted loop playsinline preload="metadata"></video>`
       : (it.kind === 'icon' ? iconThumbImg(it.src, 'Generated image')
-        : `<img src="${it.src}" alt="Generated image" loading="lazy">`);
+        : pgPreviewImg(it.src, 'Generated image'));
     const gar = pgSizeInfo(it.ratio, it.res).ar || 1;
     const editedTag = it.isEdit ? `<span class="gcard-edited-tag">${esc(it.badge || 'Edited')}</span>` : '';
     const plainImg = it.kind === 'generate' && !isVideoItem(it);
@@ -11744,7 +11853,7 @@ function pgRenderCollectionFolders(grid, countEl, clearBtn) {
     const card = document.createElement('div');
     card.className = 'pg-folder-card'; card.tabIndex = 0; card.setAttribute('role', 'button');
     card.innerHTML = `<div class="pg-folder-thumbs">${thumbs.length
-      ? thumbs.map(t => `<img src="${esc(t.src)}" alt="" loading="lazy">`).join('')
+      ? thumbs.map(t => pgPreviewImg(t.src, '')).join('')
       : '<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni-folder"/></svg>'}</div>
       <div class="pg-folder-name"></div><div class="pg-folder-meta"></div>`;
     card.querySelector('.pg-folder-name').textContent = c.name;
@@ -13856,6 +13965,7 @@ function pgEnterApp(data, { full } = {}) {
   pgHideAccessRequest();
   hideLoginGate(data.email);
   if (full) { loadCharacterLibrary(); refreshDailyUsage(); }
+  pgLoadHistorySnapshot(data.email);   // show the last-seen library at once; the fresh one replaces it
   refreshHistoryCache();
   refreshCollectionsCache({ rerender: false });
   pgOpenStartView();
@@ -15103,6 +15213,51 @@ function iconThumbFallback(img) {
   img.onerror = null;
   const full = img.dataset.full;
   if (full && img.getAttribute('src') !== full) img.src = full;
+}
+
+/**
+ * Imagen previews: every generated image is saved with an ~800px WebP preview at
+ * thumbs/<key>.webp (blob_store.upload_generated). Tiles, history cards and folder
+ * covers show the ~100 KB preview instead of the 1–8 MB original, so previous
+ * generations appear quickly after signing in. The full-size view, edits and
+ * downloads still use the original. An image saved before previews existed has
+ * none yet: the tile falls back to the original and asks the server to make the
+ * preview, so it is quick from the next visit on.
+ */
+const PG_PUBLIC_RE = /^(https:\/\/[^/]+\/storage\/v1\/object\/public\/[^/]+\/)(generated\/[^?#]+)$/;
+function pgPreviewUrl(url) {
+  const m = PG_PUBLIC_RE.exec(String(url || ''));
+  if (!m || /\.(mp4|webm|mov)(-|$)/i.test(m[2])) return url;
+  return m[1] + 'thumbs/' + m[2] + '.webp';
+}
+function pgPreviewImg(src, alt = '', extra = '') {
+  const pv = pgPreviewUrl(src);
+  if (pv === src) return `<img src="${escapeHtmlAttr(src || '')}" alt="${escapeHtmlAttr(alt)}" loading="lazy"${extra}>`;
+  return `<img src="${escapeHtmlAttr(pv)}" data-full="${escapeHtmlAttr(src)}" alt="${escapeHtmlAttr(alt)}" loading="lazy" onerror="pgPreviewFallback(this)"${extra}>`;
+}
+function pgSetPreviewSrc(img, src) {
+  const pv = pgPreviewUrl(src);
+  img.src = pv;
+  if (pv !== src) { img.dataset.full = src; img.onerror = () => pgPreviewFallback(img); }
+}
+const pgPreviewAsked = new Set();
+const pgPreviewQueue = [];
+let pgPreviewBusy = 0;
+function pgPreviewFallback(img) {
+  img.onerror = null;
+  const full = img.dataset.full;
+  if (!full || img.getAttribute('src') === full) return;
+  img.src = full;
+  if (!pgPreviewAsked.has(full)) { pgPreviewAsked.add(full); pgPreviewQueue.push(full); pgPreviewPump(); }
+}
+function pgPreviewPump() {
+  while (pgPreviewBusy < 2 && pgPreviewQueue.length) {   // two at a time, so a big gallery never floods the server
+    const url = pgPreviewQueue.shift();
+    pgPreviewBusy++;
+    fetch('/api/history/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-session-token': getSessionToken() }, body: JSON.stringify({ url }) })
+      .catch(() => null)
+      .finally(() => { pgPreviewBusy--; pgPreviewPump(); });
+  }
 }
 
 function style03DownloadMatch(m) {
@@ -16380,7 +16535,7 @@ function pgOpenChatTileFull(tile) {
   const tiles = row ? Array.from(row.querySelectorAll('.imagen-thread-tile.is-pickable')) : [tile];
   const list = tiles.map((t, n) => {
     const im = t.querySelector('img');
-    return { src: im ? im.src : '', label: t.classList.contains('is-edited-tile') ? 'Edited image' : `Image ${n + 1}` };
+    return { src: im ? (im.dataset.full || im.src) : '', label: t.classList.contains('is-edited-tile') ? 'Edited image' : `Image ${n + 1}` };
   });
   pgOpenFullView(list, Math.max(0, tiles.indexOf(tile)));
 }
@@ -16391,7 +16546,7 @@ function buildImagenResultTile(entry, idx, isEditTile) {
     const tile = document.createElement('div');
     tile.className = 'imagen-thread-tile';
     const img = document.createElement('img');
-    img.src = src; img.alt = isEditTile ? 'Edited image' : `Generated image ${idx + 1}`;
+    pgSetPreviewSrc(img, src); img.alt = isEditTile ? 'Edited image' : `Generated image ${idx + 1}`;
     tile.appendChild(img);
     // Just finished: the purple stroke that was filling around the box is now complete, and fades out slowly.
     const doneAge = entry.doneAt && entry.doneAt[idx] ? Date.now() - entry.doneAt[idx] : Infinity;
@@ -16658,6 +16813,29 @@ function buildImagenPromptCard(entry) {
   text.className = 'imagen-thread-prompt-text';
   text.textContent = entry.prompt || '';
   card.appendChild(text);
+  const refs = Array.isArray(entry.refs) ? entry.refs.filter(r => r && r.src) : [];
+  if (refs.length) {
+    const row = document.createElement('div');
+    row.className = 'imagen-thread-refs';
+    row.setAttribute('aria-label', `${refs.length} reference image${refs.length === 1 ? '' : 's'} used`);
+    const lbl = document.createElement('span');
+    lbl.className = 'imagen-thread-refs-label';
+    lbl.textContent = refs.length === 1 ? 'Reference' : `References (${refs.length})`;
+    row.appendChild(lbl);
+    refs.forEach((r, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'imagen-thread-ref';
+      b.title = r.label || 'Reference';
+      b.setAttribute('aria-label', 'View reference: ' + (r.label || 'Reference'));
+      const im = document.createElement('img');
+      pgSetPreviewSrc(im, r.src); im.alt = ''; im.loading = 'lazy';
+      b.appendChild(im);
+      b.onclick = (e) => { e.stopPropagation(); pgOpenFullView(refs.map(x => ({ src: x.src, label: x.label || 'Reference' })), i); };
+      row.appendChild(b);
+    });
+    card.appendChild(row);
+  }
   const use = document.createElement('button');
   use.type = 'button';
   use.className = 'imagen-thread-prompt-use';
@@ -16909,11 +17087,13 @@ function pgShowPreviousGenerations() {
       size: pgSizeInfo(t.ratio, t.res),
       results: items.map(x => x.src),
       resultIds: items.map(x => x.id),
+      refs: pgRefsOfItems(items),
       status: 'ready', successes: items.length, total: items.length, error: '',
       editSrcHid: items.length === 1 && t.isEdit ? (t.variantOf || t.editedFrom || null) : null,
     };
   });
   pgLinkEditEntries(imagenThreadEntries);
+  pgFeedShownSig = pgFeedSignature();
   imagenChatSessionId = null;   // the next prompt starts a new chat; these are just shown above it
   b.classList.add('imagen-thread-active');
   renderImagenThread();
@@ -16972,7 +17152,7 @@ function pgHistoryCard(group) {
   media.className = 'imagen-history-card-media';
   const img = document.createElement('img');
   img.className = 'imagen-history-card-img';
-  img.src = cover.src; img.alt = ''; img.loading = 'lazy';
+  pgSetPreviewSrc(img, cover.src); img.alt = ''; img.loading = 'lazy';
   media.appendChild(img);
   if (n > 1) {
     const count = document.createElement('span');
@@ -17018,6 +17198,7 @@ function pgEntriesForGroup(group) {
       size: pgSizeInfo(t.ratio, t.res),
       results: turnItems.map(x => x.src),
       resultIds: turnItems.map(x => x.id),
+      refs: pgRefsOfItems(turnItems),
       status: 'ready', successes: turnItems.length, total: turnItems.length, error: '',
       editSrcHid: turnItems.length === 1 && t.isEdit ? (t.variantOf || t.editedFrom || null) : null,
     };
@@ -18491,8 +18672,15 @@ async function generate() {
       transparent: wantTransparent,
     };
 
+    // The references picked for this generation: shown beside it now, saved with each image.
+    lastGenMeta.refsShown = (genMode === 'generate' && !isIconMode() && !imagenEditApplyInFlight) ? pgSnapshotRefs() : [];
+    lastGenMeta.refsSaved = lastGenMeta.refsShown.length ? pgPersistRefs(lastGenMeta.refsShown) : null;
     if (isTrueImagenHome()) {
       currentImagenThreadEntryId = imagenThreadBeginRequest(lastGenMeta.prompt, num, resLabel);
+      if (lastGenMeta.refsShown.length) {
+        const re = imagenThreadEntries.find(e => e.id === currentImagenThreadEntryId);
+        if (re) { re.refs = lastGenMeta.refsShown; renderImagenThread(); }
+      }
       if (imagenEditApplyInFlight && imagenEditSource.entryId) {
         const ne = imagenThreadEntries.find(e => e.id === currentImagenThreadEntryId);
         if (ne) ne.editOf = { entryId: imagenEditSource.entryId, idx: imagenEditSource.idx || 0 };
@@ -19169,8 +19357,10 @@ async function pgMakeTransparent(imageData) {
 }
 
 async function showImage(idx, imageData, pendingId) {
+  const refsMeta = lastGenMeta.refsSaved ? await lastGenMeta.refsSaved.catch(() => []) : [];
   const persisted = await persistImageDataForHistory(imageData, {
     meta: {
+      refs: refsMeta,
       prompt: lastGenMeta.prompt, full_prompt: lastGenMeta.fullPrompt,
       model: lastGenMeta.model, model_id: lastGenMeta.modelId,
       ratio: lastGenMeta.ratio, resolution: lastGenMeta.res || '',
@@ -19217,6 +19407,7 @@ async function showImage(idx, imageData, pendingId) {
     batchId: lastGenMeta.batchId || null,
     sessionId: lastGenMeta.sessionId || null,
     ts: Date.now(),
+    refs: refsMeta.length ? refsMeta : (lastGenMeta.refsShown || []).map(r => ({ kind: r.kind, label: r.label, url: r.src })),
     bgRemoved: !!(imageData && imageData.cutout),
     isCutout: !!(imageData && imageData.cutout),
     badge: imagenEditApplyInFlight ? 'Edited' : 'Original',

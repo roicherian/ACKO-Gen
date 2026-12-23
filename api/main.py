@@ -122,7 +122,8 @@ def save_generated_bytes(raw_bytes, mime="image/png", kind="generate", email="")
     if safe_kind == "icon":
         url = blob_store.upload_icongen(raw_bytes, mime or "image/png", path_hint)
     else:
-        url = blob_store.upload_bytes(raw_bytes, mime or "image/png", path_hint)
+        # Imagen: a small preview for tiles plus long-lived browser caching (see blob_store.upload_generated).
+        url = blob_store.upload_generated(raw_bytes, mime or "image/png", path_hint)
     return {
         "id": short,
         "url": url,
@@ -2066,6 +2067,68 @@ class handler(BaseHTTPRequestHandler):
             self.send_json(200, {"ok": True, "id": hist_id, "category": saved})
             return
 
+        # Small preview for an image saved before previews existed. The browser asks
+        # once, the first time an old image's preview is missing; afterwards it loads
+        # the ~100 KB preview instead of the multi-MB original. Only this bucket's
+        # generated/ images are accepted (blob_store.ensure_preview checks).
+        if self.path == "/api/history/preview":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            try:
+                preview = blob_store.ensure_preview(str(data.get("url") or "").strip())
+            except Exception as ex:
+                self.send_json(502, {"error": f"Could not make the preview: {ex}"})
+                return
+            if not preview:
+                self.send_json(400, {"error": "Not an image from this library."})
+                return
+            self.send_json(200, {"ok": True, "preview": preview})
+            return
+
+        # A reference image picked from the computer, stored so the chat and history can
+        # show it beside the images it was used for. The browser sends a small copy
+        # (~1024 px JPEG) — what the model receives is unchanged.
+        if self.path == "/api/refs/upload":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            if not ok:
+                self.send_json(401, {"error": "Not signed in. Please sign in with your acko.tech email."})
+                return
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                data = json.loads(self.rfile.read(length) or b"{}")
+            except Exception:
+                self.send_json(400, {"error": "Invalid request body."})
+                return
+            b64 = str(data.get("image_b64") or "")
+            ref_mime = "image/jpeg"
+            if b64.startswith("data:"):
+                head, _, b64 = b64.partition(",")
+                m = head[5:].split(";", 1)[0]
+                if m in ("image/jpeg", "image/png", "image/webp"):
+                    ref_mime = m
+            try:
+                raw = base64.b64decode(b64, validate=False)
+            except Exception:
+                raw = b""
+            if not raw or len(raw) > 3 * 1024 * 1024:
+                self.send_json(400, {"error": "Send a reference image under 3 MB."})
+                return
+            try:
+                url = blob_store.upload_generated(raw, ref_mime, f"generated/ref-{uuid.uuid4().hex[:10]}")
+            except Exception as ex:
+                self.send_json(502, {"error": f"Could not store the reference: {ex}"})
+                return
+            self.send_json(200, {"ok": True, "url": url})
+            return
+
         # Any signed-in user can send feedback — not gated by IMAGE_GEN_ALLOWED,
         # since reporting a problem (e.g. "I can't get access") shouldn't require
         # the access this is about. Every Admin sees the shared list below.
@@ -2311,6 +2374,7 @@ class handler(BaseHTTPRequestHandler):
             hist_variant_of = data.get("variant_of") or None
             hist_product = str(data.get("product") or "")
             hist_vehicle = data.get("vehicle") if isinstance(data.get("vehicle"), dict) else None
+            hist_refs = data.get("refs") if isinstance(data.get("refs"), list) else None
             raw = None
             if image_b64.startswith("data:"):
                 try:
@@ -2362,7 +2426,7 @@ class handler(BaseHTTPRequestHandler):
                     ratio=hist_ratio, resolution=hist_resolution,
                     batch_id=hist_batch_id, variant_of=hist_variant_of,
                     product=hist_product, vehicle=hist_vehicle,
-                    session_id=hist_session_id, is_edit=hist_is_edit,
+                    session_id=hist_session_id, is_edit=hist_is_edit, refs=hist_refs,
                 )
             except Exception as ex:
                 _log_gen_debug(f"history row insert failed: {ex}")
