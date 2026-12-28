@@ -16,6 +16,7 @@ window.IcongenCopy = {
     placeholder: 'name@acko.tech',
     button: 'Continue',
     bad: 'Use your @acko.tech email.',
+    notListed: 'This email doesn’t have access. Check the spelling, or ask the library team to add you.',
     againTitle: 'Sign in again',
     againBody: 'Your sign-in lasts 12 hours and has run out. Your work is still here.',
   },

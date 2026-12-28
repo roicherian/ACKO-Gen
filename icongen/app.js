@@ -331,8 +331,14 @@
       var v = email.trim().toLowerCase();
       if (!/^[^@\s]{2,}@acko\.tech$/.test(v)) { setErr(C.signIn.bad); return; }
       setBusy(true); setErr('');
-      API.login(v).then(function () { return API.session(); }).then(p.onDone)
-        .catch(function (e) { setErr(e.message); setBusy(false); });
+      // Only emails the admin gave access to get in; a misspelt one stops here
+      // instead of landing on an account with no access.
+      API.login(v).then(function () { return API.session(); }).then(function (s) {
+        if (!s || !s.permission || s.permission === 'No access') {
+          API.logout(); setErr(C.signIn.notListed); setBusy(false); return;
+        }
+        p.onDone(s);
+      }).catch(function (e) { setErr(e.message); setBusy(false); });
     }
     var field = html`<${TextInput} inputType="email" label=${C.signIn.label} placeholder=${C.signIn.placeholder} value=${email}
         onChange=${function (e) { setEmail(e.target.value); }} error=${!!err} errorText=${err} autoFocus />`;
@@ -471,7 +477,7 @@
       else if (e.key === 'Home') { e.preventDefault(); btns[0].focus(); }
       else if (e.key === 'End') { e.preventDefault(); btns[btns.length - 1].focus(); }
     }
-    return html`<div ref=${ref} class="ig-menu" role="menu" aria-label=${m.label} style=${{ left: pos.left + 'px', top: pos.top + 'px' }}
+    return html`<div ref=${ref} class="ig-menu ig-ctx" role="menu" aria-label=${m.label} style=${{ left: pos.left + 'px', top: pos.top + 'px' }}
       onKeyDown=${onKey} onContextMenu=${function (e) { e.preventDefault(); }}>
       ${m.items.map(function (it, i) {
         return html`<button key=${i} type="button" role="menuitem" class="ig-menu-item body-md-regular" disabled=${!!it.disabled}
