@@ -23,7 +23,7 @@
     return d === 1 ? 'Yesterday' : d + ' days ago';
   }
   function person(email) { var n = String(email || '').split('@')[0].split(/[._]/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : 'Someone'; }
-  function route() { var r = location.hash.replace(/^#\/?/, '').split('?')[0]; return ['create', 'mywork', 'review'].indexOf(r) >= 0 ? r : 'home'; }
+  function route() { var r = location.hash.replace(/^#\/?/, '').split('?')[0]; return ['create', 'mywork', 'review', 'activity'].indexOf(r) >= 0 ? r : 'home'; }
   function go(r) { location.hash = r === 'home' ? '#/' : '#/' + r; window.scrollTo(0, 0); }
 
   /* An image that tries the 400px thumbnail first and falls back to the original. */
@@ -421,6 +421,7 @@
         ${p.isCurator ? nav('review', C.nav.review,
           p.pending ? html`<${CounterBadge} className="ig-count" count=${p.pending} color="red" size="sm" />` : null,
           p.pending ? fill(C.nav.reviewWaiting, { n: p.pending }) : undefined) : null}
+        ${p.isCurator ? nav('activity', C.nav.activity) : null}
       </nav>
       <${ProfileMenu} email=${p.email} isCurator=${p.isCurator} onSignOut=${p.onSignOut} />
     </div></header>`;
@@ -1048,6 +1049,93 @@
     </div>`;
   }
 
+  /* ---------- Activity (admin): what everyone is making, to look at only ---------- */
+  function fullName(email) {
+    return String(email || '').split('@')[0].split(/[._]/).filter(Boolean)
+      .map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(' ') || 'Someone';
+  }
+  function typedIn(row) {
+    var parts = String(row.prompt || '').split(/\s+—\s+/);
+    return { text: parts[0].trim(), change: parts.slice(1).join(' — ').trim() };
+  }
+  function Activity(p) {
+    var A = C.activity;
+    var _w = useState('all'), who = _w[0], setWho = _w[1];
+    var _t = useState('all'), time = _t[0], setTime = _t[1];
+    var _q = useState(''), q = _q[0], setQ = _q[1];
+    var _n = useState(48), shown = _n[0], setShown = _n[1];
+    var _o = useState(null), open = _o[0], setOpen = _o[1];
+    // Other people keep working while this tab is open, so fetch again on arrival.
+    useEffect(function () { if (p.isCurator) p.onRefresh(); }, []);
+    useEffect(function () { setShown(48); }, [who, time, q]);
+    var people = useMemo(function () {
+      var n = {};
+      p.history.forEach(function (r) { n[r.email] = (n[r.email] || 0) + 1; });
+      return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; })
+        .map(function (e) { return { value: e, label: fullName(e) + ' (' + n[e] + ')' }; });
+    }, [p.history]);
+    var list = useMemo(function () {
+      var midnight = new Date().setHours(0, 0, 0, 0), day = 86400000;
+      var from = { all: 0, today: midnight, week: Date.now() - 7 * day, month: Date.now() - 30 * day }[time];
+      var words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      return p.history.filter(function (r) {
+        var text = String(r.prompt || '').toLowerCase();
+        return r.ts >= from && (who === 'all' || (who === 'others' ? r.email !== p.email : r.email === who))
+          && words.every(function (w) { return text.indexOf(w) >= 0; });
+      }).sort(function (a, b) { return b.ts - a.ts; });
+    }, [p.history, who, time, q, p.email]);
+    if (!p.isCurator) return html`<div class="ig-empty"><b class="body-lg-medium">${A.notAdmin}</b></div>`;
+    function statusOf(row) {
+      var st = p.state[row.id] || {};
+      if (row.approved) return { label: A.status.library, color: 'green' };
+      if (st.rejectedAt) return { label: A.status.rejected, color: 'red' };
+      if (st.usedAt) return { label: A.status.used, color: 'purple' };
+      return { label: A.status.draft, color: 'grey' };
+    }
+    function nameOf(row) { var t = typedIn(row); return t.change || t.text || A.noText; }
+    var makers = {}; list.forEach(function (r) { makers[r.email] = 1; });
+    var n = Object.keys(makers).length;
+    function detailOf(row) {
+      var t = typedIn(row), st = p.state[row.id] || {}, steps = ancestorsOf(row, p.byId).reverse().concat([row]);
+      var made = row.variantOf || t.change ? A.made.changed : /RECREATION TASK/.test(row.fullPrompt || '') ? A.made.recreated : A.made.fresh;
+      function fact(label, text) { return html`<div class="ig-fact"><dt class="label-sm-medium ig-muted">${label}</dt><dd class="body-md-regular">${text}</dd></div>`; }
+      return html`<${Dialog} open=${true} onClose=${function () { setOpen(null); }} size="xl" className="ig-view" title=${fullName(row.email)} description=${when(row.ts)}>
+        <div class="ig-view-body">
+          <div class="ig-preview ig-view-img"><${Img} key=${row.id} src=${row.imageUrl} alt=${nameOf(row)} full /></div>
+          <div class="ig-stack ig-view-side">
+            <dl class="ig-facts">
+              ${fact(A.typed, t.text || A.noText)}
+              ${t.change ? fact(A.change, t.change) : null}
+              ${fact(A.how, made)}
+              ${fact(A.then, row.approved ? A.status.library : A.did[st.usedHow] || A.did.none)}</dl>
+            ${steps.length > 1 ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}><span class="label-sm-medium ig-muted">${A.steps}</span>
+              <div class="ig-row">${steps.map(function (s, i) {
+                return html`<button key=${s.id} type="button" class=${'ig-verstep' + (s.id === row.id ? ' is-on' : '')} aria-current=${s.id === row.id ? 'true' : undefined}
+                  aria-label=${'v' + (i + 1) + ': ' + nameOf(s)} title=${nameOf(s)} onClick=${function () { setOpen(s); }}><${Img} src=${s.imageUrl} thumb=${E.thumbUrl(s.imageUrl)} alt="" /></button>`; })}</div></div>` : null}
+            <div><${Button} size="sm" variant="secondary" onClick=${function () { setOpen(null); p.onDownload(row); }}>${A.download}<//></div>
+          </div></div><//>`;
+    }
+    return html`<div class="ig-stack">
+      <div><h1 class="heading-lg ig-h1">${A.title}</h1><p class="body-md-regular ig-muted">${A.sub}</p></div>
+      <div class="ig-filters">
+        <${Dropdown} label=${A.who} value=${who} onChange=${setWho}
+          options=${[{ value: 'all', label: A.everyone }, { value: 'others', label: A.others }].concat(people)} />
+        <${Dropdown} label=${A.time} value=${time} onChange=${setTime}
+          options=${Object.keys(A.times).map(function (k) { return { value: k, label: A.times[k] }; })} />
+        <${TextInput} label=${A.search} placeholder=${A.searchPlaceholder} value=${q} onChange=${function (e) { setQ(e.target.value); }} />
+      </div>
+      <p class="body-sm-regular ig-muted" role="status">${fill(A.count, { n: list.length, people: n === 1 ? A.person1 : fill(A.persons, { n: n }) })}</p>
+      ${list.length ? html`<div class="ig-cards">${list.slice(0, shown).map(function (r) {
+          var st = statusOf(r);
+          return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${nameOf(r)} status=${st.label} statusColor=${st.color}
+            date=${fullName(r.email) + ' · ' + ago(r.ts)} onOpen=${function () { setOpen(r); }} />`; })}</div>`
+        : html`<div class="ig-empty"><b class="body-lg-medium">${A.none}</b></div>`}
+      ${list.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
+        ${fill(C.mywork.showMore, { n: list.length - shown })}<//></div>` : null}
+      ${open ? detailOf(open) : null}
+    </div>`;
+  }
+
   /* ---------- app ---------- */
   var EMPTY_WS = { mode: 'generate', refs: [], text: '', seed: '', change: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
 
@@ -1388,6 +1476,13 @@
       onDelete=${function (row) { API.remove(row.id).then(function () { toast(C.review.deleted); load(); }).catch(fail); }}
       onEditItem=${function (it) { setApproveData({ kind: 'edit', item: it, title: C.review.editTitle, button: C.review.save,
         name: it.name, category: it.category, words: ((data.edits || {})[it.key] || {}).words || '' }); }} />`;
+    else if (r === 'activity') main = data.loading ? html`<div class="ig-empty"><div class="ig-spin"></div></div>`
+      : html`<${Activity} isCurator=${isCurator} email=${sess.email} history=${data.history} byId=${byId} state=${data.state || {}}
+      onRefresh=${function () {
+        Promise.all([API.iconHistory(), API.reviewState()]).then(function (x) {
+          setData(function (d) { return Object.assign({}, d, { history: x[0], state: x[1] }); });
+        }).catch(function (e) { if (e && e.expired) return; console.warn('activity', e); toast(C.activity.offline, 'error'); }); }}
+      onDownload=${function (row) { askDownload(row.imageUrl, E.keywordName(row.prompt) || 'icongen'); }} />`;
     else main = html`<${Home} key=${homeKey} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
       sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
       onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
@@ -1402,7 +1497,7 @@
         onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); setHomeKey(function (k) { return k + 1; }); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
         onSignOut=${function () { API.logout(); setSess(null); }} />
-      <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
+      <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' || r === 'activity' ? ' is-wide' : '')}>${main}</div></main>
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
         onEdit=${detail && detail.kind === 'work' ? function (it) { editRow(it.row); } : null}

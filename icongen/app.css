@@ -231,3 +231,15 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-ctx .ig-menu-item:disabled { color: var(--textDisabled, #9a98a6); cursor: not-allowed; }
 /* No text highlight when right-clicking a thumbnail. */
 .ig-tile, .ig-card-img { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Activity (admin): filters and the details of one visual. */
+.ig-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 280px)); gap: var(--spacing16); align-items: end; }
+.ig-view-side:has(.ig-facts) { display: grid; gap: var(--spacing24); align-content: start; }
+.ig-facts { display: grid; gap: var(--spacing16); margin: 0; }
+.ig-fact { display: grid; gap: var(--spacing4); }
+.ig-fact dd { margin: 0; overflow-wrap: anywhere; }
+.ig-verstep { flex: none; box-sizing: border-box; width: 64px; height: 64px; padding: var(--spacing4); border: 1px solid var(--borderDefaultSoft); border-radius: var(--radiusLg); background: transparent; cursor: pointer; }
+.ig-verstep.is-on { border: 2px solid var(--brandSelectionDefault); }
+.ig-verstep:focus-visible { outline: 2px solid var(--brandSelectionDefault); outline-offset: 2px; }
+.ig-verstep img { display: block; padding: 0; width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 760px) { .ig-nav { overflow-x: auto; scrollbar-width: none; } .ig-nav > * { flex: none; } }

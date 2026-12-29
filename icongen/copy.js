@@ -4,7 +4,7 @@
 window.IcongenCopy = {
   brand: 'Icongen',
   homeLabel: 'Icongen home',
-  nav: { library: 'Library', mywork: 'My work', review: 'Review', signOut: 'Sign out',
+  nav: { library: 'Library', mywork: 'My work', review: 'Review', activity: 'Activity', signOut: 'Sign out',
          profile: 'Account menu for {name}', curator: 'Curator',
          reviewWaiting: 'Review, {n} waiting' },
   searchPlaceholder: 'What do you need? e.g. car with a shield',
@@ -224,6 +224,27 @@ window.IcongenCopy = {
     swapped: 'Your collection now uses the improved library version.',
     remove: 'Remove from collection',
     added: 'Added “{name}” to your collection.',
+  },
+
+  // Admin only: what everyone is making. Nothing here is a decision.
+  activity: {
+    title: 'Activity',
+    sub: 'Everything people have made, newest first. Just for looking: nothing here changes their work.',
+    count: '{n} visuals by {people}',
+    person1: '1 person', persons: '{n} people',
+    who: 'Person', everyone: 'Everyone', others: 'Everyone but me',
+    time: 'Time', times: { all: 'All time', today: 'Today', week: 'Last 7 days', month: 'Last 30 days' },
+    search: 'Search descriptions', searchPlaceholder: 'e.g. family',
+    status: { library: 'In the library', rejected: 'Rejected', used: 'Used', draft: 'Draft' },
+    noText: 'No description typed',
+    none: 'Nothing matches. Try another person or time.',
+    offline: 'Couldn’t load the latest activity, so this may be a little old.',
+    typed: 'What they typed', change: 'Then asked to change', how: 'How they made it', then: 'What they did with it',
+    made: { recreated: 'Recreated from an uploaded image', changed: 'Changed an earlier version', fresh: 'Generated from a description' },
+    did: { download: 'Downloaded it', collection: 'Added it to a collection', copy: 'Copied it', none: 'Nothing yet' },
+    steps: 'Versions, oldest first',
+    download: 'Download',
+    notAdmin: 'Activity is for admins.',
   },
 
   review: {
