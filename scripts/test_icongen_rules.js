@@ -37,6 +37,12 @@ E.load().then(() => {
     real(p, 'recreate family'); assert(!p.includes(WHOLE)); assert(!p.includes(CROP_VIEW));
     assert(/faceless/.test(E.outsideNote()) && /hard-cut/.test(E.outsideNote()));
   });
+  test('a recreated upload leaves its floor and backdrop behind, and has no cartoon eyes', () => {
+    const p = build('', { upload: true, recreate: true });
+    assert(p.includes('any floor, ground patch, slab or disc') && p.includes('never dot, bead or button eyes'));
+    assert(/any floor, ground patch or slab/.test(E.outsideNote()));
+    assert(!build('', { upload: true }).includes('slab or disc'));
+  });
   test('an upload with no words, or with words that name no person', () => {
     for (const t of ['', 'home insurance']) real(build(t, { upload: true, recreate: true }), 'upload "' + t + '"');
     real(build('add this to a card', { upload: true }), 'upload as element');

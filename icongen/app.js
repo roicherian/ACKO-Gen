@@ -1079,7 +1079,14 @@
       toast(e && e.status === 403 ? C.errors.noAccess : fill(C.errors.generic, { error: e && e.message || e }), 'error');
     }
 
-    useEffect(function () { API.session().then(setSess); }, []);
+    // The kept work goes back first, so nothing shows an empty Create in between.
+    var _rs = useState(null), resume = _rs[0], setResume = _rs[1], resumed = useRef(false);
+    useEffect(function () {
+      API.takeWork().then(function (kept) {
+        if (kept) { setWs(kept.ws); setResume(kept); }
+        return API.session();
+      }).then(setSess);
+    }, []);
     // A run-out sign-in opens the sign-in box over the current screen, so work in progress stays put.
     useEffect(function () {
       API.setOnExpired(function () { setExpired(true); });
@@ -1249,10 +1256,20 @@
       }
     }
     function setStage(s) { setWs(function (cur) { return Object.assign({}, cur, { stage: s }); }); }
+    /* After a new version goes live, an open tab must not spend on its old rules.
+       True means the page is reloading and will run this same step itself. */
+    async function movedToLatest(w, run) {
+      if (resumed.current) { resumed.current = false; return false; } // just reloaded: never loop
+      if (w.versions.some(function (v) { return v.saving; }) || !(await API.outdated())) return false;
+      await API.keepWork({ ws: Object.assign({}, w, { status: 'idle' }), run: run, at: Date.now() });
+      location.reload();
+      return true;
+    }
     async function runGenerate() {
       var w = ws;
       setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
       try {
+        if (await movedToLatest(w, { what: 'generate' })) return;
         var plan = planRefs(w, data.items), refs = plan.refs, recreating = plan.recreating;
         // Show what was used, so it can be swapped or removed next time.
         if (plan.added.length && w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
@@ -1275,6 +1292,7 @@
       var w = ws, base = w.versions[w.cur];
       setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: Date.now() }));
       try {
+        if (await movedToLatest(w, { what: 'change', change: change })) return;
         // A visual recreated from an upload must not pull in a library part just
         // because its name matches ("family" would bring the faceless Family).
         var recreated = w.recreated || (w.recreate && w.refs.some(function (r) { return r.upload; }));
@@ -1301,6 +1319,16 @@
         fail(e);
       }
     }
+
+    /* Back from an update: finish the step that was pressed, once. */
+    useEffect(function () {
+      if (!resume || !sess || data.loading || data.error) return;
+      setResume(null);
+      if (Date.now() - resume.at > 120000) return; // too long ago to spend on without asking
+      resumed.current = true;
+      toast(C.updated, 'success');
+      if (resume.run.what === 'change') runChange(resume.run.change); else runGenerate();
+    }, [resume, sess, data.loading, data.error]);
 
     /* curator */
     function openApprove(row, opts) {

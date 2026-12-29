@@ -430,6 +430,7 @@ function style03RecreationFragment() {
     'Rebuild in Style 03: geometry quality, realism level, materials, colours, lighting, detail, shadow, background and semantic hierarchy.',
     'Do not redesign the concept and do not add or remove elements.',
     'Two things in the reference are never preserved: flat, faceless or cartoon-like people, and body parts that end in a hard cut. The human realism rule and the crop rule below replace both.',
+    'The reference\'s backdrop is not an element either: leave out its background colour, stars, sparkles, and any floor, ground patch, slab or disc the subject sits or stands on, unless the description asks for it. The subject rests on its soft contact shadow alone.',
     'Camera: if the reference camera already follows Style 03 (front 3/4, approximately eye level, front and one side dominant), preserve its elevation, viewing direction, object rotation, visible planes and perspective exactly. If it does not, correct only the characteristics that conflict and preserve everything else.',
   ].join(' ');
 }
@@ -1159,7 +1160,7 @@ function style03PeopleRules(text, certain) {
     ? when + style03Opt(STYLE03.controls.human_treatment, 'neutral_abstract').fragment
     : 'HUMAN REALISM RULE (hard rule): ' + when + semi
       + ' Every person has a natural face with eyes, brows, nose and mouth, and natural hair; hands have separate, believable fingers with knuckles and nails; clothing has real folds and weight. '
-      + 'Never a faceless figure, a blank sphere head, inflated tube limbs, mitten hands, or a doll, clay or toy body. '
+      + 'Never a faceless figure, a blank sphere head, inflated tube limbs, mitten hands, or a doll, clay or toy body; never dot, bead or button eyes, a line for a mouth, or an oversized head. '
       + 'If a supplied image draws people flat, faceless or cartoon-like, that is only its drawing style: keep who they are, their pose, hair, skin tone and clothing, and draw them as semi-realistic humans. '
       + 'The one exception is a person supplied by an approved library reference, who keeps exactly that reference\'s look.';
   return [people, CROP_RULE];
@@ -1590,7 +1591,8 @@ window.IcongenEngine = {
         + 'in ACKO Style 03. Do not reinterpret it, simplify it, re-compose it, drop or add '
         + 'elements, or substitute a different version of the same idea. Exceptions: do not copy '
         + 'flat, faceless or cartoon-like people — draw them as semi-realistic humans with natural '
-        + 'faces and hair — and do not copy hard-cut wrists, arms or bodies — fade those ends to transparent.';
+        + 'faces and hair — and do not copy hard-cut wrists, arms or bodies — fade those ends to transparent. Leave out '
+        + 'its backdrop and any floor, ground patch or slab under the subject.';
     }
     return 'ATTACHED ELEMENT: this image is an element to INCLUDE in the icon, not '
       + 'background inspiration and not a style sample. Draw it into the scene, keeping '

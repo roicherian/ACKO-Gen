@@ -264,6 +264,7 @@ window.IcongenCopy = {
     savedEdit: 'Saved “{name}”.',
   },
 
+  updated: 'I just got an update. Your work is safe, carrying on.',
   errors: {
     generic: 'Something went wrong: {error}',
     noAccess: 'Your account can’t generate yet. Ask the library team for access.',

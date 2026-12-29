@@ -249,7 +249,44 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
+  /* An open tab keeps running the code it loaded, so a fix to the rules would
+     never reach it. Before each paid image the app compares its own code with the
+     server's, and if they differ it keeps the work, reloads and carries on. */
+  function code(cache) {
+    return Promise.all(['engine.js', 'copy.js', 'api.js', 'app.js'].map(function (f) {
+      return fetch('/icongen/' + f, { cache: cache, signal: timeout(8000) }).then(function (r) {
+        if (!r.ok) throw new Error(f + ' ' + r.status);
+        return r.text();
+      });
+    })).then(function (t) { return t.join('\n'); });
+  }
+  // force-cache hands back the copies this page itself was started from.
+  var running = code('force-cache').catch(function () { return null; });
+  function outdated() {
+    return Promise.all([running, code('no-store')]).then(function (c) { return c[0] !== null && c[0] !== c[1]; })
+      .catch(function (e) { console.warn('version check', e); return false; });
+  }
+  /* The work is kept in this browser's cache store: uploads are too big for sessionStorage. */
+  var KEEP = 'icongen-keep', TAB = 'icongen.keep';
+  async function keepWork(work) {
+    var id = '/keep/' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    var box = await caches.open(KEEP);
+    await box.put(id, new Response(JSON.stringify(work)));
+    sessionStorage.setItem(TAB, id);
+  }
+  async function takeWork() {
+    try {
+      var id = sessionStorage.getItem(TAB);
+      if (!id) return null;
+      sessionStorage.removeItem(TAB);
+      var box = await caches.open(KEEP), res = await box.match(id);
+      await box.delete(id);
+      return res ? await res.json() : null;
+    } catch (e) { console.warn('kept work', e); return null; }
+  }
+
   window.IcongenApi = {
+    outdated: outdated, keepWork: keepWork, takeWork: takeWork,
     login: login, session: session, logout: logout,
     expired: expired, setOnExpired: function (fn) { onExpired = fn; },
     manifest: function () { return json('/style03_asset_manifest.json'); },
