@@ -9,7 +9,7 @@
       Tabs = DS.Tabs, TextInput = DS.TextInput, Textarea = DS.Textarea, Toast = DS.Toast, Skeleton = DS.Skeleton,
       Alert = DS.Alert, Avatar = DS.Avatar, CounterBadge = DS.CounterBadge, Dropdown = DS.Dropdown, Progress = DS.Progress,
       ToggleGroup = DS.ToggleGroup, ToggleGroupItem = DS.ToggleGroupItem;
-  var C = window.IcongenCopy, API = window.IcongenApi, E = window.IcongenEngine;
+  var C = window.IcongenCopy, T = C.tips, API = window.IcongenApi, E = window.IcongenEngine;
 
   /* ---------- small helpers ---------- */
   function fill(s, vars) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; }); }
@@ -323,6 +323,78 @@
     })}</div>`;
   }
 
+  /* ---------- hover descriptions ----------
+     One tooltip for the whole tool, in the DS Tooltip's look (the DS component wraps
+     its button in a span, which breaks tile and full-width buttons). A button says
+     what it does with data-tip; DS parts that take no attributes are covered by a
+     wrapper (data-tip-in), a list for tabs (data-tip-list), or their class below. */
+  var TIP_CLASS = { 'acko-dialog-close': 'close', 'acko-toast-dismiss': 'dismiss' };
+  function tipOf(target) {
+    var el = target && target.closest && target.closest('[data-tip],button,summary,a');
+    if (!el || el.getAttribute('aria-expanded') === 'true') return null;
+    var text = el.getAttribute('data-tip'), box;
+    if (!text) for (var k in TIP_CLASS) if (el.classList.contains(k)) text = T[TIP_CLASS[k]];
+    if (!text && (box = el.closest('[data-tip-list]'))) text = box.getAttribute('data-tip-list').split('|')[Array.prototype.indexOf.call(box.querySelectorAll('[role="tab"]'), el)];
+    if (!text && (box = el.closest('[data-tip-in]'))) text = box.getAttribute('data-tip-in');
+    return text ? { el: el, text: text, side: el.getAttribute('data-tip-side') || 'top' } : null;
+  }
+  function Tips() {
+    var _t = useState(null), tip = _t[0], setTip = _t[1];
+    var _p = useState(null), pos = _p[0], setPos = _p[1];
+    var ref = useRef(null);
+    useEffect(function () {
+      var timer = 0, over = null, keys = false;
+      function hide() { clearTimeout(timer); setTip(null); }
+      function show(t, wait) {
+        clearTimeout(timer); setTip(null);
+        // Read it again when it opens: the button may have changed or gone.
+        timer = setTimeout(function () { var now = t.el.isConnected && tipOf(t.el); if (now) setTip(now); }, wait);
+      }
+      function onOver(e) {
+        if (e.pointerType === 'touch') return;
+        var t = tipOf(e.target), el = t && t.el;
+        if (el === over) return;
+        over = el;
+        if (t) show(t, 450); else hide();
+      }
+      function onOut(e) { if (!e.relatedTarget) { over = null; hide(); } }
+      function onFocus(e) { if (keys) { var t = tipOf(e.target); if (t) show(t, 450); else hide(); } }
+      function onDown() { keys = false; hide(); }
+      function onKey(e) { keys = true; if (e.key !== 'Shift') hide(); }
+      var on = [['pointerover', onOver], ['pointerout', onOut], ['pointerdown', onDown], ['contextmenu', hide], ['focusin', onFocus], ['focusout', hide], ['keydown', onKey], ['scroll', hide]];
+      on.forEach(function (x) { document.addEventListener(x[0], x[1], true); });
+      window.addEventListener('blur', hide);
+      window.addEventListener('hashchange', hide);
+      return function () {
+        clearTimeout(timer);
+        on.forEach(function (x) { document.removeEventListener(x[0], x[1], true); });
+        window.removeEventListener('blur', hide);
+        window.removeEventListener('hashchange', hide);
+      };
+    }, []);
+    R.useLayoutEffect(function () {
+      if (!tip) { setPos(null); return; }
+      var b = tip.el.getBoundingClientRect(), w = ref.current.offsetWidth, h = ref.current.offsetHeight;
+      var gap = 8, pad = 8, W = window.innerWidth, side = tip.side, left, top;
+      if (side === 'right' && b.right + gap + w > W - pad) side = 'left';
+      if (side === 'left' && b.left - gap - w < pad) side = 'top';
+      if (side === 'top' && b.top - gap - h < pad) side = 'bottom';
+      if (side === 'left' || side === 'right') { left = side === 'left' ? b.left - gap - w : b.right + gap; top = b.top + b.height / 2 - h / 2; }
+      else { left = Math.max(pad, Math.min(b.left + b.width / 2 - w / 2, W - w - pad)); top = side === 'top' ? b.top - gap - h : b.bottom + gap; }
+      setPos({ side: side, left: left, top: top, arrow: side === 'top' || side === 'bottom' ? b.left + b.width / 2 - left : null });
+      // Screen readers hear it after the button's name.
+      var was = tip.el.getAttribute('aria-describedby');
+      tip.el.setAttribute('aria-describedby', 'ig-tip');
+      return function () { if (was) tip.el.setAttribute('aria-describedby', was); else tip.el.removeAttribute('aria-describedby'); };
+    }, [tip]);
+    if (!tip) return null;
+    return html`<div key=${tip.text + (pos ? pos.side : '')} ref=${ref} id="ig-tip" role="tooltip"
+      class=${'acko-tooltip acko-tooltip-md acko-tooltip-variant-default ig-tip acko-tooltip-' + (pos ? pos.side : 'top')}
+      style=${pos ? { left: pos.left + 'px', top: pos.top + 'px' } : { left: 0, top: 0, visibility: 'hidden' }}>
+      <span class="acko-tooltip-content">${tip.text}</span>
+      <span class="acko-tooltip-arrow" aria-hidden="true" style=${pos && pos.arrow !== null ? { left: pos.arrow + 'px' } : null}></span></div>`;
+  }
+
   /* ---------- sign in ---------- */
   function SignIn(p) {
     var before = useRef(API.lastEmail()).current; // signed in earlier, so back here because of an update
@@ -347,13 +419,13 @@
         onChange=${function (e) { setEmail(e.target.value); }} error=${!!err} errorText=${err} autoFocus />`;
     if (p.again) return html`<form class="ig-stack" onSubmit=${submit}>
       ${field}
-      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
+      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth data-tip=${T.signIn}>${C.signIn.button}<//>
     </form>`;
     return html`<div class="ig-signin"><${Card} variant="primary"><form class="ig-stack" style=${{ padding: 'var(--spacing24)' }} onSubmit=${submit}>
       <div class="ig-brand"><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-sm">${C.brand}</span></div>
       <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${before ? C.signIn.updatedPage : C.signIn.body}</p></div>
       ${field}
-      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
+      <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth data-tip=${T.signIn}>${C.signIn.button}<//>
     </form><//></div>`;
   }
 
@@ -384,7 +456,7 @@
     }, [open]);
     var name = fullName(p.email);
     return html`<div class="ig-profile" ref=${box}>
-      <button ref=${btn} type="button" class="ig-profile-btn" aria-haspopup="menu" aria-expanded=${open}
+      <button ref=${btn} type="button" class="ig-profile-btn" data-tip=${T.profile} aria-haspopup="menu" aria-expanded=${open}
         aria-label=${fill(C.nav.profile, { name: name })} onClick=${function () { setOpen(!open); }}>
         <${Avatar} className=${'ig-avatar is-' + avatarTone(p.email)} initials=${name[0]} size=${32} />
         <svg class="ig-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -396,7 +468,7 @@
           <span class="body-sm-regular ig-muted">${p.email}</span>
           ${p.isCurator ? html`<span class="body-sm-medium ig-menu-role">${C.nav.curator}</span>` : null}
         </div>
-        <button type="button" role="menuitem" class="ig-menu-item body-md-regular" autofocus
+        <button type="button" role="menuitem" class="ig-menu-item body-md-regular" autofocus data-tip=${T.signOut} data-tip-side="left"
           onClick=${function () { setOpen(false); p.onSignOut(); }}>${C.nav.signOut}</button>
       </div>` : null}
     </div>`;
@@ -408,10 +480,10 @@
     function nav(key, label, extra, ariaLabel) {
       var on = r === key || (key === 'home' && r === 'create');
       return html`<${Button} key=${key} size="sm" variant=${on ? 'secondary' : 'ghost'} onClick=${function () { go(key); }}
-        aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel}>${label}${extra || ''}<//>`;
+        aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel} data-tip=${T[key === 'home' ? 'library' : key]}>${label}${extra || ''}<//>`;
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
-      <a class="ig-brand" href="#/" aria-label=${C.homeLabel} onClick=${function (e) { e.preventDefault(); p.onHome(); }}><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
+      <a class="ig-brand" href="#/" data-tip=${T.brand} aria-label=${C.homeLabel} onClick=${function (e) { e.preventDefault(); p.onHome(); }}><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
       <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
         <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
           value=${p.q} onChange=${function (e) { p.setQ(e.target.value); if (r !== 'home') go('home'); }} />
@@ -432,12 +504,12 @@
   function Tile(p) {
     var it = p.item, on = p.selected, blocked = !on && p.full;
     return html`<div class=${'ig-tile' + (on ? ' is-on' : '') + (blocked ? ' is-blocked' : '')} onContextMenu=${menuHandler(p.onMenu, it)}>
-      <button class="ig-tile-open" onClick=${function () { p.onOpen(it); }} aria-label=${fill(C.tile.open, { name: it.name })}>
+      <button class="ig-tile-open" data-tip=${T.open} onClick=${function () { p.onOpen(it); }} aria-label=${fill(C.tile.open, { name: it.name })}>
         <${Img} src=${it.url} thumb=${it.thumb} alt=${it.name} /></button>
-      <button class="ig-tick" aria-pressed=${on} aria-disabled=${blocked} title=${blocked ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+      <button class="ig-tick" aria-pressed=${on} aria-disabled=${blocked} data-tip=${blocked ? fill(C.limit.full, { max: MAX_PARTS }) : on ? T.untick : T.tick}
         aria-label=${fill(on ? C.tile.unselect : C.tile.select, { name: it.name })}
         onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onToggle(it); }}>✓</button>
-      <button class="ig-dl" aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(it); }}>↓</button>
+      <button class="ig-dl" data-tip=${T.download} aria-label=${fill(C.tile.download, { name: it.name })} onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(it); }}>↓</button>
       <span class="ig-cap label-sm-regular">${it.name}</span></div>`;
   }
 
@@ -485,7 +557,7 @@
       onKeyDown=${onKey} onContextMenu=${function (e) { e.preventDefault(); }}>
       ${m.items.map(function (it, i) {
         return html`<button key=${i} type="button" role="menuitem" class="ig-menu-item body-md-regular" disabled=${!!it.disabled}
-          title=${it.disabled ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+          data-tip=${it.disabled ? fill(C.limit.full, { max: MAX_PARTS }) : it.tip} data-tip-side="right"
           onClick=${function () { p.onClose(); it.run(); }}>${it.label}</button>`; })}</div>`;
   }
 
@@ -516,7 +588,7 @@
         return html`<${Skeleton} key=${i} variant="rounded" width="100%" height=${150} />`; })}</div>`;
     }
     if (p.error) {
-      return html`<div class="ig-empty"><b class="body-lg-medium">${C.home.offline}</b><${Button} variant="secondary" onClick=${p.onRetry}>${C.home.retry}<//></div>`;
+      return html`<div class="ig-empty"><b class="body-lg-medium">${C.home.offline}</b><${Button} variant="secondary" data-tip=${T.retry} onClick=${p.onRetry}>${C.home.retry}<//></div>`;
     }
     var head = null, shown, more = [];
     function next(extra) {
@@ -552,7 +624,7 @@
       ${!r ? html`<div><h1 class="heading-lg ig-h1">${C.home.title}</h1>
         <p class="body-md-regular ig-muted">${fill(C.home.sub, { n: items.length })}</p></div>` : null}
       <div class="ig-chips" role="tablist" aria-label="Categories">${['All'].concat(p.categories).map(function (c) {
-        return html`<${Chip} key=${c} label=${c === 'All' ? C.home.all : c} selected=${cat === c} role="tab" aria-selected=${cat === c}
+        return html`<${Chip} key=${c} label=${c === 'All' ? C.home.all : c} selected=${cat === c} role="tab" aria-selected=${cat === c} data-tip=${c === 'All' ? T.all : fill(T.category, { cat: c })}
           onClick=${function () { p.setCat(c); }} />`; })}</div>
       ${head}
       ${shown.length ? html`<div class="ig-grid">${shown.map(function (it) {
@@ -581,13 +653,13 @@
         <div class="ig-offer-text"><b class="heading-md">${p.title || fill(C.tray.selected, { n: n, max: MAX_PARTS })}</b>
           <span class="body-md-regular ig-muted">${p.body || (n >= MAX_PARTS ? X.full : fill(n > 1 ? X.some : X.one, { more: MAX_PARTS - n }))}</span></div>
         <div class="ig-row ig-offer-actions">
-          <${Button} variant="ghost" onClick=${p.onClear}>${C.tray.clear}<//>
-          <${Button} variant="primary" size="lg" onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//></div>`;
+          <${Button} variant="ghost" data-tip=${T.clear} onClick=${p.onClear}>${C.tray.clear}<//>
+          <${Button} variant="primary" size="lg" data-tip=${n > 1 ? T.combine : T.variation} onClick=${p.onGo}>${n > 1 ? C.tray.combine : C.tray.variation}<//></div>`;
     } else if (p.cleared) {
       body = html`<div class="ig-thumb is-new" aria-hidden="true">+</div>
         <div class="ig-offer-text"><b class="heading-md">${p.title || X.clearedTitle}</b>
           <span class="body-md-regular ig-muted">${p.body || fill(X.clearedBody, { max: MAX_PARTS })}</span></div>
-        <div class="ig-row ig-offer-actions"><${Button} variant="primary" size="lg" onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>`;
+        <div class="ig-row ig-offer-actions"><${Button} variant="primary" size="lg" data-tip=${T.makeNew} onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>`;
     } else {
       // Nothing ticked yet: the three ways to use Icongen, side by side.
       body = html`<ol class="ig-steps">${X.steps.map(function (st, i) {
@@ -595,7 +667,7 @@
           <span class="ig-step-n label-md-semibold" aria-hidden="true">${i + 1}</span>
           <div class="ig-step-text"><b class="heading-md">${st.title}</b>
             <span class="body-md-regular ig-muted">${fill(st.body, { max: MAX_PARTS })}</span>
-            ${i === 2 ? html`<div><${Button} size="sm" variant="secondary" onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>` : null}</div></li>`; })}</ol>`;
+            ${i === 2 ? html`<div><${Button} size="sm" variant="secondary" data-tip=${T.makeNew} onClick=${p.onMakeNew}>${C.search.makeNew}<//></div>` : null}</div></li>`; })}</ol>`;
     }
     return html`<${Card} variant="primary"><div class=${'ig-offer ig-next' + (n ? ' is-on' : '')} role="region" aria-label=${C.tray.region || 'Next step'} aria-live="polite">${body}</div><//>`;
   }
@@ -612,7 +684,7 @@
         : html`<div class="ig-thumb is-new" aria-hidden="true">+</div>`}
       <div class="ig-offer-text"><b class="heading-md">${p.title}</b>
         <span class="body-md-regular ig-muted">${p.body}</span></div>
-      <div class="ig-row ig-offer-actions"><${Button} variant=${its.length ? 'secondary' : 'primary'} size="lg" onClick=${p.onAction}>${p.action}<//></div></div><//>`;
+      <div class="ig-row ig-offer-actions"><${Button} variant=${its.length ? 'secondary' : 'primary'} size="lg" data-tip=${T.makeNew} onClick=${p.onAction}>${p.action}<//></div></div><//>`;
   }
 
   /* Clicking a library visual: a big preview on the left; download and
@@ -628,10 +700,10 @@
         <div class="ig-stack ig-view-main">
           <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
           <div class="ig-row ig-view-more">
-            ${p.onEdit ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
-            ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+            ${p.onEdit ? html`<${Button} size="sm" variant="secondary" data-tip=${T.edit} onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
+            ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} data-tip=${on ? T.removeCombine : p.full ? fill(C.limit.full, { max: MAX_PARTS }) : T.useInCombine}
               onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>` : null}
-            <${Button} size="sm" variant="ghost" onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div></div>
+            <${Button} size="sm" variant="ghost" data-tip=${p.saved ? T.uncollect : T.collect} onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div></div>
         <div class="ig-stack ig-view-side">
           <section class="ig-view-sec" aria-labelledby="ig-view-h-dl">
             <h3 class="heading-lg ig-h1" id="ig-view-h-dl">${V.download}</h3>
@@ -641,7 +713,7 @@
             <h3 class="heading-lg ig-h1" id="ig-view-h-use">${V.useTitle}</h3>
             <${Textarea} label=${V.promptLabel} helperText=${V.promptHelp} placeholder=${V.promptPlaceholder} value=${text}
               onChange=${function (e) { setText(e.target.value); }} rows=${3} />
-            <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
+            <${Button} type="submit" variant="primary" size="lg" fullWidth data-tip=${T.createVariation}>${V.createVariation}<//></form>
         </div></div><//>`;
   }
 
@@ -657,7 +729,7 @@
       <div class="ig-pick-grid">${list.map(function (it) {
         var taken = (p.taken || []).indexOf(it.url) >= 0;
         return html`<button key=${it.id} class=${'ig-pick' + (taken ? ' is-taken' : '')} disabled=${taken}
-          title=${taken ? C.create.pickerTaken : null} onClick=${function () { p.onChoose(it); }}>
+          data-tip=${taken ? T.taken : T.pick} onClick=${function () { p.onChoose(it); }}>
           <${Img} src=${it.url} thumb=${it.thumb} alt="" /><span class="helper-sm-regular">${taken ? C.create.pickerTaken : it.name}</span></button>`; })}</div><//>`;
   }
 
@@ -692,20 +764,20 @@
       }
       p.setWs(Object.assign({}, w, { refs: keep, opts: n }));
     }
-    function dd(key, label, helper) {
-      return html`<${Dropdown} label=${label} helperText=${helper} value=${o[key]}
-        options=${E.controlOptions(key)} onChange=${function (v) { set(key, v); }} />`;
+    function dd(key, label, tip, helper) {
+      return html`<div data-tip-in=${tip}><${Dropdown} label=${label} helperText=${helper} value=${o[key]}
+        options=${E.controlOptions(key)} onChange=${function (v) { set(key, v); }} /></div>`;
     }
     var changed = !!w.opts && Object.keys(E.defaults()).some(function (k) { return w.opts[k] !== E.defaults()[k]; });
     return html`<div class="ig-settings">
-      ${dd('visual_angle', S.facing, fill(E.isBackView(wsText(w)) ? S.rimHintBack : S.rimHint, { side: E.rimSide(o.visual_angle) }))}
-      ${dd('badge_emphasis', S.badge)}
-      ${dd('partial_section', S.framing)}
-      ${dd('rim_intensity', S.rim)}
-      ${dd('human_treatment', S.people)}
-      <${Dropdown} label=${S.subject} helperText=${S.subjectHint} value=${subjValue}
-        options=${subjects.map(function (s) { return { value: s.value, label: s.label }; })} onChange=${setSubject} />
-      ${changed ? html`<div><${Button} size="xs" variant="ghost" onClick=${function () { p.setWs(Object.assign({}, w, { opts: null })); }}>${S.reset}<//></div>` : null}
+      ${dd('visual_angle', S.facing, T.facing, fill(E.isBackView(wsText(w)) ? S.rimHintBack : S.rimHint, { side: E.rimSide(o.visual_angle) }))}
+      ${dd('badge_emphasis', S.badge, T.badge)}
+      ${dd('partial_section', S.framing, T.framing)}
+      ${dd('rim_intensity', S.rim, T.rim)}
+      ${dd('human_treatment', S.people, T.people)}
+      <div data-tip-in=${T.subject}><${Dropdown} label=${S.subject} helperText=${S.subjectHint} value=${subjValue}
+        options=${subjects.map(function (s) { return { value: s.value, label: s.label }; })} onChange=${setSubject} /></div>
+      ${changed ? html`<div><${Button} size="xs" variant="ghost" data-tip=${T.reset} onClick=${function () { p.setWs(Object.assign({}, w, { opts: null })); }}>${S.reset}<//></div>` : null}
     </div>`;
   }
   /* ---------- generation progress ----------
@@ -788,28 +860,29 @@
         });
       }).catch(function (err) { p.onError(err); });
     }
+    var changeTip = !cur ? null : w.status === 'working' ? T.working : cur.saving ? T.saving : !change.trim() ? T.changeEmpty : T.change;
     return html`<div class="ig-stack">
       <div class="ig-between"><div><h1 class="heading-lg ig-h1">${title}</h1><p class="body-md-regular ig-muted">${sub}</p></div>
-        <${Button} variant="ghost" onClick=${function () { go(refine ? 'review' : 'home'); }}>${refine ? C.create.backReview : C.create.back}<//></div>
+        <${Button} variant="ghost" data-tip=${refine ? T.backReview : T.back} onClick=${function () { go(refine ? 'review' : 'home'); }}>${refine ? C.create.backReview : C.create.back}<//></div>
       <div class=${'ig-ws' + (refine ? ' is-solo' : '')}>
         ${refine ? null : html`<${Card} variant="primary"><div class="ig-panel" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-between"><span class="label-md-semibold">${w.mode === 'combine' ? C.create.parts : C.create.references}</span>
             <div class="ig-row" style=${{ gap: 'var(--spacing8)' }}>
-              <${Button} size="sm" variant="ghost" disabled=${full} title=${full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              <${Button} size="sm" variant="ghost" disabled=${full} data-tip=${full ? fill(C.limit.full, { max: MAX_PARTS }) : T.upload}
                 onClick=${function () { fileRef.current && fileRef.current.click(); }}>${C.create.upload}<//>
-              <${Button} size="sm" variant="secondary" disabled=${full} title=${full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              <${Button} size="sm" variant="secondary" disabled=${full} data-tip=${full ? fill(C.limit.full, { max: MAX_PARTS }) : T.add}
                 onClick=${function () { setPicker({ index: -1 }); }}>${C.create.add}<//></div>
             <input ref=${fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange=${onFile} /></div>
           ${w.refs.length >= MAX_PARTS ? html`<span class="helper-sm-regular ig-muted">${fill(C.limit.full, { max: MAX_PARTS })}</span>` : null}
           <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}>${w.refs.length ? w.refs.map(function (r, i) {
             return html`<div key=${r.id + i} class="ig-ref"><div class="ig-thumb"><${Img} src=${r.url} thumb=${r.thumb} alt="" /></div>
               <div class="ig-ref-name"><b class="label-md-medium">${r.name}</b><span class="helper-sm-regular ig-muted">${roleOf(r, i, w.refs)}${r.category ? ' · ' + r.category : ''}</span></div>
-              ${r.upload ? null : html`<${Button} size="xs" variant="ghost" onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>`}
-              <${Button} size="xs" variant="ghost" aria-label=${fill(C.create.remove, { name: r.name })}
+              ${r.upload ? null : html`<${Button} size="xs" variant="ghost" data-tip=${T.swap} onClick=${function () { setPicker({ index: i }); }}>${C.create.swap}<//>`}
+              <${Button} size="xs" variant="ghost" data-tip=${T.remove} aria-label=${fill(C.create.remove, { name: r.name })}
                 onClick=${function () { setRefs(w.refs.filter(function (_, j) { return j !== i; })); }}>✕<//></div>`; })
             : html`<p class="body-sm-regular ig-muted">${w.useLib ? C.create.noRefsAuto : C.create.noRefsOff}</p>`}</div>
           ${hasUpload ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing4)' }}>
-            <label class="ig-check body-sm-medium"><input type="checkbox" checked=${!!w.recreate}
+            <label class="ig-check body-sm-medium" data-tip=${T.recreate}><input type="checkbox" checked=${!!w.recreate}
               onChange=${function (e) { p.setWs(Object.assign({}, w, { recreate: e.target.checked })); }} /> ${C.create.recreate}</label>
             <span class="helper-sm-regular ig-muted">${C.create.recreateHint}</span></div>` : null}
           <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} placeholder=${C.create.describePlaceholder} value=${w.text}
@@ -821,19 +894,19 @@
                   onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'}
                   onKeyDown=${function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChange(); } }} />
                 <${Button} type="submit" variant="primary" size="lg" fullWidth loading=${w.status === 'working'}
-                  disabled=${!change.trim() || !!cur.saving}>${C.create.change}<//></form>`
+                  disabled=${!change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form>`
             : null}
-          <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
+          <details class="ig-details"><summary class="label-md-medium" data-tip=${T.more}>${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
               <${Settings} ws=${w} setWs=${p.setWs} items=${p.items} />
-              <label class="ig-check body-sm-regular"><input type="checkbox" checked=${!w.useLib}
+              <label class="ig-check body-sm-regular" data-tip=${T.noLibrary}><input type="checkbox" checked=${!w.useLib}
                 onChange=${function (e) { p.setWs(Object.assign({}, w, { useLib: !e.target.checked })); }} /> ${C.create.noLibrary}</label>
               <span class="helper-sm-regular ig-muted">${C.create.fixed}</span></div></details>
           ${warning ? (missing.length
             ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>`
             : html`<${Alert} variant="warning" title=${C.create.noLibTitle}>${C.create.noLibBody}<//>`) : null}
           <${Button} variant=${cur ? 'secondary' : 'primary'} size="lg" fullWidth loading=${!cur && w.status === 'working'}
-            disabled=${!!cur && w.status === 'working'} onClick=${onGenerate}>
+            disabled=${!!cur && w.status === 'working'} data-tip=${w.status === 'working' ? T.working : w.versions.length ? T.again : T.generate} onClick=${onGenerate}>
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
         <div class="ig-stack">
@@ -845,19 +918,19 @@
             <div class="ig-result-bar">
               <div class="ig-ver-label"><span class="label-sm-semibold ig-muted">${C.create.versions}</span></div>
               <div class="ig-versions" ref=${verRef} onScroll=${edgeFade}>${w.versions.map(function (v, i) {
-                return html`<button key=${v.id} class=${'ig-ver' + (i === w.cur ? ' is-on' : '')} aria-label=${'v' + (i + 1)} title=${v.change || ''}
+                return html`<button key=${v.id} class=${'ig-ver' + (i === w.cur ? ' is-on' : '')} aria-label=${'v' + (i + 1)} data-tip=${fill(v.change ? T.versionChange : T.version, { n: i + 1, change: v.change })}
                   onClick=${function () { p.setWs(Object.assign({}, w, { cur: i })); }}><${Img} src=${v.url} thumb=${E.thumbUrl(v.url)} alt="" /></button>`; })}</div>
               <div class="ig-row ig-result-actions">${refine
-                ? html`<${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
-                : html`<${R.Fragment}><${Button} variant="secondary" disabled=${!!cur.saving} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
-                    <${Button} variant="primary" disabled=${!!cur.saving} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//><//>`}</div></div>
+                ? html`<${Button} variant="primary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.approveVersion} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
+                : html`<${R.Fragment}><${Button} variant="secondary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.collect} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
+                    <${Button} variant="primary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.download} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//><//>`}</div></div>
             ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>`
               : w.used && !refine ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}
             ${refine ? html`<${R.Fragment}><p class="body-md-medium" style=${{ margin: 0 }}>${C.create.result}</p>
               <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
                 <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
                   onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
-                <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving}>${C.create.change}<//></form><//>` : null}
+                <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form><//>` : null}
           </div>` : null}
         </div>
       </div>
@@ -891,10 +964,10 @@
     return html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
         <span class="label-sm-semibold ig-muted" id=${fid + '-format'}>${D.format}</span>
         <${ToggleGroup} type="single" stretch value=${fmt} onValueChange=${setFmt} aria-labelledby=${fid + '-format'}>
-          ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${!!busy}>${f.label}<//>`; })}<//>
+          ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${!!busy} data-tip=${T.formats[f.value]}>${f.label}<//>`; })}<//>
         <span class="label-sm-semibold ig-muted">${D.size}</span>
         <div class="ig-dl-sizes">${D.sizes.map(function (s) {
-          return html`<button key=${s.px} type="button" class="ig-dl-size" disabled=${!!busy} aria-busy=${busy === s.px}
+          return html`<button key=${s.px} type="button" class="ig-dl-size" data-tip=${fill(T.size, { size: s.tag })} disabled=${!!busy} aria-busy=${busy === s.px}
             onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span>
             <span class="helper-sm-regular ig-muted">${D.approx[fmt][s.px]}</span></button>`; })}</div>
         <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span></div>`;
@@ -915,9 +988,9 @@
   function WorkCard(p) {
     return html`<div class="ig-card" onContextMenu=${menuHandler(p.onMenu, null)}>
       <div class="ig-card-img">${p.onOpen
-        ? html`<button class="ig-card-open" aria-label=${fill(C.tile.open, { name: p.name })} onClick=${p.onOpen}><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} /></button>`
+        ? html`<button class="ig-card-open" data-tip=${p.openTip || T.openMine} aria-label=${fill(C.tile.open, { name: p.name })} onClick=${p.onOpen}><${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} /></button>`
         : html`<${Img} src=${p.url} thumb=${E.thumbUrl(p.url)} alt=${p.name} />`}
-        ${p.onDownload ? html`<button class="ig-dl" aria-label=${fill(C.tile.download, { name: p.name })}
+        ${p.onDownload ? html`<button class="ig-dl" data-tip=${T.download} aria-label=${fill(C.tile.download, { name: p.name })}
           onClick=${function (e) { if (e.detail) e.currentTarget.blur(); p.onDownload(); }}>↓</button>` : null}
         ${p.tag ? html`<span class="ig-card-tag"><${Badge} variant="outline" color=${p.tagColor || 'grey'} size="sm">${p.tag}<//></span>` : null}</div>
       <div class="ig-card-meta"><span class="ig-card-name label-md-medium" title=${p.name}>${p.name}</span>
@@ -956,7 +1029,7 @@
           <div class="ig-thumb"><${Img} src=${nudge.imp.imageUrl} thumb=${E.thumbUrl(nudge.imp.imageUrl)} alt="" /></div>
           <div class="ig-offer-text"><b class="heading-xs">${fill(C.mywork.improvedTitle, { name: E.keywordName(nudge.row.prompt) || 'your visual' })}</b>
             <span class="body-md-regular ig-muted">${C.mywork.improvedBody}</span></div>
-          <${Button} variant="secondary" onClick=${function () { p.onOpenRow(nudge.imp); }}>${C.mywork.seeIt}<//></div><//>` : null}
+          <${Button} variant="secondary" data-tip=${T.seeImproved} onClick=${function () { p.onOpenRow(nudge.imp); }}>${C.mywork.seeIt}<//></div><//>` : null}
       <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.generations}</h2>
         ${mine.length ? html`<div class="ig-cards">${mine.slice(0, shown).map(function (r) {
           var st = statusOf(r);
@@ -965,18 +1038,18 @@
             onOpen=${function () { p.onViewRow(r); }} onDownload=${function () { p.onDownloadRow(r); }}
             onMenu=${function (e) { p.onMenuRow(e, r); }} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
-        ${mine.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
+        ${mine.length > shown ? html`<div><${Button} variant="secondary" data-tip=${T.showMore} onClick=${function () { setShown(shown + 48); }}>
           ${fill(C.mywork.showMore, { n: mine.length - shown })}<//></div>` : null}</section>
       <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.collection}</h2>
         ${col.length ? html`<div class="ig-cards">${col.map(function (x) {
           return html`<${WorkCard} key=${x.id} url=${x.url} name=${x.name} tag=${x.tag} tagColor=${x.imp ? 'purple' : 'grey'}
             status=${x.status} statusColor=${x.color} date=${x.row ? when(x.row.ts) : ''}
-            onOpen=${function () { x.item ? p.onViewItem(x.item) : p.onViewRow(x.row); }}
+            openTip=${x.item ? T.open : T.openMine} onOpen=${function () { x.item ? p.onViewItem(x.item) : p.onViewRow(x.row); }}
             onMenu=${function (e) { x.item ? p.onMenuItem(e, x.item) : p.onMenuRow(e, x.row); }}
             onDownload=${function () { x.item ? p.onDownloadItem(x.item) : p.onDownloadRow(x.row); }}
             actions=${html`<${R.Fragment}>
-              ${x.imp ? html`<${Button} size="xs" variant="primary" onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
-              <${Button} size="xs" variant="ghost" aria-label=${C.mywork.remove} onClick=${function () { p.onUncollect(x.id); }}>✕<//><//>`} />`; })}</div>`
+              ${x.imp ? html`<${Button} size="xs" variant="primary" data-tip=${T.swapIn} onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
+              <${Button} size="xs" variant="ghost" data-tip=${T.uncollect} aria-label=${C.mywork.remove} onClick=${function () { p.onUncollect(x.id); }}>✕<//><//>`} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noCollection}</p>`}</section>
     </div>`;
   }
@@ -991,14 +1064,14 @@
     useEffect(function () { if (d) { setName(d.name || ''); setCat(d.category || 'Objects'); setWords(d.words || ''); setBusy(false); } }, [d]);
     return html`<${Dialog} open=${!!d} onClose=${p.onClose} size="md" title=${d ? d.title : ''}
       footer=${html`<div class="ig-row" style=${{ justifyContent: 'flex-end' }}>
-        <${Button} variant="ghost" onClick=${p.onClose}>${C.review.cancel}<//>
-        <${Button} variant="primary" loading=${busy} disabled=${!name.trim()}
+        <${Button} variant="ghost" data-tip=${T.cancel} onClick=${p.onClose}>${C.review.cancel}<//>
+        <${Button} variant="primary" loading=${busy} disabled=${!name.trim()} data-tip=${!name.trim() ? T.nameFirst : d && d.kind === 'edit' ? T.save : T.approveVersion}
           onClick=${function () { setBusy(true); p.onSave(name.trim(), cat, words.trim()).finally(function () { setBusy(false); }); }}>${d ? d.button : ''}<//></div>`}>
       ${d ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing16)' }}>
         <${TextInput} label=${C.review.name} value=${name} onChange=${function (e) { setName(e.target.value); }} />
         <div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}><span class="label-md-medium">${C.review.category}</span>
           <div class="ig-chips">${p.categories.map(function (c) {
-            return html`<${Chip} key=${c} label=${c} selected=${cat === c} onClick=${function () { setCat(c); }} />`; })}</div></div>
+            return html`<${Chip} key=${c} label=${c} selected=${cat === c} data-tip=${fill(T.setCategory, { cat: c })} onClick=${function () { setCat(c); }} />`; })}</div></div>
         <${TextInput} label=${C.review.words} helperText=${C.review.wordsHelp} value=${words} onChange=${function (e) { setWords(e.target.value); }} />
       </div>` : null}<//>`;
   }
@@ -1019,11 +1092,11 @@
     }
     return html`<div class="ig-stack">
       <div><h1 class="heading-lg ig-h1">${C.review.title}</h1><p class="body-md-regular ig-muted">${C.review.sub}</p></div>
-      <${Tabs} items=${tabs} value=${tab} onChange=${setTab} variant="underline" />
+      <${Tabs} data-tip-list=${tabs.map(function (t) { return T.tabs[t.value]; }).join('|')} items=${tabs} value=${tab} onChange=${setTab} variant="underline" />
       ${tab === 'library' ? html`<div class="ig-cards">${p.items.map(function (it) {
           return html`<${WorkCard} key=${it.id} url=${it.url} name=${it.name} tag=${it.category}
             status=${it.kind === 'approved' ? C.review.fromMaker : C.review.libraryAsset} statusColor=${it.kind === 'approved' ? 'purple' : 'grey'}
-            actions=${html`<${Button} size="xs" variant="secondary" onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`
+            actions=${html`<${Button} size="xs" variant="secondary" data-tip=${T.editItem} onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`
       : list.length ? html`<div class="ig-queue">${list.map(function (row) {
           var st = p.state[row.id] || {}, sim = tab === 'pending' ? similar(row) : '';
           return html`<${Card} key=${row.id} variant="primary"><div class="ig-qi" style=${{ padding: 'var(--spacing16)' }}>
@@ -1035,19 +1108,19 @@
               ${sim ? html`<div class="ig-row"><${Badge} color="orange" variant="outline" size="sm">${C.review.similar}<//>
                 <span class="body-sm-regular ig-muted">${fill(C.review.similarBody, { name: sim })}</span></div>` : null}
               <div class="ig-row">
-                ${tab !== 'approved' ? html`<${R.Fragment}><${Button} size="sm" variant="primary" onClick=${function () { p.onApprove(row); }}>${C.review.approve}<//>
-                  <${Button} size="sm" variant="secondary" onClick=${function () { p.onRefine(row); }}>${C.review.refine}<//><//>` : null}
-                ${tab === 'pending' ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onReject(row, true); }}>${C.review.reject}<//>` : null}
-                ${tab === 'rejected' ? html`<${Button} size="sm" variant="ghost" onClick=${function () { p.onReject(row, false); }}>${C.review.unreject}<//>` : null}
-                ${tab === 'approved' ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onUnapprove(row); }}>${C.review.unapprove}<//>` : null}
-                <${Button} size="sm" variant="destructive-low" onClick=${function () { setDel(row); }}>${C.review.delete}<//></div>
+                ${tab !== 'approved' ? html`<${R.Fragment}><${Button} size="sm" variant="primary" data-tip=${T.approve} onClick=${function () { p.onApprove(row); }}>${C.review.approve}<//>
+                  <${Button} size="sm" variant="secondary" data-tip=${T.refine} onClick=${function () { p.onRefine(row); }}>${C.review.refine}<//><//>` : null}
+                ${tab === 'pending' ? html`<${Button} size="sm" variant="secondary" data-tip=${T.reject} onClick=${function () { p.onReject(row, true); }}>${C.review.reject}<//>` : null}
+                ${tab === 'rejected' ? html`<${Button} size="sm" variant="ghost" data-tip=${T.unreject} onClick=${function () { p.onReject(row, false); }}>${C.review.unreject}<//>` : null}
+                ${tab === 'approved' ? html`<${Button} size="sm" variant="secondary" data-tip=${T.unapprove} onClick=${function () { p.onUnapprove(row); }}>${C.review.unapprove}<//>` : null}
+                <${Button} size="sm" variant="destructive-low" data-tip=${T.delete} onClick=${function () { setDel(row); }}>${C.review.delete}<//></div>
             </div></div><//>`; })}</div>`
       : html`<div class="ig-empty"><b class="body-lg-medium">${tab === 'pending' ? C.review.allCaught : C.review.nothing}</b>
           ${tab === 'pending' ? html`<span class="body-sm-regular">${C.review.allCaughtBody}</span>` : null}</div>`}
       <${Dialog} open=${!!del} onClose=${function () { setDel(null); }} size="sm" title=${C.review.deleteTitle} description=${C.review.deleteBody}
         footer=${html`<div class="ig-row" style=${{ justifyContent: 'flex-end' }}>
-          <${Button} variant="ghost" onClick=${function () { setDel(null); }}>${C.review.cancel}<//>
-          <${Button} variant="destructive-high" onClick=${function () { var r = del; setDel(null); p.onDelete(r); }}>${C.review.delete}<//></div>`}><div></div><//>
+          <${Button} variant="ghost" data-tip=${T.cancel} onClick=${function () { setDel(null); }}>${C.review.cancel}<//>
+          <${Button} variant="destructive-high" data-tip=${T.delete} onClick=${function () { var r = del; setDel(null); p.onDelete(r); }}>${C.review.delete}<//></div>`}><div></div><//>
     </div>`;
   }
 
@@ -1113,26 +1186,26 @@
             ${steps.length > 1 ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing8)' }}><span class="label-sm-medium ig-muted">${A.steps}</span>
               <div class="ig-row">${steps.map(function (s, i) {
                 return html`<button key=${s.id} type="button" class=${'ig-verstep' + (s.id === row.id ? ' is-on' : '')} aria-current=${s.id === row.id ? 'true' : undefined}
-                  aria-label=${'v' + (i + 1) + ': ' + nameOf(s)} title=${nameOf(s)} onClick=${function () { setOpen(s); }}><${Img} src=${s.imageUrl} thumb=${E.thumbUrl(s.imageUrl)} alt="" /></button>`; })}</div></div>` : null}
-            <div><${Button} size="sm" variant="secondary" onClick=${function () { setOpen(null); p.onDownload(row); }}>${A.download}<//></div>
+                  aria-label=${'v' + (i + 1) + ': ' + nameOf(s)} data-tip=${fill(T.versionChange, { n: i + 1, change: nameOf(s) })} onClick=${function () { setOpen(s); }}><${Img} src=${s.imageUrl} thumb=${E.thumbUrl(s.imageUrl)} alt="" /></button>`; })}</div></div>` : null}
+            <div><${Button} size="sm" variant="secondary" data-tip=${T.download} onClick=${function () { setOpen(null); p.onDownload(row); }}>${A.download}<//></div>
           </div></div><//>`;
     }
     return html`<div class="ig-stack">
       <div><h1 class="heading-lg ig-h1">${A.title}</h1><p class="body-md-regular ig-muted">${A.sub}</p></div>
       <div class="ig-filters">
-        <${Dropdown} label=${A.who} value=${who} onChange=${setWho}
-          options=${[{ value: 'all', label: A.everyone }, { value: 'others', label: A.others }].concat(people)} />
-        <${Dropdown} label=${A.time} value=${time} onChange=${setTime}
-          options=${Object.keys(A.times).map(function (k) { return { value: k, label: A.times[k] }; })} />
+        <div data-tip-in=${T.who}><${Dropdown} label=${A.who} value=${who} onChange=${setWho}
+          options=${[{ value: 'all', label: A.everyone }, { value: 'others', label: A.others }].concat(people)} /></div>
+        <div data-tip-in=${T.time}><${Dropdown} label=${A.time} value=${time} onChange=${setTime}
+          options=${Object.keys(A.times).map(function (k) { return { value: k, label: A.times[k] }; })} /></div>
         <${TextInput} label=${A.search} placeholder=${A.searchPlaceholder} value=${q} onChange=${function (e) { setQ(e.target.value); }} />
       </div>
       <p class="body-sm-regular ig-muted" role="status">${fill(A.count, { n: list.length, people: n === 1 ? A.person1 : fill(A.persons, { n: n }) })}</p>
       ${list.length ? html`<div class="ig-cards">${list.slice(0, shown).map(function (r) {
           var st = statusOf(r);
           return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${nameOf(r)} status=${st.label} statusColor=${st.color}
-            date=${fullName(r.email) + ' · ' + ago(r.ts)} onOpen=${function () { setOpen(r); }} />`; })}</div>`
+            date=${fullName(r.email) + ' · ' + ago(r.ts)} openTip=${T.openActivity} onOpen=${function () { setOpen(r); }} />`; })}</div>`
         : html`<div class="ig-empty"><b class="body-lg-medium">${A.none}</b></div>`}
-      ${list.length > shown ? html`<div><${Button} variant="secondary" onClick=${function () { setShown(shown + 48); }}>
+      ${list.length > shown ? html`<div><${Button} variant="secondary" data-tip=${T.showMore} onClick=${function () { setShown(shown + 48); }}>
         ${fill(C.mywork.showMore, { n: list.length - shown })}<//></div>` : null}
       ${open ? detailOf(open) : null}
     </div>`;
@@ -1307,23 +1380,23 @@
     function libMenu(it, inWork) {
       var on = sel.indexOf(it.id) >= 0, M = C.menu;
       return [
-        { label: M.open, run: function () { setDetail(it); } },
-        inWork ? null : { label: on ? M.unselect : M.select, disabled: !on && sel.length >= MAX_PARTS, run: function () { toggleSel(it); } },
-        { label: M.variation, run: function () { startCreate('generate', [it], '', { seed: it.name }); } },
-        { label: M.download, run: function () { downloadItem(it); } },
-        { label: M.copy, run: function () { copyImage(it.url, it.id); } },
-        { label: savedIds[it.id] ? M.uncollect : M.collect, run: function () { toggleSaved(it.id, it.name); } },
+        { label: M.open, tip: T.menu.open, run: function () { setDetail(it); } },
+        inWork ? null : { label: on ? M.unselect : M.select, tip: on ? T.removeCombine : T.useInCombine, disabled: !on && sel.length >= MAX_PARTS, run: function () { toggleSel(it); } },
+        { label: M.variation, tip: T.variation, run: function () { startCreate('generate', [it], '', { seed: it.name }); } },
+        { label: M.download, tip: T.download, run: function () { downloadItem(it); } },
+        { label: M.copy, tip: T.menu.copy, run: function () { copyImage(it.url, it.id); } },
+        { label: savedIds[it.id] ? M.uncollect : M.collect, tip: savedIds[it.id] ? T.uncollect : T.collect, run: function () { toggleSaved(it.id, it.name); } },
       ].filter(Boolean);
     }
     function workMenu(row) {
       var it = workItem(row), M = C.menu;
       return [
-        { label: M.open, run: function () { setDetail(it); } },
-        { label: M.edit, run: function () { editRow(row); } },
-        { label: M.usePrompt, run: function () { startCreate('generate', [it], it.name); } },
-        { label: M.download, run: function () { downloadRow(row); } },
-        { label: M.copy, run: function () { copyImage(row.imageUrl, row.id); } },
-        { label: savedIds[row.id] ? M.uncollect : M.collect, run: function () { toggleSaved(row.id, it.name); } },
+        { label: M.open, tip: T.menu.open, run: function () { setDetail(it); } },
+        { label: M.edit, tip: T.edit, run: function () { editRow(row); } },
+        { label: M.usePrompt, tip: T.menu.usePrompt, run: function () { startCreate('generate', [it], it.name); } },
+        { label: M.download, tip: T.download, run: function () { downloadRow(row); } },
+        { label: M.copy, tip: T.menu.copy, run: function () { copyImage(row.imageUrl, row.id); } },
+        { label: savedIds[row.id] ? M.uncollect : M.collect, tip: savedIds[row.id] ? T.uncollect : T.collect, run: function () { toggleSaved(row.id, it.name); } },
       ];
     }
     function addHistoryRow(row) { setData(function (d) { return Object.assign({}, d, { history: [row].concat(d.history) }); }); }
@@ -1545,5 +1618,5 @@
     <//>`;
   }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.Fragment, null, h(App), h(Tips)));
 })();
