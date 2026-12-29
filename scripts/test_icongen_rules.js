@@ -1,0 +1,79 @@
+/* Checks that no Icongen prompt can go out without the human realism and crop
+   rules. Free: it only builds the text. Run: node scripts/test_icongen_rules.js */
+const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const root = path.join(__dirname, '..');
+const doc = { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+const errors = [];
+const ctx = {
+  window: {}, document: doc, setTimeout, clearTimeout, AbortController,
+  console: { log() {}, warn: (...a) => errors.push(a.join(' ')), error: (...a) => errors.push(a.join(' ')) },
+  localStorage: { getItem: () => null, setItem() {} },
+  fetch: (u) => Promise.resolve({ ok: true, json: () => JSON.parse(fs.readFileSync(path.join(root, u.split('?')[0]))) }),
+};
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'icongen/engine.js'), 'utf8'), ctx);
+const E = ctx.window.IcongenEngine;
+
+const FACELESS = /(?:^|\. )(?:Faceless neutral human|Neutral faceless Style 03 human)/;
+const WHOLE = 'Show the whole object, complete within the frame.', CROP_VIEW = 'Show only part of a larger body';
+function setup(o = {}) {
+  E.setRefs(o.refs || []); E.setOutside(!!o.upload, !!o.recreate);
+  E.setOptions(Object.assign({}, E.defaults(), o.opts));
+}
+function build(text, o) { setup(o); return E.buildPrompt(text); }
+function change(text, how, o) { setup(o); return E.buildIterationPrompt({ prompt: text }, how); }
+function real(p, what) {
+  assert(p.includes('HUMAN REALISM RULE'), what + ': no realism rule');
+  assert(p.includes('CROP RULE'), what + ': no crop rule');
+  assert(!FACELESS.test(p), what + ': asks for faceless people');
+}
+let n = 0;
+function test(name, fn) { fn(); n++; console.log('ok  ' + name); }
+
+E.load().then(() => {
+  const core = E.manifest.core, ref = (k) => ({ url: core[k].ref || core[k].original, label: E.libLabel(k), group: 'core' });
+  test('the reported case: "family" recreated from an upload', () => {
+    const p = build('family', { upload: true, recreate: true });
+    real(p, 'recreate family'); assert(!p.includes(WHOLE)); assert(!p.includes(CROP_VIEW));
+    assert(/faceless/.test(E.outsideNote()) && /hard-cut/.test(E.outsideNote()));
+  });
+  test('an upload with no words, or with words that name no person', () => {
+    for (const t of ['', 'home insurance']) real(build(t, { upload: true, recreate: true }), 'upload "' + t + '"');
+    real(build('add this to a card', { upload: true }), 'upload as element');
+  });
+  test('every people word gets both rules', () => {
+    for (const t of ['family', 'people', 'team', 'a doctor', 'woman', 'parents', 'newborn baby', 'a couple', 'two hands around a house', 'family in a car'])
+      real(build(t), t);
+  });
+  test('body words do not force a person into the picture', () => {
+    for (const t of ['two hands around a house', 'clock hands', 'head office']) assert(build(t).includes('If any person or body part appears'), t);
+    assert(!build('family').includes('If any person or body part appears'));
+  });
+  test('Change always carries both rules, whatever the words', () => {
+    for (const t of ['family', 'umbrella', '']) for (const c of ['make the shield smaller', 'follow the realism and crop rules', 'remove the faceless heads'])
+      real(change(t, c), t + ' / ' + c);
+    assert(change('family', 'x').includes('outrank that lock'));
+  });
+  test('crop is read from the description', () => {
+    for (const t of ['a doctor', 'woman', 'chest x-ray scan', 'cross-section of a tooth']) assert(build(t).includes(CROP_VIEW), t);
+    assert(build('a man sitting on a chair').includes('CROP RULE') && !build('a man sitting on a chair').includes(CROP_VIEW));
+  });
+  test('objects stay whole and get no people rules', () => {
+    for (const t of ['car', 'a gift box', 'umbrella on a house', 'money inside a wallet', 'credit card', 'manual', 'organised folder']) {
+      const p = build(t); assert(p.includes(WHOLE), t); assert(!p.includes('HUMAN REALISM RULE') && !p.includes('CROP RULE'), t);
+    }
+    assert(!build('credit card').includes('vehicle tier'));
+  });
+  test('faceless only when chosen: setting, words, or a faceless library visual', () => {
+    assert(FACELESS.test(build('family', { opts: { human_treatment: 'neutral_abstract' } })));
+    assert(FACELESS.test(build('faceless family')));
+    assert(FACELESS.test(build('family', { refs: [ref('Canonical_Abstract_Family')] })));
+    real(build('family, not faceless'), 'not faceless');
+  });
+  test('chosen framing still wins', () => {
+    assert(build('car', { opts: { partial_section: 'on' } }).includes(CROP_VIEW));
+    assert(build('woman', { opts: { partial_section: 'off' } }).includes(WHOLE));
+  });
+  assert.deepStrictEqual(errors, []);
+  console.log(n + ' checks passed');
+}).catch((e) => { console.error('FAILED ' + e.message); process.exit(1); });

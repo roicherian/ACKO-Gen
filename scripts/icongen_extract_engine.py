@@ -75,6 +75,10 @@ window.IcongenEngine = {
 
 
 def main():
+    # engine.js has been edited by hand since (library locks, human realism and
+    # crop rules). Regenerating it would silently delete those.
+    if "HAND-EDITED" in open(OUT, encoding="utf-8").read(400):
+        raise SystemExit("icongen/engine.js is edited by hand now; regenerating would delete its rules. Edit it directly.")
     lines = open(SRC, encoding="utf-8").read().split("\n")
     chunks = []
     for start, end in SECTIONS:

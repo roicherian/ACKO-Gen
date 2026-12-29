@@ -49,6 +49,8 @@
     lib: 'This is the approved library version of that part. In the image to change, that part must look exactly like this reference; if it was drawn differently there, redraw it to match this reference.',
     rule: 'One exception to keeping everything as it is: the library parts ({names}) must match their attached library references exactly. Where the image to change drew any of them differently, correct that part to match its reference, keeping its position, size and facing in the composition.',
   };
+  /* Saved in a changed visual's prompt, so reopening it still knows it came from an upload. */
+  var RECREATED_MARK = 'The image was recreated from an uploaded picture.';
   /* Combine takes at most this many visuals, everywhere parts can be picked. */
   var MAX_PARTS = 3;
   /* Library parts for what the text names but the picked parts don't cover. */
@@ -731,7 +733,9 @@
   }
   function Create(p) {
     var w = p.ws, cur = w.versions[w.cur];
-    var _c = useState(''), change = _c[0], setChange = _c[1];
+    // Kept with the workspace, so it stays until the user edits it.
+    var change = w.change || '';
+    function setChange(v) { p.setWs(function (cur) { return Object.assign({}, cur, { change: v }); }); }
     var _pk = useState(null), picker = _pk[0], setPicker = _pk[1];
     var refine = w.mode === 'refine';
     var title = refine ? C.create.refineTitle : w.mode === 'combine' ? C.create.combineTitle : C.create.generateTitle;
@@ -766,17 +770,8 @@
     }
     function sendChange() {
       if (!cur || !change.trim() || w.status === 'working' || cur.saving) return;
-      sentRef.current = w.versions.length;
       p.onChange(change.trim());
     }
-    // The change text stays in the box while it's being drawn; it clears once
-    // the new version arrives, and stays put if the change failed.
-    var sentRef = useRef(null);
-    useEffect(function () {
-      if (sentRef.current == null || w.status === 'working') return;
-      if (w.versions.length > sentRef.current) setChange('');
-      sentRef.current = null;
-    }, [w.status, w.versions.length]);
     function onFile(e) {
       var f = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -814,16 +809,17 @@
             <label class="ig-check body-sm-medium"><input type="checkbox" checked=${!!w.recreate}
               onChange=${function (e) { p.setWs(Object.assign({}, w, { recreate: e.target.checked })); }} /> ${C.create.recreate}</label>
             <span class="helper-sm-regular ig-muted">${C.create.recreateHint}</span></div>` : null}
+          <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} placeholder=${C.create.describePlaceholder} value=${w.text}
+            onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} disabled=${w.status === 'working'} />
           ${cur
-            // After a result, the same box asks what to change in it.
+            // After a result, a second box asks what to change in it. Both keep their text.
             ? html`<form class="ig-stack" style=${{ gap: 'var(--spacing12)' }} onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
                 <${Textarea} label=${C.create.result} placeholder=${C.create.changePlaceholder} value=${change}
                   onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'}
                   onKeyDown=${function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChange(); } }} />
                 <${Button} type="submit" variant="primary" size="lg" fullWidth loading=${w.status === 'working'}
                   disabled=${!change.trim() || !!cur.saving}>${C.create.change}<//></form>`
-            : html`<${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} placeholder=${C.create.describePlaceholder} value=${w.text}
-                onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} />`}
+            : null}
           <details class="ig-details"><summary class="label-md-medium">${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
               <${Settings} ws=${w} setWs=${p.setWs} items=${p.items} />
@@ -1053,7 +1049,7 @@
   }
 
   /* ---------- app ---------- */
-  var EMPTY_WS = { mode: 'generate', refs: [], text: '', seed: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
+  var EMPTY_WS = { mode: 'generate', refs: [], text: '', seed: '', change: '', useLib: true, opts: null, status: 'idle', versions: [], cur: 0, used: false, reviewRow: null };
 
   function App() {
     var _s = useState(undefined), sess = _s[0], setSess = _s[1];
@@ -1186,7 +1182,8 @@
         group: 'approved', kind: 'work', row: row };
     }
     // Opens it as the current version, so the change box edits this exact image.
-    function editRow(row) { startCreate('generate', [], row.prompt, { versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt }], cur: 0 }); }
+    function editRow(row) { startCreate('generate', [], String(row.prompt || '').split(/\s+—\s+/)[0], { versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt }], cur: 0,
+      recreated: /RECREATION TASK/.test(row.fullPrompt || '') || (row.fullPrompt || '').indexOf(RECREATED_MARK) >= 0 }); }
     /* Copy counts as using it (like Download), so a generation goes to Review. Library visuals don't. */
     function copyImage(url, id) {
       API.copyImage(url, 1000).then(function () { markUsed(id, 'copy'); toast(C.menu.copied, 'success'); })
@@ -1240,7 +1237,7 @@
     async function saveVersion(tmp, b64, meta, variantOf) {
       try {
         var saved = await API.saveIcon(b64, meta);
-        var row = { id: saved.history_id, email: sess.email, prompt: meta.prompt, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: variantOf };
+        var row = { id: saved.history_id, email: sess.email, prompt: meta.prompt, fullPrompt: meta.fullPrompt, kind: 'icon', imageUrl: saved.url, approved: false, ts: Date.now(), variantOf: variantOf };
         addHistoryRow(row);
         setWs(function (cur) { return Object.assign({}, cur, { versions: cur.versions.map(function (v) {
           return v.id === tmp ? Object.assign({}, v, { id: row.id, url: row.imageUrl, saving: false }) : v; }) }); });
@@ -1278,18 +1275,23 @@
       var w = ws, base = w.versions[w.cur];
       setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: Date.now() }));
       try {
+        // A visual recreated from an upload must not pull in a library part just
+        // because its name matches ("family" would bring the faceless Family).
+        var recreated = w.recreated || (w.recreate && w.refs.some(function (r) { return r.upload; }));
+        var lib = w.useLib && !recreated ? planRefs(w, data.items).refs.filter(function (x) { return !x.upload && x.url !== base.url; }) : [];
+        E.setRefs(lib.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
         E.setOutside(false, false);
         E.setOptions(wsOpts(w));
         var basePrompt = String(base.prompt || '').split(/\s+—\s+/)[0];
         var full = E.buildIterationPrompt({ prompt: basePrompt }, change);
         // The library parts go along too, so a version that drifted from them
         // (an older, wrong hospital) is pulled back while the change is made.
-        var lib = w.useLib ? planRefs(w, data.items).refs.filter(function (x) { return !x.upload && x.url !== base.url; }) : [];
         var images = [{ image: base.url, text: lib.length ? CHANGE_NOTES.base : '' }];
         lib.forEach(function (x) {
           images.push({ image: x.url, text: E.refNote(x.group, x.label || x.name) + ' ' + CHANGE_NOTES.lib });
         });
         if (lib.length) full += ' ' + fill(CHANGE_NOTES.rule, { names: lib.map(function (x) { return x.label || x.name; }).join(', ') });
+        if (recreated) full += ' ' + RECREATED_MARK;
         var b64 = await API.generateImage(full, images, setStage);
         var prompt = basePrompt + ' — ' + change;
         var tmp = showUnsaved(b64, prompt, change);
