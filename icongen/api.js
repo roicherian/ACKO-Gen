@@ -4,14 +4,16 @@
   'use strict';
   var TOKEN_KEY = 'acko_session_token';
   var EMAIL_KEY = 'acko_session_email';
+  var RELEASE_KEY = 'icongen.release'; // the release this person last signed in to
   var MODEL = { path: '/api/openai/v1/images/generations', editPath: '/api/openai/v1/images/edits',
                 modelId: 'gpt-image-2.5-sunburst', name: 'GPT Image 2.5', key: 'openai-gpt-image-2-5' };
 
   function token() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
 
-  /* Sign-ins last 12 hours. The token carries its end time, so we can tell it has run out
-     before sending anything: the server turns an expired upload down mid-send, which the
-     browser only reports as "Failed to fetch". */
+  /* A sign-in lasts until the next release (see session). If its token does run out
+     (90 days without a visit), the end time it carries lets us tell before sending
+     anything: the server turns an expired upload down mid-send, which the browser
+     only reports as "Failed to fetch". */
   var onExpired = null;
   function expired() {
     var t = token();
@@ -80,16 +82,31 @@
     var d = await call('POST', '/auth/login', { email: email });
     localStorage.setItem(TOKEN_KEY, d.token);
     localStorage.setItem(EMAIL_KEY, d.email);
+    // Signing in accepts the release that is live now.
+    var s = await call('GET', '/api/icongen/session');
+    localStorage.setItem(RELEASE_KEY, s.release);
     return d;
   }
 
+  /* Signed in means: a valid sign-in, made since the last release. */
   async function session() {
     if (!token()) return null;
     try {
-      var d = await call('GET', '/auth/session');
-      return d.valid ? d : null;
+      var used = token(), d = await call('GET', '/api/icongen/session');
+      if (!d.valid || released(d)) return null;
+      if (token() === used) localStorage.setItem(TOKEN_KEY, d.token);
+      return d;
     } catch (e) { return null; }
   }
+  function released(d) { return !!d.release && d.release !== localStorage.getItem(RELEASE_KEY); }
+  /* For an open tab: has a release gone live since this person signed in? Asks at most once a minute. */
+  var askedAt = 0;
+  async function newRelease() {
+    if (!token() || Date.now() - askedAt < 60000) return false;
+    askedAt = Date.now();
+    try { return released(await call('GET', '/api/icongen/session')); } catch (e) { return false; }
+  }
+  function lastEmail() { try { return localStorage.getItem(EMAIL_KEY) || ''; } catch (e) { return ''; } }
 
   function logout() {
     localStorage.removeItem(TOKEN_KEY);
@@ -287,6 +304,7 @@
 
   window.IcongenApi = {
     outdated: outdated, keepWork: keepWork, takeWork: takeWork,
+    newRelease: newRelease, lastEmail: lastEmail,
     login: login, session: session, logout: logout,
     expired: expired, setOnExpired: function (fn) { onExpired = fn; },
     manifest: function () { return json('/style03_asset_manifest.json'); },

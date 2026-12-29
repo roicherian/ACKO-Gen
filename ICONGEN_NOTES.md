@@ -155,11 +155,16 @@ of your visual. Curators are users with `Admin` permission.
   limited to @acko.tech accounts, would fix that. Sign-in (`/auth/login`) is
   shared by all of ACKO Gen, so this is Roy's call, and it needs a Google OAuth
   client from ACKO's Google Workspace admin.
-- **Sign-in runs out after 12 hours** (`SESSION_TTL_SECONDS`, shared). v2 reads
-  the end time from the token and, when it has passed (or the server answers
-  401), opens a "Sign in again" box over the current screen so work stays put.
-  Without this, an expired Change/Refine showed "Failed to fetch": the server
-  answers 401 before reading the uploaded image and drops the connection.
+- **Sign-in lasts until the next release.** `/api/icongen/session` returns the
+  live release id (a hash of the Icongen and API code) and a renewed 90-day
+  token; `icongen.release` in localStorage is the release the person last signed
+  in to. When they differ, a fresh page shows sign-in, and an open tab shows a
+  "Sign in again" box on focus (never while drawing or saving), then reloads
+  with its work kept. The browser asks for this; the server still accepts the
+  old token, so a picture being drawn during a push is saved. ACKO Gen's own
+  12 hours (`SESSION_TTL_SECONDS`) is unchanged. If a token does run out, the
+  same box opens: the server answers 401 before reading an upload and drops the
+  connection, which would otherwise show as "Failed to fetch".
 - **Supabase restored 12 Dec 2026** (free plan). The thumbnail backfill has run:
   every in-use image has a 400px thumbnail.
 - **Cache headers:** the library and approved visuals are cached for 1 year;

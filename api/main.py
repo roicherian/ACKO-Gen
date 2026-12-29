@@ -395,6 +395,29 @@ def is_allowed_email(email):
     local, _, domain = email.partition("@")
     return domain == ALLOWED_EMAIL_DOMAIN and len(local) >= 2
 SESSION_TTL_SECONDS = 12 * 60 * 60  # 12 hours
+# Icongen asks people to sign in again after a new release, not after some hours,
+# so its sign-ins are long and renewed on each visit. Other apps keep the 12 hours.
+ICONGEN_SESSION_TTL_SECONDS = 90 * 24 * 60 * 60
+_icongen_release = None
+
+
+def icongen_release():
+    """An id for the Icongen code being served: it changes when a push changes that code."""
+    global _icongen_release
+    if _icongen_release is None:
+        files = [os.path.join(HTML_DIR, "icongen.html"), os.path.join(HTML_DIR, "style03_icon_settings.json")]
+        for folder, exts in (("icongen", (".js", ".css", ".json")), ("api", (".py",))):
+            path = os.path.join(HTML_DIR, folder)
+            files += [os.path.join(path, n) for n in sorted(os.listdir(path)) if n.endswith(exts)]
+        digest = hashlib.sha256()
+        for path in files:
+            try:
+                with open(path, "rb") as f:
+                    digest.update(os.path.basename(path).encode() + b"\0" + f.read())
+            except FileNotFoundError:
+                continue
+        _icongen_release = digest.hexdigest()[:16]
+    return _icongen_release
 
 # /mcp cost guardrail — a sliding-window limit, not an audit record
 # (last_used_at on the token already covers that). Postgres-backed: an
@@ -479,8 +502,8 @@ def _ensure_initialized():
 SESSION_SECRET = os.environ.get("SESSION_SECRET", "")
 
 
-def make_session(email):
-    payload = json.dumps({"email": email, "exp": int(time.time()) + SESSION_TTL_SECONDS}).encode()
+def make_session(email, ttl=SESSION_TTL_SECONDS):
+    payload = json.dumps({"email": email, "exp": int(time.time()) + ttl}).encode()
     payload_b64 = base64.urlsafe_b64encode(payload).decode().rstrip("=")
     sig = hmac.new(SESSION_SECRET.encode(), payload_b64.encode(), hashlib.sha256).hexdigest()
     return f"{payload_b64}.{sig}"
@@ -1032,6 +1055,16 @@ class handler(BaseHTTPRequestHandler):
             ok, email = verify_session(self.headers.get("x-session-token", ""))
             permission = user_store.get_permission(email) if ok else None
             self.send_json(200, {"valid": ok, "email": email, "permission": permission})
+            return
+
+        # The same for Icongen, plus which release is live and a renewed sign-in.
+        if self.path == "/api/icongen/session":
+            ok, email = verify_session(self.headers.get("x-session-token", ""))
+            out = {"valid": ok, "email": email, "release": icongen_release(),
+                   "permission": user_store.get_permission(email) if ok else None}
+            if ok:
+                out["token"] = make_session(email, ICONGEN_SESSION_TTL_SECONDS)
+            self.send_json(200, out)
             return
 
         # Admin-only: list users whose access request is awaiting a decision.

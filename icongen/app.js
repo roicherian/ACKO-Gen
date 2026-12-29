@@ -325,7 +325,8 @@
 
   /* ---------- sign in ---------- */
   function SignIn(p) {
-    var _e = useState(''), email = _e[0], setEmail = _e[1];
+    var before = useRef(API.lastEmail()).current; // signed in earlier, so back here because of an update
+    var _e = useState(before), email = _e[0], setEmail = _e[1];
     var _b = useState(false), busy = _b[0], setBusy = _b[1];
     var _er = useState(''), err = _er[0], setErr = _er[1];
     function submit(ev) {
@@ -350,7 +351,7 @@
     </form>`;
     return html`<div class="ig-signin"><${Card} variant="primary"><form class="ig-stack" style=${{ padding: 'var(--spacing24)' }} onSubmit=${submit}>
       <div class="ig-brand"><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-sm">${C.brand}</span></div>
-      <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${C.signIn.body}</p></div>
+      <div><h1 class="heading-md ig-h1">${C.signIn.title}</h1><p class="body-md-regular ig-muted">${before ? C.signIn.updatedPage : C.signIn.body}</p></div>
       ${field}
       <${Button} variant="primary" size="lg" type="submit" loading=${busy} fullWidth>${C.signIn.button}<//>
     </form><//></div>`;
@@ -624,7 +625,13 @@
     var on = p.selected;
     return html`<${Dialog} open=${true} onClose=${p.onClose} size="xl" className="ig-view" title=${it.name} description=${it.date || it.category}>
       <div class="ig-view-body">
-        <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
+        <div class="ig-stack ig-view-main">
+          <div class="ig-preview ig-view-img"><${Img} src=${it.url} alt=${it.name} full /></div>
+          <div class="ig-row ig-view-more">
+            ${p.onEdit ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
+            ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
+              onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>` : null}
+            <${Button} size="sm" variant="ghost" onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div></div>
         <div class="ig-stack ig-view-side">
           <section class="ig-view-sec" aria-labelledby="ig-view-h-dl">
             <h3 class="heading-lg ig-h1" id="ig-view-h-dl">${V.download}</h3>
@@ -635,11 +642,6 @@
             <${Textarea} label=${V.promptLabel} helperText=${V.promptHelp} placeholder=${V.promptPlaceholder} value=${text}
               onChange=${function (e) { setText(e.target.value); }} rows=${3} />
             <${Button} type="submit" variant="primary" size="lg" fullWidth>${V.createVariation}<//></form>
-          <div class="ig-row ig-view-more">
-            ${p.onEdit ? html`<${Button} size="sm" variant="secondary" onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
-            ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} title=${!on && p.full ? fill(C.limit.full, { max: MAX_PARTS }) : null}
-              onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>` : null}
-            <${Button} size="sm" variant="ghost" onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div>
         </div></div><//>`;
   }
 
@@ -1171,14 +1173,21 @@
     var _rs = useState(null), resume = _rs[0], setResume = _rs[1], resumed = useRef(false);
     useEffect(function () {
       API.takeWork().then(function (kept) {
-        if (kept) { setWs(kept.ws); setResume(kept); }
+        if (kept) { setWs(kept.ws); if (kept.sel) setSel(kept.sel); if (kept.run) setResume(kept); }
         return API.session();
       }).then(setSess);
     }, []);
-    // A run-out sign-in opens the sign-in box over the current screen, so work in progress stays put.
+    var busyRef = useRef(false);
+    busyRef.current = ws.status === 'working' || ws.versions.some(function (v) { return v.saving; });
+    // A new release or a run-out sign-in opens the sign-in box over the current screen, so work in progress stays put.
     useEffect(function () {
-      API.setOnExpired(function () { setExpired(true); });
-      function check() { if (API.expired()) setExpired(true); }
+      API.setOnExpired(function () { setExpired('expired'); });
+      function check() {
+        if (document.visibilityState === 'hidden') return;
+        if (API.expired()) { setExpired('expired'); return; }
+        // A release waits for a picture being drawn or saved.
+        if (!busyRef.current) API.newRelease().then(function (yes) { if (yes && !busyRef.current) setExpired('updated'); });
+      }
       window.addEventListener('focus', check);
       document.addEventListener('visibilitychange', check);
       return function () { window.removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
@@ -1353,6 +1362,14 @@
       location.reload();
       return true;
     }
+    /* Signed in again: an open tab also moves to the new code, bringing its work along. */
+    async function signedInAgain(ns) {
+      if (!busyRef.current && await API.outdated()) {
+        try { await API.keepWork({ ws: ws, sel: sel, at: Date.now() }); location.reload(); return; }
+        catch (e) { console.warn('kept work', e); }
+      }
+      setSess(ns); setExpired(false);
+    }
     async function runGenerate() {
       var w = ws;
       setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
@@ -1518,8 +1535,8 @@
         afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
         onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : '', text ? null : { seed: it.name }); }} />
-      <${Dialog} open=${expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${C.signIn.againBody}>
-        <${SignIn} again=${true} onDone=${function (ns) { if (ns) { setSess(ns); setExpired(false); } }} />
+      <${Dialog} open=${!!expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${expired === 'updated' ? C.signIn.updatedBody : C.signIn.againBody}>
+        <${SignIn} again=${true} onDone=${function (ns) { if (ns) signedInAgain(ns); }} />
       <//>
       <${DownloadDialog} data=${dl} onClose=${function () { setDl(null); }} onError=${fail} />
       ${menu ? html`<${ContextMenu} key=${menu.x + ',' + menu.y} menu=${menu} onClose=${function () { setMenu(null); }} />` : null}

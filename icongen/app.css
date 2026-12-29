@@ -184,8 +184,9 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-view-sec:first-child { padding-top: 0; }
 .ig-view-sec + .ig-view-sec { border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); }
 .ig-view-sec > h3 { color: var(--textPrimary); }
-.ig-view-more { gap: var(--spacing8); padding-bottom: 0; border-top: var(--borderHairline, 1px) solid var(--borderDefaultSoft); padding-top: var(--spacing12); }
-@media (max-width: 760px) { .ig-view-body { grid-template-columns: minmax(0, 1fr); } .ig-view-img { max-width: 360px; width: 100%; justify-self: center; } }
+.ig-view-main { gap: var(--spacing12); }
+.ig-view-more { gap: var(--spacing8); justify-content: center; }
+@media (max-width: 760px) { .ig-view-body { grid-template-columns: minmax(0, 1fr); } .ig-view-img { max-width: 360px; width: 100%; justify-self: center; align-self: center; } }
 
 /* Next-step card at the top of the library (replaces the floating tray). */
 .ig-next { padding: var(--spacing20) var(--spacing24); }
