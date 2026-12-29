@@ -70,6 +70,17 @@ E.load().then(() => {
     assert(FACELESS.test(build('family', { refs: [ref('Canonical_Abstract_Family')] })));
     real(build('family, not faceless'), 'not faceless');
   });
+  test('jobs, relatives and sports people count as people; things that share a word do not', () => {
+    for (const t of ['student', 'a teacher', 'cricketer', 'dentist', 'husband and wife', 'electrician', 'a cricket player', 'brother and sister', 'someone relaxing', 'cyclists'])
+      real(build(t), t);
+    for (const t of ['music player', 'table runner', 'screwdriver', 'cooker', 'sonar', 'engineering drawing', 'season ticket'])
+      assert(!build(t).includes('HUMAN REALISM RULE'), t);
+  });
+  test('a chosen people setting goes out even when no word names a person', () => {
+    const p = build('a stadium scene', { opts: { human_treatment: 'semi_realistic' } });
+    real(p, 'chosen realistic'); assert(p.includes('If any person or body part appears'));
+    assert(/Faceless neutral human|Neutral faceless/.test(build('a stadium scene', { opts: { human_treatment: 'neutral_abstract' } })));
+  });
   test('chosen framing still wins', () => {
     assert(build('car', { opts: { partial_section: 'on' } }).includes(CROP_VIEW));
     assert(build('woman', { opts: { partial_section: 'off' } }).includes(WHOLE));

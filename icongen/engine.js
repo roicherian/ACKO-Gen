@@ -1119,7 +1119,7 @@ function style03HasWord(text, word) {
   const w = String(word).trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return !!w && new RegExp('(?:^|[^a-z0-9])' + w + '(?:s|es)?(?![a-z0-9])', 'i').test(String(text || ''));
 }
-const PERSON_RE = /\b(persons?|people|humans?|m[ae]n|wom[ae]n|famil(?:y|ies)|parents?|mothers?|mom|mum|fathers?|dad|couples?|child(?:ren)?|kids?|bab(?:y|ies)|newborns?|infants?|toddlers?|boys?|girls?|(?:grand)(?:mother|father|parents?|ma|pa)|elderly|seniors?|doctors?|nurses?|surgeons?|patients?|drivers?|riders?|passengers?|customers?|agents?|mechanics?|employees?|workers?|advisors?|police(?:man|woman)?|(?:fire|sales|crafts|business|police)(?:man|men|woman|women)|teams?|crowds?|users?|friends?)\b/i;
+const PERSON_RE = /\b(persons?|husbands?|wi(?:fe|ves)|sons?|daughters?|brothers?|sisters?|siblings?|uncles?|aunts?|nephews?|nieces?|cousins?|friends?|neighbou?rs?|teens?|teenagers?|adults?|gu(?:y|ys)|lad(?:y|ies)|gentlem[ae]n|someone|somebody|crowds?|students?|teachers?|farmers?|chefs?|cooks?|engineers?|dentists?|pharmacists?|paramedics?|therapists?|physiotherapists?|lawyers?|judges?|plumbers?|electricians?|technicians?|pilots?|soldiers?|bikers?|cyclists?|motorcyclists?|commuters?|pedestrians?|travell?ers?|tourists?|owners?|shopkeepers?|brides?|grooms?|superhero(?:es)?|dancers?|cricketers?|footballers?|athletes?|swimmers?|joggers?|(?<!\btable )runners?|(?<!\b(?:music|video|media|record|dvd|cd|mp3|vinyl|audio) )players?|people|humans?|m[ae]n|wom[ae]n|famil(?:y|ies)|parents?|mothers?|mom|mum|fathers?|dad|couples?|child(?:ren)?|kids?|bab(?:y|ies)|newborns?|infants?|toddlers?|boys?|girls?|(?:grand)(?:mother|father|parents?|ma|pa)|elderly|seniors?|doctors?|nurses?|surgeons?|patients?|drivers?|riders?|passengers?|customers?|agents?|mechanics?|employees?|workers?|advisors?|police(?:man|woman)?|(?:fire|sales|crafts|business|police)(?:man|men|woman|women)|teams?|crowds?|users?|friends?)\b/i;
 // These may or may not mean a person ("clock hands", "head office", "two hands
 // around a house"), so the rules go in worded as a condition.
 const BODY_RE = /\b(members?|groups?|faces?|heads?|hands?|palms?|fingers?|arms?|legs?|foot|feet|body|torsos?|shoulders?|chests?)\b/i;
@@ -1446,7 +1446,8 @@ function buildIconPrompt(scene) {
   parts.push(...style03LightingClauses());
 
   // People, and any uploaded image (which may show people the text never names).
-  if (hasPerson || BODY_RE.test(style03Scene) || hasOutsideReference()) parts.push(...style03PeopleRules(scene, hasPerson));
+  // A chosen people setting always goes out, even when no word here is known to mean a person.
+  if (hasPerson || BODY_RE.test(style03Scene) || hasOutsideReference() || st.human_treatment !== 'auto') parts.push(...style03PeopleRules(scene, hasPerson));
   if (framing === 'on') {
     parts.push(style03Opt(c.partial_section, 'on').fragment, S.derived.boundary_fade.text);
     // A chest-up person needs to be told which edge is the open one.
