@@ -13,6 +13,12 @@ const ctx = {
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'icongen/engine.js'), 'utf8'), ctx);
 const E = ctx.window.IcongenEngine;
+// The page's own matching, without drawing the page.
+Object.assign(ctx, { htm: { bind: () => () => null }, React: {}, ReactDOM: {} });
+Object.assign(ctx.window, { ACKODesignSystem_cdd7cc: {}, IcongenApi: {} });
+vm.runInContext(fs.readFileSync(path.join(root, 'icongen/copy.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, 'icongen/app.js'), 'utf8')
+  .replace(/ReactDOM\.createRoot[^\n]*/, 'window.Page = { planRefs, buildLibrary };'), ctx);
 
 const FACELESS = /(?:^|\. )(?:Faceless neutral human|Neutral faceless Style 03 human)/;
 const WHOLE = 'Show the whole object, complete within the frame.', CROP_VIEW = 'Show only part of a larger body';
@@ -90,6 +96,25 @@ E.load().then(() => {
   test('chosen framing still wins', () => {
     assert(build('car', { opts: { partial_section: 'on' } }).includes(CROP_VIEW));
     assert(build('woman', { opts: { partial_section: 'off' } }).includes(WHOLE));
+  });
+  const items = ctx.window.Page.buildLibrary(E.manifest, JSON.parse(fs.readFileSync(path.join(root, 'icongen/library.json'))), {}, []);
+  const plan = (picked, text) => ctx.window.Page.planRefs({ refs: picked.map((n) => items.find((i) => i.name === n)), text: text, useLib: true }, items);
+  const added = (picked, text) => plan(picked, text).added.map((a) => a.name + (a.guide ? ' (guide)' : '')).join(', ');
+  test('the reported case: a purple sunburst on the scooter brings no shield, only a guide', () => {
+    assert.strictEqual(added(['Scooter with green badge'], 'Scooter with green badge: make the green disc with white tick a purple sunburst with white tick'), 'Tick Sunburst (guide)');
+  });
+  test('words that only describe never bring in a visual; named objects still do', () => {
+    assert.strictEqual(added([], 'green umbrella'), 'Umbrella');
+    assert.strictEqual(added(['Car'], 'car facing left'), '');
+    assert.strictEqual(added(['Car'], 'a car, with a bike on its right'), 'Scooter (guide)');
+    assert.strictEqual(added([], 'car with a shield'), 'Car, Shield');
+    assert.strictEqual(added(['Car'], 'Car with a green tick badge'), 'Complete Success Tick');
+  });
+  test('written words outrank every library reference, but never the logo', () => {
+    assert(build('a purple car', { refs: [ref('Canonical_Scooter')] }).includes('THE WRITTEN DESCRIPTION COMES FIRST'));
+    for (const g of ['core', 'semantic', 'approved']) assert(E.refNote(g, 'Thing').includes('written description overrides'), g);
+    assert(!E.refNote('logo', 'ACKO').includes('written description overrides'));
+    assert(E.guideNote('Tick Sunburst').includes('Never add it as an extra object'));
   });
   assert.deepStrictEqual(errors, []);
   console.log(n + ' checks passed');

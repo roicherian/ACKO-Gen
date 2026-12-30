@@ -46,8 +46,8 @@
   /* Model instructions for Change when library parts go along (not UI copy). */
   var CHANGE_NOTES = {
     base: 'THE IMAGE TO CHANGE: this is the version being edited. Keep its composition, camera, framing and everything the change does not mention.',
-    lib: 'This is the approved library version of that part. In the image to change, that part must look exactly like this reference; if it was drawn differently there, redraw it to match this reference.',
-    rule: 'One exception to keeping everything as it is: the library parts ({names}) must match their attached library references exactly. Where the image to change drew any of them differently, correct that part to match its reference, keeping its position, size and facing in the composition.',
+    lib: 'This is the approved library version of that part. In the image to change, that part must look exactly like this reference; if it was drawn differently there, redraw it to match this reference, except for anything the change or the description asks to be different.',
+    rule: 'One exception to keeping everything as it is: the library parts ({names}) must match their attached library references exactly. Where the image to change drew any of them differently, correct that part to match its reference, keeping its position, size and facing in the composition. The written change and description still come first: a colour, shape or symbol they ask for is never put back to the reference.',
   };
   /* Saved in a changed visual's prompt, so reopening it still knows it came from an upload. */
   var RECREATED_MARK = 'The image was recreated from an uploaded picture.';
@@ -72,12 +72,17 @@
     }
     E.autoPicks(text || '').forEach(function (pk) {
       var hit = (pk.hit || []).map(function (t) { return stemT(String(t).toLowerCase()); });
-      if (!hit.some(function (t) { return !have[t] && !covered[t]; })) return;
+      if (!hit.some(function (t) { return !have[t] && !covered[t] && !vague(t); })) return;
       var it = items.find(function (x) { return x.url === pk.url; }) ||
         { id: 'auto:' + pk.url, url: pk.url, name: pk.label, label: pk.label, group: pk.group, category: '' };
       // One word: the plainest library visual for it, as search shows it
       // ("shield" → Shield, not Health Shield).
-      if (hit.length === 1) { var b = bestFor(pk.hit[0], items, true); if (b) it = b; }
+      if (hit.length === 1) {
+        var b = bestFor(pk.hit[0], items, true);
+        // "tick" means a tick badge, not Shield tick, which would draw a shield nobody asked for.
+        if (b && !onlyNames(b, text)) b = (pk.group === 'semantic' ? it : items.find(function (x) { return x.group === 'semantic' && says(x.name + ' ' + x.label, hit[0]); })) || b;
+        if (b) it = b;
+      }
       add(it, hit);
     });
     // Words the engine has no visual for use the library's own names and
@@ -85,12 +90,31 @@
     queryWords(text).forEach(function (w) {
       var s = stem(w);
       // "acko" means the logo, which the engine handles, never a visual that has ACKO in its name.
-      if (have[s] || covered[s] || GENERIC.has(w) || w === 'acko') return;
+      if (have[s] || covered[s] || vague(w) || w === 'acko') return;
       var b = bestFor(w, items, false);
       if (b) add(b, [s]);
     });
+    // "sunburst with a tick" is one badge: drop the plain tick when another badge has both.
+    out = out.filter(function (it) {
+      return it.group !== 'semantic' || !out.some(function (o) {
+        return o !== it && o.group === 'semantic' && named(o, text) > named(it, text) && nameWords(it).every(function (t) {
+          return !says(text, t) || says(o.name + ' ' + (o.label || ''), t); });
+      });
+    });
     return out.slice(0, room);
   }
+  // Colours and words like "badge" describe a part; alone they never bring in a visual
+  // ("green umbrella" must not attach the scooter with the green badge).
+  var COLOURS = new Set(['white', 'black', 'purple', 'violet', 'lavender', 'green', 'red', 'blue', 'yellow', 'orange', 'pink',
+    'gold', 'golden', 'silver', 'grey', 'gray', 'brown', 'teal', 'colour', 'color', 'coloured', 'colored']);
+  function vague(w) { return GENERIC.has(w) || COLOURS.has(w); }
+  function says(str, w) { return String(str || '').toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(stem(w)) >= 0; }
+  function nameWords(it) {
+    return queryWords((it.name || '') + ' ' + (it.label || '')).filter(function (w) { return !vague(w) && !/^\d+$/.test(w); });
+  }
+  function named(it, text) { return new Set(nameWords(it).filter(function (w) { return says(text, w); }).map(stem)).size; }
+  /* The visual's name holds nothing the text didn't ask for ("tick" is not Shield tick). */
+  function onlyNames(it, text) { return queryWords(it.name).every(function (w) { return vague(w) || says(text, w); }); }
   /* The best library visual for one word, in search order: its name says the
      word, then core subjects, then the plainest (shortest) name. With named,
      only visuals whose name says the word; otherwise its name or search words
@@ -145,6 +169,11 @@
     var added = [];
     // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
     if (w.useLib && !recreating) added = libraryFill(refs, text, items);
+    // Parts nobody picked guide the drawing without being shown. Next to a picked
+    // visual they are only a guide; on their own they are the parts to draw.
+    // A badge is still a real part when no picked visual has one, so it gets the badge rules.
+    var hasBadge = refs.some(function (r) { return r.group === 'semantic' || says(r.name, 'badge'); });
+    if (refs.length) added = added.map(function (r) { return r.group === 'semantic' && !hasBadge ? r : Object.assign({}, r, { guide: true }); });
     return { refs: refs.concat(added), added: added, text: text, recreating: recreating };
   }
   /* An uploaded image becomes a part. It stays in the browser (a data URL) and
@@ -1449,15 +1478,14 @@
       try {
         if (await movedToLatest(w, { what: 'generate' })) return;
         var plan = planRefs(w, data.items), refs = plan.refs, recreating = plan.recreating;
-        // Show what was used, so it can be swapped or removed next time.
-        if (plan.added.length && w.refs.length) setWs(function (cur) { return Object.assign({}, cur, { refs: refs }); });
-        var lib = refs.filter(function (x) { return !x.upload; });
+        // Guides stay out of the copy-exactly rules, which would draw them as extra objects.
+        var lib = refs.filter(function (x) { return !x.upload && !x.guide; });
         E.setRefs(lib.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
-        E.setOutside(refs.length > lib.length, recreating);
+        E.setOutside(refs.some(function (x) { return x.upload; }), recreating);
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
-        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : E.refNote(x.group, x.label || x.name) }; }), setStage);
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; }), setStage);
         // Show it now; saving carries on behind it.
         var tmp = showUnsaved(b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
@@ -1474,7 +1502,7 @@
         // A visual recreated from an upload must not pull in a library part just
         // because its name matches ("family" would bring the faceless Family).
         var recreated = w.recreated || (w.recreate && w.refs.some(function (r) { return r.upload; }));
-        var lib = w.useLib && !recreated ? planRefs(w, data.items).refs.filter(function (x) { return !x.upload && x.url !== base.url; }) : [];
+        var lib = w.useLib && !recreated ? planRefs(w, data.items).refs.filter(function (x) { return !x.upload && !x.guide && x.url !== base.url; }) : [];
         E.setRefs(lib.map(function (x) { return { url: x.url, label: x.label || x.name, group: x.group }; }));
         E.setOutside(false, false);
         E.setOptions(wsOpts(w));
@@ -1607,7 +1635,7 @@
         onUncollect=${function (it) { setSaved(it.id, false).then(function () { toast(fill(C.drawer.removedCollection, { name: it.name })); }).catch(fail); }}
         afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
-        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ' ' + text : '', text ? null : { seed: it.name }); }} />
+        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ': ' + text : '', text ? null : { seed: it.name }); }} />
       <${Dialog} open=${!!expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${expired === 'updated' ? C.signIn.updatedBody : C.signIn.againBody}>
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) signedInAgain(ns); }} />
       <//>

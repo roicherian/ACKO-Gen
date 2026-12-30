@@ -1060,7 +1060,25 @@ function renderStyle03Library() {
 }
 
 /** Per-group instruction that rides with each picked asset into the prompt. */
+const WORDS_FIRST = 'THE WRITTEN DESCRIPTION COMES FIRST. Reference images and every "exactly", "do not recolour" '
+  + 'or "locked" rule about them only cover what the description leaves unsaid. Where the description asks for a '
+  + 'different colour, shape, symbol, part, number or position, draw what it says, even on an approved subject or badge, '
+  + 'and keep the rest of that reference as supplied. A part it turns into something else is replaced, not kept beside '
+  + 'the new one. If it names a visual and then asks for a change to it, the change wins. This never alters the ACKO '
+  + 'logo, the realism of people, the crop fade, or the Style 03 materials, lighting and transparent background.';
+const WORDS_FIRST_NOTE = ' The written description overrides this image: any colour, shape, symbol, number or position it asks for replaces what is shown here.';
+/** An unpicked library visual that matches the words: a guide, never an extra object. */
+function style03GuideNote(label) {
+  return `DESIGN GUIDE${label ? ` — "${label}"` : ''}: this shows how our library draws something the description mentions. `
+    + 'Where the description asks for this object, draw it to this design; its colour, size and place come from the '
+    + 'description. Where the description only asks for a part to look like it, reshape that part. Never add it as an '
+    + 'extra object the description does not ask for.';
+}
 function style03RefNote(group, label) {
+  const note = style03RefNoteBase(group, label);
+  return group === 'logo' || group === 'semantic_rules' ? note : note + WORDS_FIRST_NOTE;
+}
+function style03RefNoteBase(group, label) {
   const name = String(label || '').replace(/\s*\(.*\)\s*/g, ' ').trim();
   if (group === 'semantic') {
     return `THE SEMANTIC BADGE${name ? ` — "${name}"` : ''}: this image, and only this image, is the badge to add. `
@@ -1431,7 +1449,7 @@ function buildIconPrompt(scene) {
   const recreating = recreateFromReference && hasOutsideReference();
   // With no prompt and a recreation reference, the reference defines the
   // subject — a generic "a simple, recognisable object" would contradict it.
-  if (scene) parts.push(`Subject: ${scene}.`);
+  if (scene) parts.push(`Subject: ${scene}.`, ...(style03LibraryRefs.length ? [WORDS_FIRST] : []));
   else if (!recreating) parts.push('Subject: a simple, recognisable object.');
   if (recreating) parts.push(style03RecreationFragment());
   // Straight swaps the front 3/4 camera for a front-on one; leaving the 3/4
@@ -1606,6 +1624,7 @@ window.IcongenEngine = {
   buildPrompt: function (scene) { return buildIconPrompt(scene); },
   buildIterationPrompt: function (item, change) { return buildIterationPrompt(item, change); },
   refNote: function (group, label) { return style03RefNote(group, label); },
+  guideNote: function (label) { return style03GuideNote(label); },
   libLabel: function (key) { return style03LibLabel(key); },
   thumbUrl: function (url) { return iconThumbUrl(url); },
   keywordName: function (prompt) { return style03KeywordName(prompt); },
