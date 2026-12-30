@@ -164,6 +164,9 @@
       return best[w.length] && best[w.length].length > 1 ? best[w.length].join(' ') : word;
     });
   }
+  // Two plain library visuals that show the S3 look when nothing else is sent:
+  // light body, dark plastic, clean metal, few parts.
+  var STYLE_KEYS = ['Canonical_Dash_camera', 'Canonical_Process_Gear_Settings'];
   /* What a Generate press will send: the picked parts plus library fill. */
   /* The words a Generate press uses: what was typed, or, when the box is left
      empty, the search words that opened it (the box shows an example instead).
@@ -180,13 +183,19 @@
     var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
     var added = [];
     // Recreating: the uploaded image says what to draw, so the library doesn't add parts.
-    if (w.useLib && !recreating) added = libraryFill(refs, text, items);
+    // "car engine" names only the engine, so the library's car stays out of it.
+    var only = E.partOnly(text, refs.map(function (r) { return r.name + ' ' + (r.label || ''); }));
+    if (w.useLib && !recreating) added = libraryFill(refs, only ? only.text : text, items);
     // Parts nobody picked guide the drawing without being shown. Next to a picked
     // visual they are only a guide; on their own they are the parts to draw.
     // A badge is still a real part when no picked visual has one, so it gets the badge rules.
     var hasBadge = refs.some(function (r) { return r.group === 'semantic' || says(r.name, 'badge'); });
     if (refs.length) added = added.map(function (r) { return r.group === 'semantic' && !hasBadge ? r : Object.assign({}, r, { guide: true }); });
-    return { refs: refs.concat(added), added: added, text: text, recreating: recreating };
+    // Nothing to go by: send the look alone, never shown and never drawn.
+    // Not for people, who would come out as objects' plastic.
+    var style = !w.useLib || refs.length || added.length || !text.trim() || E.namesPerson(text) ? []
+      : items.filter(function (it) { return STYLE_KEYS.indexOf(it.key) >= 0; });
+    return { refs: refs.concat(added), added: added, style: style, text: text, recreating: recreating };
   }
   /* An uploaded image becomes a part. It stays in the browser (a data URL) and
      goes straight to the model, so nothing is stored. Scaled to fit 1024 px and
@@ -1570,7 +1579,8 @@
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
-        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; }), stager(started));
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; })
+          .concat(plan.style.map(function (x) { return { image: x.url, text: E.styleNote() }; })), stager(started));
         // Show it now; saving carries on behind it.
         var tmp = showUnsaved(started, b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');

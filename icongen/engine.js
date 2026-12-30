@@ -1074,6 +1074,13 @@ function style03GuideNote(label) {
     + 'description. Where the description only asks for a part to look like it, reshape that part. Never add it as an '
     + 'extra object the description does not ask for.';
 }
+/** Sent when the library has nothing for the words: how S3 looks, never what to draw. */
+const STYLE_NOTE = 'STYLE GUIDE ONLY: this image shows how our visuals look, not what to draw. Never draw this object, '
+  + 'any part of it, or its shape. Copy only its level of simplification and finish: a few large, clean, smoothly rounded '
+  + 'forms, small details merged or left out, light lavender-white main surfaces with dark plastic, rubber or metal only as '
+  + 'accents, soft even studio light and a crisp purple rim. Rebuild the described subject with that same small number of '
+  + 'visible parts, however complex the real thing is; it must look like a sibling of this image, not a product photograph. '
+  + 'Colours the description asks for, or that the subject needs to be recognised, still win.';
 function style03RefNote(group, label) {
   const note = style03RefNoteBase(group, label);
   return group === 'logo' || group === 'semantic_rules' ? note : note + WORDS_FIRST_NOTE;
@@ -1200,6 +1207,53 @@ function style03Framing(scene) {
   return person ? 'follow' : 'off';
 }
 
+// ─── A PART OF SOMETHING (Icongen-only) ───────────────────────────────────────
+// "car engine" is an engine, not a car. Each owner has parts that are always
+// meant on their own, and outer ones that describe the whole when a state
+// follows ("car door open", "car bumper damage" still show the car).
+const PART_OF = [
+  { owner: 'electric cars?|ev cars?|cars?|suvs?|sedans?|hatchbacks?|vehicles?|taxis?|vans?|bus(?:es)?|trucks?|ambulances?|scooters?|bikes?|motorcycles?|motorbikes?|mopeds?|two[- ]wheelers?|evs?',
+    inner: 'engines?|motors?|batter(?:y|ies)|gearbox(?:es)?|gear ?sticks?|gear levers?|clutch(?:es)?|brakes?|brake pads?|axles?|suspension|shock absorbers?|radiators?|exhausts?|silencers?|mufflers?|pistons?|spark plugs?|alternators?|chassis|air filters?|oil filters?|fuel tanks?|seats?|seat ?belts?|dashboards?|steering wheels?|steering|speedometers?|odometers?|horns?|airbags?|air bags?|pedals?|chains?|saddles?|helmets?|chargers?|number plates?|toolkits?|spare parts?|parts',
+    outer: 'doors?|windows?|windscreens?|windshields?|wipers?|mirrors?|headlights?|headlamps?|tail ?lights?|lights|bumpers?|grilles?|wheels?|tyres?|tires?|rims?|hubcaps?|bonnets?|hoods?|boots?|trunks?|sunroofs?|roofs?|spoilers?|fenders?|handlebars?' },
+  { owner: 'houses?|homes?|buildings?|offices?|hospitals?|banks?',
+    inner: 'door ?bells?|door ?knobs?|door handles?|curtains?', outer: 'doors?|windows?|roofs?|gates?|chimneys?' },
+  { owner: 'smartphones?|phones?|mobiles?',
+    inner: 'chargers?|cables?|batter(?:y|ies)|cases?', outer: '' },
+].map(p => {
+  const state = '(?!\\s+(?:is |are |being )?(?:left |wide )?(?:open(?:ed)?|closed|shut|up|on|off|broken|damaged?|dent(?:ed|s)?|scratch(?:ed|es)?|smashed|cracked|crash)\\b)';
+  const part = `((?:${p.inner})\\b${p.outer ? `|(?:${p.outer})\\b${state}` : ''})`;
+  return {
+    any: new RegExp(`\\b(?:${p.owner})\\b`, 'i'),
+    before: new RegExp(`\\b(?:${p.owner})(?:['’]s?)?\\s+${part}`, 'gi'),
+    after: new RegExp(`\\b${part}\\s+(?:of|from)\\s+(?:(?:a|an|the|my|your)\\s+)?(?:${p.owner})\\b`, 'gi'),
+  };
+});
+// Part words the library uses for something else ("motor" finds Car).
+const PART_MISLEADS = /^(?:motors?|steering wheels?|lights)$/i;
+/**
+ * When the text names only a part of something, returns { text, part } with the
+ * owner taken out of the text. Null when the whole thing is wanted too: it is
+ * also named by itself, or one of the given references shows it.
+ */
+function style03PartOnly(scene, refNames) {
+  const text = String(scene || '');
+  for (const p of PART_OF) {
+    const found = [];
+    const swap = (to) => (m, part) => { found.push(part.toLowerCase()); return to(part); };
+    const strip = (to) => text.replace(p.before, swap(to)).replace(p.after, swap(to));
+    const rest = strip(() => ' ');
+    if (!found.length || p.any.test(rest) || (refNames || []).some(n => p.any.test(n))) continue;
+    const part = found[0];
+    return { part, text: strip(w => PART_MISLEADS.test(w) ? ' ' : w).replace(/\s+/g, ' ').trim() };
+  }
+  return null;
+}
+/** The same, for the prompt being built: attached parts and uploads count as references. */
+function style03ScenePart(scene) {
+  if (hasOutsideReference()) return null;
+  return style03PartOnly(scene, style03LibraryRefs.map(r => r.label || ''));
+}
+
 /**
  * Subject class is no longer asked for. It is inferred: the canonical subject
  * decides it when one is chosen, otherwise the prompt text is matched against
@@ -1210,7 +1264,9 @@ function inferSubjectClass(scene) {
   const c = STYLE03.controls;
   const canonical = style03Opt(c.canonical_subject, style03State.canonical_subject);
   if (canonical.subject_class) return canonical.subject_class;
-  const text = String(scene || '').toLowerCase();
+  // A car engine is not a car, so it doesn't get car proportions and headlights.
+  const only = style03ScenePart(scene);
+  const text = (only ? only.text : String(scene || '')).toLowerCase();
   if (text) {
     for (const o of c.subject_class.options) {
       if ((o.infer_keywords || []).some(k => style03HasWord(text, k))) return o.value;
@@ -1451,6 +1507,11 @@ function buildIconPrompt(scene) {
   // subject — a generic "a simple, recognisable object" would contradict it.
   if (scene) parts.push(`Subject: ${scene}.`, ...(style03LibraryRefs.length ? [WORDS_FIRST] : []));
   else if (!recreating) parts.push('Subject: a simple, recognisable object.');
+  const only = style03ScenePart(scene);
+  if (only) {
+    parts.push(`PART ONLY (hard rule): the subject is the ${only.part} by itself, as a separate, complete object. `
+      + `Do not draw the larger thing the ${only.part} belongs to, whole or in part, and do not show the ${only.part} fitted inside it.`);
+  }
   if (recreating) parts.push(style03RecreationFragment());
   // Straight swaps the front 3/4 camera for a front-on one; leaving the 3/4
   // fragment in would contradict the facing it asks for.
@@ -1620,11 +1681,14 @@ window.IcongenEngine = {
       + 'symbol for it, redesign it, merge it into another object, or leave it out.';
   },
   setRefs: function (refs) { style03LibraryRefs = (refs || []).map(function (r) { return Object.assign({ source: 'library' }, r); }); syncCanonicalFromRefs(); },
+  partOnly: function (scene, refNames) { return style03PartOnly(scene, refNames); },
   autoPicks: function (scene) { return style03AutoPicks(scene); },
   buildPrompt: function (scene) { return buildIconPrompt(scene); },
   buildIterationPrompt: function (item, change) { return buildIterationPrompt(item, change); },
   refNote: function (group, label) { return style03RefNote(group, label); },
   guideNote: function (label) { return style03GuideNote(label); },
+  styleNote: function () { return STYLE_NOTE; },
+  namesPerson: function (text) { return PERSON_RE.test(String(text || '')); },
   libLabel: function (key) { return style03LibLabel(key); },
   thumbUrl: function (url) { return iconThumbUrl(url); },
   keywordName: function (prompt) { return style03KeywordName(prompt); },

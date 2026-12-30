@@ -167,7 +167,7 @@ window.IcongenCopy = {
     mismatchTitle: 'Your description doesn’t mention {names}.',
     mismatchBody: 'The picked visual and your words may not match. Edit the description, or press Generate again to go ahead.',
     noLibTitle: 'Nothing in the library matches your description.',
-    noLibBody: 'It would be drawn from scratch and may not look like our visuals. Check the spelling or add a visual from the library, or press Generate again to go ahead.',
+    noLibBody: 'I’ll draw it from scratch in our style. Check the spelling or add a visual from the library, or press Generate again to go ahead.',
     more: 'More options',
     noLibrary: 'Don’t use library',
     settings: {

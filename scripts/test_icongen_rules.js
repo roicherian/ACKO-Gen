@@ -110,6 +110,28 @@ E.load().then(() => {
     assert.strictEqual(added([], 'car with a shield'), 'Car, Shield');
     assert.strictEqual(added(['Car'], 'Car with a green tick badge'), 'Complete Success Tick');
   });
+  test('the reported case: "car engine" is an engine, not a car', () => {
+    for (const t of ['car engine', "a car's engine", 'engine of a car', 'car motor', 'car door', 'car battery', 'car steering wheel', 'bike helmet', 'car headlights', 'house door', 'phone charger']) {
+      assert.strictEqual(added([], t), '', t);
+      const p = build(t); assert(p.includes('PART ONLY') && !p.includes('vehicle tier') && !p.includes('compact-vehicle'), t);
+    }
+    assert.strictEqual(added([], 'car engine with a shield'), 'Shield');
+    assert.strictEqual(added([], 'car tyre'), 'Tyres');
+  });
+  test('with nothing in the library, only the look is sent, never shown as a reference', () => {
+    const style = (picked, text) => plan(picked, text).style.map((s) => s.name).join(', ');
+    for (const t of ['car engine', 'microscope']) { assert.strictEqual(style([], t), 'Dash camera, Gear', t); assert.strictEqual(plan([], t).refs.length, 0, t); }
+    for (const t of ['car', 'a dentist', '']) assert.strictEqual(style([], t), '', t);
+    assert.strictEqual(style(['Car'], 'microscope'), '');
+    assert(E.styleNote().includes('Never draw this object'));
+  });
+  test('the whole thing is still drawn when it is named or picked', () => {
+    for (const t of ['car', 'car insurance', 'car with open bonnet', 'car door open', 'car with its engine showing', 'a car next to a car engine', 'white car facing left']) {
+      assert(added([], t).includes('Car'), t); assert(!build(t).includes('PART ONLY'), t);
+    }
+    assert(!build('make the car door purple', { refs: [ref('Canonical_Car_hatchback')] }).includes('PART ONLY'));
+    assert(!build('car engine', { upload: true }).includes('PART ONLY'));
+  });
   test('a variation says whose part is changing, without touching what was typed', () => {
     const say = (text, refs) => ctx.window.Page.wsText({ text, refs: refs || [{ id: 1 }], vary: { id: 1, name: 'Scooter with green badge' } });
     assert.strictEqual(say('make the disc purple'), 'Scooter with green badge: make the disc purple');
