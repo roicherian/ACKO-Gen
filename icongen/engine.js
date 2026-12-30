@@ -1489,11 +1489,21 @@ function style03ClosingClauses() {
  */
 const FROM_ABOVE_RE = /\b(top[- ]?(view|down|angle)|(view|seen|shot|looking|look) (from (the )?(top|above)|down)|from above|overhead|aerial|bird'?s?[- ]eye|flat[- ]?lay|isometric|high[- ]angle)\b/i;
 function style03LevelCamera(scene) {
-  if (style03LibraryRefs.length || hasOutsideReference() || style03UsesConceptualCamera(scene) || FROM_ABOVE_RE.test(scene || '')) return '';
+  if (NEWBORN_RE.test(scene || '') || style03LibraryRefs.length || hasOutsideReference() || style03UsesConceptualCamera(scene) || FROM_ABOVE_RE.test(scene || '')) return '';
   return 'CAMERA HEIGHT (hard rule): photographed from the side at its own mid-height with a long lens, level, not tilted down, like an object on a shelf '
     + 'at eye height. The top of the object is a flat, almost horizontal edge line; its upward-facing surface is out of sight. '
     + 'Only the front and one side are visible. Anything that normally sits on top shows only in profile above that edge, or is left out. '
     + 'Only a thing that lies flat and cannot be recognised from the side may show a little of its top.';
+}
+
+/** Only words, or our upright adults as the guide, gave a smiling baby of 6 to 12 months standing up. */
+const NEWBORN_RE = /\bnew[- ]?borns?\b|\b(?:just|freshly|recently)[- ]born\b/i;
+function style03NewbornRule(scene) {
+  // An uploaded picture shows the baby itself, so its pose and eyes are kept.
+  return !NEWBORN_RE.test(scene || '') || hasOutsideReference() ? '' : 'NEWBORN (hard rule): the baby is only a few days old, not an older baby. A small round head that is large for the tiny body, '
+    + 'a soft, full, slightly puffy face with almost no neck, a small button nose and small closed lips, and short, fine, sparse hair lying flat. The eyes are gently closed, asleep, '
+    + 'and the expression is calm: no smile, no open mouth, no teeth. A newborn cannot hold itself up: it lies on its back or side, tilted gently towards the viewer so the face is '
+    + 'clearly seen, never standing, sitting or upright. Wherever the description itself says something else about the eyes, expression, hair or pose, follow the description.';
 }
 
 function buildIconPrompt(scene) {
@@ -1509,7 +1519,7 @@ function buildIconPrompt(scene) {
   else if (cls === 'human_realistic' && style03PeopleAbstract(scene)) cls = 'human_abstract';
   const framing = style03Framing(scene);
   const hasPerson = /^human_/.test(cls) || PERSON_RE.test(style03Scene);
-  const parts = [style03LevelCamera(scene), inv.realism.text, style03Opt(c.subject_class, cls).fragment];
+  const parts = [style03NewbornRule(scene), style03LevelCamera(scene), inv.realism.text, style03Opt(c.subject_class, cls).fragment];
 
   const canonical = style03Opt(c.canonical_subject, st.canonical_subject);
   if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {

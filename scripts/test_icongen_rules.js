@@ -114,6 +114,9 @@ E.load().then(() => {
     for (const t of ['create a new born baby wrapped in cloth. full size', 'a baby', 'newborn', 'an infant sleeping']) {
       assert.strictEqual(added([], t), '', t); assert.strictEqual(plan([], t).style.map((s) => s.name).join(), 'Woman,Man', t); real(build(t), t);
     }
+    for (const t of ['new born baby', 'a newborn', 'mother holding a new-born']) { const p = build(t); assert(p.startsWith('NEWBORN (hard rule)') && !p.includes('CAMERA HEIGHT'), t); }
+    assert(!build('newborn', { upload: true }).includes('NEWBORN (hard rule)'));
+    for (const t of ['a baby', 'a new baby', 'a child', 'new car']) assert(!build(t).includes('NEWBORN'), t);
     assert.strictEqual(added([], 'a child'), 'Child'); assert.strictEqual(added([], 'new car'), 'New Car');
     assert.strictEqual(added([], 'a new umbrella'), 'Umbrella');
     for (const [t, o] of [['new born baby. full size', {}], ['full body child', { refs: [ref('Canonical_Toddler')] }], ['woman, head to toe', { refs: [ref('Canonical_Woman')] }]]) {
