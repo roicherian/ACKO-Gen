@@ -4,9 +4,10 @@
 window.IcongenCopy = {
   brand: 'Icongen',
   homeLabel: 'Icongen home',
-  nav: { library: 'Library', mywork: 'My work', review: 'Review', activity: 'Activity', signOut: 'Sign out',
+  nav: { library: 'Library', create: 'Create', mywork: 'My work', review: 'Review', signOut: 'Sign out',
          profile: 'Account menu for {name}', curator: 'Curator',
-         reviewWaiting: 'Review, {n} waiting' },
+         reviewWaiting: 'Review, {n} waiting',
+         createWorking: 'Create, drawing your visual', createReady: 'Create, your visual is ready' },
   searchPlaceholder: 'What do you need? e.g. car with a shield',
 
   signIn: {
@@ -55,6 +56,7 @@ window.IcongenCopy = {
 
   downloadSize: {
     title: 'Download',
+    button: 'Download',
     format: 'Format',
     formats: [
       { value: 'webp', label: 'WebP', hint: 'Transparent WebP. Smallest file, for web and app screens.' },
@@ -89,10 +91,7 @@ window.IcongenCopy = {
 
   preview: {
     download: 'Download',
-    useTitle: 'Use this visual for a prompt',
-    promptLabel: 'What should change?',
-    promptPlaceholder: 'e.g. with a green tick badge, or facing left',
-    promptHelp: 'Optional. Leave empty for a fresh take on the same visual.',
+    variationHelp: 'Opens Create with this visual added.',
     createVariation: 'Create variation',
     edit: 'Edit this visual',
   },
@@ -140,7 +139,10 @@ window.IcongenCopy = {
     generateSub: 'A new visual, built to match the library.',
     refineTitle: 'Refine for the library',
     refineSub: 'Fix what is off, then approve the better version. The designer gets a nudge.',
-    back: '← Back to library',
+    startNew: 'Start new',
+    ready: 'Your visual is ready.',
+    busy: 'Your last visual is still being drawn. Start another when it’s done.',
+    view: 'View',
     backReview: '← Back to review',
     parts: 'Parts',
     references: 'References',
@@ -160,6 +162,8 @@ window.IcongenCopy = {
     describe: 'Describe the visual',
     describeHelp: 'Optional. Name each part and where it goes.',
     describePlaceholder: 'e.g. a car, with a bike on its right',
+    varyPlaceholder: 'What should change? e.g. with a green tick badge, or facing left',
+    varyHelp: 'Optional. Leave empty for a fresh take on the same visual.',
     mismatchTitle: 'Your description doesn’t mention {names}.',
     mismatchBody: 'The picked visual and your words may not match. Edit the description, or press Generate again to go ahead.',
     noLibTitle: 'Nothing in the library matches your description.',
@@ -186,7 +190,7 @@ window.IcongenCopy = {
     pickerTaken: 'Already added',
     pickerFilter: 'Filter the library',
     emptyTitle: 'Your visual will appear here.',
-    emptyBody: 'Check the parts, then Generate.',
+    emptyBody: 'Describe it or add a visual, then Generate.',
     working: 'Working on it — keeping it on-brand.',
     workingBody: 'Usually 20–40 seconds.',
     steps: {
@@ -195,7 +199,7 @@ window.IcongenCopy = {
       draw: 'Drawing your visual…',
     },
     versions: 'Versions',
-    result: 'Here’s your visual. Not quite? Tell me what to change.',
+    changeLabel: 'Change this image',
     changePlaceholder: 'e.g. make the shield smaller',
     change: 'Change',
     download: 'Download',
@@ -230,7 +234,6 @@ window.IcongenCopy = {
 
   // Admin only: what everyone is making. Nothing here is a decision.
   activity: {
-    title: 'Activity',
     sub: 'Everything people have made, newest first. Just for looking: nothing here changes their work.',
     count: '{n} visuals by {people}',
     person1: '1 person', persons: '{n} people',
@@ -252,7 +255,7 @@ window.IcongenCopy = {
   review: {
     title: 'Review',
     sub: 'Every visual a designer downloaded or added to a collection. Approve it, fix it first, or reject it.',
-    tabs: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', library: 'Manage library' },
+    tabs: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected', library: 'Manage library', activity: 'Activity' },
     how: { download: 'Downloaded', collection: 'Added to a collection', copy: 'Copied' },
     similar: 'Similar in library',
     similarBody: 'Looks like “{name}”. Reject it if it is a duplicate.',
@@ -292,9 +295,11 @@ window.IcongenCopy = {
   tips: {
     brand: 'Back to the library, starting fresh',
     library: 'Browse and search approved visuals',
+    create: 'Make a visual, or go back to your last one',
+    createWorking: 'Your visual is being drawn',
+    createReady: 'Your visual is ready to see',
     mywork: 'Visuals you made or saved',
     review: 'Approve or reject new visuals',
-    activity: 'See what everyone is making',
     profile: 'Your account and sign out',
     signOut: 'Sign out on this browser',
     signIn: 'Sign in with this email',
@@ -312,19 +317,21 @@ window.IcongenCopy = {
     variation: 'Make a new version of this visual',
     makeNew: 'Describe a visual and generate it',
     edit: 'Change part of it, keep the rest',
-    createVariation: 'Draw a new visual based on this one',
+    createVariation: 'Say what should change, then generate',
     useInCombine: 'Select it to mix with other visuals',
     removeCombine: 'Take it out of your selection',
     collect: 'Save it to My work',
     uncollect: 'Remove it from My work',
     formats: { webp: 'Smallest file, for web and app', png: 'Full quality, for Figma and slides' },
-    size: 'Download at {size}',
+    size: 'Choose {size}',
+    sizeFirst: 'Choose a size first',
+    saveFile: 'Save it to your computer',
     menu: {
       open: 'See it large, with every option',
       usePrompt: 'Start a new visual from this one',
       copy: 'Copy it to paste in Figma or slides',
     },
-    back: 'Leave this and return to the library',
+    startNew: 'Clear this and start fresh. Your visuals stay in My work',
     backReview: 'Leave this and return to Review',
     upload: 'Use your own image as a reference',
     add: 'Pick a visual to use as a part',
@@ -343,6 +350,7 @@ window.IcongenCopy = {
     reset: 'Put every option back to default',
     noLibrary: 'Stop library matches being added for you',
     generate: 'Draw this visual',
+    generateEmpty: 'Describe it or add a visual first',
     again: 'Draw it again from your description',
     change: 'Redraw this version with your change',
     changeEmpty: 'Type what to change first',
@@ -355,7 +363,7 @@ window.IcongenCopy = {
     swapIn: 'Use the improved version instead',
     showMore: 'Load more visuals',
     tabs: { pending: 'Waiting for your decision', approved: 'Added to the library', rejected: 'Kept out of the library',
-            library: 'Rename and sort library visuals' },
+            library: 'Rename and sort library visuals', activity: 'See what everyone is making' },
     approve: 'Name it and add it to the library',
     refine: 'Fix it first, then approve it',
     reject: 'Keep it out of the library',

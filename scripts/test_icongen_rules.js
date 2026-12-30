@@ -18,7 +18,7 @@ Object.assign(ctx, { htm: { bind: () => () => null }, React: {}, ReactDOM: {} })
 Object.assign(ctx.window, { ACKODesignSystem_cdd7cc: {}, IcongenApi: {} });
 vm.runInContext(fs.readFileSync(path.join(root, 'icongen/copy.js'), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'icongen/app.js'), 'utf8')
-  .replace(/ReactDOM\.createRoot[^\n]*/, 'window.Page = { planRefs, buildLibrary };'), ctx);
+  .replace(/ReactDOM\.createRoot[^\n]*/, 'window.Page = { planRefs, buildLibrary, wsText };'), ctx);
 
 const FACELESS = /(?:^|\. )(?:Faceless neutral human|Neutral faceless Style 03 human)/;
 const WHOLE = 'Show the whole object, complete within the frame.', CROP_VIEW = 'Show only part of a larger body';
@@ -109,6 +109,13 @@ E.load().then(() => {
     assert.strictEqual(added(['Car'], 'a car, with a bike on its right'), 'Scooter (guide)');
     assert.strictEqual(added([], 'car with a shield'), 'Car, Shield');
     assert.strictEqual(added(['Car'], 'Car with a green tick badge'), 'Complete Success Tick');
+  });
+  test('a variation says whose part is changing, without touching what was typed', () => {
+    const say = (text, refs) => ctx.window.Page.wsText({ text, refs: refs || [{ id: 1 }], vary: { id: 1, name: 'Scooter with green badge' } });
+    assert.strictEqual(say('make the disc purple'), 'Scooter with green badge: make the disc purple');
+    assert.strictEqual(say('scooter with green badge facing left'), 'scooter with green badge facing left');
+    assert.strictEqual(say(''), 'Scooter with green badge');
+    assert.strictEqual(say('make it purple', [{ id: 2 }]), 'make it purple');
   });
   test('written words outrank every library reference, but never the logo', () => {
     assert(build('a purple car', { refs: [ref('Canonical_Scooter')] }).includes('THE WRITTEN DESCRIPTION COMES FIRST'));

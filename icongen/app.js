@@ -1,5 +1,5 @@
 /* Icongen v2: the whole app. React 18 + htm (no build step) on the ACKO DS
-   components. Screens: Sign in · Library (home) · Create · My work · Review. */
+   components. Screens: Sign in · Library (home) · Create · My work · Review (with Activity). */
 (function () {
   'use strict';
   var R = React, h = R.createElement, html = htm.bind(h);
@@ -23,7 +23,12 @@
     return d === 1 ? 'Yesterday' : d + ' days ago';
   }
   function person(email) { var n = String(email || '').split('@')[0].split(/[._]/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : 'Someone'; }
-  function route() { var r = location.hash.replace(/^#\/?/, '').split('?')[0]; return ['create', 'mywork', 'review', 'activity'].indexOf(r) >= 0 ? r : 'home'; }
+  function path() { return location.hash.replace(/^#\/?/, '').split('?')[0].split('/'); }
+  // Activity used to be its own page, so old links to it open Review.
+  function route() { var r = path()[0]; return r === 'activity' ? 'review' : ['create', 'mywork', 'review'].indexOf(r) >= 0 ? r : 'home'; }
+  /* The open Review tab lives in the address, so refresh and Back keep it. */
+  var REVIEW_TABS = ['pending', 'approved', 'rejected', 'library', 'activity'];
+  function reviewTab() { var x = path(), t = x[0] === 'activity' ? 'activity' : x[1]; return REVIEW_TABS.indexOf(t) >= 0 ? t : 'pending'; }
   function go(r) { location.hash = r === 'home' ? '#/' : '#/' + r; window.scrollTo(0, 0); }
 
   /* An image that tries the 400px thumbnail first and falls back to the original. */
@@ -161,8 +166,15 @@
   }
   /* What a Generate press will send: the picked parts plus library fill. */
   /* The words a Generate press uses: what was typed, or, when the box is left
-     empty, the search words that opened it (the box shows an example instead). */
-  function wsText(w) { return String(w.text || '').trim() ? w.text : (w.seed || ''); }
+     empty, the search words that opened it (the box shows an example instead).
+     In a variation people type only what should change, so the visual's name goes
+     in front ("make the disc purple" doesn't say whose disc), until it is swapped out. */
+  function wsText(w) {
+    var typed = String(w.text || '').trim();
+    if (!w.vary) return typed ? w.text : (w.seed || '');
+    if (!w.refs.some(function (r) { return r.id === w.vary.id; })) return w.text || '';
+    return !typed ? w.vary.name : typed.toLowerCase().indexOf(w.vary.name.toLowerCase()) >= 0 ? w.text : w.vary.name + ': ' + typed;
+  }
   function planRefs(w, items) {
     var refs = w.refs.slice(), text = splitJoined(wsText(w), items);
     var recreating = !!w.recreate && refs.some(function (r) { return r.upload; });
@@ -347,7 +359,7 @@
   /* ---------- toasts ---------- */
   function Toasts(p) {
     return html`<div class="ig-toasts" aria-live="polite">${p.items.map(function (t) {
-      return html`<${Toast} key=${t.id} variant=${t.variant || 'neutral'} title=${t.title} duration=${0}
+      return html`<${Toast} key=${t.id} variant=${t.variant || 'neutral'} title=${t.title} duration=${0} action=${t.action} onAction=${t.run}
         onDismiss=${function () { p.onDismiss(t.id); }} />`;
     })}</div>`;
   }
@@ -506,10 +518,11 @@
   /* ---------- top bar ---------- */
   function TopBar(p) {
     var r = p.route;
-    function nav(key, label, extra, ariaLabel) {
-      var on = r === key || (key === 'home' && r === 'create');
+    var making = p.making === 'working' ? 'createWorking' : p.making === 'ready' ? 'createReady' : '';
+    function nav(key, label, extra, ariaLabel, tip) {
+      var on = r === key;
       return html`<${Button} key=${key} size="sm" variant=${on ? 'secondary' : 'ghost'} onClick=${function () { go(key); }}
-        aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel} data-tip=${T[key === 'home' ? 'library' : key]}>${label}${extra || ''}<//>`;
+        aria-current=${on ? 'page' : undefined} aria-label=${ariaLabel} data-tip=${T[tip || (key === 'home' ? 'library' : key)]}>${label}${extra || ''}<//>`;
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
       <a class="ig-brand" href="#/" data-tip=${T.brand} aria-label=${C.homeLabel} onClick=${function (e) { e.preventDefault(); p.onHome(); }}><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
@@ -519,11 +532,12 @@
       </form>
       <nav class="ig-nav" aria-label="Main">
         ${nav('home', C.nav.library)}
+        ${nav('create', C.nav.create, p.making === 'working' ? html`<span class="ig-spin is-sm" aria-hidden="true"></span>`
+          : p.making === 'ready' ? html`<span class="ig-dot" aria-hidden="true"></span>` : null, making ? C.nav[making] : undefined, making)}
         ${nav('mywork', C.nav.mywork, p.dot ? html`<span class="ig-dot" aria-label="Updated"></span>` : null)}
         ${p.isCurator ? nav('review', C.nav.review,
           p.pending ? html`<${CounterBadge} className="ig-count" count=${p.pending} color="red" size="sm" />` : null,
           p.pending ? fill(C.nav.reviewWaiting, { n: p.pending }) : undefined) : null}
-        ${p.isCurator ? nav('activity', C.nav.activity) : null}
       </nav>
       <${ProfileMenu} email=${p.email} isCurator=${p.isCurator} onSignOut=${p.onSignOut} />
     </div></header>`;
@@ -720,8 +734,6 @@
      "use this visual for a prompt" on the right. */
   function VisualPreview(p) {
     var it = p.item, V = C.preview;
-    var _t = useState(''), text = _t[0], setText = _t[1];
-    useEffect(function () { setText(''); }, [it && it.id]);
     if (!it) return null;
     var on = p.selected;
     return html`<${Dialog} open=${true} onClose=${p.onClose} size="xl" className="ig-view" title=${it.name} description=${it.date || it.category}>
@@ -737,12 +749,9 @@
           <section class="ig-view-sec" aria-labelledby="ig-view-h-dl">
             <h3 class="heading-lg ig-h1" id="ig-view-h-dl">${V.download}</h3>
             <${DownloadOptions} idPrefix="ig-view-dl" url=${it.url} name=${it.name} after=${p.afterDownload} onError=${p.onError} /></section>
-          <form class="ig-view-sec" aria-labelledby="ig-view-h-use"
-            onSubmit=${function (e) { e.preventDefault(); p.onVariation(it, text.trim()); }}>
-            <h3 class="heading-lg ig-h1" id="ig-view-h-use">${V.useTitle}</h3>
-            <${Textarea} label=${V.promptLabel} helperText=${V.promptHelp} placeholder=${V.promptPlaceholder} value=${text}
-              onChange=${function (e) { setText(e.target.value); }} rows=${3} />
-            <${Button} type="submit" variant="primary" size="lg" fullWidth data-tip=${T.createVariation}>${V.createVariation}<//></form>
+          <div class="ig-view-sec">
+            <${Button} variant="secondary" size="lg" fullWidth data-tip=${T.createVariation} onClick=${function () { p.onVariation(it); }}>${V.createVariation}<//>
+            <p class="body-sm-regular ig-muted ig-view-note">${V.variationHelp}</p></div>
         </div></div><//>`;
   }
 
@@ -835,6 +844,14 @@
       </div>
       <span class="body-sm-regular">${C.create.workingBody}</span></div>`;
   }
+  /* Nothing on the Create screen yet. */
+  function isBlank(w) { return w.mode === 'generate' && !w.refs.length && !w.versions.length && !w.text && !w.seed && !w.change; }
+  function isBusy(w) { return w.status === 'working' || w.versions.some(function (v) { return v.saving; }); }
+  /* What a refresh brings back: everything but a drawing or a save that was cut off. */
+  function draftOf(w) {
+    var on = w.versions[w.cur], done = w.versions.filter(function (v) { return !v.saving; }), at = done.indexOf(on);
+    return Object.assign({}, w, { status: 'idle', stage: '', versions: done, cur: at >= 0 ? at : Math.max(0, done.length - 1) });
+  }
   function Create(p) {
     var w = p.ws, cur = w.versions[w.cur];
     // Kept with the workspace, so it stays until the user edits it.
@@ -865,6 +882,14 @@
     var plan = planRefs(w, p.items);
     var noLib = w.useLib && !plan.recreating && !!wsText(w).trim() && !plan.refs.some(function (r) { return !r.upload; });
     var issue = missing.length || noLib;
+    var varying = !!w.vary && w.refs.some(function (r) { return r.id === w.vary.id; });
+    // A variation starts with saying what should change.
+    useEffect(function () {
+      if (!w.vary || w.text || w.versions.length) return;
+      var id = setTimeout(function () { var box = document.querySelector('.ig-panel textarea'); if (box) box.focus({ preventScroll: true }); }, 0);
+      return function () { clearTimeout(id); };
+    }, []);
+    var nothing = !wsText(w).trim() && !w.refs.length;
     var warnKey = wsText(w).trim() + '|' + w.refs.map(function (r) { return r.id; }).join();
     var warning = issue && warnFor === warnKey;
     function onGenerate() {
@@ -892,7 +917,9 @@
     var changeTip = !cur ? null : w.status === 'working' ? T.working : cur.saving ? T.saving : !change.trim() ? T.changeEmpty : T.change;
     return html`<div class="ig-stack">
       <div class="ig-between"><div><h1 class="heading-lg ig-h1">${title}</h1><p class="body-md-regular ig-muted">${sub}</p></div>
-        <${Button} variant="ghost" data-tip=${refine ? T.backReview : T.back} onClick=${function () { go(refine ? 'review' : 'home'); }}>${refine ? C.create.backReview : C.create.back}<//></div>
+        <div class="ig-row">
+          ${refine ? html`<${Button} variant="ghost" data-tip=${T.backReview} onClick=${function () { go('review'); }}>${C.create.backReview}<//>` : null}
+          ${isBlank(w) ? null : html`<${Button} variant="ghost" disabled=${isBusy(w)} data-tip=${w.status === 'working' ? T.working : isBusy(w) ? T.saving : T.startNew} onClick=${p.onNew}>${C.create.startNew}<//>`}</div></div>
       <div class=${'ig-ws' + (refine ? ' is-solo' : '')}>
         ${refine ? null : html`<${Card} variant="primary"><div class="ig-panel" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-between"><span class="label-md-semibold">${w.mode === 'combine' ? C.create.parts : C.create.references}</span>
@@ -914,17 +941,8 @@
             <label class="ig-check body-sm-medium" data-tip=${T.recreate}><input type="checkbox" checked=${!!w.recreate}
               onChange=${function (e) { p.setWs(Object.assign({}, w, { recreate: e.target.checked })); }} /> ${C.create.recreate}</label>
             <span class="helper-sm-regular ig-muted">${C.create.recreateHint}</span></div>` : null}
-          <${Textarea} label=${C.create.describe} helperText=${C.create.describeHelp} placeholder=${C.create.describePlaceholder} value=${w.text}
+          <${Textarea} label=${C.create.describe} helperText=${varying ? C.create.varyHelp : C.create.describeHelp} placeholder=${varying ? C.create.varyPlaceholder : C.create.describePlaceholder} value=${w.text}
             onChange=${function (e) { p.setWs(Object.assign({}, w, { text: e.target.value })); }} disabled=${w.status === 'working'} />
-          ${cur
-            // After a result, a second box asks what to change in it. Both keep their text.
-            ? html`<form class="ig-stack" style=${{ gap: 'var(--spacing12)' }} onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
-                <${Textarea} label=${C.create.result} placeholder=${C.create.changePlaceholder} value=${change}
-                  onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'}
-                  onKeyDown=${function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChange(); } }} />
-                <${Button} type="submit" variant="primary" size="lg" fullWidth loading=${w.status === 'working'}
-                  disabled=${!change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form>`
-            : null}
           <details class="ig-details"><summary class="label-md-medium" data-tip=${T.more}>${C.create.more}</summary>
             <div class="ig-stack" style=${{ gap: 'var(--spacing10)' }}>
               <${Settings} ws=${w} setWs=${p.setWs} items=${p.items} />
@@ -935,7 +953,7 @@
             ? html`<${Alert} variant="warning" title=${fill(C.create.mismatchTitle, { names: listNames(missing) })}>${C.create.mismatchBody}<//>`
             : html`<${Alert} variant="warning" title=${C.create.noLibTitle}>${C.create.noLibBody}<//>`) : null}
           <${Button} variant=${cur ? 'secondary' : 'primary'} size="lg" fullWidth loading=${!cur && w.status === 'working'}
-            disabled=${!!cur && w.status === 'working'} data-tip=${w.status === 'working' ? T.working : w.versions.length ? T.again : T.generate} onClick=${onGenerate}>
+            disabled=${nothing || (!!cur && w.status === 'working')} data-tip=${w.status === 'working' ? T.working : nothing ? T.generateEmpty : w.versions.length ? T.again : T.generate} onClick=${onGenerate}>
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
         <div class="ig-stack">
@@ -955,11 +973,11 @@
                     <${Button} variant="primary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.download} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//><//>`}</div></div>
             ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>`
               : w.used && !refine ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}
-            ${refine ? html`<${R.Fragment}><p class="body-md-medium" style=${{ margin: 0 }}>${C.create.result}</p>
-              <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
-                <${TextInput} aria-label=${C.create.changePlaceholder} placeholder=${C.create.changePlaceholder} value=${change}
-                  onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
-                <${Button} type="submit" variant="secondary" disabled=${w.status === 'working' || !change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form><//>` : null}
+            <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
+              <${TextInput} label=${C.create.changeLabel} placeholder=${C.create.changePlaceholder} value=${change}
+                onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
+              <${Button} type="submit" variant="secondary" loading=${w.status === 'working'}
+                disabled=${!change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form>
           </div>` : null}
         </div>
       </div>
@@ -979,27 +997,31 @@
   /* Format + size picker. Used by the download dialog and the visual preview. */
   function DownloadOptions(p) {
     var D = C.downloadSize;
-    var _b = useState(0), busy = _b[0], setBusy = _b[1];
+    var _b = useState(false), busy = _b[0], setBusy = _b[1];
+    // No size is picked for them; Download waits for one.
+    var _s = useState(0), size = _s[0], setSize = _s[1];
     var _f = useState(function () { try { return localStorage.getItem(FORMAT_KEY) === 'png' ? 'png' : 'webp'; } catch (e) { return 'webp'; } });
     var fmt = _f[0], setFmtState = _f[1];
     function setFmt(v) { if (!v) return; setFmtState(v); try { localStorage.setItem(FORMAT_KEY, v); } catch (e) {} }
     var fmtInfo = D.formats.find(function (f) { return f.value === fmt; }) || D.formats[0];
     var fid = p.idPrefix || 'ig-dl';
-    function pick(px) {
-      setBusy(px);
-      API.download(p.url, p.name, px, fmt).then(function () { if (p.after) p.after(); if (p.onDone) p.onDone(); })
-        .catch(p.onError).then(function () { setBusy(0); });
+    function save() {
+      if (!size || busy) return;
+      setBusy(true);
+      API.download(p.url, p.name, size, fmt).then(function () { if (p.after) p.after(); if (p.onDone) p.onDone(); })
+        .catch(p.onError).then(function () { setBusy(false); });
     }
     return html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
         <span class="label-sm-semibold ig-muted" id=${fid + '-format'}>${D.format}</span>
         <${ToggleGroup} type="single" stretch value=${fmt} onValueChange=${setFmt} aria-labelledby=${fid + '-format'}>
-          ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${!!busy} data-tip=${T.formats[f.value]}>${f.label}<//>`; })}<//>
-        <span class="label-sm-semibold ig-muted">${D.size}</span>
-        <div class="ig-dl-sizes">${D.sizes.map(function (s) {
-          return html`<button key=${s.px} type="button" class="ig-dl-size" data-tip=${fill(T.size, { size: s.tag })} disabled=${!!busy} aria-busy=${busy === s.px}
-            onClick=${function () { pick(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span>
+          ${D.formats.map(function (f) { return html`<${ToggleGroupItem} key=${f.value} value=${f.value} disabled=${busy} data-tip=${T.formats[f.value]}>${f.label}<//>`; })}<//>
+        <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span>
+        <span class="label-sm-semibold ig-muted" id=${fid + '-size'}>${D.size}</span>
+        <div class="ig-dl-sizes" role="group" aria-labelledby=${fid + '-size'}>${D.sizes.map(function (s) {
+          return html`<button key=${s.px} type="button" class=${'ig-dl-size' + (size === s.px ? ' is-on' : '')} data-tip=${fill(T.size, { size: s.tag })} disabled=${busy} aria-pressed=${size === s.px}
+            onClick=${function () { setSize(s.px); }}><b class="label-lg-semibold">${s.tag}</b><span class="body-sm-regular ig-muted">${s.note}</span>
             <span class="helper-sm-regular ig-muted">${D.approx[fmt][s.px]}</span></button>`; })}</div>
-        <span class="body-sm-regular ig-muted">${fmtInfo.hint}</span></div>`;
+        <${Button} variant="primary" size="lg" fullWidth disabled=${!size} loading=${busy} data-tip=${size ? T.saveFile : T.sizeFirst} onClick=${save}>${D.button}<//></div>`;
   }
   function DownloadDialog(p) {
     var d = p.data;
@@ -1106,13 +1128,13 @@
   }
 
   function Review(p) {
-    var _t = useState('pending'), tab = _t[0], setTab = _t[1];
+    var tab = p.tab;
     var _d = useState(null), del = _d[0], setDel = _d[1];
     if (!p.isCurator) return html`<div class="ig-empty"><b class="body-lg-medium">${C.review.notCurator}</b></div>`;
     var lists = p.lists;
     var counts = { pending: lists.pending.length, approved: lists.approved.length, rejected: lists.rejected.length };
-    var tabs = ['pending', 'approved', 'rejected', 'library'].map(function (k) {
-      return { value: k, label: C.review.tabs[k] + (k === 'library' ? '' : ' (' + counts[k] + ')') }; });
+    var tabs = REVIEW_TABS.map(function (k) {
+      return { value: k, label: C.review.tabs[k] + (counts[k] == null ? '' : ' (' + counts[k] + ')') }; });
     var list = lists[tab] || [];
     function similar(row) {
       var picks = E.autoPicks(row.prompt || '');
@@ -1120,9 +1142,9 @@
       return s && (!s.item || s.item.id !== row.id) ? s.label : '';
     }
     return html`<div class="ig-stack">
-      <div><h1 class="heading-lg ig-h1">${C.review.title}</h1><p class="body-md-regular ig-muted">${C.review.sub}</p></div>
-      <${Tabs} data-tip-list=${tabs.map(function (t) { return T.tabs[t.value]; }).join('|')} items=${tabs} value=${tab} onChange=${setTab} variant="underline" />
-      ${tab === 'library' ? html`<div class="ig-cards">${p.items.map(function (it) {
+      <div><h1 class="heading-lg ig-h1">${C.review.title}</h1><p class="body-md-regular ig-muted">${tab === 'activity' ? C.activity.sub : C.review.sub}</p></div>
+      <${Tabs} data-tip-list=${tabs.map(function (t) { return T.tabs[t.value]; }).join('|')} items=${tabs} value=${tab} onChange=${p.onTab} variant="underline" />
+      ${tab === 'activity' ? p.activity : tab === 'library' ? html`<div class="ig-cards">${p.items.map(function (it) {
           return html`<${WorkCard} key=${it.id} url=${it.url} name=${it.name} tag=${it.category}
             status=${it.kind === 'approved' ? C.review.fromMaker : C.review.libraryAsset} statusColor=${it.kind === 'approved' ? 'purple' : 'grey'}
             actions=${html`<${Button} size="xs" variant="secondary" data-tip=${T.editItem} onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`
@@ -1220,7 +1242,6 @@
           </div></div><//>`;
     }
     return html`<div class="ig-stack">
-      <div><h1 class="heading-lg ig-h1">${A.title}</h1><p class="body-md-regular ig-muted">${A.sub}</p></div>
       <div class="ig-filters">
         <div data-tip-in=${T.who}><${Dropdown} label=${A.who} value=${who} onChange=${setWho}
           options=${[{ value: 'all', label: A.everyone }, { value: 'others', label: A.others }].concat(people)} /></div>
@@ -1247,6 +1268,7 @@
     var _s = useState(undefined), sess = _s[0], setSess = _s[1];
     var _ex = useState(false), expired = _ex[0], setExpired = _ex[1];
     var _r = useState(route()), r = _r[0], setR = _r[1];
+    var _rt = useState(reviewTab()), revTab = _rt[0], setRevTab = _rt[1];
     var _q = useState(''), q = _q[0], setQ = _q[1];
     var _cat = useState('All'), cat = _cat[0], setCat = _cat[1];
     var _sel = useState([]), sel = _sel[0], setSel = _sel[1];
@@ -1260,15 +1282,19 @@
     var _seen = useState(function () { try { return +localStorage.getItem('icongen.seenImproved') || 0; } catch (e) { return 0; } }), seen = _seen[0], setSeen = _seen[1];
     var isCurator = !!(sess && sess.permission === 'Admin');
 
-    var toast = useCallback(function (title, variant) {
+    // With `view`, the message stays longer and has a button that opens Create.
+    var toast = useCallback(function (title, variant, view) {
       var id = Date.now() + Math.random();
-      setToasts(function (t) { return t.concat([{ id: id, title: title, variant: variant }]); });
-      setTimeout(function () { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }, 3600);
+      function drop() { setToasts(function (t) { return t.filter(function (x) { return x.id !== id; }); }); }
+      // Only the latest of these is true, so it replaces the one before.
+      setToasts(function (t) { return (view ? t.filter(function (x) { return !x.view; }) : t).concat([Object.assign({ id: id, title: title, variant: variant },
+        view ? { view: true, action: C.create.view, run: function () { drop(); setDetail(null); go('create'); } } : {})]); });
+      setTimeout(drop, view ? 8000 : 3600);
     }, []);
-    function fail(e) {
+    function fail(e, view) {
       if (e && e.expired) return; // the sign-in box explains it
       console.warn(e);
-      toast(e && e.status === 403 ? C.errors.noAccess : fill(C.errors.generic, { error: e && e.message || e }), 'error');
+      toast(e && e.status === 403 ? C.errors.noAccess : fill(C.errors.generic, { error: e && e.message || e }), 'error', view === true);
     }
 
     // The kept work goes back first, so nothing shows an empty Create in between.
@@ -1277,10 +1303,29 @@
       API.takeWork().then(function (kept) {
         if (kept) { setWs(kept.ws); if (kept.sel) setSel(kept.sel); if (kept.run) setResume(kept); }
         return API.session();
-      }).then(setSess);
+      }).then(enter);
     }, []);
-    var busyRef = useRef(false);
-    busyRef.current = ws.status === 'working' || ws.versions.some(function (v) { return v.saving; });
+    /* Signed in: the Create screen comes back as this person left it in this tab. */
+    async function enter(s) {
+      var kept = s ? await API.readDraft(s.email) : null;
+      if (kept) setWs(function (cur) { return isBlank(cur) ? Object.assign({}, EMPTY_WS, kept) : cur; });
+      setSess(s);
+    }
+    useEffect(function () {
+      if (!sess) return;
+      var id = setTimeout(function () { API.saveDraft(sess.email, isBlank(ws) ? null : draftOf(ws)); }, 300);
+      return function () { clearTimeout(id); };
+    }, [ws, sess]);
+    useEffect(function () { if (r === 'create') setToasts(function (t) { return t.filter(function (x) { return !x.view; }); }); }, [r]);
+    useEffect(function () { if (r === 'create' && ws.unseen) setWs(function (cur) { return Object.assign({}, cur, { unseen: false }); }); }, [r, ws.unseen]);
+    var busyRef = useRef(false), leaving = useRef(false);
+    busyRef.current = isBusy(ws);
+    // Refreshing or closing now would lose a picture that is being drawn or saved.
+    useEffect(function () {
+      function ask(e) { if (busyRef.current && !leaving.current) { e.preventDefault(); e.returnValue = ''; } }
+      window.addEventListener('beforeunload', ask);
+      return function () { window.removeEventListener('beforeunload', ask); };
+    }, []);
     // A new release or a run-out sign-in opens the sign-in box over the current screen, so work in progress stays put.
     useEffect(function () {
       API.setOnExpired(function () { setExpired('expired'); });
@@ -1294,7 +1339,7 @@
       document.addEventListener('visibilitychange', check);
       return function () { window.removeEventListener('focus', check); document.removeEventListener('visibilitychange', check); };
     }, []);
-    useEffect(function () { function on() { setR(route()); } window.addEventListener('hashchange', on); return function () { window.removeEventListener('hashchange', on); }; }, []);
+    useEffect(function () { function on() { setR(route()); setRevTab(reviewTab()); } window.addEventListener('hashchange', on); return function () { window.removeEventListener('hashchange', on); }; }, []);
 
     var load = useCallback(function () {
       setData(function (d) { return Object.assign({}, d, { loading: true, error: false }); });
@@ -1379,9 +1424,12 @@
       return setSaved(id, true, title).then(function () { markUsed(id, 'collection'); toast(fill(C.mywork.added, { name: title })); }).catch(fail);
     }
     function startCreate(mode, refs, text, extra) {
+      // One at a time: another start would take over the screen this drawing lands on.
+      if (ws.status === 'working') { toast(C.create.busy, 'neutral', true); return; }
       setWs(Object.assign({}, EMPTY_WS, { mode: mode, refs: uniqRefs(refs).slice(0, MAX_PARTS), text: text }, extra || {}));
       setDetail(null); setSel([]); go('create');
     }
+    function startVariation(it) { startCreate('generate', [it], '', { vary: { id: it.id, name: it.name } }); }
     /* My own visual as a previewable item: same preview as the library, plus Edit; no Combine. */
     function workItem(row) {
       return { id: row.id, url: row.imageUrl, name: E.keywordName(row.prompt) || 'Visual', category: '', date: when(row.ts),
@@ -1411,7 +1459,7 @@
       return [
         { label: M.open, tip: T.menu.open, run: function () { setDetail(it); } },
         inWork ? null : { label: on ? M.unselect : M.select, tip: on ? T.removeCombine : T.useInCombine, disabled: !on && sel.length >= MAX_PARTS, run: function () { toggleSel(it); } },
-        { label: M.variation, tip: T.variation, run: function () { startCreate('generate', [it], '', { seed: it.name }); } },
+        { label: M.variation, tip: T.variation, run: function () { startVariation(it); } },
         { label: M.download, tip: T.download, run: function () { downloadItem(it); } },
         { label: M.copy, tip: T.menu.copy, run: function () { copyImage(it.url, it.id); } },
         { label: savedIds[it.id] ? M.uncollect : M.collect, tip: savedIds[it.id] ? T.uncollect : T.collect, run: function () { toggleSaved(it.id, it.name); } },
@@ -1422,7 +1470,7 @@
       return [
         { label: M.open, tip: T.menu.open, run: function () { setDetail(it); } },
         { label: M.edit, tip: T.edit, run: function () { editRow(row); } },
-        { label: M.usePrompt, tip: T.menu.usePrompt, run: function () { startCreate('generate', [it], it.name); } },
+        { label: M.usePrompt, tip: T.menu.usePrompt, run: function () { startVariation(it); } },
         { label: M.download, tip: T.download, run: function () { downloadRow(row); } },
         { label: M.copy, tip: T.menu.copy, run: function () { copyImage(row.imageUrl, row.id); } },
         { label: savedIds[row.id] ? M.uncollect : M.collect, tip: savedIds[row.id] ? T.uncollect : T.collect, run: function () { toggleSaved(row.id, it.name); } },
@@ -1432,12 +1480,13 @@
 
     /* A new version is shown as soon as OpenAI returns it, marked as saving.
        Download, collection, approve and Change wait for the saved copy. */
-    function showUnsaved(b64, prompt, change, extra) {
-      var tmp = 'saving-' + Date.now();
-      setWs(function (cur) {
+    function showUnsaved(started, b64, prompt, change, extra) {
+      var tmp = 'saving-' + Date.now(), away = route() !== 'create';
+      putRun(started, function (cur) {
         var v = cur.versions.concat([{ id: tmp, url: 'data:image/png;base64,' + b64, prompt: prompt, change: change, saving: true }]);
-        return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1 }, extra ? extra(cur) : {});
+        return Object.assign({}, cur, { status: 'idle', versions: v, cur: v.length - 1, unseen: away }, extra ? extra(cur) : {});
       });
+      if (away) toast(C.create.ready, 'success', true);
       return tmp;
     }
     async function saveVersion(tmp, b64, meta, variantOf) {
@@ -1454,13 +1503,20 @@
         throw e;
       }
     }
-    function setStage(s) { setWs(function (cur) { return Object.assign({}, cur, { stage: s }); }); }
+    /* Changes the screen only while it still shows the run that asked (not after signing out). */
+    function putRun(started, fn) { setWs(function (cur) { return cur.startedAt === started ? fn(cur) : cur; }); }
+    function stager(started) { return function (s) { putRun(started, function (cur) { return Object.assign({}, cur, { stage: s }); }); }; }
+    function runFailed(started, e) {
+      putRun(started, function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
+      fail(e, route() !== 'create');
+    }
     /* After a new version goes live, an open tab must not spend on its old rules.
        True means the page is reloading and will run this same step itself. */
     async function movedToLatest(w, run) {
       if (resumed.current) { resumed.current = false; return false; } // just reloaded: never loop
       if (w.versions.some(function (v) { return v.saving; }) || !(await API.outdated())) return false;
       await API.keepWork({ ws: Object.assign({}, w, { status: 'idle' }), run: run, at: Date.now() });
+      leaving.current = true;
       location.reload();
       return true;
     }
@@ -1473,8 +1529,8 @@
       setSess(ns); setExpired(false);
     }
     async function runGenerate() {
-      var w = ws;
-      setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: Date.now() }));
+      var w = ws, started = Date.now();
+      setWs(Object.assign({}, w, { status: 'working', stage: 'parts', startedAt: started }));
       try {
         if (await movedToLatest(w, { what: 'generate' })) return;
         var plan = planRefs(w, data.items), refs = plan.refs, recreating = plan.recreating;
@@ -1485,18 +1541,17 @@
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
         var full = E.buildPrompt(text);
-        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; }), setStage);
+        var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; }), stager(started));
         // Show it now; saving carries on behind it.
-        var tmp = showUnsaved(b64, text, '', function (cur) { return { text: cur.text || text }; });
+        var tmp = showUnsaved(started, b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
       } catch (e) {
-        setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
-        fail(e);
+        runFailed(started, e);
       }
     }
     async function runChange(change) {
-      var w = ws, base = w.versions[w.cur];
-      setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: Date.now() }));
+      var w = ws, base = w.versions[w.cur], started = Date.now();
+      setWs(Object.assign({}, w, { status: 'working', stage: 'read', startedAt: started }));
       try {
         if (await movedToLatest(w, { what: 'change', change: change })) return;
         // A visual recreated from an upload must not pull in a library part just
@@ -1516,13 +1571,12 @@
         });
         if (lib.length) full += ' ' + fill(CHANGE_NOTES.rule, { names: lib.map(function (x) { return x.label || x.name; }).join(', ') });
         if (recreated) full += ' ' + RECREATED_MARK;
-        var b64 = await API.generateImage(full, images, setStage);
+        var b64 = await API.generateImage(full, images, stager(started));
         var prompt = basePrompt + ' — ' + change;
-        var tmp = showUnsaved(b64, prompt, change);
+        var tmp = showUnsaved(started, b64, prompt, change);
         await saveVersion(tmp, b64, { prompt: prompt, fullPrompt: full, variantOf: base.id }, base.id);
       } catch (e) {
-        setWs(function (cur) { return Object.assign({}, cur, { status: 'idle' }); });
-        fail(e);
+        runFailed(started, e);
       }
     }
 
@@ -1560,12 +1614,19 @@
     }
 
     if (sess === undefined) return html`<div class="ig-empty" style=${{ marginTop: '20vh' }}><div class="ig-spin"></div></div>`;
-    if (!sess) return html`<${SignIn} onDone=${setSess} />`;
+    if (!sess) return html`<${SignIn} onDone=${enter} />`;
 
     var selItems = sel.map(function (id) { return libById[id]; }).filter(Boolean);
+    var activity = data.loading ? html`<div class="ig-empty"><div class="ig-spin"></div></div>`
+      : html`<${Activity} isCurator=${isCurator} email=${sess.email} history=${data.history} byId=${byId} state=${data.state || {}}
+      onRefresh=${function () {
+        Promise.all([API.iconHistory(), API.reviewState()]).then(function (x) {
+          setData(function (d) { return Object.assign({}, d, { history: x[0], state: x[1] }); });
+        }).catch(function (e) { if (e && e.expired) return; console.warn('activity', e); toast(C.activity.offline, 'error'); }); }}
+      onDownload=${function (row) { askDownload(row.imageUrl, E.keywordName(row.prompt) || 'icongen'); }} />`;
     var main;
     if (data.error === 'access') main = html`<div class="ig-empty"><b class="body-lg-medium">${C.errors.noAccess}</b></div>`;
-    else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} items=${data.items} onError=${fail} onGenerate=${runGenerate} onChange=${runChange}
+    else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} onNew=${function () { setWs(EMPTY_WS); window.scrollTo(0, 0); }} items=${data.items} onError=${fail} onGenerate=${runGenerate} onChange=${runChange}
       onDownloadVersion=${function (v) { askDownload(v.url, E.keywordName(v.prompt) || 'icongen', function () { markUsed(v.id, 'download'); setWs(function (cur) { return Object.assign({}, cur, { used: true }); }); }); }}
       onCollectVersion=${function (v) { collect(v.id, E.keywordName(v.prompt) || 'Visual'); setWs(Object.assign({}, ws, { used: true })); }}
       onApproveVersion=${function (v) {
@@ -1581,7 +1642,7 @@
       onSwap=${function (oldId, imp) {
         setSaved(oldId, false).then(function () { return setSaved(imp.id, true, E.keywordName(imp.title || imp.prompt)); })
           .then(function () { toast(C.mywork.swapped, 'success'); }).catch(fail); }} />`;
-    else if (r === 'review') main = html`<${Review} isCurator=${isCurator} lists=${lists} state=${data.state || {}} items=${data.items}
+    else if (r === 'review') main = html`<${Review} tab=${revTab} onTab=${function (t) { location.hash = '#/review' + (t === 'pending' ? '' : '/' + t); }} activity=${activity} isCurator=${isCurator} lists=${lists} state=${data.state || {}} items=${data.items}
       onApprove=${function (row) { openApprove(row); }}
       onRefine=${function (row) {
         startCreate('refine', [], row.prompt, { reviewRow: row, versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt,
@@ -1594,13 +1655,6 @@
       onDelete=${function (row) { API.remove(row.id).then(function () { toast(C.review.deleted); load(); }).catch(fail); }}
       onEditItem=${function (it) { setApproveData({ kind: 'edit', item: it, title: C.review.editTitle, button: C.review.save,
         name: it.name, category: it.category, words: ((data.edits || {})[it.key] || {}).words || '' }); }} />`;
-    else if (r === 'activity') main = data.loading ? html`<div class="ig-empty"><div class="ig-spin"></div></div>`
-      : html`<${Activity} isCurator=${isCurator} email=${sess.email} history=${data.history} byId=${byId} state=${data.state || {}}
-      onRefresh=${function () {
-        Promise.all([API.iconHistory(), API.reviewState()]).then(function (x) {
-          setData(function (d) { return Object.assign({}, d, { history: x[0], state: x[1] }); });
-        }).catch(function (e) { if (e && e.expired) return; console.warn('activity', e); toast(C.activity.offline, 'error'); }); }}
-      onDownload=${function (row) { askDownload(row.imageUrl, E.keywordName(row.prompt) || 'icongen'); }} />`;
     else main = html`<${Home} key=${homeKey} q=${q} items=${data.items} categories=${data.categories} cat=${cat} setCat=${setCat}
       sel=${sel} setSel=${setSel} loading=${data.loading} error=${data.error} onRetry=${load}
       onOpen=${setDetail} onToggle=${toggleSel} onDownload=${downloadItem}
@@ -1608,14 +1662,15 @@
       onMakeNew=${function (text) { startCreate('generate', [], '', { seed: text }); }}
       onGo=${function (its) {
         if (its.length > 1) startCreate('combine', its, '', { seed: q.trim() || its.map(function (x) { return x.name.toLowerCase(); }).join(' with ') });
-        else startCreate('generate', its, '', { seed: its[0].name }); }} />`;
+        else startVariation(its[0]); }} />`;
 
     return html`<${R.Fragment}>
       <${TopBar} route=${r} q=${q} setQ=${setQ}
         onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); setHomeKey(function (k) { return k + 1; }); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
-        onSignOut=${function () { API.logout(); setSess(null); }} />
-      <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' || r === 'activity' ? ' is-wide' : '')}>${main}</div></main>
+        making=${ws.status === 'working' ? 'working' : ws.unseen ? 'ready' : ''}
+        onSignOut=${function () { API.logout(); API.saveDraft('', null); setWs(EMPTY_WS); setSel([]); setSess(null); }} />
+      <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
         onEdit=${detail && detail.kind === 'work' ? function (it) { editRow(it.row); } : null}
@@ -1635,7 +1690,7 @@
         onUncollect=${function (it) { setSaved(it.id, false).then(function () { toast(fill(C.drawer.removedCollection, { name: it.name })); }).catch(fail); }}
         afterDownload=${detail && detail.kind !== 'library' ? function () { markUsed(detail.id, 'download'); } : null}
         onCollect=${function (it) { collect(it.id, it.name); }}
-        onVariation=${function (it, text) { startCreate('generate', [it], text ? it.name + ': ' + text : '', text ? null : { seed: it.name }); }} />
+        onVariation=${startVariation} />
       <${Dialog} open=${!!expired} onClose=${function () { setExpired(false); }} size="sm" title=${C.signIn.againTitle} description=${expired === 'updated' ? C.signIn.updatedBody : C.signIn.againBody}>
         <${SignIn} again=${true} onDone=${function (ns) { if (ns) signedInAgain(ns); }} />
       <//>

@@ -302,7 +302,38 @@
     } catch (e) { console.warn('kept work', e); return null; }
   }
 
+  /* The Create screen as it stands, so a refresh brings it back. One per tab; a
+     duplicated tab reads the original's once, then keeps its own. */
+  var DRAFT = 'icongen.draft', WEEK = 7 * 86400000, draftFrom, draftId, writing = Promise.resolve();
+  (function () {
+    try {
+      var nav = performance.getEntriesByType('navigation')[0];
+      draftFrom = sessionStorage.getItem(DRAFT);
+      draftId = draftFrom && nav && nav.type === 'reload' ? draftFrom : '/draft/' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      sessionStorage.setItem(DRAFT, draftId);
+    } catch (e) { draftId = null; }
+  })();
+  /* null forgets it. Writes go one after another, so an older one never lands last. */
+  function saveDraft(email, ws) {
+    if (!draftId) return writing;
+    writing = writing.then(function () { return caches.open(KEEP); }).then(function (box) {
+      return ws ? box.put(draftId, new Response(JSON.stringify({ email: email, ws: ws }))) : box.delete(draftId);
+    }).catch(function (e) { console.warn('draft', e); });
+    return writing;
+  }
+  async function readDraft(email) {
+    try {
+      var box = await caches.open(KEEP), res = draftFrom && await box.match(draftFrom), kept = res && await res.json();
+      // Drafts of tabs closed long ago.
+      box.keys().then(function (keys) {
+        keys.forEach(function (k) { var m = /\/draft\/(\d+)-/.exec(k.url); if (m && k.url.slice(-draftId.length) !== draftId && Date.now() - m[1] > WEEK) box.delete(k); });
+      });
+      return kept && kept.email === email ? kept.ws : null;
+    } catch (e) { console.warn('draft', e); return null; }
+  }
+
   window.IcongenApi = {
+    saveDraft: saveDraft, readDraft: readDraft,
     outdated: outdated, keepWork: keepWork, takeWork: takeWork,
     newRelease: newRelease, lastEmail: lastEmail,
     login: login, session: session, logout: logout,
