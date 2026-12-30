@@ -120,11 +120,17 @@ E.load().then(() => {
   });
   test('with nothing in the library, only the look is sent, never shown as a reference', () => {
     const style = (picked, text) => plan(picked, text).style.map((s) => s.name).join(', ');
-    for (const t of ['car engine', 'microscope']) { assert.strictEqual(style([], t), 'Dash camera, Gear', t); assert.strictEqual(plan([], t).refs.length, 0, t); }
+    for (const t of ['car engine', 'microscope']) { assert.strictEqual(style([], t), 'Scooter, Dash camera', t); assert.strictEqual(plan([], t).refs.length, 0, t); }
     for (const t of ['car', 'a dentist', '']) assert.strictEqual(style([], t), '', t);
     assert.strictEqual(style(['Car'], 'microscope'), '');
     assert(E.styleNote().includes('Never draw this object'));
-    assert(/5 to 7 large/.test(E.simpleRule('car engine')) && /camera level/.test(E.simpleRule('car engine')));
+    assert(/FEWER PARTS/.test(E.simpleRule()) && /6 to 8 parts/.test(E.simpleRule()));
+  });
+  test('new objects are seen level; references, scans and asked-for top views keep their own camera', () => {
+    for (const t of ['car engine', 'microscope', 'a family']) assert(build(t).includes('CAMERA HEIGHT'), t);
+    for (const t of ['top view of a desk', 'a city seen from above', 'isometric house', 'chest x-ray']) assert(!build(t).includes('CAMERA HEIGHT'), t);
+    assert(!build('car', { refs: [ref('Canonical_Car_hatchback')] }).includes('CAMERA HEIGHT'));
+    assert(!build('car', { upload: true }).includes('CAMERA HEIGHT'));
   });
   test('the whole thing is still drawn when it is named or picked', () => {
     for (const t of ['car', 'car insurance', 'car with open bonnet', 'car door open', 'car with its engine showing', 'a car next to a car engine', 'white car facing left']) {

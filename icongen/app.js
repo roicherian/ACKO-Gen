@@ -164,9 +164,9 @@
       return best[w.length] && best[w.length].length > 1 ? best[w.length].join(' ') : word;
     });
   }
-  // Two plain library visuals that show the S3 look when nothing else is sent:
-  // light body, dark plastic, clean metal, few parts.
-  var STYLE_KEYS = ['Canonical_Dash_camera', 'Canonical_Process_Gear_Settings'];
+  // Two library visuals that show the S3 look when nothing else is sent:
+  // light body, dark plastic, level view, and a real machine tidied into a few clean panels.
+  var STYLE_KEYS = ['Canonical_Dash_camera', 'Canonical_Scooter'];
   /* What a Generate press will send: the picked parts plus library fill. */
   /* The words a Generate press uses: what was typed, or, when the box is left
      empty, the search words that opened it (the box shows an example instead).
@@ -1578,7 +1578,7 @@
         E.setOutside(refs.some(function (x) { return x.upload; }), recreating);
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
-        var full = E.buildPrompt(text) + (plan.style.length ? ' ' + E.simpleRule(text) : '');
+        var full = (plan.style.length ? E.simpleRule() + ' ' : '') + E.buildPrompt(text);
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; })
           .concat(plan.style.map(function (x) { return { image: x.url, text: E.styleNote() }; })), stager(started));
         // Show it now; saving carries on behind it.

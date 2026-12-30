@@ -1076,20 +1076,26 @@ function style03GuideNote(label) {
 }
 /** Sent when the library has nothing for the words: how S3 looks, never what to draw. */
 const STYLE_NOTE = 'STYLE GUIDE ONLY: this image shows how our visuals look, not what to draw. Never draw this object, '
-  + 'any part of it, or its shape. Copy only its level of simplification and finish: a few large, clean, smoothly rounded '
-  + 'forms, small details merged or left out, light lavender-white main surfaces with dark plastic, rubber or metal only as '
-  + 'accents, soft even studio light and a crisp purple rim. Rebuild the described subject with that same small number of '
-  + 'visible parts, however complex the real thing is; it must look like a sibling of this image, not a product photograph. '
+  + 'any part of it, or its shape. Copy only its finish and how tidy it is: realistic materials, crisp manufactured edges, no clutter, '
+  + 'light lavender-white main surfaces with dark plastic, rubber or metal as accents, soft even studio light and a crisp purple rim. '
+  + 'Copy its camera height too, unless the description asks for another view: see how level it is and that its top cannot be seen. '
+  + 'See how it is tidied up: a real machine, but its workings sit behind a few large clean panels and only the main parts show. '
+  + 'Tidy the described subject to the same level, and keep it as realistic as this image, never softer, rounder or more toy-like. '
   + 'Colours the description asks for, or that the subject needs to be recognised, still win.';
-/** Goes with the style guide. The general detail rule alone lets every real part of a machine through. */
-function style03SimpleRule(scene) {
-  return 'SIMPLE SHAPES (hard rule): build each main object from about 5 to 7 large, smooth shapes in total, only the ones people '
-    + 'recognise it by, and make those bigger and cleaner than in real life. Where the real object repeats a part many times, show a few. '
-    + 'Leave out everything smaller: bolts, screws, brackets, clamps, ribs, fins, vents, slots, seams, cables, wiring, small '
-    + 'openings and hidden inner workings. Cover the areas between the large shapes with plain, smooth, closed surfaces, never '
-    + 'with filler machinery or texture. It must still be recognised at 48 pixels. This beats real-world accuracy. Only a small part '
-    + 'the description names, or one the object cannot be recognised without, may stay.'
-    + (style03UsesConceptualCamera(scene) ? '' : ' Keep the camera level with the middle of the object, so its top surface is barely visible.');
+/**
+ * Goes with the style guide. The general detail rule alone lets every real part of a machine through.
+ * Both halves are needed. "Simplified, plain shapes" alone came back as a clay toy; realism with only a
+ * request to leave out clutter came back with every bolt. So: a part count, and real materials on those parts.
+ */
+function style03SimpleRule() {
+  return 'FEWER PARTS, FULL REALISM (hard rule). Parts: each main object has about 6 to 8 parts in total, the large ones people recognise it by, '
+    + 'and nothing else. Count them before drawing. Leave out secondary equipment attached to the sides or back, and all small hardware: bolts, screws, '
+    + 'brackets, mounting lugs, clamps, casting ribs, grilles, slots, cables, hoses, caps, handles and labels. Where they were, the large part '
+    + 'beneath simply continues as one clean, closed surface. '
+    + 'Realism: the parts that stay are real, not simplified: true proportions, real thickness, crisp machined and moulded edges with fine bevels, '
+    + 'thin panel gaps where parts meet, and real materials with sharp, varied reflections: metal with a fine cast or brushed surface, '
+    + 'satin moulded plastic, matte rubber. It looks like a premium real product with its extras removed. Never clay, putty, puffy '
+    + 'or inflated shapes, melted edges, or a toy. Small parts the description names, or that the object cannot be recognised without, stay.';
 }
 function style03RefNote(group, label) {
   const note = style03RefNoteBase(group, label);
@@ -1458,6 +1464,20 @@ function style03ClosingClauses() {
   ].filter(Boolean);
 }
 
+/**
+ * The shared camera line only says "approximately eye level", and objects still came out seen from
+ * above. This says what a level view looks like. Goes first: at the end it was half followed. Not sent when a supplied image sets the
+ * view, when the subject has its own camera, or when the words ask for a view from above.
+ */
+const FROM_ABOVE_RE = /\b(top[- ]?(view|down|angle)|(view|seen|shot|looking|look) (from (the )?(top|above)|down)|from above|overhead|aerial|bird'?s?[- ]eye|flat[- ]?lay|isometric|high[- ]angle)\b/i;
+function style03LevelCamera(scene) {
+  if (style03LibraryRefs.length || hasOutsideReference() || style03UsesConceptualCamera(scene) || FROM_ABOVE_RE.test(scene || '')) return '';
+  return 'CAMERA HEIGHT (hard rule): photographed from the side at its own mid-height with a long lens, level, not tilted down, like an object on a shelf '
+    + 'at eye height. The top of the object is a flat, almost horizontal edge line; its upward-facing surface is out of sight. '
+    + 'Only the front and one side are visible. Anything that normally sits on top shows only in profile above that edge, or is left out. '
+    + 'Only a thing that lies flat and cannot be recognised from the side may show a little of its top.';
+}
+
 function buildIconPrompt(scene) {
   if (!STYLE03) {
     loadStyle03();
@@ -1471,7 +1491,7 @@ function buildIconPrompt(scene) {
   else if (cls === 'human_realistic' && style03PeopleAbstract(scene)) cls = 'human_abstract';
   const framing = style03Framing(scene);
   const hasPerson = /^human_/.test(cls) || PERSON_RE.test(style03Scene);
-  const parts = [inv.realism.text, style03Opt(c.subject_class, cls).fragment];
+  const parts = [style03LevelCamera(scene), inv.realism.text, style03Opt(c.subject_class, cls).fragment];
 
   const canonical = style03Opt(c.canonical_subject, st.canonical_subject);
   if (canonical.status === 'CANONICAL' || canonical.status === 'APPROVED_REF') {
@@ -1698,7 +1718,7 @@ window.IcongenEngine = {
   refNote: function (group, label) { return style03RefNote(group, label); },
   guideNote: function (label) { return style03GuideNote(label); },
   styleNote: function () { return STYLE_NOTE; },
-  simpleRule: function (scene) { return style03SimpleRule(scene); },
+  simpleRule: function () { return style03SimpleRule(); },
   namesPerson: function (text) { return PERSON_RE.test(String(text || '')); },
   libLabel: function (key) { return style03LibLabel(key); },
   thumbUrl: function (url) { return iconThumbUrl(url); },
