@@ -99,6 +99,13 @@
       var b = bestFor(w, items, false);
       if (b) add(b, [s]);
     });
+    // "new car" typed in full is the New Car visual, not the plain Car.
+    if (says(text, 'new')) out = out.map(function (it) {
+      return items.find(function (o) {
+        return !urls[o.url] && says(o.name, 'new') && (' ' + words(text) + ' ').indexOf(' ' + words(o.name) + ' ') >= 0
+          && queryWords(it.name).every(function (w) { return says(o.name, w); });
+      }) || it;
+    });
     // "sunburst with a tick" is one badge: drop the plain tick when another badge has both.
     out = out.filter(function (it) {
       return it.group !== 'semantic' || !out.some(function (o) {
@@ -112,8 +119,12 @@
   // ("green umbrella" must not attach the scooter with the green badge).
   var COLOURS = new Set(['white', 'black', 'purple', 'violet', 'lavender', 'green', 'red', 'blue', 'yellow', 'orange', 'pink',
     'gold', 'golden', 'silver', 'grey', 'gray', 'brown', 'teal', 'colour', 'color', 'coloured', 'colored']);
-  function vague(w) { return GENERIC.has(w) || COLOURS.has(w); }
+  // Search finds Child for these, but a newborn is not that toddler, so it is drawn from the words.
+  // "new" alone is not New Car ("new born baby").
+  var SEARCH_ONLY = new Set(['new', 'baby', 'babies', 'infant', 'infants', 'newborn', 'newborns']);
+  function vague(w) { return GENERIC.has(w) || COLOURS.has(w) || SEARCH_ONLY.has(w); }
   function says(str, w) { return String(str || '').toLowerCase().split(/[^a-z0-9]+/).map(stem).indexOf(stem(w)) >= 0; }
+  function words(str) { return String(str || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function nameWords(it) {
     return queryWords((it.name || '') + ' ' + (it.label || '')).filter(function (w) { return !vague(w) && !/^\d+$/.test(w); });
   }
@@ -164,9 +175,6 @@
       return best[w.length] && best[w.length].length > 1 ? best[w.length].join(' ') : word;
     });
   }
-  // Two library visuals that show the S3 look when nothing else is sent:
-  // light body, dark plastic, level view, and a real machine tidied into a few clean panels.
-  var STYLE_KEYS = ['Canonical_Dash_camera', 'Canonical_Scooter'];
   /* What a Generate press will send: the picked parts plus library fill. */
   /* The words a Generate press uses: what was typed, or, when the box is left
      empty, the search words that opened it (the box shows an example instead).
@@ -192,9 +200,9 @@
     var hasBadge = refs.some(function (r) { return r.group === 'semantic' || says(r.name, 'badge'); });
     if (refs.length) added = added.map(function (r) { return r.group === 'semantic' && !hasBadge ? r : Object.assign({}, r, { guide: true }); });
     // Nothing to go by: send the look alone, never shown and never drawn.
-    // Not for people, who would come out as objects' plastic.
-    var style = !w.useLib || refs.length || added.length || !text.trim() || E.namesPerson(text) ? []
-      : items.filter(function (it) { return STYLE_KEYS.indexOf(it.key) >= 0; });
+    // People get people as the example, so they don't come out as objects' plastic.
+    var keys = !w.useLib || refs.length || added.length || !text.trim() ? [] : E.styleKeys(text, (w.opts || {}).human_treatment);
+    var style = items.filter(function (it) { return keys.indexOf(it.key) >= 0; });
     return { refs: refs.concat(added), added: added, style: style, text: text, recreating: recreating };
   }
   /* An uploaded image becomes a part. It stays in the browser (a data URL) and
@@ -764,7 +772,7 @@
             ${p.onEdit ? html`<${Button} size="sm" variant="secondary" data-tip=${T.edit} onClick=${function () { p.onEdit(it); }}>${V.edit}<//>` : null}
             ${p.onCombine ? html`<${Button} size="sm" variant="ghost" disabled=${!on && p.full} data-tip=${on ? T.removeCombine : p.full ? fill(C.limit.full, { max: MAX_PARTS }) : T.useInCombine}
               onClick=${function () { p.onCombine(it, !on); }}>${on ? C.drawer.removeCombine : C.drawer.useInCombine}<//>` : null}
-            <${Button} size="sm" variant="ghost" data-tip=${p.saved ? T.uncollect : T.collect} onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.uncollect : C.drawer.collect}<//></div></div>
+            <${Button} size="sm" variant="ghost" data-tip=${p.saved ? T.uncollect : T.collect} onClick=${function () { p.saved ? p.onUncollect(it) : p.onCollect(it); }}>${p.saved ? C.drawer.collected : C.drawer.collect}<//></div></div>
         <div class="ig-stack ig-view-side">
           <section class="ig-view-sec" aria-labelledby="ig-view-h-dl">
             <h3 class="heading-lg ig-h1" id="ig-view-h-dl">${V.download}</h3>
@@ -989,7 +997,7 @@
                   onClick=${function () { p.setWs(Object.assign({}, w, { cur: i })); }}><${Img} src=${v.url} thumb=${E.thumbUrl(v.url)} alt="" /></button>`; })}</div>
               <div class="ig-row ig-result-actions">${refine
                 ? html`<${Button} variant="primary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.approveVersion} onClick=${function () { p.onApproveVersion(cur); }}>${C.create.approveVersion}<//>`
-                : html`<${R.Fragment}><${Button} variant="secondary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.collect} onClick=${function () { p.onCollectVersion(cur); }}>${C.create.collect}<//>
+                : html`<${R.Fragment}><${Button} variant="secondary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : p.savedIds[cur.id] ? T.uncollect : T.collect} onClick=${function () { p.onCollectVersion(cur); }}>${p.savedIds[cur.id] ? C.create.collected : C.create.collect}<//>
                     <${Button} variant="primary" disabled=${!!cur.saving} data-tip=${cur.saving ? T.saving : T.download} onClick=${function () { p.onDownloadVersion(cur); }}>${C.create.download}<//><//>`}</div></div>
             ${cur.saving ? html`<span class="body-sm-regular ig-muted" role="status">${C.create.saving}</span>`
               : w.used && !refine ? html`<span class="body-sm-regular ig-muted">${C.create.saved}</span>` : null}
@@ -1450,13 +1458,15 @@
     function downloadItem(it) { askDownload(it.url, it.name, it.kind !== 'library' ? function () { markUsed(it.id, 'download'); } : null); }
     function downloadRow(row) { askDownload(row.imageUrl, E.keywordName(row.prompt) || 'icongen', function () { markUsed(row.id, 'download'); }); }
     function setSaved(id, saved, title) {
-      return API.setSaved(id, saved, title).then(function () {
+      // Shown at once, and put back if saving fails.
+      var before = data.collection.find(function (c) { return c.id === id; });
+      function put(entry) {
         setData(function (d) {
-          var col = d.collection.filter(function (c) { return c.id !== id; });
-          if (saved) col = [{ id: id, cachedTitle: title, cachedTs: Date.now() }].concat(col);
-          return Object.assign({}, d, { collection: col });
+          return Object.assign({}, d, { collection: (entry ? [entry] : []).concat(d.collection.filter(function (c) { return c.id !== id; })) });
         });
-      });
+      }
+      put(saved ? { id: id, cachedTitle: title, cachedTs: Date.now() } : null);
+      return API.setSaved(id, saved, title).catch(function (e) { put(before); throw e; });
     }
     function collect(id, title) {
       return setSaved(id, true, title).then(function () { markUsed(id, 'collection'); toast(fill(C.mywork.added, { name: title })); }).catch(fail);
@@ -1578,9 +1588,9 @@
         E.setOutside(refs.some(function (x) { return x.upload; }), recreating);
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
-        var full = (plan.style.length ? E.simpleRule() + ' ' : '') + E.buildPrompt(text);
+        var full = (plan.style.length ? E.simpleRule(text) + ' ' : '') + E.buildPrompt(text);
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; })
-          .concat(plan.style.map(function (x) { return { image: x.url, text: E.styleNote() }; })), stager(started));
+          .concat(plan.style.map(function (x) { return { image: x.url, text: E.styleNote(text) }; })), stager(started));
         // Show it now; saving carries on behind it.
         var tmp = showUnsaved(started, b64, text, '', function (cur) { return { text: cur.text || text }; });
         await saveVersion(tmp, b64, { prompt: text, fullPrompt: full }, '');
@@ -1667,7 +1677,8 @@
     if (data.error === 'access') main = html`<div class="ig-empty"><b class="body-lg-medium">${C.errors.noAccess}</b></div>`;
     else if (r === 'create') main = html`<${Create} ws=${ws} setWs=${setWs} onNew=${function () { setWs(EMPTY_WS); window.scrollTo(0, 0); }} items=${data.items} onError=${fail} onGenerate=${runGenerate} onChange=${runChange}
       onDownloadVersion=${function (v) { askDownload(v.url, E.keywordName(v.prompt) || 'icongen', function () { markUsed(v.id, 'download'); setWs(function (cur) { return Object.assign({}, cur, { used: true }); }); }); }}
-      onCollectVersion=${function (v) { collect(v.id, E.keywordName(v.prompt) || 'Visual'); setWs(Object.assign({}, ws, { used: true })); }}
+      savedIds=${savedIds}
+      onCollectVersion=${function (v) { if (!savedIds[v.id]) setWs(Object.assign({}, ws, { used: true })); toggleSaved(v.id, E.keywordName(v.prompt) || 'Visual'); }}
       onApproveVersion=${function (v) {
         var orig = ws.reviewRow, row = byId[v.id] || { id: v.id, prompt: v.prompt };
         openApprove(row, { namePrompt: orig && orig.prompt, improvedFrom: v.id !== (orig && orig.id) ? orig : null }); }} />`;

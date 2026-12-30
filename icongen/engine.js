@@ -1082,6 +1082,21 @@ const STYLE_NOTE = 'STYLE GUIDE ONLY: this image shows how our visuals look, not
   + 'See how it is tidied up: a real machine, but its workings sit behind a few large clean panels and only the main parts show. '
   + 'Tidy the described subject to the same level, and keep it as realistic as this image, never softer, rounder or more toy-like. '
   + 'Colours the description asks for, or that the subject needs to be recognised, still win.';
+/** The same for people, who had only words to go by and came out as photographs. */
+const PEOPLE_STYLE_NOTE = 'STYLE GUIDE ONLY: this image shows how our people look, not who to draw. Never draw this person: do not copy the face, '
+  + 'age, gender, hairstyle, moustache, clothing, pose or crop, and do not add this person to the picture. It is not an approved person to reproduce. '
+  + 'Copy only the rendering: a premium 3D-rendered character, not a photograph and not a cartoon or doll; smooth even skin with soft shading and '
+  + 'no pores, blotches or wrinkled skin texture; hair in tidy grouped shapes, not single strands; clean smooth pale lavender-white fabric (#F2F0FA) with a few '
+  + 'broad soft folds, no visible weave, linen or grey cloth; soft even studio light and a crisp purple rim. The described person must look '
+  + 'as if the same artist made them for the same set. Age, face, hair, colours, clothing and pose come from the description.';
+// Library visuals that show the S3 look when nothing in the library matches the words. For objects: a level view, and
+// a real machine tidied into a few clean panels. For people: the two with natural faces.
+const STYLE_KEYS = ['Canonical_Dash_camera', 'Canonical_Scooter'], PEOPLE_STYLE_KEYS = ['Canonical_Woman', 'Canonical_Man'];
+/** Faceless figures, when chosen, have their own rules and get no guide. */
+function style03StyleKeys(text, treatment) {
+  if (!PERSON_RE.test(String(text || ''))) return STYLE_KEYS;
+  return treatment === 'neutral_abstract' || (treatment !== 'semi_realistic' && style03AsksFaceless(text)) ? [] : PEOPLE_STYLE_KEYS;
+}
 /**
  * Goes with the style guide. The general detail rule alone lets every real part of a machine through.
  * Both halves are needed. "Simplified, plain shapes" alone came back as a clay toy; realism with only a
@@ -1166,6 +1181,8 @@ const PERSON_RE = /\b(persons?|husbands?|wi(?:fe|ves)|sons?|daughters?|brothers?
 // around a house"), so the rules go in worded as a condition.
 const BODY_RE = /\b(members?|groups?|faces?|heads?|hands?|palms?|fingers?|arms?|legs?|foot|feet|body|torsos?|shoulders?|chests?)\b/i;
 const FULL_BODY_RE = /\b(sit(?:s|ting)?|seated|stand(?:s|ing)?|walk(?:s|ing)?|run(?:s|ning)?|jump(?:s|ing)?|kneel(?:s|ing)?|l(?:ie|ies|ying)|sleep(?:s|ing)?|rid(?:e|es|ing)|danc(?:e|es|ing)|play(?:s|ing)?|cross[- ]legged|full[- ]body|full[- ]length|head to toe)\b/i;
+// Asked for outright, the whole figure beats the crop of a library person ("full size" was drawn cut at the chest).
+const WHOLE_FIGURE_RE = /\b(full[- ]?(?:size[d]?|body|length|figure)|(?:whole|entire|complete) (?:body|figure|person)|head to (?:toe|foot)|un-?cropped|not cropped|no crop(?:ping)?|(?:do not|don['’]?t) crop)\b/i;
 
 /** The text asks for faceless figures. "Not faceless" and "remove the faceless heads" don't. */
 function style03AsksFaceless(text) {
@@ -1214,6 +1231,7 @@ function style03PeopleRules(text, certain) {
 function style03Framing(scene) {
   const chosen = style03State.partial_section;
   if (chosen && chosen !== 'auto') return chosen;
+  if (WHOLE_FIGURE_RE.test(String(scene || ''))) return 'off';
   const canonical = style03Opt(STYLE03.controls.canonical_subject, style03State.canonical_subject);
   if (canonical.framing) return canonical.framing;
   if (recreateFromReference && hasOutsideReference()) return 'follow';
@@ -1564,6 +1582,10 @@ function buildIconPrompt(scene) {
     if (/^human_/.test(cls)) parts.push(S.derived.human_crop.text);
   } else if (framing === 'off') {
     parts.push(style03Opt(c.partial_section, 'off').fragment);
+    if (WHOLE_FIGURE_RE.test(style03Scene)) {
+      parts.push('WHOLE FIGURE (hard rule): the description asks for all of it, so draw it from top to bottom inside the frame, with nothing cropped or '
+        + 'faded out. If a reference shows only the upper part, continue it naturally to the end. This beats any locked cropping or fade.');
+    }
   }
   const badges = style03BadgeRefs();
   // A cropped subject plus a badge is exactly where the fade bleeds across, so
@@ -1717,9 +1739,9 @@ window.IcongenEngine = {
   buildIterationPrompt: function (item, change) { return buildIterationPrompt(item, change); },
   refNote: function (group, label) { return style03RefNote(group, label); },
   guideNote: function (label) { return style03GuideNote(label); },
-  styleNote: function () { return STYLE_NOTE; },
-  simpleRule: function () { return style03SimpleRule(); },
-  namesPerson: function (text) { return PERSON_RE.test(String(text || '')); },
+  styleKeys: function (text, treatment) { return style03StyleKeys(text, treatment); },
+  styleNote: function (text) { return PERSON_RE.test(String(text || '')) ? PEOPLE_STYLE_NOTE : STYLE_NOTE; },
+  simpleRule: function (text) { return PERSON_RE.test(String(text || '')) ? '' : style03SimpleRule(); },
   libLabel: function (key) { return style03LibLabel(key); },
   thumbUrl: function (url) { return iconThumbUrl(url); },
   keywordName: function (prompt) { return style03KeywordName(prompt); },

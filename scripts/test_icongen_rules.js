@@ -110,6 +110,18 @@ E.load().then(() => {
     assert.strictEqual(added([], 'car with a shield'), 'Car, Shield');
     assert.strictEqual(added(['Car'], 'Car with a green tick badge'), 'Complete Success Tick');
   });
+  test('the reported case: a newborn is not the library toddler, and "full size" is not cropped', () => {
+    for (const t of ['create a new born baby wrapped in cloth. full size', 'a baby', 'newborn', 'an infant sleeping']) {
+      assert.strictEqual(added([], t), '', t); assert.strictEqual(plan([], t).style.map((s) => s.name).join(), 'Woman,Man', t); real(build(t), t);
+    }
+    assert.strictEqual(added([], 'a child'), 'Child'); assert.strictEqual(added([], 'new car'), 'New Car');
+    assert.strictEqual(added([], 'a new umbrella'), 'Umbrella');
+    for (const [t, o] of [['new born baby. full size', {}], ['full body child', { refs: [ref('Canonical_Toddler')] }], ['woman, head to toe', { refs: [ref('Canonical_Woman')] }]]) {
+      const p = build(t, o); assert(p.includes(WHOLE) && p.includes('WHOLE FIGURE') && !p.includes(CROP_VIEW), t);
+    }
+    assert(build('child', { refs: [ref('Canonical_Toddler')] }).includes(CROP_VIEW));
+    assert(!build('a car').includes('WHOLE FIGURE'));
+  });
   test('the reported case: "car engine" is an engine, not a car', () => {
     for (const t of ['car engine', "a car's engine", 'engine of a car', 'car motor', 'car door', 'car battery', 'car steering wheel', 'bike helmet', 'car headlights', 'house door', 'phone charger']) {
       assert.strictEqual(added([], t), '', t);
@@ -121,10 +133,11 @@ E.load().then(() => {
   test('with nothing in the library, only the look is sent, never shown as a reference', () => {
     const style = (picked, text) => plan(picked, text).style.map((s) => s.name).join(', ');
     for (const t of ['car engine', 'microscope']) { assert.strictEqual(style([], t), 'Scooter, Dash camera', t); assert.strictEqual(plan([], t).refs.length, 0, t); }
-    for (const t of ['car', 'a dentist', '']) assert.strictEqual(style([], t), '', t);
+    for (const t of ['a dentist', 'newborn']) { assert.strictEqual(style([], t), 'Woman, Man', t); assert(/Never draw this person/.test(E.styleNote(t))); assert.strictEqual(E.simpleRule(t), ''); }
+    for (const t of ['car', 'a faceless dentist', '']) assert.strictEqual(style([], t), '', t);
     assert.strictEqual(style(['Car'], 'microscope'), '');
-    assert(E.styleNote().includes('Never draw this object'));
-    assert(/FEWER PARTS/.test(E.simpleRule()) && /6 to 8 parts/.test(E.simpleRule()));
+    assert(E.styleNote('microscope').includes('Never draw this object'));
+    assert(/FEWER PARTS/.test(E.simpleRule('microscope')) && /6 to 8 parts/.test(E.simpleRule('microscope')));
   });
   test('new objects are seen level; references, scans and asked-for top views keep their own camera', () => {
     for (const t of ['car engine', 'microscope', 'a family']) assert(build(t).includes('CAMERA HEIGHT'), t);
