@@ -20,7 +20,7 @@ button { font-family: inherit; }
 .ig-brand-mark { width: 28px; height: 28px; border-radius: var(--radiusMd); background: var(--brandSelectionDefault); object-fit: cover; display: block; flex: none; }
 .ig-search { flex: 1 1 320px; min-width: 0; }
 .ig-search .ig-search-in { width: 100%; }
-.ig-nav { display: flex; gap: var(--spacing4); align-items: center; }
+.ig-nav { display: flex; gap: var(--spacing4); align-items: center; margin-left: auto; }
 .ig-profile { position: relative; }
 /* Avatar tones from the accent palette (never purple, so it doesn't read as a brand button). */
 .ig-avatar.is-green { --avatarFill: var(--surfaceAccentGreenSubtle); }
@@ -250,3 +250,8 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 
 /* Hover descriptions (Tips in app.js): the DS tooltip, wide enough for one line. */
 .ig-tip.acko-tooltip { width: max-content; max-width: min(300px, calc(100vw - 16px)); }
+/* Phone: Review's tabs scroll sideways inside their row instead of widening the page. */
+@media (max-width: 760px) {
+  [data-tip-list] { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  [data-tip-list] [role="tab"] { flex: none; }
+}

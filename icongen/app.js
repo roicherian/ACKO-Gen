@@ -240,6 +240,14 @@
     var s = stem(w);
     return it.terms.some(function (t) { return t === s || (s.length >= 4 && t.indexOf(s) === 0); });
   }
+  function starts(terms, words) {
+    return words.every(function (w) { var s = stem(w); return terms.some(function (x) { return x.indexOf(s) === 0; }); });
+  }
+  /* A generation is found by what was typed for it, changes included, by its name
+     or, where several people's visuals are listed, by who made it. */
+  function rowHits(row, words, byMaker) {
+    return starts((String(row.prompt || '') + ' ' + (E.displayName(row) || '') + ' ' + (byMaker ? String(row.email || '').split('@')[0] : '')).toLowerCase().split(/[^a-z0-9]+/), words);
+  }
   // Library parts the description doesn't name. Each picked part must be
   // mentioned by its name or one of its search words, or the parts and the
   // description probably don't belong together. Empty text and uploads are exempt.
@@ -518,6 +526,9 @@
   /* ---------- top bar ---------- */
   function TopBar(p) {
     var r = p.route;
+    // The search looks through the page it is on. Create has none, so nobody types a prompt in it.
+    var find = r === 'home' ? { q: p.q, set: p.setQ, hint: C.searchPlaceholder } : r === 'mywork' ? { q: p.workQ, set: p.setWorkQ, hint: C.mywork.search }
+      : r === 'review' && p.isCurator ? { q: p.revQ, set: p.setRevQ, hint: C.review.search } : null;
     var making = p.making === 'working' ? 'createWorking' : p.making === 'ready' ? 'createReady' : '';
     function nav(key, label, extra, ariaLabel, tip) {
       var on = r === key;
@@ -526,10 +537,10 @@
     }
     return html`<header class="ig-top"><div class="ig-wrap is-wide">
       <a class="ig-brand" href="#/" data-tip=${T.brand} aria-label=${C.homeLabel} onClick=${function (e) { e.preventDefault(); p.onHome(); }}><img class="ig-brand-mark" src="/icongen/brand/logo-96.png" alt="" /><span class="heading-xs">${C.brand}</span></a>
-      <form class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); go('home'); }}>
-        <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${C.searchPlaceholder} placeholder=${C.searchPlaceholder}
-          value=${p.q} onChange=${function (e) { p.setQ(e.target.value); if (r !== 'home') go('home'); }} />
-      </form>
+      ${find ? html`<form key=${r} class="ig-search" role="search" onSubmit=${function (e) { e.preventDefault(); }}>
+        <${TextInput} wrapperClassName="ig-search-in" size="md" aria-label=${find.hint} placeholder=${find.hint}
+          value=${find.q} onChange=${function (e) { find.set(e.target.value); }} />
+      </form>` : null}
       <nav class="ig-nav" aria-label="Main">
         ${nav('home', C.nav.library)}
         ${nav('create', C.nav.create, p.making === 'working' ? html`<span class="ig-spin is-sm" aria-hidden="true"></span>`
@@ -1052,7 +1063,10 @@
   function MyWork(p) {
     var me = p.email, byId = p.byId;
     var mine = p.history.filter(function (r) { return r.email === me; }).sort(function (a, b) { return b.ts - a.ts; });
+    var words = queryWords(p.q), all = !words.length;
+    var found = all ? mine : mine.filter(function (r) { return rowHits(r, words); });
     var _n = useState(48), shown = _n[0], setShown = _n[1];
+    useEffect(function () { setShown(48); }, [p.q]);
     function improvedFor(row) { return p.improvedOf[row.id] || null; }
     var nudge = mine.map(function (r) { return { row: r, imp: improvedFor(r) }; }).filter(function (x) { return x.imp && !x.row.approved; })[0];
     function statusOf(row) {
@@ -1073,25 +1087,28 @@
       return { id: c.id, url: row.imageUrl, name: E.displayName(row) && E.keywordName(E.displayName(row)) || 'Visual',
         tag: imp ? C.mywork.label.improved : row.approved && row.email !== me ? C.mywork.label.library : '',
         status: st.label, color: st.color, row: row, imp: imp };
-    }).filter(Boolean);
+    }).filter(function (x) { return x && (all || (x.item ? starts(x.item.terms, words) : rowHits(x.row, words))); });
+    function count(n) { return all ? '' : ' (' + n + ')'; }
     return html`<div class="ig-stack">
       <div><h1 class="heading-lg ig-h1">${C.mywork.title}</h1><p class="body-md-regular ig-muted">${C.mywork.sub}</p></div>
-      ${nudge ? html`<${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
+      ${nudge && all ? html`<${Card} variant="primary"><div class="ig-offer" style=${{ padding: 'var(--spacing20)' }}>
           <div class="ig-thumb"><${Img} src=${nudge.imp.imageUrl} thumb=${E.thumbUrl(nudge.imp.imageUrl)} alt="" /></div>
           <div class="ig-offer-text"><b class="heading-xs">${fill(C.mywork.improvedTitle, { name: E.keywordName(nudge.row.prompt) || 'your visual' })}</b>
             <span class="body-md-regular ig-muted">${C.mywork.improvedBody}</span></div>
           <${Button} variant="secondary" data-tip=${T.seeImproved} onClick=${function () { p.onOpenRow(nudge.imp); }}>${C.mywork.seeIt}<//></div><//>` : null}
-      <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.generations}</h2>
-        ${mine.length ? html`<div class="ig-cards">${mine.slice(0, shown).map(function (r) {
+      ${!all && !found.length && !col.length ? html`<div class="ig-empty" role="status"><b class="body-lg-medium">${fill(C.mywork.noMatch, { words: p.q.trim() })}</b>
+        <${Button} variant="secondary" data-tip=${T.searchLibrary} onClick=${p.onSearchLibrary}>${C.mywork.searchLibrary}<//></div>` : null}
+      ${all || found.length ? html`<section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.generations}${count(found.length)}</h2>
+        ${found.length ? html`<div class="ig-cards">${found.slice(0, shown).map(function (r) {
           var st = statusOf(r);
           return html`<${WorkCard} key=${r.id} url=${r.imageUrl} name=${E.keywordName(r.prompt) || 'Visual'} tag=''
             tagColor="purple" status=${st.label} statusColor=${st.color} date=${when(r.ts)}
             onOpen=${function () { p.onViewRow(r); }} onDownload=${function () { p.onDownloadRow(r); }}
             onMenu=${function (e) { p.onMenuRow(e, r); }} />`; })}</div>`
           : html`<p class="body-md-regular ig-muted">${C.mywork.noGenerations}</p>`}
-        ${mine.length > shown ? html`<div><${Button} variant="secondary" data-tip=${T.showMore} onClick=${function () { setShown(shown + 48); }}>
-          ${fill(C.mywork.showMore, { n: mine.length - shown })}<//></div>` : null}</section>
-      <section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.collection}</h2>
+        ${found.length > shown ? html`<div><${Button} variant="secondary" data-tip=${T.showMore} onClick=${function () { setShown(shown + 48); }}>
+          ${fill(C.mywork.showMore, { n: found.length - shown })}<//></div>` : null}</section>` : null}
+      ${all || col.length ? html`<section class="ig-stack" style=${{ gap: 'var(--spacing12)' }}><h2 class="heading-sm ig-h1">${C.mywork.collection}${count(col.length)}</h2>
         ${col.length ? html`<div class="ig-cards">${col.map(function (x) {
           return html`<${WorkCard} key=${x.id} url=${x.url} name=${x.name} tag=${x.tag} tagColor=${x.imp ? 'purple' : 'grey'}
             status=${x.status} statusColor=${x.color} date=${x.row ? when(x.row.ts) : ''}
@@ -1101,7 +1118,7 @@
             actions=${html`<${R.Fragment}>
               ${x.imp ? html`<${Button} size="xs" variant="primary" data-tip=${T.swapIn} onClick=${function () { p.onSwap(x.id, x.imp); }}>${C.mywork.swap}<//>` : null}
               <${Button} size="xs" variant="ghost" data-tip=${T.uncollect} aria-label=${C.mywork.remove} onClick=${function () { p.onUncollect(x.id); }}>✕<//><//>`} />`; })}</div>`
-          : html`<p class="body-md-regular ig-muted">${C.mywork.noCollection}</p>`}</section>
+          : html`<p class="body-md-regular ig-muted">${C.mywork.noCollection}</p>`}</section>` : null}
     </div>`;
   }
 
@@ -1129,10 +1146,22 @@
 
   function Review(p) {
     var tab = p.tab;
+    // On a phone the tabs scroll sideways; keep the open one in view.
+    useEffect(function () {
+      var row = document.querySelector('.acko-tabs[data-tip-list]'), on = row && row.querySelector('[aria-selected="true"]');
+      if (on) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - on.offsetWidth) / 2;
+    }, [tab]);
     var _d = useState(null), del = _d[0], setDel = _d[1];
     if (!p.isCurator) return html`<div class="ig-empty"><b class="body-lg-medium">${C.review.notCurator}</b></div>`;
-    var lists = p.lists;
-    var counts = { pending: lists.pending.length, approved: lists.approved.length, rejected: lists.rejected.length };
+    var words = queryWords(p.q), all = !words.length, items = all ? p.items : p.items.filter(function (it) { return starts(it.terms, words); });
+    // Every tab is searched, so its count says where the matches are.
+    var lists = {}, counts = {};
+    ['pending', 'approved', 'rejected'].forEach(function (k) {
+      lists[k] = all ? p.lists[k] : p.lists[k].filter(function (row) { return rowHits(row, words, true); });
+      counts[k] = lists[k].length;
+    });
+    if (!all) counts.library = items.length;
+    var noMatch = html`<div class="ig-empty" role="status"><b class="body-lg-medium">${fill(C.review.noMatch, { words: String(p.q).trim() })}</b></div>`;
     var tabs = REVIEW_TABS.map(function (k) {
       return { value: k, label: C.review.tabs[k] + (counts[k] == null ? '' : ' (' + counts[k] + ')') }; });
     var list = lists[tab] || [];
@@ -1144,10 +1173,10 @@
     return html`<div class="ig-stack">
       <div><h1 class="heading-lg ig-h1">${C.review.title}</h1><p class="body-md-regular ig-muted">${tab === 'activity' ? C.activity.sub : C.review.sub}</p></div>
       <${Tabs} data-tip-list=${tabs.map(function (t) { return T.tabs[t.value]; }).join('|')} items=${tabs} value=${tab} onChange=${p.onTab} variant="underline" />
-      ${tab === 'activity' ? p.activity : tab === 'library' ? html`<div class="ig-cards">${p.items.map(function (it) {
+      ${tab === 'activity' ? p.activity : tab === 'library' ? (!all && !items.length ? noMatch : html`<div class="ig-cards">${items.map(function (it) {
           return html`<${WorkCard} key=${it.id} url=${it.url} name=${it.name} tag=${it.category}
             status=${it.kind === 'approved' ? C.review.fromMaker : C.review.libraryAsset} statusColor=${it.kind === 'approved' ? 'purple' : 'grey'}
-            actions=${html`<${Button} size="xs" variant="secondary" data-tip=${T.editItem} onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`
+            actions=${html`<${Button} size="xs" variant="secondary" data-tip=${T.editItem} onClick=${function () { p.onEditItem(it); }}>${C.review.edit}<//>`} />`; })}</div>`)
       : list.length ? html`<div class="ig-queue">${list.map(function (row) {
           var st = p.state[row.id] || {}, sim = tab === 'pending' ? similar(row) : '';
           return html`<${Card} key=${row.id} variant="primary"><div class="ig-qi" style=${{ padding: 'var(--spacing16)' }}>
@@ -1166,7 +1195,7 @@
                 ${tab === 'approved' ? html`<${Button} size="sm" variant="secondary" data-tip=${T.unapprove} onClick=${function () { p.onUnapprove(row); }}>${C.review.unapprove}<//>` : null}
                 <${Button} size="sm" variant="destructive-low" data-tip=${T.delete} onClick=${function () { setDel(row); }}>${C.review.delete}<//></div>
             </div></div><//>`; })}</div>`
-      : html`<div class="ig-empty"><b class="body-lg-medium">${tab === 'pending' ? C.review.allCaught : C.review.nothing}</b>
+      : !all ? noMatch : html`<div class="ig-empty"><b class="body-lg-medium">${tab === 'pending' ? C.review.allCaught : C.review.nothing}</b>
           ${tab === 'pending' ? html`<span class="body-sm-regular">${C.review.allCaughtBody}</span>` : null}</div>`}
       <${Dialog} open=${!!del} onClose=${function () { setDel(null); }} size="sm" title=${C.review.deleteTitle} description=${C.review.deleteBody}
         footer=${html`<div class="ig-row" style=${{ justifyContent: 'flex-end' }}>
@@ -1188,7 +1217,7 @@
     var A = C.activity;
     var _w = useState('all'), who = _w[0], setWho = _w[1];
     var _t = useState('all'), time = _t[0], setTime = _t[1];
-    var _q = useState(''), q = _q[0], setQ = _q[1];
+    var q = p.q;
     var _n = useState(48), shown = _n[0], setShown = _n[1];
     var _o = useState(null), open = _o[0], setOpen = _o[1];
     // Other people keep working while this tab is open, so fetch again on arrival.
@@ -1203,11 +1232,10 @@
     var list = useMemo(function () {
       var midnight = new Date().setHours(0, 0, 0, 0), day = 86400000;
       var from = { all: 0, today: midnight, week: Date.now() - 7 * day, month: Date.now() - 30 * day }[time];
-      var words = q.toLowerCase().split(/\s+/).filter(Boolean);
+      var words = queryWords(q);
       return p.history.filter(function (r) {
-        var text = String(r.prompt || '').toLowerCase();
         return r.ts >= from && (who === 'all' || (who === 'others' ? r.email !== p.email : r.email === who))
-          && words.every(function (w) { return text.indexOf(w) >= 0; });
+          && rowHits(r, words, true);
       }).sort(function (a, b) { return b.ts - a.ts; });
     }, [p.history, who, time, q, p.email]);
     if (!p.isCurator) return html`<div class="ig-empty"><b class="body-lg-medium">${A.notAdmin}</b></div>`;
@@ -1247,7 +1275,6 @@
           options=${[{ value: 'all', label: A.everyone }, { value: 'others', label: A.others }].concat(people)} /></div>
         <div data-tip-in=${T.time}><${Dropdown} label=${A.time} value=${time} onChange=${setTime}
           options=${Object.keys(A.times).map(function (k) { return { value: k, label: A.times[k] }; })} /></div>
-        <${TextInput} label=${A.search} placeholder=${A.searchPlaceholder} value=${q} onChange=${function (e) { setQ(e.target.value); }} />
       </div>
       <p class="body-sm-regular ig-muted" role="status">${fill(A.count, { n: list.length, people: n === 1 ? A.person1 : fill(A.persons, { n: n }) })}</p>
       ${list.length ? html`<div class="ig-cards">${list.slice(0, shown).map(function (r) {
@@ -1270,6 +1297,8 @@
     var _r = useState(route()), r = _r[0], setR = _r[1];
     var _rt = useState(reviewTab()), revTab = _rt[0], setRevTab = _rt[1];
     var _q = useState(''), q = _q[0], setQ = _q[1];
+    var _wq = useState(''), workQ = _wq[0], setWorkQ = _wq[1];
+    var _vq = useState(''), revQ = _vq[0], setRevQ = _vq[1];
     var _cat = useState('All'), cat = _cat[0], setCat = _cat[1];
     var _sel = useState([]), sel = _sel[0], setSel = _sel[1];
     var _det = useState(null), detail = _det[0], setDetail = _det[1];
@@ -1618,7 +1647,7 @@
 
     var selItems = sel.map(function (id) { return libById[id]; }).filter(Boolean);
     var activity = data.loading ? html`<div class="ig-empty"><div class="ig-spin"></div></div>`
-      : html`<${Activity} isCurator=${isCurator} email=${sess.email} history=${data.history} byId=${byId} state=${data.state || {}}
+      : html`<${Activity} q=${revQ} isCurator=${isCurator} email=${sess.email} history=${data.history} byId=${byId} state=${data.state || {}}
       onRefresh=${function () {
         Promise.all([API.iconHistory(), API.reviewState()]).then(function (x) {
           setData(function (d) { return Object.assign({}, d, { history: x[0], state: x[1] }); });
@@ -1632,7 +1661,7 @@
       onApproveVersion=${function (v) {
         var orig = ws.reviewRow, row = byId[v.id] || { id: v.id, prompt: v.prompt };
         openApprove(row, { namePrompt: orig && orig.prompt, improvedFrom: v.id !== (orig && orig.id) ? orig : null }); }} />`;
-    else if (r === 'mywork') main = html`<${MyWork} email=${sess.email} history=${data.history} byId=${byId} libById=${libById} collection=${data.collection}
+    else if (r === 'mywork') main = html`<${MyWork} q=${workQ} onSearchLibrary=${function () { setQ(workQ); setCat('All'); go('home'); }} email=${sess.email} history=${data.history} byId=${byId} libById=${libById} collection=${data.collection}
       improvedOf=${improvedOf} onDownloadRow=${downloadRow} onDownloadItem=${downloadItem}
       onViewItem=${function (it) { setDetail(it); }} onViewRow=${function (row) { setDetail(workItem(row)); }}
       onMenuItem=${function (e, it) { openMenu(e, libMenu(it, true), it.name); }}
@@ -1642,7 +1671,7 @@
       onSwap=${function (oldId, imp) {
         setSaved(oldId, false).then(function () { return setSaved(imp.id, true, E.keywordName(imp.title || imp.prompt)); })
           .then(function () { toast(C.mywork.swapped, 'success'); }).catch(fail); }} />`;
-    else if (r === 'review') main = html`<${Review} tab=${revTab} onTab=${function (t) { location.hash = '#/review' + (t === 'pending' ? '' : '/' + t); }} activity=${activity} isCurator=${isCurator} lists=${lists} state=${data.state || {}} items=${data.items}
+    else if (r === 'review') main = html`<${Review} q=${revQ} tab=${revTab} onTab=${function (t) { location.hash = '#/review' + (t === 'pending' ? '' : '/' + t); }} activity=${activity} isCurator=${isCurator} lists=${lists} state=${data.state || {}} items=${data.items}
       onApprove=${function (row) { openApprove(row); }}
       onRefine=${function (row) {
         startCreate('refine', [], row.prompt, { reviewRow: row, versions: [{ id: row.id, url: row.imageUrl, prompt: row.prompt,
@@ -1665,11 +1694,11 @@
         else startVariation(its[0]); }} />`;
 
     return html`<${R.Fragment}>
-      <${TopBar} route=${r} q=${q} setQ=${setQ}
+      <${TopBar} route=${r} q=${q} setQ=${setQ} workQ=${workQ} setWorkQ=${setWorkQ} revQ=${revQ} setRevQ=${setRevQ}
         onHome=${function () { setQ(''); setCat('All'); setSel([]); setDetail(null); setHomeKey(function (k) { return k + 1; }); go('home'); }} email=${sess.email} isCurator=${isCurator} dot=${dot}
         pending=${isCurator ? lists.pending.length : 0}
         making=${ws.status === 'working' ? 'working' : ws.unseen ? 'ready' : ''}
-        onSignOut=${function () { API.logout(); API.saveDraft('', null); setWs(EMPTY_WS); setSel([]); setSess(null); }} />
+        onSignOut=${function () { API.logout(); API.saveDraft('', null); setWs(EMPTY_WS); setSel([]); setWorkQ(''); setRevQ(''); setSess(null); }} />
       <main class="ig-main"><div class=${'ig-wrap' + (r === 'home' || r === 'mywork' ? ' is-wide' : '')}>${main}</div></main>
       <${VisualPreview} item=${detail} selected=${detail && sel.indexOf(detail.id) >= 0} full=${sel.length >= MAX_PARTS} saved=${detail && !!savedIds[detail.id]}
         onClose=${function () { setDetail(null); }} onError=${fail}
