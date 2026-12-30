@@ -1081,6 +1081,16 @@ const STYLE_NOTE = 'STYLE GUIDE ONLY: this image shows how our visuals look, not
   + 'accents, soft even studio light and a crisp purple rim. Rebuild the described subject with that same small number of '
   + 'visible parts, however complex the real thing is; it must look like a sibling of this image, not a product photograph. '
   + 'Colours the description asks for, or that the subject needs to be recognised, still win.';
+/** Goes with the style guide. The general detail rule alone lets every real part of a machine through. */
+function style03SimpleRule(scene) {
+  return 'SIMPLE SHAPES (hard rule): build each main object from about 5 to 7 large, smooth shapes in total, only the ones people '
+    + 'recognise it by, and make those bigger and cleaner than in real life. Where the real object repeats a part many times, show a few. '
+    + 'Leave out everything smaller: bolts, screws, brackets, clamps, ribs, fins, vents, slots, seams, cables, wiring, small '
+    + 'openings and hidden inner workings. Cover the areas between the large shapes with plain, smooth, closed surfaces, never '
+    + 'with filler machinery or texture. It must still be recognised at 48 pixels. This beats real-world accuracy. Only a small part '
+    + 'the description names, or one the object cannot be recognised without, may stay.'
+    + (style03UsesConceptualCamera(scene) ? '' : ' Keep the camera level with the middle of the object, so its top surface is barely visible.');
+}
 function style03RefNote(group, label) {
   const note = style03RefNoteBase(group, label);
   return group === 'logo' || group === 'semantic_rules' ? note : note + WORDS_FIRST_NOTE;
@@ -1688,6 +1698,7 @@ window.IcongenEngine = {
   refNote: function (group, label) { return style03RefNote(group, label); },
   guideNote: function (label) { return style03GuideNote(label); },
   styleNote: function () { return STYLE_NOTE; },
+  simpleRule: function (scene) { return style03SimpleRule(scene); },
   namesPerson: function (text) { return PERSON_RE.test(String(text || '')); },
   libLabel: function (key) { return style03LibLabel(key); },
   thumbUrl: function (url) { return iconThumbUrl(url); },

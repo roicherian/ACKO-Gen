@@ -124,6 +124,7 @@ E.load().then(() => {
     for (const t of ['car', 'a dentist', '']) assert.strictEqual(style([], t), '', t);
     assert.strictEqual(style(['Car'], 'microscope'), '');
     assert(E.styleNote().includes('Never draw this object'));
+    assert(/5 to 7 large/.test(E.simpleRule('car engine')) && /camera level/.test(E.simpleRule('car engine')));
   });
   test('the whole thing is still drawn when it is named or picked', () => {
     for (const t of ['car', 'car insurance', 'car with open bonnet', 'car door open', 'car with its engine showing', 'a car next to a car engine', 'white car facing left']) {

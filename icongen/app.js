@@ -1578,7 +1578,7 @@
         E.setOutside(refs.some(function (x) { return x.upload; }), recreating);
         E.setOptions(wsOpts(w));
         var text = plan.text.trim() || lib.map(function (x) { return x.name.toLowerCase(); }).join(' with ');
-        var full = E.buildPrompt(text);
+        var full = E.buildPrompt(text) + (plan.style.length ? ' ' + E.simpleRule(text) : '');
         var b64 = await API.generateImage(full, refs.map(function (x) { return { image: x.url, text: x.upload ? E.outsideNote() : x.guide ? E.guideNote(x.label || x.name) : E.refNote(x.group, x.label || x.name) }; })
           .concat(plan.style.map(function (x) { return { image: x.url, text: E.styleNote() }; })), stager(started));
         // Show it now; saving carries on behind it.
