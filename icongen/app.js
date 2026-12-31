@@ -560,7 +560,7 @@
       </form>` : null}
       <nav class="ig-nav" aria-label="Main">
         ${nav('home', C.nav.library)}
-        ${nav('create', C.nav.create, p.making === 'working' ? html`<span class="ig-spin is-sm" aria-hidden="true"></span>`
+        ${nav('create', C.nav.create, p.making === 'working' && r !== 'create' ? html`<span class="ig-spin is-sm" aria-hidden="true"></span>`
           : p.making === 'ready' ? html`<span class="ig-dot" aria-hidden="true"></span>` : null, making ? C.nav[making] : undefined, making)}
         ${nav('mywork', C.nav.mywork, p.dot ? html`<span class="ig-dot" aria-label="Updated"></span>` : null)}
         ${p.isCurator ? nav('review', C.nav.review,
@@ -985,10 +985,11 @@
             ${w.versions.length ? C.create.again : C.create.generate}<//>
         </div><//>`}
         <div class="ig-stack">
+          <div class=${'ig-glow' + (w.status === 'working' ? ' is-on' : '')}><span class="ig-glow-ring" aria-hidden="true"><i></i></span>
           <${Card} variant="primary"><div class="ig-stage">${
             w.status === 'working' ? html`<${GenProgress} key=${w.startedAt} stage=${w.stage} startedAt=${w.startedAt} />`
             : cur ? html`<${Img} src=${cur.url} alt=${cur.prompt} full />`
-            : html`<div class="ig-empty"><b class="body-lg-medium">${C.create.emptyTitle}</b><span class="body-sm-regular">${C.create.emptyBody}</span></div>`}</div><//>
+            : html`<div class="ig-empty"><b class="body-lg-medium">${C.create.emptyTitle}</b><span class="body-sm-regular">${C.create.emptyBody}</span></div>`}</div><//></div>
           ${cur ? html`<div class="ig-stack" style=${{ gap: 'var(--spacing12)' }}>
             <div class="ig-result-bar">
               <div class="ig-ver-label"><span class="label-sm-semibold ig-muted">${C.create.versions}</span></div>
@@ -1004,8 +1005,8 @@
             <form class="ig-change" onSubmit=${function (e) { e.preventDefault(); sendChange(); }}>
               <${TextInput} label=${C.create.changeLabel} placeholder=${C.create.changePlaceholder} value=${change}
                 onChange=${function (e) { setChange(e.target.value); }} disabled=${w.status === 'working'} />
-              <${Button} type="submit" variant="secondary" loading=${w.status === 'working'}
-                disabled=${!change.trim() || !!cur.saving} data-tip=${changeTip}>${C.create.change}<//></form>
+              <${Button} type="submit" variant="secondary"
+                disabled=${!change.trim() || !!cur.saving || w.status === 'working'} data-tip=${changeTip}>${C.create.change}<//></form>
           </div>` : null}
         </div>
       </div>

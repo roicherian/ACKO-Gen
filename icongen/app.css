@@ -107,6 +107,18 @@ main.ig-main { padding: var(--spacing24) 0 140px; }
 .ig-ref-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ig-stage { min-height: 420px; display: flex; align-items: center; justify-content: center; }
 .ig-stage img { width: min(420px, 100%); aspect-ratio: 1; object-fit: contain; }
+/* While drawing, a purple light runs clockwise behind the card's edge. The ring is the card's
+   shape, so only its blur shows past the edge; the light follows the outline, easing gently but never
+   stopping: the curve ends at the speed it starts, so turns join without a pause.
+   The !important times beat the DS bundle, which cuts every animation to 0.01ms. */
+.ig-ws > :first-child:not(:last-child) { position: relative; z-index: 1; }
+.ig-glow { position: relative; isolation: isolate; --glow-radius: 24px; }
+.ig-glow-ring { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: var(--glow-radius); filter: blur(18px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s ease, visibility 0s .6s; transition-duration: .6s, 0s !important; }
+.ig-glow.is-on .ig-glow-ring { opacity: .5; visibility: visible; transition-delay: 0s; }
+.ig-glow-ring i { position: absolute; width: 440px; height: 440px; border-radius: 50%; background: radial-gradient(closest-side, #6a3df0 0%, rgba(106, 61, 240, .85) 45%, rgba(106, 61, 240, 0) 100%); offset-path: inset(0 round var(--glow-radius)); offset-rotate: 0deg; animation: ig-glow 5s cubic-bezier(.4, .25, .6, .75) infinite paused; animation-duration: 5s !important; }
+.ig-glow.is-on .ig-glow-ring i { animation-play-state: running; }
+@keyframes ig-glow { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) { .ig-glow-ring i { inset: 0; width: auto; height: auto; border-radius: 0; background: rgba(106, 61, 240, .5); offset-path: none; animation: none; } }
 .ig-empty { display: flex; flex-direction: column; align-items: center; gap: var(--spacing6); text-align: center; color: var(--textSecondary); padding: var(--spacing40) var(--spacing16); }
 .ig-versions { display: flex; gap: var(--spacing8); }
 .ig-ver { border: 1px solid var(--borderDefaultSoft); border-radius: var(--radiusLg); width: 56px; height: 56px; padding: 0; background: var(--surfaceCardDefault); cursor: pointer; overflow: hidden; }
